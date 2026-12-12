@@ -88,7 +88,7 @@ volumes: { pgdata: {}, miniodata: {}, caddydata: {} }
 
 ## 6. سلامت و پایش
 
-- Health: `GET /api/v1/stats` (HTTP 200) و `GET :3003/health` → `{"ok":true}`
+- Health: `GET /api/v1/health` (HTTP 200؛ 503 اگر دیتابیس در دسترس نباشد) و `GET :3003/health` → `{"ok":true}`
 - Caddy probe هر ۶۰ ثانیه؛ ری‌استارت خودکار کانتینر (`restart: unless-stopped`)
 - بعداً: Sentry برای خطاها، Prometheus+Grafana برای متریک (چشم‌انداز DECISIONS v1)
 
