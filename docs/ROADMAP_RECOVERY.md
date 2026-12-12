@@ -10,7 +10,7 @@
 
 - **STOP CONDITION (task §3): SATISFIED.** The repository yields (a) a stage series with referenceable IDs (`P2b` … `P21`), (b) far more than three tasks with independent evidence (merged commits, branches, `.diag` verify artifacts, ADRs, CI gates), and (c) a clear development order (per-stage preflight → implementation → verify artifacts with embedded git HEADs, plus commit dates).
 - The executed stage series **`P2b` → `P21`** is recoverable with per-stage evidence. Early stages (`P1` and any pre-public-release stages) are only partially recoverable.
-- **No "Wave" identifiers exist anywhere** in the repository (checked all commit messages, branch names, tags, and tracked docs — zero matches). The planning unit of record was the **prompt-stage series (`P`-numbers)** plus the product-level **Phases (فاز ۰–۴)** documented in `docs/ROADMAP.md`. No Wave naming is invented here.
+- **No "Wave" identifiers exist anywhere** in the repository (checked all commit messages, branch names, tags, and tracked docs — zero matches). The planning unit of record was the **prompt-stage series (`P`-numbers)** plus the product-level **Phases (فاز ۰–۴)** documented in `docs/ROADMAP.md`. No Wave naming is invented here. **Dated note (2026-12-12):** since this audit, the Orchestrator defines production waves `W1`–`W4` in `PROJECT_STATUS.md §E/§G`; this is new orchestration naming, not recovered history.
 - Recovery quality by class:
   - **HIGH**: `P3`, `P6`, `P7`, `P8`, `P9`, `P12`–`P21` (named in stage verify artifacts and/or commit bodies that self-reference the stage ID).
   - **MEDIUM**: `P2b`, `P4`, `P5`, `P10`, `P11` (chronology + artifact corroboration; see per-row notes), `P1` is **LOW**.

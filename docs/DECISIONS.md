@@ -11,7 +11,7 @@
 | # | تصمیم | وضعیت | فایل |
 |---|---|---|---|
 | 0001 | Next.js 16 به‌جای FastAPI | ✅ ACCEPTED | [adr/0001-use-nextjs-instead-of-fastapi.md](adr/0001-use-nextjs-instead-of-fastapi.md) |
-| 0002 | SQLite برای توسعه، PostgreSQL برای پروداکشن | ✅ ACCEPTED — مهاجرت PostgreSQL اجرا نشده؛ در انتظار تصمیم (ADR-0014) | [adr/0002-sqlite-mvp-postgres-production.md](adr/0002-sqlite-mvp-postgres-production.md) |
+| 0002 | SQLite برای توسعه، PostgreSQL برای پروداکشن | ✅ ACCEPTED — مهاجرت PostgreSQL اجرا نشده؛ ترتیب در ADR-0015 (SQLite در اولین استقرار، PostgreSQL پیش از پرداخت واقعی) | [adr/0002-sqlite-mvp-postgres-production.md](adr/0002-sqlite-mvp-postgres-production.md) |
 | 0003 | Prisma 6 به‌عنوان ORM | ✅ ACCEPTED | [adr/0003-prisma-orm.md](adr/0003-prisma-orm.md) |
 | 0004 | نشست کوکی HMAC به‌جای JWT | ✅ ACCEPTED — مهاجرت به JWT اجرا نشده؛ در انتظار تصمیم (ADR-0014) | [adr/0004-hmac-cookie-sessions.md](adr/0004-hmac-cookie-sessions.md) |
 | 0005 | درگاه پرداخت نمایشی (mock) تا e-namad | ✅ ACCEPTED — زرین‌پال اجرا نشده؛ در انتظار تصمیم (ADR-0014) | [adr/0005-mock-payment-gateway.md](adr/0005-mock-payment-gateway.md) |
@@ -24,6 +24,7 @@
 | 0012 | پیوست‌های PDF/Word برای جزوه‌ها (supersedes ADR-0007) | ✅ ACCEPTED | [adr/0012-pamphlet-attachments.md](adr/0012-pamphlet-attachments.md) |
 | 0013 | سیاست هویت Contributor و web-flow (هویت مرجع + allowlist + mailmap) | ✅ ACCEPTED | [adr/0013-contributor-identity-and-web-flow-policy.md](adr/0013-contributor-identity-and-web-flow-policy.md) |
 | 0014 | قرارداد شماره‌گذاری مراحل (ادامهٔ ترتیبی سری Pn؛ ثبت واگرایی planned-vs-executed) | ✅ ACCEPTED | [adr/0014-stage-numbering-convention.md](adr/0014-stage-numbering-convention.md) |
+| 0015 | ترتیب پایگاه‌دادهٔ پروداکشن: SQLite در اولین استقرار، اجرای PostgreSQL پیش از پرداخت واقعی | ✅ ACCEPTED | [adr/0015-production-database-sequencing.md](adr/0015-production-database-sequencing.md) |
 
 ---
 
