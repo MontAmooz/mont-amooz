@@ -107,16 +107,23 @@ test("IMAGE: teacher uploads through the wizard; student sees image + caption", 
 
   await p.getByRole("button", { name: "مرحلهٔ بعد" }).click();
   await expect(p.getByRole("heading", { name: "پیش‌نمایش" })).toBeVisible({ timeout: 10000 });
+  // The URL assertion below must not race the async save(): #/lesson/new also
+  // matches /#\/lesson\//, which once captured "new" as the lesson id and sent
+  // the student to the create page. Take the id from the POST response instead.
+  const created = p.waitForResponse(
+    (r) => r.url().includes("/api/v1/interactive-lessons") && r.request().method() === "POST"
+  );
   await p.getByRole("button", { name: "ایجاد و انتشار درس" }).click();
-  await expect(p).toHaveURL(/#\/lesson\//, { timeout: 20000 });
-  const lessonId = p.url().match(/#\/lesson\/([a-z0-9]+)/)?.[1];
+  const lessonId = ((await (await created).json()) as { id: string }).id;
   expect(lessonId).toBeTruthy();
+  await expect(p).toHaveURL(new RegExp(`#\\/lesson\\/${lessonId}`), { timeout: 20000 });
   await p.context().close();
 
   // student: TEXT ادامه → MC بررسی → IMAGE + caption visible → ادامه → complete
   const studentCookie = await apiLogin(page.request, DEMO_STUDENT.email, DEMO_STUDENT.password);
   const s = await pageWithCookie(page.context().browser()!, studentCookie);
   await s.goto(`#/lesson/${lessonId}`);
+  await expect(s.getByRole("button", { name: "ادامه" })).toBeVisible({ timeout: 15000 });
   await s.getByRole("button", { name: "ادامه" }).click();
   await s.getByRole("radio").nth(1).check();
   await s.getByRole("button", { name: "بررسی" }).click();
