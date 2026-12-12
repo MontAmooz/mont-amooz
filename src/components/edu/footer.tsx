@@ -74,6 +74,14 @@ export function SiteFooter() {
       </div>
 
       <div className="border-t border-white/10 py-4 text-center text-xs text-white/40">
+        <nav aria-label="پیوندهای حقوقی" className="mb-2 flex flex-wrap items-center justify-center gap-x-5 gap-y-1 text-sm">
+          <a href="#/terms" className="text-white/60 transition-colors hover:text-white hover:underline">
+            شرایط استفاده
+          </a>
+          <a href="#/privacy" className="text-white/60 transition-colors hover:text-white hover:underline">
+            حریم خصوصی
+          </a>
+        </nav>
         <span className="oeg-mono">مُنت‌آموز</span> — ساخته‌شده با عشق برای معلم‌های ایران
       </div>
     </footer>

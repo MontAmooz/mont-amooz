@@ -70,7 +70,10 @@ export type Route =
   | { name: "teacher-analytics" }
   | { name: "subject"; subject: string }
   // P18 — student learning dashboard
-  | { name: "my-learning" };
+  | { name: "my-learning" }
+  // P28 — legal & trust pages
+  | { name: "terms" }
+  | { name: "privacy" };
 
 const HOME: Route = { name: "home", params: {} };
 
@@ -187,6 +190,10 @@ export function parseHash(hash: string): Route {
       return id ? { name: "subject", subject: decodeURIComponent(id) } : HOME;
     case "my-learning":
       return { name: "my-learning" };
+    case "terms":
+      return { name: "terms" };
+    case "privacy":
+      return { name: "privacy" };
     case "exams":
       return { name: "exams", mine: false };
     case "lessons":
