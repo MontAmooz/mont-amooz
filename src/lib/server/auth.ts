@@ -69,23 +69,32 @@ export function parseSessionToken(token: string | undefined | null): string | nu
 
 // ---------- cookie helpers ----------
 
+/**
+ * Session cookie options, shared by set and clear so the flags never diverge.
+ * `secure` is environment-driven: COOKIE_SECURE=true behind HTTPS, false for
+ * local HTTP dev and Playwright e2e (see docs/DEPLOYMENT.md § "Cookie `secure` flag").
+ */
+export function sessionCookieOptions(maxAgeSec: number) {
+  return {
+    httpOnly: true,
+    sameSite: "lax" as const,
+    secure: process.env.COOKIE_SECURE === "true",
+    path: "/",
+    maxAge: maxAgeSec,
+  };
+}
+
 export async function setSessionCookie(
   userId: string,
   maxAgeSec: number = SESSION_MAX_AGE
 ): Promise<void> {
   const store = await cookies();
-  store.set(SESSION_COOKIE, createSessionToken(userId, maxAgeSec * 1000), {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: false, // ⚠️ MUST flip to true before HTTPS deployment — see docs/DEPLOYMENT.md § "Cookie secure flag"
-    path: "/",
-    maxAge: maxAgeSec,
-  });
+  store.set(SESSION_COOKIE, createSessionToken(userId, maxAgeSec * 1000), sessionCookieOptions(maxAgeSec));
 }
 
 export async function clearSessionCookie(): Promise<void> {
   const store = await cookies();
-  store.set(SESSION_COOKIE, "", { httpOnly: true, sameSite: "lax", path: "/", maxAge: 0 });
+  store.set(SESSION_COOKIE, "", sessionCookieOptions(0));
 }
 
 /** Returns the logged-in user row, or null. */
