@@ -95,7 +95,7 @@ volumes: { pgdata: {}, miniodata: {}, caddydata: {} }
 ## 7. چک‌لیست امنیتی پیش از عمومی‌شدن (از SECURITY.md و ADRها)
 
 - [ ] `AUTH_SECRET` تصادفی ۳۲بایتی، فقط از secret store — نه fallback کد
-- [ ] کوکی `secure: true` + HTTPS اجباری
+- [ ] HTTPS اجباری + `COOKIE_SECURE=true` (کوکی `Secure` و هدر HSTS)
 - [ ] PostgreSQL: احراز هویت `scram-sha-256`، رمز قوی، بدون پورت عمومی
 - [ ] MinIO: کلیدهای تصادفی، bucket policy حداقلی
 - [ ] Rate limiting در Caddy
@@ -104,13 +104,22 @@ volumes: { pgdata: {}, miniodata: {}, caddydata: {} }
 
 ### Cookie `secure` flag
 
-`src/lib/server/auth.ts` sets `secure: false` for the session cookie. **This MUST flip to `true` before any HTTPS deployment.** It's a one-line change guarded by an environment variable. Until then, the platform is HTTP-only (dev/self-hosted).
+The session cookie's `Secure` attribute is environment-driven via `sessionCookieOptions()` in `src/lib/server/auth.ts`:
 
-When flipping:
-1. Set `secure: true` in `auth.ts`
+- `COOKIE_SECURE=true` → `secure: true` (required for any HTTPS deployment)
+- unset or any other value (default) → `secure: false` (local HTTP dev and Playwright e2e)
+
+Login (`Set-Cookie`) and logout (clearing cookie) share the same flags: `httpOnly`, `SameSite=Lax`, `Path=/`, and the same `secure` value.
+
+To enable it for production:
+1. Set `COOKIE_SECURE=true` in the production environment (also enables the HSTS header in `next.config.ts`)
 2. Ensure deployment uses HTTPS (Caddy/nginx auto-SSL)
-3. Verify login works over HTTPS
-4. Update any internal curl/API tests that assume HTTP
+3. Verify login works over HTTPS and the cookie is sent with `Secure`
+4. Keep `COOKIE_SECURE` unset/`false` locally so HTTP dev and e2e keep working
+
+### Security headers
+
+`next.config.ts` adds baseline headers to every route: `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy: camera=(), microphone=(), geolocation=()`, plus `Strict-Transport-Security` only when `COOKIE_SECURE=true`. A Content-Security-Policy is **not** set yet (Next inline runtime makes it risky) — follow-up.
 
 ### Beta rate limits
 
