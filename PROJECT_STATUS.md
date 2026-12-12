@@ -13,16 +13,16 @@
 | Tech stack (from manifests only) | Next.js ^16.1.1 (App Router, Turbopack, standalone) · React ^19 · TypeScript ^5 · Tailwind CSS ^4 · Prisma ^6.11.1 + SQLite (`db/custom.db`) · HMAC-SHA256 session cookie · socket.io 4.8 mini-service (`mini-services/classroom-service`, :3003) · Bun ≥1.3 / Node ≥20 · Vitest ^5 + Playwright 1.64.1 |
 | Repository path | `/home/mompateji/GitM0nt/open-edu-git` |
 | Remote | `git@github.com:MontAmooz/mont-amooz.git` (branch `main`, protected: PR + required checks) |
-| Last Updated | 2026-11-28 |
+| Last Updated | 2026-12-12 |
 
 ## B. Current State
 
-- **Stage:** post-`P23` — all recorded prompt-stages `P2b`→`P21` executed and accepted; `P22` (hygiene decisions + CI wiring) accepted 2026-11-28; `P23` (documentation reconciliation + versioning formalization, ADR-0014) accepted 2026-11-28.
-- **Last Accepted Task:** `P23` (stale-docs reconciliation, release 0.3.0, ADR-0014 stage-numbering convention; PR `#25`, merged 2026-11-28). Evidence: `.diag/76-p23-local.txt` (local gate) / `.diag/77-p23-verify.txt` (post-merge). Test baselines unchanged from `P21` (docs-only change set — no spec/source changes): vitest **500 passed** (local rerun in `P23`), e2e **79 scenarios** (CI); required checks on the PR: `["scan","quality","test","e2e","hygiene"]` green; release tag `v0.3.0` on the merge commit; CI artifact `node_modules-ci.tgz` unchanged (no lockfile/schema change — not rebuilt).
-- **Active Tasks:** none.
-- **Blocked Tasks:** none — Hygiene Gate green (§J); one-time UI action (add `hygiene` to required checks) remains pending, non-blocking.
-- **Pending Reviews:** none recorded.
-- **Next stage ID:** `P24` — initial migration decision: PostgreSQL execute-or-retire first (§E.3, framed by ADR-0014); **requires human decision** before minting (§K).
+- **Stage:** production-readiness wave `W1` in progress (started 2026-12-12): `P24` production roadmap + database sequencing decision (ADR-0015), `P25` security hardening, `P26` health/observability, `P27` Docker deployment assets. All prior stages `P2b`→`P23` accepted.
+- **Last Accepted Task:** `P23` (stale-docs reconciliation, release 0.3.0, ADR-0014 stage-numbering convention; PR `#25`, merged 2026-11-28). Evidence: `.diag/76-p23-local.txt` (local gate) / `.diag/77-p23-verify.txt` (post-merge). Test baselines: vitest **500 passed**, e2e **79 scenarios**; release tag `v0.3.0`; CI artifact `node_modules-ci.tgz` unchanged.
+- **Active Tasks:** `W1` group (§G) — `P24` (IN_REVIEW, PR `#26`), `P25`, `P26`, `P27` (IN_PROGRESS on separate branches/worktrees).
+- **Blocked Tasks:** none. The former blocking decision (initial migration, §E.3/§K) is resolved by ADR-0015 (sequence: SQLite first deployment, PostgreSQL before real payments).
+- **Pending Reviews:** `W1` PRs (independent review required before merge).
+- **Next stage ID:** `P28` (first free; `W1` occupies `P24`–`P27`).
 
 ## C. HISTORICAL ROADMAP
 
@@ -54,24 +54,26 @@
 | `P22` | `#24` hygiene: canonical contributor identity + CI hygiene gate (ADR-0013) | 2026-11-28 | HIGH | ADR-0013, CI, `.diag/74-75` |
 | `P23` | `#25` docs reconciliation: cookie name, as-built ARCHITECTURE, CHANGELOG/version 0.3.0 + tag `v0.3.0`, ADR-0014, retired agent file archived | 2026-11-28 | HIGH | ADR-0014, CI, `.diag/76-77` |
 
-Product-level phases (`docs/ROADMAP.md`): فاز ۱ ✅ (v0.1.0) · فاز ۲ ✅ (v0.2.0) · فاز ۳ 🚧 (substantially covered by `P12`/`P14`/`P15`/`P17`/`P18`/`P21`) · فاز ۴ 🔮 (not started). **Known conflict:** the `P4`–`P9` scopes *planned* in `docs/ROADMAP.md` were never executed under those numbers — the executed series reused the IDs with different scopes (`docs/ROADMAP_RECOVERY.md §7.1`). No "Wave" identifiers exist anywhere.
+Product-level phases (`docs/ROADMAP.md`): فاز ۱ ✅ (v0.1.0) · فاز ۲ ✅ (v0.2.0) · فاز ۳ 🚧 (substantially covered by `P12`/`P14`/`P15`/`P17`/`P18`/`P21`) · فاز ۴ 🔮 (not started). **Known conflict:** the `P4`–`P9` scopes *planned* in `docs/ROADMAP.md` were never executed under those numbers — the executed series reused the IDs with different scopes (`docs/ROADMAP_RECOVERY.md §7.1`). No "Wave" identifiers existed before 2026-12-12; the production waves `W1`–`W4` are defined in §E (new orchestration naming, not recovered history).
 
 ## D. NON-RECOVERABLE
 
 - Stages before `P1` / any `P0`–`P2a` identifiers, and the full scope of `P1` and `P5` — artifacts destroyed by the 2026-11-01 tmpfs wipe (recorded in `.diag/26-p4-merged.txt`); possibly archived in the private legacy repo (`mont-amooz-legacy`), not inspectable from here.
 - Any planned roadmap beyond `P21` — no repo-resident evidence.
-- "Wave"-named plan items — zero occurrences in the repository.
+- "Wave"-named plan items — zero occurrences in the repository **as of the 2026-11-28 audit**; since 2026-12-12 the Orchestrator defines production waves `W1`–`W4` in §E (new naming, not recovered history).
 - The original planning conversation — only its document shadow survives (`docs/archive/2026-10-pre-reconciliation/`).
 
 ## E. PROPOSED ROADMAP
 
-> Candidates only — no historical IDs, no status. Enter §C only after human approval. Rationale: `docs/ROADMAP_RECOVERY.md §8`.
+> Production-readiness plan (owner: Orchestrator). IDs are minted per ADR-0014 into §F; a wave is accepted only when every member is merged. **Anchor note (2026-12-12):** before this date, `§E.3` meant "open migration decisions" and `§E.5` "stage numbering" (referenced by ADR-0014 and the ADR-0004 note); after the rewrite those anchors resolve to `W3` and the launch gate.
 
-1. Hygiene decisions + CI wiring (§J) — gates everything else. → **Approved and executed as `P22` (2026-11-28, ADR-0013); see §F.**
-2. Stale-docs reconciliation batch (CHANGELOG 0.2.1+/P7–P21; ARCHITECTURE cookie/admin/models; cookie name in GIT-STRATEGY/DEVELOPMENT; ADR count in docs/README; CLAUDE.md disposition). → **Approved and executed as `P23` (2026-11-28); see §F.**
-3. Execute-or-retire the never-executed planned migrations: PostgreSQL (ADR-0002), MinIO (ADR-0007), JWT (ADR-0004), Zarinpal (ADR-0005), WebRTC (ADR-0006), external FTS, Sentry, production deployment (`docs/DEPLOYMENT.md` is a design doc).
-4. Compliance workstream (e-namad, ToS, privacy) before public paid launch.
-5. Decide numbering convention for future stages (proposal: continue `P22+`; record the executed-vs-planned divergence in an ADR). → **Approved and executed as `P23` / ADR-0014 (2026-11-28); see §F.**
+Production-readiness plan (owner: Orchestrator; IDs minted per ADR-0014; a wave is not accepted until every member is merged):
+
+1. **`W1` — production foundations (started 2026-12-12):** `P24` production roadmap + database sequencing decision (ADR-0015) · `P25` security hardening (env-driven secure cookie, baseline headers) · `P26` readiness endpoint + structured logger · `P27` Docker Compose deployment assets (app + classroom + Caddy + SQLite, backup/restore).
+2. **`W2` — launch readiness:** `P28` legal pages (Terms of Service, Privacy Policy, footer) + data rights (account deletion/export) · `P29` SQLite production hardening (WAL, busy timeout, tested backup/restore) · **SQLite beta deployment** (Docker + Caddy + backups on a VPS, after `P29`) · flaky-e2e fix · dependency hygiene.
+3. **`W3` — database migration:** execute PostgreSQL (ADR-0002/ADR-0015) with a real server, full suite, CI artifact rebuild (ADR-0010) and restore drill; execute-or-retire MinIO/JWT/Sentry decisions.
+4. **`W4` — external services:** real payment gateway (Zarinpal, ADR-0005) with webhook flow · WebRTC (ADR-0006) · object storage · error monitoring/metrics.
+5. **Launch gate (public/paid launch):** e-namad + legal review, domain/TLS, monthly restore drill, load test, real payment go-live. The SQLite beta deployment happens in `W2`; this gate is the public/paid opening after `W3`/`W4`.
 
 ## F. Task Registry
 
@@ -102,14 +104,16 @@ Product-level phases (`docs/ROADMAP.md`): فاز ۱ ✅ (v0.1.0) · فاز ۲ �
 | P21 | interactive polish (FILL_BLANK, IMAGE, BRANCHING) | ACCEPTED | — | P20 | PR `#23`, `.diag/71-73` | vitest 500 / e2e 79; checks green; artifact 2026-11-28T09:41:56Z | maintainer | `src/app/api/v1/interactive-lessons/`, `step-images/` | n/a (pre-protocol) | 2026-11-28 |
 | P22 | contributor identity policy + CI hygiene gate | ACCEPTED | — | P21 (hygiene decisions §9.6) | PR `#24`, ADR-0013, `.diag/74-75` | script exit 0 over full history; CI job `hygiene` green on the PR; lint 0 / vitest 500 (no regressions); `.mailmap` display unification, no history rewrite | maintainer | `scripts/check-contributors.sh`, `.mailmap`, `.github/workflows/hygiene.yml`, `docs/adr/0013-*` | `PROJECT_STATUS.md`, `docs/TESTING.md` §4, `docs/ROADMAP_RECOVERY.md` §9, `docs/DECISIONS.md`, `AGENTS.md`, `DEVELOPMENT_ORCHESTRATION_PROTOCOL.md` | 2026-11-28 |
 | P23 | documentation reconciliation + versioning formalization (stale-docs batch §E.2; numbering convention §E.5) | ACCEPTED | — | P22 (Hygiene Gate green) | PR `#25`, ADR-0014, `.diag/76-77` | cookie `ma_session` in all current-state docs (0 occurrences in ARCHITECTURE/DEVELOPMENT/CONTRIBUTING/GIT-STRATEGY/AGENTS/README/PROJECT_STATUS; the only remaining occurrences are historical records that must keep the old name — `adr/0004` body [dated note added], `adr/0011` rename note, recovery §7.3 quote [resolution note added] — plus read-only archives); ARCHITECTURE as-built (admin non-goal removed, 30 models with P9–P20 additions mapped, date 2026-11-28); CHANGELOG `0.3.0` (P7–P22) + `package.json` 0.3.0 (version only) + tag `v0.3.0` on the merge commit; ADR-0014 indexed; retired agent file archived unchanged (`AGENTS.md` sole); §I.6/§I.7 resolved; lint 0 / vitest 500 (no regressions); CI green incl. `hygiene` | maintainer | `CHANGELOG.md`, `package.json` (version only), `docs/adr/0014-stage-numbering-convention.md` (new), `docs/archive/2026-11-post-recovery/CLAUDE.md` (moved from root, content unchanged) | `PROJECT_STATUS.md`, `docs/ARCHITECTURE.md`, `docs/DEVELOPMENT.md`, `docs/CONTRIBUTING.md` (scope addition), `docs/README.md`, `docs/DECISIONS.md`, `docs/adr/0004` (dated note), `docs/TESTING.md` §4.2, `docs/ROADMAP_RECOVERY.md` §7/§9.2/§9.6-4, `PROJECT_DOCUMENTATION_GUIDE.md` §1, `DEVELOPMENT_ORCHESTRATION_PROTOCOL.md` §4.2 | 2026-11-28 |
+| P24 | production-readiness roadmap + database sequencing decision (ADR-0015: SQLite first deployment, PostgreSQL before real payments) | IN_REVIEW | high | P23 (roadmap unblocked) | PR `#26`, ADR-0015 | §E rewritten as the production waves plan; ADR-0015 accepted + indexed (DECISIONS/README counts in sync); docs-only (lint/vitest baselines unchanged) | maintainer | `docs/adr/0015-*`, `docs/DECISIONS.md`, `docs/README.md`, `PROJECT_STATUS.md` | `PROJECT_STATUS.md`, `docs/DECISIONS.md`, `docs/README.md` | 2026-12-12 |
 
 ## G. Parallel Execution Registry
 
 | Group ID | Tasks | Agent | Branch | Worktree | Scope | Shared Contracts | Merge Status |
 |---|---|---|---|---|---|---|---|
-| (none observed) | — | — | — | — | All recorded stages ran **serially** — one branch at a time, squash-merged to protected `main` | n/a | n/a |
+| W1 | P24 (roadmap/DB sequencing), P25 (security), P26 (health), P27 (deployment) | maintainer (Orchestrator role) | `docs/p24-db-sequencing`, `feat/p25-production-security`, `feat/p26-health-observability`, `feat/p27-deployment-assets` | `/home/mompateji/GitM0nt/open-edu-worktrees/{p24,p25,p26,p27}` | production readiness wave 1 | `COOKIE_SECURE` env contract (P25→P27) · `/api/v1/health` endpoint (P26→P27 healthcheck) · no Prisma schema change · no `package.json`/`bun.lock` change · P25 owns `.env.example`, P27 owns deployment files · merge order: P24 → P25 → P26 → P27 (each rebased before merge) | IN_PROGRESS |
+| (historical) | — | — | — | — | All recorded stages `P1`–`P23` ran **serially** — one branch at a time, squash-merged to protected `main` | n/a | n/a |
 
-No parallel groups are recoverable from history; if parallel execution is adopted later, register groups here per the protocol's parallel-execution rules.
+`W1` is the first parallel group in the project's history; each member is a separate PR with independent review before merge. Source scopes are disjoint. Shared files are documentation-only, with explicit ownership: `PROJECT_STATUS.md` (all members; Orchestrator resolves), `docs/DEPLOYMENT.md` (P25 owns §7 cookie section; P26 owns §6 health-probe line), `docs/TESTING.md` (P25 owns the unit-file count; P26 owns the integration-file count). The Orchestrator records a §7.1 exception for these doc-only overlaps: members are rebased on `main` and conflicts resolved by the Orchestrator before each merge; no shared source/test/config file exists.
 
 ## H. Important Decisions
 
@@ -131,6 +135,7 @@ Authoritative index: [`docs/DECISIONS.md`](docs/DECISIONS.md) → ADR files [`do
 | 0012 | PDF/Word pamphlet attachments (supersedes 0007) | ACCEPTED |
 | 0013 | contributor identity & web-flow policy (canonical string, web-flow allowlist, `zwork` + `.mailmap`) | ACCEPTED |
 | 0014 | stage-numbering convention: continue `P23+` sequentially; planned-vs-executed divergence recorded; "migration at Pn" backreferences are historical | ACCEPTED |
+| 0015 | production database sequencing: SQLite for the first deployment; PostgreSQL executes before real payments (ADR-0002 stays valid) | ACCEPTED |
 
 > Note: ADR "migration at Pn" backreferences point at the *planned* numbering that was never executed under those IDs — see `docs/ROADMAP_RECOVERY.md §7.1`.
 
@@ -157,14 +162,14 @@ Authoritative index: [`docs/DECISIONS.md`](docs/DECISIONS.md) → ADR files [`do
 
 ## K. SESSION HANDOFF
 
-- **Last Accepted Task:** `P23` (2026-11-28) — documentation reconciliation + versioning formalization; evidence PR `#25`, ADR-0014, `.diag/76-p23-local.txt` (local gate) / `.diag/77-p23-verify.txt` (post-merge).
-- **Active Tasks:** none.
-- **Pending Reviews:** none.
-- **Blocked:** none — Hygiene Gate green (§J). One-time non-blocking UI action still pending: tick `hygiene` in Settings → Branches required checks (context `hygiene`).
-- **Latest Verified Result:** `bash scripts/check-contributors.sh` exit 0 over the full history; `bun run lint` 0 problems; `bun run test` 500 passed (local rerun in `P23`; suite untouched — docs-only change set); e2e specs untouched, so the 79-scenario baseline stands and CI runs e2e on every PR. Required checks on PR `#25`: `["scan","quality","test","e2e","hygiene"]` green. Release tag `v0.3.0` applied to the `P23` merge commit; artifact unchanged (`node_modules-ci.tgz` @ 2026-11-28T09:41:56Z — no lockfile/schema change).
-- **Important Decisions:** ADR-0001…0014 (§H). ADR-0014 (this task): stage numbering continues `P23+` sequentially; the "migration at Pn" backreferences in ADR-0002/0004/0005/0006/0007 are historical (planned numbering, never executed); never-executed migrations remain open execute-or-retire decisions (§E.3).
-- **Open Risks:** §I — items 1, 6, 7 resolved 2026-11-28 (`P22`/`P23`); items 2–5 and 8–10 stand.
-- **Docs Updated for Last Task:** YES — full list in §F (P23 row): `PROJECT_STATUS.md`, `CHANGELOG.md` (`0.3.0` entry), `package.json` (version only), `docs/ARCHITECTURE.md`, `docs/DEVELOPMENT.md`, `docs/CONTRIBUTING.md`, `docs/README.md`, `docs/DECISIONS.md`, `docs/adr/0014-*` (new) + `docs/adr/0004` (dated note), `docs/TESTING.md` (§4.2), `docs/ROADMAP_RECOVERY.md` (§7 items 1–8, §9.2 addendum, §9.6-4), `PROJECT_DOCUMENTATION_GUIDE.md` (§1), `DEVELOPMENT_ORCHESTRATION_PROTOCOL.md` (§4.2), `docs/archive/2026-11-post-recovery/CLAUDE.md` (moved unchanged from root). Cookie-grep note: 0 occurrences in all current-state docs; the only remaining ones are historical records that must keep the old name (`adr/0004` body, `adr/0011` rename note, recovery §7.3 quote) plus read-only archives — the task's literal `grep -rn 'oeg_session' docs/` → 0 is unachievable without falsifying history. Scope additions beyond the task's permitted-file list, disclosed: `docs/CONTRIBUTING.md` + `docs/adr/0004` (needed to clean the current-state docs), `docs/TESTING.md`/`PROJECT_DOCUMENTATION_GUIDE.md`/`DEVELOPMENT_ORCHESTRATION_PROTOCOL.md` (pointers to the resolved decisions would otherwise stay stale). No changes needed in `docs/GIT-STRATEGY.md` and `AGENTS.md` — both verified free of the stale cookie name and retired-file references.
-- **Next Exact Action:** **requires human/orchestrator decision — mint `P24`**: the initial migration decision, PostgreSQL execute-or-retire first (`PROJECT_STATUS.md §E.3`, framed by ADR-0014; affected decision ADR-0002). Retiring any planned migration also requires its own ADR. Until minted, no executable command is possible (protocol §6).
-- **Next Task ID:** `P24` (not yet scoped; must not reuse any historical ID — protocol §4).
-- **Related Files:** `docs/adr/0014-stage-numbering-convention.md`, `docs/ARCHITECTURE.md`, `CHANGELOG.md`, `docs/ROADMAP_RECOVERY.md` (§7 resolution notes), `PROJECT_STATUS.md`.
+- **Last Accepted Task:** `P23` (2026-11-28) — documentation reconciliation + versioning formalization; evidence PR `#25`, ADR-0014, `.diag/76-p23-local.txt` / `.diag/77-p23-verify.txt`.
+- **Active Tasks:** production-readiness wave `W1` (§G): `P24` (IN_REVIEW — roadmap + ADR-0015), `P25`/`P26`/`P27` (IN_PROGRESS on parallel branches/worktrees).
+- **Pending Reviews:** `W1` PRs — each requires an independent review verdict (APPROVE) plus green required checks before merge.
+- **Blocked:** none. The former blocking decision (initial migration, PostgreSQL execute-or-retire) is resolved: ADR-0015 sequences SQLite-first deployment with PostgreSQL before real payments.
+- **Latest Verified Result:** baseline at `P23`: `bash scripts/check-contributors.sh` exit 0; `bun run lint` 0 problems; `bun run test` 500 passed; e2e 79 scenarios (CI); required checks `["scan","quality","test","e2e","hygiene"]` green; tag `v0.3.0`. `W1` member results are recorded per §F row after merge.
+- **Important Decisions:** ADR-0001…0015 (§H). ADR-0015 (this wave): the first deployment stays on SQLite; PostgreSQL executes before real payments and ADR-0002 remains the production target.
+- **Open Risks:** §I — items 1, 6, 7 resolved 2026-11-28; item 2 (cookie secure flag) is addressed by `P25`; items 3–5 and 8–10 stand. PostgreSQL migration is deferred by ADR-0015, not cancelled.
+- **Docs Updated for W1 (in flight):** per member in its own PR (see §F rows); `P24`: `PROJECT_STATUS.md`, `docs/DECISIONS.md`, `docs/README.md`, `docs/adr/0015-production-database-sequencing.md` (new).
+- **Next Exact Action:** complete `W1` (review + merge `P24` → `P25` → `P26` → `P27`, each rebased on `main` before merge), then start `P28` (legal pages + data rights; worktree prepared) for wave `W2`.
+- **Next Task ID:** `P28` (first free ID; `W1` occupies `P24`–`P27`).
+- **Related Files:** `docs/adr/0015-production-database-sequencing.md`, `docs/DEPLOYMENT.md`, `docs/TESTING.md`, `PROJECT_STATUS.md`.
