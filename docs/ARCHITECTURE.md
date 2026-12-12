@@ -125,6 +125,7 @@ erDiagram
 - نشست: کوکی httpOnly `ma_session` (توکن `base64url(payload).base64url(HMAC)`)
 - خطا: `{ "error": "پیام فارسی" }` — کد ۴xx/۵xx مناسب
 - صفحه‌بندی: `page` + `pageSize` (پیش‌فرض ۱۲، حداکثر ۴۸)
+- سلامت (بدون احراز هویت): `GET /api/v1/health` → `{ ok, db, version, uptimeSec }` با ۲۰۰؛ در صورت خطای دیتابیس ۵۰۳ و `{ ok: false, db: "down" }`
 - قرارداد کامل v1/v2: [docs/archive/2026-10-pre-reconciliation/worklog-legacy.md](archive/2026-10-pre-reconciliation/worklog-legacy.md)
 
 ## 6. جریان احراز هویت
