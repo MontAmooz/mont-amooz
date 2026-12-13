@@ -49,6 +49,18 @@ No feature was found with code but zero test coverage at the route level (`IMPLE
 | 9 | AI study assistant + AI advisory (Phase 4) | MISSING | `docs/ROADMAP.md` فاز ۴ |
 | 10 | Content marketplace completion: video CDN/HLS, invoicing | MISSING | `docs/ROADMAP.md` فاز ۲ technical remainder |
 
+## 2.1 Approved product decisions (PD series)
+
+Product intent approved by the product owner, separate from technical ADRs. Execution state lives in `PROJECT_STATUS.md §F`; the technical decisions still need ADRs.
+
+| ID | Decision | Status | Document |
+|---|---|---|---|
+| PD-0001 | کتابخانهٔ شخصی و جزوه‌های زنده (Personal Library & Live Notes) | APPROVED by the product owner, 2026-12-14 | [product/pd-0001-personal-library-live-notes.md](product/pd-0001-personal-library-live-notes.md) |
+
+Short summary: every user gets an account-synced personal library of pamphlets they use or can access; reading happens inside the platform and always shows the latest **approved** version, while downloaded PDFs stay independent and offline-usable. The mobile experience (Android native app + iOS web app) is part of the decision. The epic plan (`EPIC-PL`), versioning invariants, architecture-impact analysis, pending visual references and open questions are all in the PD document.
+
 ## 3. Explicit Non-Goals (current)
 
 From `docs/ARCHITECTURE.md §10` (note: "no admin panel" listed there is **stale** — item 16 above shipped): no AI features (Phase 4), no mobile app, no email notifications, no dedicated FTS engine (until after PostgreSQL). Additionally: no history rewriting of the public repository (project policy, `docs/ROADMAP_RECOVERY.md §9.6`).
+
+> **Note (2026-12-14):** the "no mobile app" non-goal is superseded at the *product* level by PD-0001 (mobile reading experience is approved). The technical approach (PWA / Android native) is still open and needs an ADR before any architecture change; until then the as-built architecture is unchanged.
