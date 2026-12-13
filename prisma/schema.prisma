@@ -64,6 +64,12 @@ model User {
   // P20 — moderation
   submittedReports Report[] @relation("SubmittedReports")
   reviewedReports  Report[] @relation("ReviewedReports")
+
+  // P31 — OCR → LaTeX draft pipeline
+  requestedOcrJobs  OcrJob[]   @relation("RequestedOcrJobs")
+  editedOcrDrafts   OcrDraft[] @relation("EditedOcrDrafts")
+  approvedOcrDrafts OcrDraft[] @relation("ApprovedOcrDrafts")
+  ocrUploads        OcrUpload[] @relation("OcrUploads")
 }
 
 model Pamphlet {
@@ -95,6 +101,10 @@ model Pamphlet {
 
   // P19 — pamphlet Q&A
   comments PamphletComment[]
+
+  // P31 — OCR → LaTeX draft pipeline
+  ocrJobs   OcrJob[]
+  ocrDrafts OcrDraft[]
 
   @@index([grade, subject])
   @@index([authorId])
@@ -135,6 +145,9 @@ model PamphletAttachment {
   pamphlet   Pamphlet        @relation(fields: [pamphletId], references: [id], onDelete: Cascade)
   version    PamphletVersion @relation(fields: [versionId], references: [id], onDelete: Cascade)
   uploadedBy User            @relation("UploadedAttachments", fields: [uploadedById], references: [id])
+
+  // P31 — OCR jobs sourced from this attachment (cascade with the attachment)
+  ocrJobs OcrJob[]
 
   @@index([pamphletId])
   @@index([versionId])
@@ -642,4 +655,129 @@ model Report {
   @@index([status, createdAt])
   @@index([targetType, targetId])
   @@index([reporterId])
+}
+
+// ===================== P31 — OCR → LaTeX draft pipeline =====================
+// A job is one OCR run over one source (an existing attachment, or a direct
+// image upload in a later phase). Pages are written incrementally so a retry
+// skips finished pages. The draft is the human-review surface; applying it
+// creates a PamphletVersion and keeps provenance by plain IDs (no FK to
+// PamphletVersion, same pattern as Report.targetId).
+model OcrJob {
+  id                String    @id @default(cuid())
+  sourceType        String    @default("ATTACHMENT") // ATTACHMENT | UPLOAD
+  attachmentId      String? // set for ATTACHMENT
+  storageKey        String? // set for UPLOAD (uploads/ocr-inputs/<uuid>.<ext>)
+  pamphletId        String
+  requestedById     String
+  status            String    @default("QUEUED") // QUEUED | RUNNING | SUCCEEDED | FAILED | CANCELLED
+  engineId          String    @default("auto") // resolved engine (e.g. "fake", "http")
+  engineVersion     String?
+  attempts          Int       @default(0)
+  maxAttempts       Int       @default(3)
+  nextAttemptAt     DateTime  @default(now())
+  leaseExpiresAt    DateTime? // worker lease; expired RUNNING → requeued by sweeper
+  workerId          String?
+  leaseToken        String? // fencing token set per claim; every worker write checks it
+  cancelRequestedAt DateTime? // cooperative cancel; worker stops at a page boundary
+  pagesTotal        Int?
+  pagesDone         Int       @default(0)
+  progress          Int       @default(0) // 0..100; 99 until draft assembly commits
+  errorCode         String? // ENGINE_UNAVAILABLE | ENGINE_TIMEOUT | INVALID_SOURCE | ...
+  errorMessage      String? // human-readable, no OCR text, truncated to 500 chars
+  startedAt         DateTime?
+  finishedAt        DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  attachment  PamphletAttachment? @relation(fields: [attachmentId], references: [id], onDelete: Cascade)
+  pamphlet    Pamphlet            @relation(fields: [pamphletId], references: [id], onDelete: Cascade)
+  requestedBy User                @relation("RequestedOcrJobs", fields: [requestedById], references: [id], onDelete: Cascade)
+  pages       OcrPage[]
+  draft       OcrDraft?
+
+  @@index([status, nextAttemptAt])
+  @@index([status, leaseExpiresAt])
+  @@index([attachmentId])
+  @@index([pamphletId, createdAt])
+  @@index([requestedById, createdAt])
+}
+
+// One row per rendered source page. Engine output is IMMUTABLE here (blocks
+// stay byte-for-byte what the engine returned) so review edits never destroy
+// the original evidence. status=DONE pages are skipped on retry.
+model OcrPage {
+  id         String   @id @default(cuid())
+  jobId      String
+  pageNumber Int // 1-based
+  status     String   @default("PENDING") // PENDING | DONE | FAILED
+  width      Int?
+  height     Int?
+  dpi        Int?
+  text       String? // page plain text (search/debug)
+  markdown   String? // page Markdown+KaTeX as returned by the engine
+  blocks     String? // JSON OcrBlock[] (see design §4.3) — immutable
+  confidence Float? // 0..1 page aggregate
+  warnings   String? // JSON string[] of warning codes
+  engineMeta String? // JSON { id, version, passes[], ms }
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  job OcrJob @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  @@unique([jobId, pageNumber])
+}
+
+// The review surface. markdown is what apply publishes; pageState keeps the
+// per-block accept/reject decisions for provenance. revision is an optimistic
+// concurrency token for PATCH and APPLY (expectedRevision).
+model OcrDraft {
+  id                   String    @id @default(cuid())
+  jobId                String    @unique
+  pamphletId           String
+  baseVersionId        String? // latest PamphletVersion when the job was created (no FK by design)
+  baseVersionNumber    Int?
+  sourceVersionId      String? // version the attachment was attached to (warning when != base)
+  markdown             String    @default("")
+  pageState            String? // JSON { [pageNumber]: { accepted: string[], rejected: string[], editedMarkdown?: string } }
+  revision             Int       @default(0)
+  status               String    @default("DRAFT") // DRAFT | APPLIED | DISCARDED
+  partial              Boolean   @default(false) // assembled from fewer pages than pagesTotal
+  lowConfidenceCount   Int       @default(0)
+  warningCount         Int       @default(0)
+  editedById           String?
+  appliedVersionId     String? // provenance: the PamphletVersion created by apply
+  appliedVersionNumber Int? // denormalized for display; latest check is by version number
+  approvedById         String?
+  approvedAt           DateTime?
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+
+  job        OcrJob   @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  pamphlet   Pamphlet @relation(fields: [pamphletId], references: [id], onDelete: Cascade)
+  editedBy   User?    @relation("EditedOcrDrafts", fields: [editedById], references: [id], onDelete: SetNull)
+  approvedBy User?    @relation("ApprovedOcrDrafts", fields: [approvedById], references: [id], onDelete: SetNull)
+
+  @@index([pamphletId, createdAt])
+  @@index([status])
+}
+
+// Direct-upload ownership binding (P31.7). The storage key is unguessable, but
+// ownership is decided by this row, never by knowing the key. A job consumes
+// uploads by setting consumedByJobId; unconsumed rows expire after 24h (file
+// included by the retention sweep).
+model OcrUpload {
+  id              String   @id @default(cuid())
+  userId          String
+  storageKey      String   @unique
+  fileName        String
+  contentType     String
+  sizeBytes       Int
+  consumedByJobId String?
+  createdAt       DateTime @default(now())
+
+  user User @relation("OcrUploads", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([consumedByJobId])
 }

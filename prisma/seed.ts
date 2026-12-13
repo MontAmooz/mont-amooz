@@ -21,6 +21,12 @@ async function main() {
     db.review.deleteMany(),
     db.mergeRequest.deleteMany(),
     db.contribution.deleteMany(),
+    // P31 — OCR pipeline rows (FK order: draft → page → job → upload) before
+    // the attachment/pamphlet/user deletes they hang off.
+    db.ocrDraft.deleteMany(),
+    db.ocrPage.deleteMany(),
+    db.ocrJob.deleteMany(),
+    db.ocrUpload.deleteMany(),
     db.pamphletVersion.deleteMany(),
     db.pamphletAttachment.deleteMany(),
     db.pamphlet.deleteMany(),
