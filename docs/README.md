@@ -25,6 +25,7 @@
 | [TESTING.md](TESTING.md) | برنامه‌نویس | فرمان‌های تست + Hygiene Tests |
 | [PRODUCT_SPEC.md](PRODUCT_SPEC.md) | همه | قابلیت‌های پیاده‌شده در برابر برنامه‌ریزی‌شده + فهرست تصمیم‌های محصولی (PD) |
 | [product/](product/) | همه | تصمیم‌های محصولی تأییدشده: [PD-0001 کتابخانهٔ شخصی و جزوه‌های زنده](product/pd-0001-personal-library-live-notes.md) + اپیک `EPIC-PL` |
+| [design/](design/) | طراح، توسعه‌دهنده | تصمیم‌های طراحی تأییدشده: [DD-0001 زبان بصری موبایل مینیمال تیره](design/dd-0001-minimal-dark-mobile-design-system.md) + [assets/mobile/](assets/mobile/) (مرجع تصویری موبایل — هنوز تحویل نشده) |
 | [ROADMAP_RECOVERY.md](ROADMAP_RECOVERY.md) | نگهدارنده | بازیابی نقشهٔ راه تاریخی + گزارش Contributor Hygiene Audit |
 
 > **افزوده در 2026-11-28** (تسک مستندسازی/bootstrap): سه سند ریشهٔ `PROJECT_STATUS.md` / `DEVELOPMENT_ORCHESTRATION_PROTOCOL.md` / `PROJECT_DOCUMENTATION_GUIDE.md` مرجع وضعیت اجرایی و گردش‌کار هستند؛ `docs/ROADMAP_RECOVERY.md` شواهد بازیابی نقشهٔ راه و ممیزی هویت Contributorها را نگه می‌دارد.

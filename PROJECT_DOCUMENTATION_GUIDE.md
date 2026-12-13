@@ -12,6 +12,7 @@
 | Documentation rules | `PROJECT_DOCUMENTATION_GUIDE.md` (this file) | ownership + update triggers |
 | Product requirements | `docs/PRODUCT_SPEC.md` | implemented vs planned capabilities, kept separate |
 | Product decisions (PD series) | `docs/product/pd-NNNN-*.md` | approved product intent + epic plans; technical decisions still go to ADRs; indexed from `docs/PRODUCT_SPEC.md §2.1` |
+| Design decisions (DD series) | `docs/design/dd-NNNN-*.md` | approved visual/UX design language (mobile first); technical decisions still go to ADRs; indexed from `docs/README.md` |
 | Product-level roadmap (phases) | `docs/ROADMAP.md` | historical product plan (2026-10-30 snapshot); execution state always read from `PROJECT_STATUS.md` |
 | Architecture | `docs/ARCHITECTURE.md` | as-built (reconciled 2026-11-28, task `P23`) |
 | Historical decisions | `docs/DECISIONS.md` + `docs/adr/` | the task template's `docs/DECISIONS/` corresponds to these two (the repo's actual structure — 14 ADR files + index); no `docs/DECISIONS/` directory exists or is created |
