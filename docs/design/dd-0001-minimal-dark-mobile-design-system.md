@@ -30,7 +30,7 @@
 
 - The mobile experience targets students reading on phones. PD-0001 approved a **personal library** of pamphlets, **live reading** of the latest approved version, and a **complete mobile experience** (Android native + iOS web app), explicitly "not a shrunken website" ([PD-0001 §2](../product/pd-0001-personal-library-live-notes.md)).
 - The existing web app is a responsive RTL SPA with a brutalist brand: warm palette, sharp corners, dense desktop layouts (`docs/BRAND.md`, `src/app/globals.css`). The mobile direction is deliberately calmer: dark, quiet, spacious, reading-first.
-- The product owner approved the mobile visual direction on **2026-12-14**, with an inline reference image and a written direction. The reference image is the **official visual reference** for the mobile language (owner directive, 2026-12-14); the written direction is the authoritative summary of the approved decisions. The binary asset is not yet in the repository, so no visual detail is decided from a guess (see §10).
+- The product owner approved the mobile visual direction on **2026-12-14**, with an inline reference image and a written direction. The reference image is the **official visual reference** for the mobile language (owner directive, 2026-12-14); the written direction is the authoritative summary of the approved decisions. The binary asset was delivered on **2026-12-14** and is embedded in §10; no visual detail is decided from a guess.
 - Primary audience of this design: **students** reading and managing pamphlets. Teachers use the same shell for their own flows, but this DD does not design teacher-specific mobile screens.
 - Hard product constraints carried over: Persian/RTL from the outset, Persian digits and dates, no broken Persian names, adequate touch targets, platform conventions respected, one visual language across Android and iOS.
 
@@ -413,18 +413,21 @@ Status legend: **APPROVED** = decided by the product owner · **SEED** = approve
 | 28 | Guest greeting fallback | OPEN | — |
 | 29 | Empty-state copy (home/library) | OPEN | — |
 | 30 | Mobile technology, auth contract, distribution | OPEN | ADR (`PL-03`); PD Q8 |
-| 31 | Visual reference image file | PENDING | Official visual reference (owner, 2026-12-14); binary delivery pending (§10) |
+| 31 | Visual reference image file | DELIVERED | Official visual reference (owner, 2026-12-14); delivered 2026-12-14 (§10) |
 
 ---
 
 ## 10. Pending visual references
 
-> **Status: PENDING since 2026-12-14.**
+> **Status: DELIVERED 2026-12-14.**
 
-- The product owner showed the mobile visual reference inline on **2026-12-14**. The binary image has **not** reached the repository.
-- Intended location: `docs/assets/mobile/montamooz-mobile-visual-reference-001.jpg` (directory README created in this task).
-- **No visual detail is decided from a guess while the asset is missing.** This DD records the written direction and the approved statements above; visual details wait for the asset.
-- Once the file is delivered, embed it in the asset README as `![مرجع بصری موبایل](./montamooz-mobile-visual-reference-001.jpg)` and link it from here and from PD-0001 §10.
+![مرجع بصری موبایل](../assets/mobile/montamooz-mobile-visual-reference-001.jpg)
+
+*مرجع بصری موبایل مالک محصول (۲۰۲۶-۱۲-۱۴) — فقط مرجع زبان بصری؛ عناصر مخصوص Claude طبق §7 مستثنا هستند و کپی نمی‌شوند.*
+
+- The product owner showed the mobile visual reference inline on **2026-12-14**; the binary image was delivered on **2026-12-14**.
+- Delivered location: `docs/assets/mobile/montamooz-mobile-visual-reference-001.jpg` (provenance and embed: [assets/mobile/README.md](../assets/mobile/README.md)).
+- **No visual detail is decided from a guess.** This DD records the written direction and the approved statements above; the image is a reference, not a new decision source.
 - The reference image is the **official visual reference** for the mobile language (owner directive, 2026-12-14). The written direction remains the authoritative record of the approved decisions.
 
 ---
