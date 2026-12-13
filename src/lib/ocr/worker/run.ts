@@ -9,6 +9,7 @@ import {
   OCR_HEARTBEAT_MS,
   OCR_JOB_TIMEOUT_MS,
   OCR_LEASE_MS,
+  OCR_MAX_MARKDOWN_BYTES,
   OCR_MAX_PAGES,
   OCR_PAGE_TIMEOUT_MS,
   OCR_PROGRESS_CAP,
@@ -20,6 +21,7 @@ import {
   type OcrPageInput,
 } from "../engine";
 import type { OcrJobErrorCode, OcrPageResult } from "../types";
+import { logger } from "../../server/logger";
 import { claimNextOcrJob } from "./claim";
 import { LeaseLostError, fencedJobUpdate, startLeaseHeartbeat } from "./lease";
 import { OcrRetryBlockedError, retryBackoffMs, withBusyRetry } from "./retry";
@@ -124,6 +126,9 @@ export async function runOnce(deps: RunOnceDeps): Promise<RunOnceResult> {
   if (deps.signal?.aborted) abort.abort();
   else deps.signal?.addEventListener("abort", onExternalAbort, { once: true });
 
+  // One warning per contiguous failure period: a flapping SQLite busy must be
+  // visible without flooding the log every heartbeat.
+  let heartbeatFailureLogged = false;
   const stopHeartbeat = startLeaseHeartbeat({
     db: deps.db,
     jobId: claimed.jobId,
@@ -131,6 +136,14 @@ export async function runOnce(deps: RunOnceDeps): Promise<RunOnceResult> {
     leaseMs: deps.leaseMs ?? OCR_LEASE_MS,
     heartbeatMs: deps.heartbeatMs ?? OCR_HEARTBEAT_MS,
     onLost: () => abort.abort(),
+    onError: (e) => {
+      if (heartbeatFailureLogged) return;
+      heartbeatFailureLogged = true;
+      logger.warn("ocr.worker.heartbeat_failed", { jobId: claimed.jobId, error: e });
+    },
+    onBeat: () => {
+      heartbeatFailureLogged = false;
+    },
   });
 
   try {
@@ -223,20 +236,45 @@ async function recognizePageWithTimeout(
   const onAbort = () => controller.abort();
   if (ctx.abort.aborted) controller.abort();
   else ctx.abort.addEventListener("abort", onAbort, { once: true });
-  const timer = setTimeout(() => controller.abort(), ctx.pageTimeoutMs);
+
+  let timer: ReturnType<typeof setTimeout> | undefined;
+
+  // A real race, not just the AbortSignal: an engine that ignores the signal
+  // must not hold the worker past the page timeout. Shutdown still relies on
+  // the signal (a completed page is committed before the boundary check).
+  const deadline = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => {
+      controller.abort();
+      reject(new OcrEngineError("ENGINE_TIMEOUT", "مهلت پردازش صفحه تمام شد"));
+    }, ctx.pageTimeoutMs);
+  });
 
   try {
-    return await ctx.engine.recognizePage({ ...page, signal: controller.signal });
-  } catch (e) {
-    // A page timeout is retryable; a shutdown abort is handled by the caller.
-    if (controller.signal.aborted && !ctx.abort.aborted) {
-      throw new OcrEngineError("ENGINE_TIMEOUT", "مهلت پردازش صفحه تمام شد");
-    }
-    throw e;
+    const call = ctx.engine.recognizePage({ ...page, signal: controller.signal });
+    call.catch(() => {
+      // The race below owns the outcome; a late rejection is not unhandled.
+    });
+    const result = await Promise.race([call, deadline]);
+    return validatePageResult(page, result);
   } finally {
     clearTimeout(timer);
     ctx.abort.removeEventListener("abort", onAbort);
   }
+}
+
+/** Engine output is untrusted: it must describe this page and respect the cap. */
+function validatePageResult(page: OcrPageInput, result: OcrPageResult): OcrPageResult {
+  if (result.pageNumber !== page.pageNumber) {
+    throw new OcrEngineError(
+      "ENGINE_UNAVAILABLE",
+      `نتیجهٔ موتور مربوط به صفحهٔ ${result.pageNumber} است، نه ${page.pageNumber}`,
+      false
+    );
+  }
+  if (Buffer.byteLength(result.markdown, "utf8") > OCR_MAX_MARKDOWN_BYTES) {
+    throw new OcrEngineError("ENGINE_UNAVAILABLE", "خروجی موتور از حد مجاز بزرگ‌تر است", false);
+  }
+  return result;
 }
 
 async function handlePageError(ctx: JobContext, e: unknown): Promise<RunOnceResult> {
