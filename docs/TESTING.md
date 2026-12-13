@@ -6,7 +6,7 @@
 
 | Suite | Location | Count (files) | Config |
 |---|---|---|---|
-| Unit | `tests/unit/` | 13 files | `vitest.config.ts` |
+| Unit | `tests/unit/` | 16 files | `vitest.config.ts` |
 | Integration (API, ephemeral dev server + throwaway SQLite) | `tests/integration/` | 31 files | `vitest.config.ts`, helpers in `tests/helpers/server.ts` |
 | E2E (Playwright, Chromium) | `tests/e2e/` | 26 specs | `playwright.config.ts`, infra in `tests/e2e/infra.ts`, `tests/e2e/server-main.ts` |
 

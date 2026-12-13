@@ -49,6 +49,8 @@ export interface LeaseHeartbeatOptions {
   /** Called once when the lease is gone (another worker or the sweeper took it). */
   onLost: () => void;
   onError?: (e: unknown) => void;
+  /** Called after a successful beat (lets callers reset error-log state). */
+  onBeat?: () => void;
 }
 
 /**
@@ -79,6 +81,8 @@ export function startLeaseHeartbeat(opts: LeaseHeartbeatOptions): () => void {
       if (res.count === 0) {
         stop();
         opts.onLost();
+      } else {
+        opts.onBeat?.();
       }
     } catch (e) {
       // A transient SQLite busy must not kill the job; the next tick retries.

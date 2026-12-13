@@ -6,11 +6,8 @@
 import { describe, test, expect, beforeAll, afterAll, afterEach, beforeEach } from "vitest";
 import fs from "node:fs";
 import { PrismaClient } from "@prisma/client";
-import {
-  OcrEngineError,
-  type OcrEngine,
-  type OcrPageInput,
-} from "../../src/lib/ocr/engine";
+import { OcrEngineError, type OcrEngine, type OcrPageInput } from "../../src/lib/ocr/engine";
+import { OCR_MAX_MARKDOWN_BYTES } from "../../src/lib/ocr/constants";
 import { FakeOcrEngine } from "../../src/lib/ocr/engines/fake";
 import type { OcrPageResult } from "../../src/lib/ocr/types";
 import { claimNextOcrJob } from "../../src/lib/ocr/worker/claim";
@@ -330,6 +327,55 @@ describe("OCR worker (P31.3)", () => {
     expect(job.leaseToken).toBeNull();
     expect(job.leaseExpiresAt).toBeNull();
     expect(job.finishedAt).toBeInstanceOf(Date);
+  });
+
+  test("page timeout is enforced even when the engine ignores AbortSignal", async () => {
+    const { jobId } = await makeJob();
+    const stubborn = baseEngine(() => new Promise<OcrPageResult>(() => {}));
+
+    const result = await runOnce({
+      db,
+      engine: stubborn,
+      storage,
+      workerId: "worker-timeout",
+      pageTimeoutMs: 50,
+    });
+    expect(result).toMatchObject({ kind: "RETRIED", jobId });
+
+    const job = await db.ocrJob.findUniqueOrThrow({ where: { id: jobId } });
+    expect(job.status).toBe("QUEUED");
+    expect(job.errorCode).toBe("ENGINE_TIMEOUT");
+    expect(await db.ocrPage.count({ where: { jobId } })).toBe(0);
+  });
+
+  test("a result for the wrong page fails the job instead of being stored", async () => {
+    const { jobId } = await makeJob();
+    const fake = new FakeOcrEngine();
+    const wrongPage = baseEngine(async (input) => ({
+      ...(await fake.recognizePage(input)),
+      pageNumber: input.pageNumber + 1,
+    }));
+
+    const result = await runOnce({
+      db,
+      engine: wrongPage,
+      storage,
+      workerId: "worker-mismatch",
+    });
+    expect(result).toMatchObject({ kind: "FAILED", jobId, errorCode: "ENGINE_UNAVAILABLE" });
+    expect(await db.ocrPage.count({ where: { jobId } })).toBe(0);
+  });
+
+  test("oversized engine markdown fails the job instead of filling the DB", async () => {
+    const { jobId } = await makeJob();
+    const tooBig = baseEngine(async (input) => ({
+      ...(await new FakeOcrEngine().recognizePage(input)),
+      markdown: "x".repeat(OCR_MAX_MARKDOWN_BYTES + 1),
+    }));
+
+    const result = await runOnce({ db, engine: tooBig, storage, workerId: "worker-big" });
+    expect(result).toMatchObject({ kind: "FAILED", jobId, errorCode: "ENGINE_UNAVAILABLE" });
+    expect(await db.ocrPage.count({ where: { jobId } })).toBe(0);
   });
 
   test("sweeper requeues an expired lease only while token and lease are unchanged", async () => {
