@@ -563,6 +563,11 @@ Implementations:
 Selection: `OCR_ENGINE=fake|http|ensemble` (default `fake` in dev/test; production must set it
 explicitly). Engine id/version are stored on each page and on the job.
 
+> **Hosting note (2026-12-14, Orchestrator):** OCR engine hosting is **local for now** on the
+> maintainer's machine (GPU workstation); a **VPS deployment comes later**. No cloud OCR API is
+> selected. This is a deployment decision, not a model change: the adapter interface above stays
+> the same and no engine is committed by this note.
+
 ### 4.2 Input pre-processing
 
 | Source | Path | Notes |
