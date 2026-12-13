@@ -1,0 +1,34 @@
+# Docker build context hygiene.
+# Secrets never enter the image: .env* is excluded (except the example file).
+node_modules
+.next
+.git
+.gitignore
+.githooks
+.github
+.diag
+.env
+.env.*
+!.env.example
+
+# runtime data (mounted volumes in compose, never baked into the image)
+db
+prisma/db
+uploads
+
+# tests, docs and local artifacts are not needed by the image build
+tests
+docs
+coverage
+test-results
+playwright-report
+playwright/.cache
+blob-report
+
+# logs and local junk
+*.log
+dev.log
+server.log
+*.bundle
+tool-results
+agent-ctx
