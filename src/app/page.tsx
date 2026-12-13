@@ -30,11 +30,13 @@ import { Navbar } from "@/components/edu/navbar";
 import { NotificationBell } from "@/components/edu/notification-bell";
 import { NotificationsView } from "@/components/edu/notifications-view";
 import { PamphletView } from "@/components/edu/pamphlet-view";
+import { PrivacyView } from "@/components/edu/privacy-view";
 import { ProfileView } from "@/components/edu/profile-view";
 import { ResetConfirmView } from "@/components/edu/reset-view";
 import SubjectView from "@/components/edu/subject-view";
 import StudentDashboardView from "@/components/edu/student-dashboard-view";
 import TeacherAnalyticsView from "@/components/edu/teacher-analytics-view";
+import { TermsView } from "@/components/edu/terms-view";
 import { WelcomeView } from "@/components/edu/welcome-view";
 import { RequestDetailView } from "@/components/edu/request-detail-view";
 import { RequestsView } from "@/components/edu/requests-view";
@@ -288,6 +290,11 @@ export default function Page() {
             />
           </div>
         );
+      // ----- P28 — legal & trust pages -----
+      case "terms":
+        return <TermsView />;
+      case "privacy":
+        return <PrivacyView />;
       default:
         return <HomeView params={{}} />;
     }
