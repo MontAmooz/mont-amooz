@@ -17,20 +17,9 @@ const SECRET = (() => {
 })();
 
 // ---------- password hashing (scrypt) ----------
-
-export function hashPassword(password: string): string {
-  const salt = crypto.randomBytes(16).toString("hex");
-  const hash = crypto.scryptSync(password, salt, 64).toString("hex");
-  return `${salt}:${hash}`;
-}
-
-export function verifyPassword(password: string, stored: string): boolean {
-  const [salt, hash] = stored.split(":");
-  if (!salt || !hash) return false;
-  const candidate = crypto.scryptSync(password, salt, 64);
-  const expected = Buffer.from(hash, "hex");
-  return candidate.length === expected.length && crypto.timingSafeEqual(candidate, expected);
-}
+// Implementation lives in password.ts (pure, no next/headers) so scripts can
+// use it in the standalone runtime; re-exported here for existing importers.
+export { hashPassword, verifyPassword } from "@/lib/server/password";
 
 // ---------- session token (HMAC-SHA256, JWT-like) ----------
 

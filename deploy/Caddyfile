@@ -1,0 +1,40 @@
+# Production gateway for مُنت‌آموز (MontAmooz).
+# Mirrors the dev gateway semantics of the root Caddyfile:
+#   /                      -> app:3000 (Next.js)
+#   /?XTransformPort=3003  -> classroom:3003 (socket.io mini-service)
+#
+# APP_DOMAIN is provided by docker-compose.yml:
+#   unset          -> ":80" (plain HTTP, local self-host)
+#   example.com    -> automatic HTTPS (Let's Encrypt) on 443
+{$APP_DOMAIN::80} {
+	encode zstd gzip
+
+	# Harmless on plain HTTP (browsers ignore HSTS over HTTP); effective once
+	# APP_DOMAIN enables HTTPS.
+	header Strict-Transport-Security "max-age=31536000; includeSubDomains"
+
+	# Only the classroom port is forwardable in production. The dev gateway
+	# proxies any XTransformPort value; that would be an open port-forwarder
+	# on a public server.
+	@transform_port_query {
+		query XTransformPort=3003
+	}
+
+	handle @transform_port_query {
+		reverse_proxy classroom:3003 {
+			header_up Host {host}
+			header_up X-Forwarded-For {remote_host}
+			header_up X-Forwarded-Proto {scheme}
+			header_up X-Real-IP {remote_host}
+		}
+	}
+
+	handle {
+		reverse_proxy app:3000 {
+			header_up Host {host}
+			header_up X-Forwarded-For {remote_host}
+			header_up X-Forwarded-Proto {scheme}
+			header_up X-Real-IP {remote_host}
+		}
+	}
+}

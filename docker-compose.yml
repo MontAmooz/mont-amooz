@@ -1,0 +1,87 @@
+# Production stack for a single self-hosted server: app + classroom + Caddy.
+#
+#   docker compose up -d --build
+#
+# Secrets come from .env (never committed). Data lives in named volumes:
+#   app_db       -> /app/data (SQLite database + backups)
+#   app_uploads  -> /app/uploads (pamphlet attachments, step images)
+#   caddy_data   -> /data (TLS certificates)
+#   caddy_config -> /config (Caddy autosaved config)
+# See docs/DEPLOYMENT.md for the full runbook.
+name: montamooz
+
+services:
+  app:
+    build:
+      context: .
+      target: run
+    image: montamooz-app:local
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: file:/app/data/montamooz.db
+      UPLOADS_DIR: /app/uploads
+      PORT: "3000"
+      HOSTNAME: 0.0.0.0
+      # Set true only behind HTTPS (APP_DOMAIN -> Caddy TLS). Plain-HTTP local
+      # self-host must keep it false or the browser will not send the session cookie.
+      COOKIE_SECURE: "${COOKIE_SECURE:-false}"
+      # Demo data is opt-in and only applied on the first boot of an empty volume.
+      SEED_DEMO: "${SEED_DEMO:-false}"
+    volumes:
+      - app_db:/app/data
+      - app_uploads:/app/uploads
+    healthcheck:
+      # Readiness probe: DB round-trip, 503 when the database is unreachable.
+      test: ["CMD", "bun", "-e", "const r = await fetch('http://127.0.0.1:3000/api/v1/health'); if (!r.ok) process.exit(1)"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
+
+  classroom:
+    build:
+      context: .
+      target: classroom
+    image: montamooz-classroom:local
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: production
+      PORT: "3003"
+    healthcheck:
+      test: ["CMD", "bun", "-e", "const r = await fetch('http://127.0.0.1:3003/health'); if (!r.ok) process.exit(1)"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      # ":80" = plain HTTP for a local self-host; set APP_DOMAIN=example.com
+      # in .env to get automatic HTTPS (Caddy + Let's Encrypt).
+      APP_DOMAIN: "${APP_DOMAIN:-:80}"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      app:
+        condition: service_healthy
+      classroom:
+        condition: service_healthy
+
+volumes:
+  app_db:
+  app_uploads:
+  caddy_data:
+  caddy_config:

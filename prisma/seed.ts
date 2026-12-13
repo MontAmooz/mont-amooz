@@ -1,7 +1,7 @@
 // OpenEdu Git — seed script (run: bun prisma/seed.ts)
 import { PrismaClient } from "@prisma/client";
 import type { Review } from "@prisma/client";
-import { hashPassword } from "../src/lib/server/auth";
+import { hashPassword } from "../src/lib/server/password";
 import { lineDiff, countContentLines } from "../src/lib/diff";
 
 const db = new PrismaClient();
