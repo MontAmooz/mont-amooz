@@ -207,7 +207,7 @@ describe("OCR worker (P31.3)", () => {
     expect(job.attempts).toBe(1);
     expect(job.pagesTotal).toBe(2);
     expect(job.pagesDone).toBe(2);
-    expect(job.progress).toBe(99); // 100 belongs to draft assembly (P31.5)
+    expect(job.progress).toBe(100); // written together with the assembly commit
     expect(job.workerId).toBeNull();
     expect(job.leaseToken).toBeNull();
     expect(job.leaseExpiresAt).toBeNull();
@@ -225,6 +225,81 @@ describe("OCR worker (P31.3)", () => {
       expect(JSON.parse(page.engineMeta!).id).toBe("fake");
       expect(Array.isArray(JSON.parse(page.warnings!))).toBe(true);
     }
+
+    // P31.5: the draft was assembled in the same transaction as SUCCEEDED.
+    const draft = await db.ocrDraft.findUniqueOrThrow({ where: { jobId } });
+    expect(draft.revision).toBe(0);
+    expect(draft.partial).toBe(false);
+    expect(draft.markdown).toContain("صفحهٔ یک");
+    expect(draft.markdown).toContain("صفحهٔ دو");
+    const state = JSON.parse(draft.pageState!) as Record<string, { accepted: string[] }>;
+    expect(Object.keys(state).sort()).toEqual(["1", "2"]);
+    expect(state["1"].accepted).toEqual(["p1-b01", "p1-b02", "p1-b03"]);
+  });
+
+  test("assembly never overwrites a draft the human already edited", async () => {
+    const { jobId } = await makeJob();
+    await db.ocrDraft.update({
+      where: { jobId },
+      data: { revision: 3, markdown: "ویرایش انسانی" },
+    });
+
+    const result = await runOnce({
+      db,
+      engine: new FakeOcrEngine(),
+      storage,
+      workerId: "worker-draft-edit",
+    });
+    expect(result).toMatchObject({ kind: "SUCCEEDED", jobId });
+
+    const draft = await db.ocrDraft.findUniqueOrThrow({ where: { jobId } });
+    expect(draft.markdown).toBe("ویرایش انسانی");
+    expect(draft.revision).toBe(3);
+    expect(draft.pageState).toBeNull();
+  });
+
+  test("a terminal failure keeps the done pages as a partial draft", async () => {
+    const { jobId } = await makeJob({ maxAttempts: 1 });
+    const fake = new FakeOcrEngine();
+    const failsOnSecondPage = baseEngine(async (input) => {
+      if (input.pageNumber === 2) {
+        throw new OcrEngineError("ENGINE_UNAVAILABLE", "engine down");
+      }
+      return fake.recognizePage(input);
+    });
+
+    const result = await runOnce({
+      db,
+      engine: failsOnSecondPage,
+      storage,
+      workerId: "worker-partial",
+    });
+    expect(result).toMatchObject({ kind: "FAILED", jobId });
+
+    const draft = await db.ocrDraft.findUniqueOrThrow({ where: { jobId } });
+    expect(draft.partial).toBe(true);
+    expect(draft.markdown).toContain("صفحهٔ یک");
+    expect(draft.markdown).not.toContain("صفحهٔ دو");
+    expect(draft.warningCount).toBeGreaterThanOrEqual(1); // PARTIAL_DRAFT
+    const state = JSON.parse(draft.pageState!) as Record<string, unknown>;
+    expect(Object.keys(state)).toEqual(["1"]);
+  });
+
+  test("a cancelled job also assembles its partial draft", async () => {
+    const { jobId } = await makeJob();
+
+    const result = await runOnce({
+      db,
+      engine: cancelAfterPage(jobId, 1),
+      storage,
+      workerId: "worker-cancel-draft",
+    });
+    expect(result).toMatchObject({ kind: "CANCELLED", jobId });
+
+    const draft = await db.ocrDraft.findUniqueOrThrow({ where: { jobId } });
+    expect(draft.partial).toBe(true);
+    expect(draft.markdown).toContain("صفحهٔ یک");
+    expect(JSON.parse(draft.pageState!)).toHaveProperty("1");
   });
 
   test("claim race: two concurrent claims, exactly one wins", async () => {

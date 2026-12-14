@@ -1,7 +1,8 @@
-// P31.3 — worker run loop: one job per runOnce() call (design §3.3–§3.7).
+// P31.3/P31.5 — worker run loop: one job per runOnce() call (design §3.3–§3.7).
 // Dependency-injected (db, engine, storage) so integration tests drive it
-// in-process against the throwaway SQLite DB. Draft assembly (P31.5) is not
-// here: pages are written incrementally and progress stops at 99.
+// in-process against the throwaway SQLite DB. Pages are written incrementally;
+// at a terminal status the draft is assembled in the same transaction as the
+// job update (CAS on revision = 0, so reviewed edits are never overwritten).
 import crypto from "node:crypto";
 import type { Prisma, PrismaClient } from "@prisma/client";
 import {
@@ -21,6 +22,7 @@ import {
   type OcrPageInput,
 } from "../engine";
 import type { OcrJobErrorCode, OcrPageResult } from "../types";
+import { assembleDraft } from "../assemble";
 import { logger } from "../../server/logger";
 import { claimNextOcrJob } from "./claim";
 import { LeaseLostError, fencedJobUpdate, startLeaseHeartbeat } from "./lease";
@@ -76,7 +78,7 @@ function truncate(value: string, max: number): string {
   return value.length <= max ? value : `${value.slice(0, max - 1)}…`;
 }
 
-/** 0..99; 100 belongs to draft assembly (P31.5). */
+/** 0..99 while pages run; the terminal assembly write sets 100 on success. */
 function progressFor(done: number, total: number): number {
   if (total <= 0) return 0;
   return Math.min(OCR_PROGRESS_CAP, Math.floor((done / total) * 100));
@@ -225,7 +227,7 @@ async function processJob(ctx: JobContext): Promise<RunOnceResult> {
     if (ctx.abort.aborted) return releaseJob(ctx);
   }
 
-  return succeedJob(ctx, done, pages.length);
+  return succeedJob(ctx);
 }
 
 async function recognizePageWithTimeout(
@@ -307,6 +309,64 @@ async function finish(
   });
 }
 
+/** OcrPage columns the assembler needs; blocks stay immutable in the DB. */
+const ASSEMBLY_PAGE_SELECT = {
+  pageNumber: true,
+  markdown: true,
+  blocks: true,
+  confidence: true,
+  warnings: true,
+} as const;
+
+/**
+ * Terminal write (design §3.5/§6.1): the fenced job update and the draft
+ * assembly commit in ONE transaction. The draft write is a compare-and-set on
+ * `(status DRAFT, revision 0)`, so a draft the human edited or applied is
+ * never overwritten by the worker; the job still finishes normally.
+ */
+async function finishWithAssembly(
+  ctx: JobContext,
+  data: Prisma.OcrJobUpdateManyMutationInput
+): Promise<boolean> {
+  return withBusyRetry(async () => {
+    // Reads happen before the write transaction (pages are this worker's own,
+    // immutable rows) to keep the single SQLite writer lock short.
+    const [jobRow, pages] = await Promise.all([
+      ctx.db.ocrJob.findUnique({ where: { id: ctx.job.id }, select: { pagesTotal: true } }),
+      ctx.db.ocrPage.findMany({
+        where: { jobId: ctx.job.id, status: "DONE" },
+        orderBy: { pageNumber: "asc" },
+        select: ASSEMBLY_PAGE_SELECT,
+      }),
+    ]);
+    const assembled =
+      pages.length > 0
+        ? assembleDraft({ pages, pagesTotal: jobRow?.pagesTotal ?? null })
+        : null;
+
+    return ctx.db.$transaction(async (tx) => {
+      const fenced = await tx.ocrJob.updateMany({
+        where: { id: ctx.job.id, status: "RUNNING", leaseToken: ctx.leaseToken },
+        data,
+      });
+      if (fenced.count !== 1) return false;
+      if (assembled) {
+        await tx.ocrDraft.updateMany({
+          where: { jobId: ctx.job.id, status: "DRAFT", revision: 0 },
+          data: {
+            markdown: assembled.markdown,
+            pageState: assembled.pageState,
+            partial: assembled.partial,
+            lowConfidenceCount: assembled.lowConfidenceCount,
+            warningCount: assembled.warningCount,
+          },
+        });
+      }
+      return true;
+    });
+  });
+}
+
 async function writePagesTotal(ctx: JobContext, total: number, done: number): Promise<void> {
   await withBusyRetry(() =>
     ctx.db.$transaction((tx) =>
@@ -358,10 +418,11 @@ async function writePage(
 
 // ---------- terminal outcomes ----------
 
-async function succeedJob(ctx: JobContext, done: number, total: number): Promise<RunOnceResult> {
-  const ok = await finish(ctx, {
+async function succeedJob(ctx: JobContext): Promise<RunOnceResult> {
+  const ok = await finishWithAssembly(ctx, {
     status: "SUCCEEDED",
-    progress: progressFor(done, total),
+    // 100 is only written together with the assembly commit (§3.6).
+    progress: 100,
     finishedAt: ctx.now(),
     workerId: null,
     leaseToken: null,
@@ -375,7 +436,9 @@ async function failJob(
   code: OcrJobErrorCode,
   message: string
 ): Promise<RunOnceResult> {
-  const ok = await finish(ctx, {
+  // A terminal failure still keeps the work done so far: the draft is
+  // assembled as a partial draft from the DONE pages (design §3.3).
+  const ok = await finishWithAssembly(ctx, {
     status: "FAILED",
     errorCode: code,
     errorMessage: truncate(message, 500),
@@ -390,7 +453,7 @@ async function failJob(
 }
 
 async function cancelJob(ctx: JobContext): Promise<RunOnceResult> {
-  const ok = await finish(ctx, {
+  const ok = await finishWithAssembly(ctx, {
     status: "CANCELLED",
     finishedAt: ctx.now(),
     workerId: null,
