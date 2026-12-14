@@ -330,3 +330,117 @@ test("a new user sees the OCR empty state", async ({ page }) => {
   await expect(p.getByText("هنوز تبدیلی ندارید")).toBeVisible({ timeout: 20000 });
   await p.context().close();
 });
+
+// 1×1 PNG — a real image for the multipart upload.
+const PNG_BODY = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
+  "base64"
+);
+
+test("pamphlet attachment → OCR entry → review → cancel", async ({ page }) => {
+  test.setTimeout(120000);
+  // Fresh author per test: the one-active-job rule would otherwise leak a
+  // QUEUED job into a retry of this spec.
+  const registered = await page.request.post("/api/v1/auth/register", {
+    data: {
+      email: `ocr-entry-${Date.now()}@montamooz.ir`,
+      password: PASSWORD,
+      fullName: "نویسندهٔ OCR",
+      role: "معلم",
+    },
+  });
+  expect(registered.status()).toBe(201);
+  const cookie = (registered.headers()["set-cookie"] ?? "").split(";")[0];
+
+  // Long content keeps the pamphlet view on the content tab (not PDF-first).
+  const created = await page.request.post("/api/v1/pamphlets", {
+    data: {
+      title: `جزوهٔ ورود OCR ${Date.now()}`,
+      grade: "دهم",
+      subject: "ریاضی",
+      teachingMethod: "مفهومی",
+      difficulty: "متوسط",
+      content: "# فصل اول\n\n" + "این محتوای اولیه برای آزمون ورود OCR از پیوست است. ".repeat(6),
+    },
+    headers: { Cookie: cookie },
+  });
+  expect(created.status()).toBe(201);
+  const { id: pamphletId } = (await created.json()) as { id: string };
+
+  const uploaded = await page.request.post(`/api/v1/pamphlets/${pamphletId}/attachments`, {
+    multipart: {
+      file: {
+        name: "sample.pdf",
+        mimeType: "application/pdf",
+        buffer: fs.readFileSync(SAMPLE_PDF),
+      },
+    },
+    headers: { Cookie: cookie },
+  });
+  expect(uploaded.status()).toBe(201);
+
+  const p = await pageWithCookie(page.context().browser()!, cookie);
+  await p.goto(`#/pamphlet/${pamphletId}`);
+  await p.getByRole("tab", { name: /پیوست‌ها/ }).click();
+  await p.getByRole("button", { name: "استخراج متن با OCR" }).click();
+
+  // The review route opens on the freshly created (QUEUED) job.
+  await expect(p).toHaveURL(/#\/ocr\//, { timeout: 20000 });
+  await expect(
+    p.getByRole("heading", { name: "بازبینی استخراج متن و فرمول" })
+  ).toBeVisible({ timeout: 20000 });
+  await expect(p.getByText("در صف").first()).toBeVisible();
+
+  // Cancel UX from the review view (the API already supported it).
+  await p.getByRole("button", { name: "لغو تبدیل" }).click();
+  await expect(p.getByText("تبدیل لغو شد").first()).toBeVisible({ timeout: 15000 });
+  await p.context().close();
+});
+
+test("create wizard: direct image upload → OCR job → review", async ({ page }) => {
+  test.setTimeout(120000);
+  const registered = await page.request.post("/api/v1/auth/register", {
+    data: {
+      email: `ocr-upload-${Date.now()}@montamooz.ir`,
+      password: PASSWORD,
+      fullName: "بارگذار OCR",
+      role: "معلم",
+    },
+  });
+  expect(registered.status()).toBe(201);
+  const cookie = (registered.headers()["set-cookie"] ?? "").split(";")[0];
+  const p = await pageWithCookie(page.context().browser()!, cookie);
+
+  await p.goto("#/create");
+  await expect(p.getByLabel("مراحل بارگذاری")).toBeVisible({ timeout: 20000 });
+  await p.getByPlaceholder("مثلاً: جزوهٔ کامل ریاضی نهم — فصل معادله‌ها").fill(`جزوهٔ OCR ${Date.now()}`);
+  await p.getByLabel("پایهٔ تحصیلی").click();
+  await p.getByRole("option", { name: "دهم", exact: true }).click();
+  await p.getByLabel("درس", { exact: true }).click();
+  await p.getByRole("option", { name: "ریاضی", exact: true }).click();
+  await p.getByLabel("روش تدریس").click();
+  await p.getByRole("option", { name: "مفهومی", exact: true }).click();
+  await p.getByLabel("سطح جزوه").click();
+  await p.getByRole("option", { name: "متوسط", exact: true }).click();
+  await p.getByRole("button", { name: "مرحلهٔ بعد" }).click();
+
+  const editor = p.locator("textarea").first();
+  await editor.waitFor({ timeout: 20000 });
+  await editor.fill("# عنوان E2E\n\nاین متن برای آزمون E2E است و بیش از ده نویسه دارد.");
+  await p.getByLabel("انتخاب تصویر صفحه برای OCR").setInputFiles({
+    name: "page.png",
+    mimeType: "image/png",
+    buffer: PNG_BODY,
+  });
+  await expect(p.getByText("page.png")).toBeVisible();
+  await p.getByRole("button", { name: "مرحلهٔ بعد" }).click();
+
+  // Publishing uploads the image, creates the job and lands on its review.
+  await p.getByRole("button", { name: "انتشار جزوه" }).click();
+  await expect(p).toHaveURL(/#\/ocr\//, { timeout: 30000 });
+  await expect(
+    p.getByRole("heading", { name: "بازبینی استخراج متن و فرمول" })
+  ).toBeVisible({ timeout: 20000 });
+  await expect(p.getByText("در صف").first()).toBeVisible();
+  await p.context().close();
+});

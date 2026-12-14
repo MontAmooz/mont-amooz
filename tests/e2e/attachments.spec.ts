@@ -33,7 +33,7 @@ test("creating a pamphlet with a PDF attachment shows the پیوست‌ها tab 
   const editor = p.locator("textarea").first();
   await editor.waitFor({ timeout: 20000 });
   await editor.fill("# پیوست PDF\n\nمحتوای کوتاه — جزوه به‌صورت PDF ارائه شده است.");
-  await p.locator('input[type="file"]').setInputFiles(SAMPLE_PDF);
+  await p.getByLabel("انتخاب فایل پیوست").setInputFiles(SAMPLE_PDF);
   await expect(p.getByText("sample.pdf").first()).toBeVisible();
   await p.getByRole("button", { name: "مرحلهٔ بعد" }).click();
 

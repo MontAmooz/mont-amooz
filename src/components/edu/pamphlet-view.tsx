@@ -3,7 +3,7 @@
 // مُنت‌آموز — pamphlet detail view: header, actions (fork/edit/propose-merge),
 // GitHub-style tabs: محتوا / پیوست‌ها / تاریخچه / مشارکت‌کنندگان / بازخوردها / درخواست‌های ادغام.
 
-import { GitMerge, Pencil, Star, ThumbsDown, ThumbsUp, ArrowRight, Eye, Flag, GitFork, History, Paperclip, Download, Trash2 } from "lucide-react";
+import { GitMerge, Pencil, Star, ThumbsDown, ThumbsUp, ArrowRight, Eye, FileScan, Flag, GitFork, History, Paperclip, Download, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -21,9 +21,10 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
-import { api } from "@/lib/client";
+import { api, ApiError } from "@/lib/client";
 import { DIFFICULTY_STYLES, METHOD_STYLES } from "@/lib/constants";
 import { faFileSize, faNumber, faRating, faRelative, toFaDigits } from "@/lib/format";
+import { OCR_ATTACHMENT_CONTENT_TYPES } from "@/lib/ocr/constants";
 import type {
   MergeRequestItem,
   PamphletDetail,
@@ -193,6 +194,9 @@ function ReviewRow({
 
 /* ---------------- main view ---------------- */
 
+/** Attachment types the OCR pipeline accepts (mirrors the API's 415 gate). */
+const OCR_ATTACHMENT_TYPES = new Set<string>(OCR_ATTACHMENT_CONTENT_TYPES);
+
 export function PamphletView({ id }: { id: string }) {
   const { toast } = useToast();
   const { user, openAuth } = useEduStore();
@@ -201,6 +205,7 @@ export function PamphletView({ id }: { id: string }) {
   // ADR-0012 — the PDF-first default tab applies only until the user picks one
   const [tabTouched, setTabTouched] = useState(false);
   const [deletingAttachmentId, setDeletingAttachmentId] = useState<string | null>(null);
+  const [ocrAttachmentId, setOcrAttachmentId] = useState<string | null>(null);
   const [forking, setForking] = useState(false);
   const [mrOpen, setMrOpen] = useState(false);
   const [mrTitle, setMrTitle] = useState("");
@@ -253,6 +258,34 @@ export function PamphletView({ id }: { id: string }) {
       });
     } finally {
       setDeletingAttachmentId(null);
+    }
+  }
+
+  async function startOcr(attachmentId: string) {
+    setOcrAttachmentId(attachmentId);
+    try {
+      const job = await api<{ id: string }>("/ocr/jobs", {
+        method: "POST",
+        json: { attachmentId },
+      });
+      navigate(`#/ocr/${job.id}`);
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 409) {
+        // One active job per user/attachment: the list shows the running one.
+        toast({
+          title: "یک تبدیل دیگر در جریان است",
+          description: "از فهرست تبدیل‌ها همان تبدیل را پیگیری کنید.",
+        });
+        navigate("#/ocr");
+        return;
+      }
+      toast({
+        title: "شروع تبدیل OCR ناموفق بود",
+        description: err instanceof Error ? err.message : undefined,
+        variant: "destructive",
+      });
+    } finally {
+      setOcrAttachmentId(null);
     }
   }
 
@@ -640,6 +673,22 @@ export function PamphletView({ id }: { id: string }) {
                         <Download className="size-4" aria-hidden="true" /> دانلود
                       </a>
                     </Button>
+                    {p.isMine && OCR_ATTACHMENT_TYPES.has(a.contentType) && (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        disabled={ocrAttachmentId === a.id}
+                        onClick={() => void startOcr(a.id)}
+                        className="h-9 border-2 border-ink font-bold"
+                      >
+                        {ocrAttachmentId === a.id ? (
+                          <Spinner />
+                        ) : (
+                          <FileScan className="size-4" aria-hidden="true" />
+                        )}
+                        استخراج متن با OCR
+                      </Button>
+                    )}
                     {p.isMine && (
                       <Button
                         variant="outline"
