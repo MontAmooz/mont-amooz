@@ -29,6 +29,8 @@ import MarketView from "@/components/edu/market-view";
 import { Navbar } from "@/components/edu/navbar";
 import { NotificationBell } from "@/components/edu/notification-bell";
 import { NotificationsView } from "@/components/edu/notifications-view";
+import { OcrReviewView } from "@/components/edu/ocr-review-view";
+import { OcrView } from "@/components/edu/ocr-view";
 import { PamphletView } from "@/components/edu/pamphlet-view";
 import { PrivacyView } from "@/components/edu/privacy-view";
 import { ProfileView } from "@/components/edu/profile-view";
@@ -295,6 +297,31 @@ export default function Page() {
         return <TermsView />;
       case "privacy":
         return <PrivacyView />;
+      // ----- P31.6 — OCR review -----
+      case "ocr":
+        if (!sessionLoaded) return null;
+        return user ? (
+          <OcrView />
+        ) : (
+          <div className="mx-auto max-w-7xl px-4 py-16">
+            <AuthRequiredBox
+              title="برای مشاهدهٔ تبدیل‌های OCR وارد حساب کاربری شوید"
+              hint="تبدیل‌های متن و فرمول فقط برای صاحب آن‌ها (و مدیر) قابل مشاهده است."
+            />
+          </div>
+        );
+      case "ocr-review":
+        if (!sessionLoaded) return null;
+        return user ? (
+          <OcrReviewView key={route.id} jobId={route.id} />
+        ) : (
+          <div className="mx-auto max-w-7xl px-4 py-16">
+            <AuthRequiredBox
+              title="برای بازبینی تبدیل OCR وارد حساب کاربری شوید"
+              hint="پیش‌نویس‌های OCR فقط برای نویسندهٔ جزوه (و مدیر به‌صورت خواندنی) قابل مشاهده‌اند."
+            />
+          </div>
+        );
       default:
         return <HomeView params={{}} />;
     }

@@ -73,7 +73,10 @@ export type Route =
   | { name: "my-learning" }
   // P28 — legal & trust pages
   | { name: "terms" }
-  | { name: "privacy" };
+  | { name: "privacy" }
+  // P31.6 — OCR review (list + per-job review)
+  | { name: "ocr" }
+  | { name: "ocr-review"; id: string };
 
 const HOME: Route = { name: "home", params: {} };
 
@@ -194,6 +197,9 @@ export function parseHash(hash: string): Route {
       return { name: "terms" };
     case "privacy":
       return { name: "privacy" };
+    // P31.6 — #/ocr (my jobs) | #/ocr/{jobId} (review)
+    case "ocr":
+      return id ? { name: "ocr-review", id } : { name: "ocr" };
     case "exams":
       return { name: "exams", mine: false };
     case "lessons":
