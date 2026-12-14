@@ -2,7 +2,7 @@
 
 // مُنت‌آموز — edit content view (author only): publishes a new version.
 
-import { ArrowRight, History } from "lucide-react";
+import { ArrowRight, FileScan, History } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -122,6 +122,12 @@ export function EditView({ id }: { id: string }) {
       <p className="mt-2 text-sm leading-7 text-gray-500">
         محتوای جدید به‌عنوان نسخهٔ بعدی ثبت می‌شود؛ تاریخچهٔ نسخه‌های قبلی محفوظ می‌ماند.
       </p>
+      <a
+        href="#/ocr"
+        className="mt-3 inline-flex h-9 items-center gap-1 border-2 border-ink bg-white px-3 text-sm font-bold transition-colors hover:bg-gray-50"
+      >
+        <FileScan className="size-4" aria-hidden="true" /> پیش‌نویس‌های OCR من
+      </a>
 
       <div className="mt-8 space-y-6 border-2 border-ink bg-white p-4 md:p-8">
         <ContentEditor value={content} onChange={setContent} />

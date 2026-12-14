@@ -64,7 +64,9 @@ db/*.db-journal
 prisma/db/
 
 # ===== P9 / ADR-0012 — local attachment storage (never commit; backup via systemd timer) =====
-uploads/
+# Root-anchored: an unanchored `uploads/` also matched the OCR route directory
+# src/app/api/v1/ocr/uploads/ (same class as the `/download/` lesson above).
+/uploads/
 
 # second package manager (repo is bun-managed)
 package-lock.json

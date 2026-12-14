@@ -2,7 +2,7 @@
 
 // مُنت‌آموز — create pamphlet view (auth required): 3-step wizard.
 
-import { ArrowRight, Check, Paperclip, Upload, X } from "lucide-react";
+import { ArrowRight, Check, FileScan, Paperclip, Upload, X } from "lucide-react";
 import { Fragment, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -89,10 +89,19 @@ export function CreateView() {
   // ADR-0012 — optional attachment held client-side until after the pamphlet POST
   const [attachment, setAttachment] = useState<File | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  // P31.7 — optional page photo: uploaded after the pamphlet exists, then an
+  // OCR job is created from the OcrUpload row and the review route opens.
+  const [ocrImage, setOcrImage] = useState<File | null>(null);
+  const ocrInputRef = useRef<HTMLInputElement>(null);
 
   function pickAttachment(f: File | null) {
     setAttachment(f);
     if (fileInputRef.current) fileInputRef.current.value = "";
+  }
+
+  function pickOcrImage(f: File | null) {
+    setOcrImage(f);
+    if (ocrInputRef.current) ocrInputRef.current.value = "";
   }
 
   if (!sessionLoaded) {
@@ -167,11 +176,36 @@ export function CreateView() {
           });
         }
       }
+      // P31.7 — direct image upload: the pamphlet exists now, so the upload can
+      // be authorized against it. A failed OCR start never blocks publication.
+      let ocrJobId: string | null = null;
+      if (ocrImage) {
+        try {
+          const fd = new FormData();
+          fd.append("file", ocrImage);
+          fd.append("pamphletId", id);
+          const up = await api<{ uploadId: string }>("/ocr/uploads", {
+            method: "POST",
+            form: fd,
+          });
+          const job = await api<{ id: string }>("/ocr/jobs", {
+            method: "POST",
+            json: { sourceType: "UPLOAD", uploadId: up.uploadId, pamphletId: id },
+          });
+          ocrJobId = job.id;
+        } catch (err) {
+          toast({
+            title: "جزوه منتشر شد، اما شروع تبدیل OCR ناموفق بود",
+            description: err instanceof Error ? err.message : undefined,
+            variant: "destructive",
+          });
+        }
+      }
       toast({
         title: "جزوه شما منتشر شد!",
         description: "نامتان برای همیشه کنارش می‌ماند؛ منتظر بازخورد جامعه باشید.",
       });
-      navigate(`#/pamphlet/${id}`);
+      navigate(ocrJobId ? `#/ocr/${ocrJobId}` : `#/pamphlet/${id}`);
     } catch (err) {
       toast({
         title: "انتشار جزوه ناموفق بود",
@@ -381,6 +415,52 @@ export function CreateView() {
                   فایل را اینجا رها کنید یا برای انتخاب کلیک کنید
                 </span>
                 <span className="text-xs text-gray-400">PDF، Word، Markdown، متن</span>
+              </label>
+            )}
+          </div>
+        )}
+
+        {step === 1 && (
+          <div className="mt-6 border-t-2 border-dashed border-gray-200 pt-5">
+            <Label className="text-sm font-black">استخراج متن از تصویر (OCR) — اختیاری</Label>
+            <p className="mt-1 text-xs leading-6 text-gray-500">
+              اگر جزوه را عکس گرفته‌اید، تصویر صفحه را اینجا انتخاب کنید؛ پس از انتشار، تبدیل
+              متن و فرمول برای بازبینی آماده می‌شود. PNG، JPEG یا WebP، حداکثر ۱۰ مگابایت.
+            </p>
+            <input
+              ref={ocrInputRef}
+              type="file"
+              accept="image/png,image/jpeg,image/webp"
+              className="sr-only"
+              id="create-ocr-image"
+              aria-label="انتخاب تصویر صفحه برای OCR"
+              onChange={(e) => pickOcrImage(e.target.files?.[0] ?? null)}
+            />
+            {ocrImage ? (
+              <div className="mt-3 flex flex-wrap items-center gap-2 border-2 border-ink bg-gray-50 p-3">
+                <FileScan className="size-4 text-primary" aria-hidden="true" />
+                <span className="min-w-0 break-all text-sm font-bold">{ocrImage.name}</span>
+                <span className="text-xs text-gray-400">{faFileSize(ocrImage.size)}</span>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => pickOcrImage(null)}
+                  className="ms-auto h-9 border-2 border-ink font-bold"
+                >
+                  <X className="size-4" aria-hidden="true" /> حذف
+                </Button>
+              </div>
+            ) : (
+              <label
+                htmlFor="create-ocr-image"
+                className="mt-3 flex cursor-pointer flex-col items-center justify-center gap-1 border-2 border-dashed border-gray-300 bg-gray-50 p-6 text-center transition-colors hover:border-primary hover:bg-primary/5"
+              >
+                <FileScan className="size-5 text-gray-400" aria-hidden="true" />
+                <span className="text-sm font-bold text-gray-600">
+                  تصویر صفحه را انتخاب کنید
+                </span>
+                <span className="text-xs text-gray-400">PNG، JPEG، WebP</span>
               </label>
             )}
           </div>
