@@ -28,6 +28,10 @@ import { claimNextOcrJob } from "./claim";
 import { LeaseLostError, fencedJobUpdate, startLeaseHeartbeat } from "./lease";
 import { OcrRetryBlockedError, retryBackoffMs, withBusyRetry } from "./retry";
 import { sweepExpiredLeases } from "./sweeper";
+import {
+  runScheduledOcrRetention,
+  type OcrRetentionSchedule,
+} from "./retention";
 import { loadPageInputs, type OcrWorkerStorage } from "./source";
 
 const ACTIVE_STATUSES: string[] = [...OCR_ACTIVE_JOB_STATUSES];
@@ -45,6 +49,12 @@ export interface RunOnceDeps {
   heartbeatMs?: number;
   pageTimeoutMs?: number;
   jobTimeoutMs?: number;
+  /**
+   * Retention scheduling (design §2.3). The worker loop keeps ONE schedule
+   * object across runOnce() calls; the sweep then runs on idle ticks at most
+   * once per interval. Omit it for one-shot runs (retention stays off).
+   */
+  retention?: OcrRetentionSchedule;
 }
 
 export type RunOnceResult =
@@ -112,7 +122,20 @@ export async function runOnce(deps: RunOnceDeps): Promise<RunOnceResult> {
     leaseMs: deps.leaseMs,
   });
   if (!claimed) {
-    const swept = await sweepExpiredLeases({ db: deps.db, now: now() });
+    const at = now();
+    const swept = await sweepExpiredLeases({ db: deps.db, now: at });
+    if (deps.retention) {
+      try {
+        const result = await runScheduledOcrRetention(
+          { db: deps.db, storage: deps.storage, now: at },
+          deps.retention
+        );
+        if (result) logger.info("ocr.worker.retention", { ...result });
+      } catch (e) {
+        // Cleanup must never stop the worker from polling for jobs.
+        logger.warn("ocr.worker.retention_failed", { error: e });
+      }
+    }
     return { kind: "IDLE", swept: swept.requeued + swept.failed };
   }
 

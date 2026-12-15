@@ -5,7 +5,9 @@
 // The DB path is asserted to be /tmp/oeg-test-*.db before any write.
 import { describe, test, expect, beforeAll, afterAll, afterEach, beforeEach } from "vitest";
 import fs from "node:fs";
+import path from "node:path";
 import { PrismaClient } from "@prisma/client";
+import sharp from "sharp";
 import { OcrEngineError, type OcrEngine, type OcrPageInput } from "../../src/lib/ocr/engine";
 import { OCR_MAX_MARKDOWN_BYTES } from "../../src/lib/ocr/constants";
 import { FakeOcrEngine } from "../../src/lib/ocr/engines/fake";
@@ -45,6 +47,9 @@ const storage: OcrWorkerStorage = {
     const data = files.get(key);
     if (!data) throw new Error(`ENOENT: ${key}`);
     return data;
+  },
+  async deleteFile(key) {
+    files.delete(key);
   },
 };
 
@@ -576,3 +581,76 @@ describe("OCR worker (P31.3)", () => {
     }
   });
 });
+
+// ---------- P38: image source normalization ----------
+
+const PNG_MAGIC = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+
+function crc32(buf: Buffer): number {
+  let c = ~0;
+  for (const byte of buf) {
+    c ^= byte;
+    for (let k = 0; k < 8; k++) c = (c >>> 1) ^ (0xedb88320 & -(c & 1));
+  }
+  return ~c >>> 0;
+}
+
+/**
+ * A 1×1 PNG whose IHDR claims 8000×8000 (> OCR_MAX_SOURCE_PIXELS): sharp
+ * rejects it on the pixel cap before decoding, so no huge fixture is needed.
+ */
+async function oversizedPng(): Promise<Buffer> {
+  const png = Buffer.from(
+    await sharp({ create: { width: 1, height: 1, channels: 3, background: { r: 1, g: 2, b: 3 } } })
+      .png()
+      .toBuffer()
+  );
+  png.writeUInt32BE(8000, 16); // IHDR width
+  png.writeUInt32BE(8000, 20); // IHDR height
+  png.writeUInt32BE(crc32(png.subarray(12, 29)), 29); // CRC over type + data
+  return png;
+}
+
+describe("image source normalization (P38)", () => {
+  test("normalizes a JPEG upload to the engine's PNG contract with real dimensions", async () => {
+    const jpeg = fs.readFileSync(path.join(process.cwd(), "tests", "fixtures", "ocr", "exif-rotated.jpg"));
+    const { jobId } = await makeJob({ body: jpeg, contentType: "image/jpeg" });
+
+    let captured: OcrPageInput | null = null;
+    const fake = new FakeOcrEngine();
+    const engine = baseEngine(async (input) => {
+      captured = input;
+      return fake.recognizePage(input);
+    });
+
+    const result = await runOnce({ db, engine, storage, workerId: "worker-image" });
+    expect(result).toMatchObject({ kind: "SUCCEEDED", jobId });
+
+    const input = captured!;
+    expect(input.mimeType).toBe("image/png");
+    expect(input.image.subarray(0, 8)).toEqual(PNG_MAGIC);
+    // EXIF orientation 6 (20×10 → 10×20), then scaled into the 2400 box.
+    expect(input.width).toBe(1200);
+    expect(input.height).toBe(2400);
+    expect(input.dpi).toBe(0);
+
+    const page = await db.ocrPage.findFirstOrThrow({ where: { jobId } });
+    expect(page.width).toBe(1200);
+    expect(page.height).toBe(2400);
+    expect(page.dpi).toBe(0);
+  });
+
+  test("an image over the pixel cap fails the job as INVALID_SOURCE", async () => {
+    const { jobId } = await makeJob({ body: await oversizedPng(), contentType: "image/png" });
+
+    const result = await runOnce({
+      db,
+      engine: new FakeOcrEngine(),
+      storage,
+      workerId: "worker-image-bomb",
+    });
+    expect(result).toMatchObject({ kind: "FAILED", jobId, errorCode: "INVALID_SOURCE" });
+    expect(await db.ocrPage.count({ where: { jobId } })).toBe(0);
+  });
+});
+

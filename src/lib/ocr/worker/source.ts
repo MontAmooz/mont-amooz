@@ -1,14 +1,16 @@
-// P31.3 — minimal source reader for the worker skeleton.
-// Real rendering (poppler for PDFs, sharp normalization, DOCX) is P31.4; this
-// module only knows how to turn the already-stored source into page inputs:
-// text sources split on the form-feed character, images are a single page.
-// Width/height/dpi stay 0 until P31.4 computes real raster metadata.
+// P31.3/P38 — source reader for the worker.
+// Turns the already-stored source into page inputs: text sources split on the
+// form-feed character, images are one page normalized to the engine's PNG
+// contract (P38 closes the JPEG/WebP mismatch and the decompression-bomb gap).
 import type { PrismaClient } from "@prisma/client";
 import { OcrEngineError, type OcrPageInput } from "../engine";
+import { normalizeImage } from "../preprocess/images";
 
 /** The slice of storage.ts the worker needs (injected in tests). */
 export interface OcrWorkerStorage {
   readFile(storageKey: string, subdir?: string): Promise<Buffer>;
+  /** Best-effort delete used by the retention sweep (P38). */
+  deleteFile(storageKey: string, subdir?: string): Promise<void>;
 }
 
 export interface OcrSourceJob {
@@ -76,13 +78,16 @@ export async function loadPageInputs(opts: {
   }
 
   if (contentType.startsWith("image/")) {
+    // The engine contract is a normalized PNG regardless of the uploaded
+    // format (PNG/JPEG/WebP); normalizeImage also enforces the pixel cap.
+    const normalized = await normalizeImage(buffer);
     return [
       {
         pageNumber: 1,
-        image: buffer,
+        image: normalized.data,
         mimeType: "image/png",
-        width: 0,
-        height: 0,
+        width: normalized.width,
+        height: normalized.height,
         dpi: 0,
       },
     ];
