@@ -117,7 +117,7 @@ cd mini-services/classroom-service && bun install && bun run dev
 
 - ایمیل: `mohammad.montajebii@gmail.com`
 - گیت‌هاب: [github.com/montajebii](https://github.com/montajebii)
-- تلگرام: [t.me/ATypicalPersianBoy](https://t.me/ATypicalPersianBoy) · گروه: [t.me/MontAmooz](https://t.me/MontAmooz)
+- تلگرام: [t.me/ATypicalPersianBoy](https://t.me/ATypicalPersianBoy) · گروه: [t.me/OpenEduGit](https://t.me/OpenEduGit)
 
 ---
 
