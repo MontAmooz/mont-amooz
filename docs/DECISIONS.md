@@ -25,6 +25,7 @@
 | 0013 | سیاست هویت Contributor و web-flow (هویت مرجع + allowlist + mailmap) | ✅ ACCEPTED | [adr/0013-contributor-identity-and-web-flow-policy.md](adr/0013-contributor-identity-and-web-flow-policy.md) |
 | 0014 | قرارداد شماره‌گذاری مراحل (ادامهٔ ترتیبی سری Pn؛ ثبت واگرایی planned-vs-executed) | ✅ ACCEPTED | [adr/0014-stage-numbering-convention.md](adr/0014-stage-numbering-convention.md) |
 | 0015 | ترتیب پایگاه‌دادهٔ پروداکشن: SQLite در اولین استقرار، اجرای PostgreSQL پیش از پرداخت واقعی | ✅ ACCEPTED | [adr/0015-production-database-sequencing.md](adr/0015-production-database-sequencing.md) |
+| 0016 | OCR ناهمگام: worker اختصاصی (SQLite مشترک، lease token) + اعمال پیش‌نویس فقط با تأیید انسان | ✅ ACCEPTED | [adr/0016-ocr-async-worker-and-draft-apply.md](adr/0016-ocr-async-worker-and-draft-apply.md) |
 
 ---
 
