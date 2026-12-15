@@ -2,11 +2,12 @@
 #
 # Default target (app):   docker build -t montamooz-app .
 # Classroom service:      docker build --target classroom -t montamooz-classroom .
+# OCR worker:             docker build --target worker -t montamooz-ocr-worker .
 # Or simply:              docker compose build
 #
-# Multi-stage: deps -> build -> classroom / run. Next.js `output: "standalone"`
-# keeps the runtime image small; SQLite data and uploads live on mounted
-# volumes (/app/data, /app/uploads), never inside the image.
+# Multi-stage: deps -> build -> classroom / runtime -> worker / run. Next.js
+# `output: "standalone"` keeps the runtime image small; SQLite data and uploads
+# live on mounted volumes (/app/data, /app/uploads), never inside the image.
 
 # ---------- deps: install once, cached on package.json + bun.lock ----------
 FROM oven/bun:1 AS deps
@@ -43,8 +44,8 @@ USER bun
 EXPOSE 3003
 CMD ["bun", "index.ts"]
 
-# ---------- run: app runtime (final stage = default build target) ----------
-FROM oven/bun:1-slim AS run
+# ---------- runtime: shared app + worker base ----------
+FROM oven/bun:1-slim AS runtime
 WORKDIR /app
 # sqlite3 is required for first-boot schema bootstrap and the backup/restore scripts.
 RUN apt-get update \
@@ -95,10 +96,30 @@ RUN printf '%s\n' \
     && chown -R bun:bun /app/data /app/uploads /app/docker-entrypoint.sh
 
 ENV NODE_ENV=production \
-    NEXT_TELEMETRY_DISABLED=1 \
-    PORT=3000 \
-    HOSTNAME=0.0.0.0
+    NEXT_TELEMETRY_DISABLED=1
 
 USER bun
+
+# ---------- worker: OCR worker (:3004 readiness, no public port) ----------
+# Same runtime as the app plus what the worker needs and the Next standalone
+# output does not carry: poppler for PDF page rendering, sharp + its platform
+# binaries (native, cannot be bundled), and the worker entry itself.
+FROM runtime AS worker
+USER root
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends poppler-utils \
+    && rm -rf /var/lib/apt/lists/*
+COPY --from=build /app/node_modules/sharp ./node_modules/sharp
+COPY --from=build /app/node_modules/@img ./node_modules/@img
+COPY --from=build /app/mini-services/ocr-worker ./mini-services/ocr-worker
+RUN chown -R bun:bun /app/mini-services
+USER bun
+EXPOSE 3004
+ENTRYPOINT ["bun", "mini-services/ocr-worker/index.ts"]
+
+# ---------- run: app runtime (final stage = default build target) ----------
+FROM runtime AS run
+ENV PORT=3000 \
+    HOSTNAME=0.0.0.0
 EXPOSE 3000
 ENTRYPOINT ["/app/docker-entrypoint.sh"]

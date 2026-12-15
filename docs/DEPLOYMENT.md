@@ -6,7 +6,7 @@
 
 ## 1. وضعیت فعلی
 
-- استقرار: **گام ۱ آماده است** — `Dockerfile` چندمرحله‌ای (standalone)، `docker-compose.yml` (app + classroom + Caddy)، بکاپ/ریستور SQLite. داده‌ها در named volumeها می‌مانند.
+- استقرار: **گام ۱ آماده است** — `Dockerfile` چندمرحله‌ای (standalone)، `docker-compose.yml` (app + classroom + OCR worker + Caddy)، بکاپ/ریستور SQLite. داده‌ها در named volumeها می‌مانند.
 - دیتابیس: SQLite فایل (PostgreSQL مهاجرت نشده — ADR-0002)، پرداخت mock.
 - نیازمندی واقعی استقرار عمومی: پس از e-namad و آماده‌شدن محتوای واقعی.
 
@@ -28,22 +28,38 @@
 
 ## 3. Dockerfile (پیاده‌شده)
 
-`Dockerfile` چندمرحله‌ای است: `deps` (نصب قفل‌شده + `prisma generate`) → `build` (Next.js standalone + تولید `prisma/init.sql` از اسکیما) → `run` (کاربر غیر root `bun`، sqlite3، entrypoint).
+`Dockerfile` چندمرحله‌ای است: `deps` (نصب قفل‌شده + `prisma generate`) → `build` (Next.js standalone + تولید `prisma/init.sql` از اسکیما) → `runtime` (پایهٔ مشترک اپ و worker: کاربر غیر root `bun`، sqlite3) → `worker` / `run`.
 
 - تصویر app: `output: "standalone"` (next.config.ts) + کپی صریح Prisma runtime (`.prisma` و `@prisma/client`) چون bundler آن‌ها را trace نمی‌کند.
 - entrypoint: اگر volume خالی باشد `prisma/init.sql` را با sqlite3 اعمال می‌کند؛ `SEED_DEMO=true` (فقط صریح) دادهٔ نمایشی می‌ریزد؛ سپس `bun server.js`.
 - سرویس کلاس همان Dockerfile با target جداگانه است: `docker build --target classroom .` (`bun index.ts` روی :3003).
+- **stage worker (P31.8):** از `runtime` ارث می‌برد و فقط چیزهایی را اضافه می‌کند که خروجی standalone ندارد: `poppler-utils` (رندر صفحهٔ PDF)، `sharp` + باینری‌های پلتفرمی `@img/*` (نیتیو؛ قابل bundle نیست) و خودِ `mini-services/ocr-worker`. entrypoint در Compose بازنویسی می‌شود: `bun mini-services/ocr-worker/index.ts`.
 - هیچ secretی در ایمیج نیست؛ `.env` در `.dockerignore` است.
 
 ## 4. docker-compose.yml (پیاده‌شده)
 
-سه سرویس: `app` (Next.js)، `classroom` (socket.io)، `caddy` (گیت‌وی/TLS). همه `restart: unless-stopped`.
+چهار سرویس: `app` (Next.js)، `ocr-worker` (پردازش ناهمگام OCR)، `classroom` (socket.io)، `caddy` (گیت‌وی/TLS). همه `restart: unless-stopped`.
 
 - volumeها: `app_db` → `/app/data` (دیتابیس + بکاپ‌ها)، `app_uploads` → `/app/uploads` (پیوست‌ها/تصاویر)، `caddy_data` → `/data` (گواهی TLS)، `caddy_config` → `/config` (کانفیگ خودکار Caddy).
-- env از `.env` (فایل محلی، هرگز commit نمی‌شود): `AUTH_SECRET` اجباری؛ `APP_DOMAIN` اختیاری (پیش‌فرض HTTP روی :80)؛ `SEED_DEMO` اختیاری.
+- env از `.env` (فایل محلی، هرگز commit نمی‌شود): `AUTH_SECRET` اجباری؛ `APP_DOMAIN` اختیاری (پیش‌فرض HTTP روی :80)؛ `SEED_DEMO` اختیاری؛ `OCR_ENGINE`/`OCR_ENGINE_URL` برای worker.
 - `DATABASE_URL` داخل کانتینر روی `file:/app/data/montamooz.db` override می‌شود و `COOKIE_SECURE` از `.env` پاس داده می‌شود (پیش‌فرض `false`؛ برای HTTPS واقعی `true` کنید — وگرنه مرورگر کوکی نشست را روی HTTP نمی‌فرستد).
 - healthcheck برنامه `/api/v1/health` است (بررسی واقعی دیتابیس؛ 503 وقتی دیتابیس در دسترس نیست).
-- پورت‌های عمومی فقط از Caddy: 80 و 443 (443/udp برای HTTP/3). app و classroom پورت عمومی ندارند.
+- پورت‌های عمومی فقط از Caddy: 80 و 443 (443/udp برای HTTP/3). app، classroom و ocr-worker پورت عمومی ندارند.
+- `ocr-worker` همان `app_db`/`app_uploads` را mount می‌کند، `depends_on` اپ healthy دارد و healthcheck آن `:3004/health` است (`db`/`engine`/`queued`/`running`؛ 503 اگر دیتابیس یا موتور در دسترس نباشد).
+
+### سرویس OCR worker
+
+- **اجرا:** `docker compose up -d ocr-worker` (یا کل استک). worker از `mini-services/ocr-worker` بالا می‌آید، هر چند ثانیه صف `OcrJob` را چک می‌کند و جاروی نگه‌داشت (P38) را ساعتی یک‌بار در تیک‌های بیکار اجرا می‌کند (`retention` در همان لوپ). `SIGTERM`/`SIGINT`: توقف claim، آزادکردن lease (job به `QUEUED` برمی‌گردد یا اگر cancel خواسته شده بود `CANCELLED` می‌شود)، بستن health server و DB.
+- **مسیر hard-grace:** اگر خاتمه از `OCR_SHUTDOWN_GRACE_MS` (۳۰ ثانیه) بیشتر شود (مثلاً موتور به abort پاسخ ندهد)، فرآیند با کد ۱ خارج می‌شود **بدون آزادکردن lease**؛ پس از انقضای lease، sweeper آن job را requeue می‌کند (و بعد از `maxAttempts` با `WORKER_LOST` شکست می‌خورد). به همین دلیل `stop_grace_period: 40s` در Compose تنظیم شده تا Docker قبل از SIGKILL فرصت خاتمهٔ تمیز بدهد.
+- **اتصال به موتور محلی:** سرویس OCR روی ماشین GPU نگه‌دارنده اجرا می‌شود (لوکال حالا، VPS بعداً؛ هیچ API ابری انتخاب نشده). در `.env`:
+  ```bash
+  OCR_ENGINE=http
+  OCR_ENGINE_URL=http://host.docker.internal:8000   # موتور روی خودِ هاست داکر
+  ```
+  سرویس `ocr-worker` در Compose مقدار `extra_hosts: ["host.docker.internal:host-gateway"]` دارد، بنابراین این نام روی Linux هم بدون تنظیم اضافه resolve می‌شود. اگر موتور داخل همین استک/شبکه باشد از نام سرویسش استفاده کنید (مثلاً `http://ocr-engine:8000`)، و اگر روی هاست دیگری است آدرس واقعی آن را بگذارید. بدون `OCR_ENGINE_URL`، worker در پروداکشن عمداً fail می‌شود (fail closed) و ری‌استارت می‌خورد.
+- **بررسی سلامت:** `docker compose ps ocr-worker` (healthcheck روی `:3004/health` داخل کانتینر با timeout ۱۵ ثانیه: DB تا ۵ ثانیه + probe موتور حداکثر ۵ ثانیه) و برای موتور `curl -fsS "$OCR_ENGINE_URL/health"` از جایی که به موتور دسترسی دارد. لاگ‌ها: `docker compose logs -f ocr-worker` (رویدادهای ساخت‌یافته `ocr.worker.*` / `ocr.job.*`).
+- **ارزیابی (eval):** هارنس ارزیابی P31.9 است و هنوز در مخزن نیست (`scripts/ocr-eval.ts`). وقتی اضافه شد، همان `OCR_ENGINE_URL` را می‌گیرد و دستی روی چند جزوهٔ نمونه اجرا می‌شود؛ در CI اجرا نمی‌شود (خروجی OCR ذاتی flaky است).
+- **منابع:** رندر PDF با poppler در ۳۰۰ DPI و نرمال‌سازی با sharp حافظه‌بر است؛ worker تک‌کاره است (یک job در هر لحظه) و یک اتصال SQLite دارد. آن را روی همان هاست دیتابیس/موتور و به‌صورت **یک replica** اجرا کنید (SQLite تک‌هاست است؛ claim اتمیک چند worker را امن می‌کند ولی باندل یک worker کافی است). `/tmp` کانتینر برای فایل‌های موقت رندر باید جا داشته باشد.
 
 ## 5. بکاپ و بازیابی
 
@@ -58,8 +74,8 @@ RTO هدف: < ۴ ساعت · RPO هدف: < ۲۴ ساعت (فعلاً روزان�
 
 ## 6. سلامت و پایش
 
-- Health: `GET /api/v1/health` (HTTP 200؛ 503 اگر دیتابیس در دسترس نباشد) و `GET :3003/health` → `{"ok":true}`
-- healthcheck در compose برای app و classroom تعریف شده (هر ۳۰ ثانیه)؛ Caddy خودش probe ندارد؛ ری‌استارت خودکار کانتینر (`restart: unless-stopped`)
+- Health: `GET /api/v1/health` (HTTP 200؛ 503 اگر دیتابیس در دسترس نباشد)، `GET :3003/health` → `{"ok":true}` و `GET :3004/health` برای OCR worker → `{ ok, db, engine, queued, running, version }` (503 اگر دیتابیس یا موتور در دسترس نباشد)
+- healthcheck در compose برای app، classroom و ocr-worker تعریف شده (هر ۳۰ ثانیه)؛ Caddy خودش probe ندارد؛ ری‌استارت خودکار کانتینر (`restart: unless-stopped`)
 - بعداً: Sentry برای خطاها، Prometheus+Grafana برای متریک (چشم‌انداز DECISIONS v1)
 
 ## 7. چک‌لیست امنیتی پیش از عمومی‌شدن (از SECURITY.md و ADRها)
@@ -122,6 +138,7 @@ cp .env.example .env        # اگر هنوز موجود نیست (تسک P25)،
 #   AUTH_SECRET=$(openssl rand -hex 32)
 # اختیاری: APP_DOMAIN=example.com   → HTTPS خودکار
 # اختیاری: SEED_DEMO=true          → فقط برای اولین بوت روی volume خالی (هرگز در پروداکشن)
+# اختیاری: OCR_ENGINE_URL=http://host.docker.internal:8000 → worker OCR (بدون آن در پروداکشن fail می‌شود)
 
 docker compose up -d --build
 docker compose ps           # app باید healthy شود

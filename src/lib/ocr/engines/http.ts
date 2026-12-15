@@ -17,6 +17,7 @@ import {
   type OcrEngineHealth,
   type OcrPageInput,
 } from "../engine";
+import { FakeOcrEngine } from "./fake";
 import {
   OCR_BLOCK_TYPES,
   OCR_MAX_MARKDOWN_BYTES,
@@ -178,11 +179,15 @@ export class HttpOcrEngine implements OcrEngine {
   }
 
   /** Build from OCR_ENGINE_URL / OCR_ENGINE_API_KEY (selection is P31.8). */
-  static fromEnv(env: NodeJS.ProcessEnv = process.env): HttpOcrEngine {
+  static fromEnv(
+    env: NodeJS.ProcessEnv = process.env,
+    overrides: Partial<Omit<HttpOcrEngineOptions, "baseUrl">> = {}
+  ): HttpOcrEngine {
     if (!env.OCR_ENGINE_URL) {
       throw new OcrEngineError("ENGINE_UNAVAILABLE", "OCR_ENGINE_URL تنظیم نشده است", false);
     }
     return new HttpOcrEngine({
+      ...overrides,
       baseUrl: env.OCR_ENGINE_URL,
       apiKey: env.OCR_ENGINE_API_KEY || undefined,
     });
@@ -412,5 +417,58 @@ export class HttpOcrEngine implements OcrEngine {
         ...(ms !== undefined ? { ms } : {}),
       },
     };
+  }
+}
+
+/**
+ * Resolve OCR_ENGINE for the worker (design §4.1, P31.8). Fails closed in
+ * production: an unset engine or `fake` never runs there, and `http` without
+ * OCR_ENGINE_URL throws instead of silently degrading to the fake engine.
+ * Dev/test defaults to `fake`; `auto` picks http when a URL is set.
+ */
+export function createOcrEngineFromEnv(env: NodeJS.ProcessEnv = process.env): OcrEngine {
+  const production = env.NODE_ENV === "production";
+  const configured = env.OCR_ENGINE?.trim().toLowerCase();
+  const kind = configured || (production ? undefined : "fake");
+  // Keep one worker /health probe under the Compose healthcheck timeout: the
+  // DB check can also wait up to busy_timeout (5 s).
+  const http = () => HttpOcrEngine.fromEnv(env, { healthTimeoutMs: 5_000 });
+
+  switch (kind) {
+    case "fake":
+      if (production) {
+        throw new OcrEngineError(
+          "ENGINE_UNAVAILABLE",
+          "موتور آزمایشی در پروداکشن مجاز نیست",
+          false
+        );
+      }
+      return new FakeOcrEngine();
+    case "http":
+      return http();
+    case "auto":
+      if (env.OCR_ENGINE_URL) return http();
+      if (production) {
+        throw new OcrEngineError("ENGINE_UNAVAILABLE", "OCR_ENGINE_URL تنظیم نشده است", false);
+      }
+      return new FakeOcrEngine();
+    case "ensemble":
+      throw new OcrEngineError(
+        "ENGINE_UNAVAILABLE",
+        "موتور ترکیبی (ensemble) هنوز پیاده‌سازی نشده است",
+        false
+      );
+    case undefined:
+      throw new OcrEngineError(
+        "ENGINE_UNAVAILABLE",
+        "OCR_ENGINE در پروداکشن باید صریحاً تنظیم شود",
+        false
+      );
+    default:
+      throw new OcrEngineError(
+        "ENGINE_UNAVAILABLE",
+        `نوع موتور تبدیل ناشناخته است: ${kind}`,
+        false
+      );
   }
 }
