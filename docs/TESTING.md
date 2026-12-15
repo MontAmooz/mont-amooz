@@ -6,7 +6,7 @@
 
 | Suite | Location | Count (files) | Config |
 |---|---|---|---|
-| Unit | `tests/unit/` | 18 files | `vitest.config.ts` |
+| Unit | `tests/unit/` | 19 files | `vitest.config.ts` |
 | Integration (API, ephemeral dev server + throwaway SQLite) | `tests/integration/` | 34 files | `vitest.config.ts`, helpers in `tests/helpers/server.ts` |
 | E2E (Playwright, Chromium) | `tests/e2e/` | 27 specs | `playwright.config.ts`, infra in `tests/e2e/infra.ts`, `tests/e2e/server-main.ts` |
 
@@ -25,6 +25,20 @@ bun run test:coverage            # vitest + coverage (informational — ADR-0009
 bunx playwright test             # e2e (Playwright; not a package.json script — run via bunx)
 bunx playwright test tests/e2e/exams.spec.ts   # single spec (solo rerun for flake triage)
 ```
+
+### 2.1 Manual OCR evaluation (P31.9) — not a required CI check
+
+The OCR evaluation harness runs the real preprocessing + engine adapter over image/PDF fixtures
+with expected Markdown and reports accuracy metrics. It needs no database and no worker. Details
+and metric definitions: [`docs/research/ocr-eval-baseline.md`](research/ocr-eval-baseline.md).
+
+```bash
+bun scripts/ocr-eval.ts --engine fake --fixtures tests/ocr-eval/fixtures --no-thresholds  # plumbing self-check
+OCR_ENGINE_URL=http://127.0.0.1:8000 bun scripts/ocr-eval.ts --engine http                # real engine
+```
+
+The fake self-check is also covered by `tests/unit/ocr-eval.test.ts`; accuracy against a real
+model is only measured manually.
 
 Dev/build/DB scripts (`bun run dev`, `bun run build`, `bun run db:push`, `bun prisma/seed.ts`, …): see [`docs/DEVELOPMENT.md`](DEVELOPMENT.md).
 
