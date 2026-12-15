@@ -19,7 +19,7 @@
 ```
 
 - **یک اپ Next.js** هم فرانت‌اند را می‌سازد و هم API را (monolith متعمد).
-- **یک مینی‌سرویس مستقل** برای بلادرنگ: `mini-services/classroom-service` (socket.io 4.8، بدون وابستگی به `src/`).
+- **دو مینی‌سرویس مستقل:** `mini-services/classroom-service` برای بلادرنگ (socket.io 4.8، بدون وابستگی به `src/`) و `mini-services/ocr-worker` (P31.8) برای پردازش ناهمگام OCR. worker همان volumeهای `app_db`/`app_uploads` را با اپ شریک است، jobها را با lease token از `OcrJob` برمی‌دارد (منطق در `src/lib/ocr/worker/`)، موتور OCR را از طریق `OCR_ENGINE_URL` صدا می‌زند (هیچ API ابری انتخاب نشده؛ میزبانی فعلاً لوکال است)، جاروی نگه‌داشت را ساعتی یک‌بار در تیک‌های بیکار اجرا می‌کند و readiness را روی `:3004/health` می‌دهد.
 - **Caddy (اختیاری):** گیت‌وی پورت 81 با ترفند `?XTransformPort=<port>` برای عبور WebSocket از پروکسی.
 
 ## 2. جدول پشته
@@ -58,6 +58,7 @@ src/
     ├── types.ts, format.ts, diff.ts
     └── server/            # فقط سمت سرور: auth.ts (scrypt، HMAC، کوکی، بلیت)
 mini-services/classroom-service/index.ts   # socket.io :3003
+mini-services/ocr-worker/index.ts          # OCR worker loop + :3004 health (P31.8)
 prisma/schema.prisma (۳۰ مدل)  ·  prisma/seed.ts (دادهٔ نمایشی)
 db/custom.db                                # دیتابیس واقعی توسعه
 public/videos, public/courses               # دارایی‌های دوره‌های نمایشی

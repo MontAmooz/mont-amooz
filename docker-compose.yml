@@ -1,4 +1,4 @@
-# Production stack for a single self-hosted server: app + classroom + Caddy.
+# Production stack for a single self-hosted server: app + classroom + OCR worker + Caddy.
 #
 #   docker compose up -d --build
 #
@@ -40,6 +40,49 @@ services:
       timeout: 5s
       retries: 5
       start_period: 60s
+
+  ocr-worker:
+    build:
+      context: .
+      target: worker
+    image: montamooz-ocr-worker:local
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: production
+      # Same SQLite file and uploads volume as the app; one connection so the
+      # per-connection busy_timeout applies to every worker write (design §3.8).
+      DATABASE_URL: "file:/app/data/montamooz.db?connection_limit=1"
+      UPLOADS_DIR: /app/uploads
+      OCR_WORKER_PORT: "3004"
+      OCR_WORKER_POLL_MS: "${OCR_WORKER_POLL_MS:-2000}"
+      # No cloud OCR API: the engine is the local service (OCR_ENGINE_URL).
+      # http without a URL fails closed at startup by design.
+      OCR_ENGINE: "${OCR_ENGINE:-http}"
+      OCR_ENGINE_URL: "${OCR_ENGINE_URL:-}"
+      OCR_ENGINE_API_KEY: "${OCR_ENGINE_API_KEY:-}"
+    entrypoint: ["bun", "mini-services/ocr-worker/index.ts"]
+    # SIGTERM gets OCR_SHUTDOWN_GRACE_MS (30 s) to release the lease before
+    # Docker's default 10 s SIGKILL would hit.
+    stop_grace_period: 40s
+    extra_hosts:
+      # Makes host.docker.internal resolve on Linux too: the OCR engine runs on
+      # the GPU host, not inside this Compose stack.
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - app_db:/app/data
+      - app_uploads:/app/uploads
+    depends_on:
+      app:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "bun", "-e", "const r = await fetch('http://127.0.0.1:3004/health'); if (!r.ok) process.exit(1)"]
+      interval: 30s
+      # DB probe (busy_timeout 5 s) + engine probe (capped at 5 s) + margin.
+      timeout: 15s
+      retries: 5
+      start_period: 30s
 
   classroom:
     build:
