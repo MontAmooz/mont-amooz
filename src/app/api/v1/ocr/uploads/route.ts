@@ -81,8 +81,9 @@ export async function POST(req: Request) {
     };
     return ok(body, 201);
   } catch (e) {
-    // The row is the ownership record; a file without it is unreachable and
-    // would linger until the retention sweep. Remove it now.
+    // The row is the ownership record; a file without it is unreachable.
+    // Remove it now: the retention sweep deletes rows and their files, not
+    // stray files with no row.
     await deleteFile(storageKey, "ocr-inputs");
     throw e;
   }
