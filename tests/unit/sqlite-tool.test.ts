@@ -11,6 +11,9 @@ const TOOL = path.join(process.cwd(), 'scripts', 'sqlite-tool.ts')
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'oeg-p42-sqlite-'))
 const dbPath = path.join(dir, 'app.db')
 const initSql = path.join(dir, 'init.sql')
+const backupDir = path.join(dir, 'backups')
+const backupPath = path.join(backupDir, 'app-backup.db')
+const noteBodies = "SELECT group_concat(body, '|') FROM (SELECT body FROM note ORDER BY id)"
 
 function runTool(...args: string[]): { status: number; stdout: string; stderr: string } {
   const result = spawnSync('bun', [TOOL, ...args], { encoding: 'utf8' })
@@ -30,6 +33,10 @@ try { console.log(String(Object.values(db.query(process.env.P42_SQL).get() ?? {}
   return result.stdout.trim()
 }
 
+let initResult: { status: number; stdout: string; stderr: string }
+
+// The database is created here, not in the first test, so every test below
+// also runs standalone (vitest -t "<name>").
 beforeAll(() => {
   fs.writeFileSync(
     initSql,
@@ -38,6 +45,7 @@ CREATE INDEX note_body ON note(body);
 INSERT INTO note (body) VALUES ('first'), ('second');
 `
   )
+  initResult = runTool('exec', dbPath, initSql)
 })
 
 afterAll(() => {
@@ -46,28 +54,43 @@ afterAll(() => {
 
 describe('sqlite-tool (P42)', () => {
   it('applies a multi-statement SQL script and reports a healthy database', () => {
-    const exec = runTool('exec', dbPath, initSql)
-    expect(exec.status).toBe(0)
-    expect(exec.stderr).toBe('')
+    expect(initResult.status).toBe(0)
+    expect(initResult.stderr).toBe('')
     expect(fs.existsSync(dbPath)).toBe(true)
 
     const integrity = runTool('integrity', dbPath)
     expect(integrity.status).toBe(0)
     expect(integrity.stdout.trim()).toBe('ok')
     expect(readScalar(dbPath, 'SELECT COUNT(*) AS n FROM note')).toBe('2')
+    expect(readScalar(dbPath, noteBodies)).toBe('first|second')
+  })
+
+  it('treats an empty or comment-only SQL file as a no-op', () => {
+    const noopDb = path.join(dir, 'noop.db')
+    const emptySql = path.join(dir, 'empty.sql')
+    const commentSql = path.join(dir, 'comment-only.sql')
+    fs.writeFileSync(emptySql, '')
+    fs.writeFileSync(commentSql, '-- nothing to apply\n/* still nothing */\n')
+    for (const sqlFile of [emptySql, commentSql]) {
+      const result = runTool('exec', noopDb, sqlFile)
+      expect(result.status).toBe(0)
+      expect(result.stderr).toBe('')
+    }
   })
 
   it('backs up a live database and verifies the copy', () => {
-    const out = path.join(dir, 'backups', 'app-backup.db')
-    const backup = runTool('backup', dbPath, out)
+    const backup = runTool('backup', dbPath, backupPath)
     expect(backup.status).toBe(0)
-    expect(fs.existsSync(out)).toBe(true)
-    expect(runTool('integrity', out).stdout.trim()).toBe('ok')
-    expect(readScalar(out, 'SELECT COUNT(*) AS n FROM note')).toBe('2')
+    expect(fs.existsSync(backupPath)).toBe(true)
+    expect(runTool('integrity', backupPath).stdout.trim()).toBe('ok')
+    expect(readScalar(backupPath, 'SELECT COUNT(*) AS n FROM note')).toBe('2')
+    expect(readScalar(backupPath, noteBodies)).toBe('first|second')
   })
 
   it('refuses to overwrite an existing backup file', () => {
-    const again = runTool('backup', dbPath, path.join(dir, 'backups', 'app-backup.db'))
+    fs.mkdirSync(backupDir, { recursive: true })
+    fs.writeFileSync(backupPath, 'occupied')
+    const again = runTool('backup', dbPath, backupPath)
     expect(again.status).toBe(1)
     expect(again.stderr).toContain('output already exists')
   })

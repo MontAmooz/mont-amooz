@@ -54,16 +54,17 @@ if ! sqlite_tool integrity "$backup_file" >/dev/null; then
   exit 1
 fi
 
+stamp="$(date +%Y%m%d-%H%M%S)"
 if [[ -f "$db_file" ]]; then
-  stamp="$(date +%Y%m%d-%H%M%S)"
   mv "$db_file" "$db_file.before-restore-$stamp"
-  # A stale WAL next to a replaced database can corrupt the restored data.
-  for sidecar in "$db_file-wal" "$db_file-shm"; do
-    if [[ -f "$sidecar" ]]; then
-      mv "$sidecar" "$sidecar.before-restore-$stamp"
-    fi
-  done
 fi
+# A stale WAL next to a replaced database can corrupt the restored data, so the
+# sidecars are moved aside even when the main database file is already absent.
+for sidecar in "$db_file-wal" "$db_file-shm"; do
+  if [[ -f "$sidecar" ]]; then
+    mv "$sidecar" "$sidecar.before-restore-$stamp"
+  fi
+done
 
 sqlite_tool backup "$backup_file" "$db_file"
 echo "restored: $backup_file -> $db_file"
