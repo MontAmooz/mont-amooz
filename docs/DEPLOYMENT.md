@@ -28,10 +28,10 @@
 
 ## 3. Dockerfile (پیاده‌شده)
 
-`Dockerfile` چندمرحله‌ای است: `deps` (نصب قفل‌شده + `prisma generate`) → `build` (Next.js standalone + تولید `prisma/init.sql` از اسکیما) → `runtime` (پایهٔ مشترک اپ و worker: کاربر غیر root `bun`، sqlite3) → `worker` / `run`.
+`Dockerfile` چندمرحله‌ای است: `deps` (نصب قفل‌شده + `prisma generate`) → `build` (Next.js standalone + تولید `prisma/init.sql` از اسکیما) → `runtime` (پایهٔ مشترک اپ و worker: کاربر غیر root `bun`؛ بدون apt — `ca-certificates` از خودِ `oven/bun:1-slim` می‌آید و کارهای SQLite با `bun:sqlite` انجام می‌شود) → `worker` / `run`.
 
 - تصویر app: `output: "standalone"` (next.config.ts) + کپی صریح Prisma runtime (`.prisma` و `@prisma/client`) چون bundler آن‌ها را trace نمی‌کند.
-- entrypoint: اگر volume خالی باشد `prisma/init.sql` را با sqlite3 اعمال می‌کند؛ `SEED_DEMO=true` (فقط صریح) دادهٔ نمایشی می‌ریزد؛ سپس `bun server.js`.
+- entrypoint: اگر volume خالی باشد `prisma/init.sql` را با `bun scripts/sqlite-tool.ts exec` (روی `bun:sqlite`، بدون CLI سیستمی) اعمال می‌کند؛ `SEED_DEMO=true` (فقط صریح) دادهٔ نمایشی می‌ریزد؛ سپس `bun server.js`.
 - سرویس کلاس همان Dockerfile با target جداگانه است: `docker build --target classroom .` (`bun index.ts` روی :3003).
 - **stage worker (P31.8):** از `runtime` ارث می‌برد و فقط چیزهایی را اضافه می‌کند که خروجی standalone ندارد: `poppler-utils` (رندر صفحهٔ PDF)، `sharp` + باینری‌های پلتفرمی `@img/*` (نیتیو؛ قابل bundle نیست) و خودِ `mini-services/ocr-worker`. entrypoint در Compose بازنویسی می‌شود: `bun mini-services/ocr-worker/index.ts`.
 - هیچ secretی در ایمیج نیست؛ `.env` در `.dockerignore` است.
@@ -65,7 +65,13 @@
 
 **پیاده‌شده (SQLite):**
 
-- `scripts/backup-db.sh` — بکاپ آنلاین با `sqlite3 .backup` (امن حین نوشتن)، فایل timestamped، بررسی `PRAGMA integrity_check` روی کپی، نگهداشت پیش‌فرض ۱۴ فایل (`BACKUP_KEEP`). داخل کانتینر: `docker compose exec app /app/scripts/backup-db.sh` → `/app/data/backups/`.
+- `scripts/sqlite-tool.ts` — تنها نقطهٔ SQLite در ایمیج و اسکریپت‌ها، روی `bun:sqlite` (هیچ `sqlite3` سیستمی یا پکیج Debian لازم نیست):
+  ```bash
+  bun scripts/sqlite-tool.ts exec <db-file> <sql-file>    # اعمال اسکریپت SQL (init اولین بوت)
+  bun scripts/sqlite-tool.ts backup <db-file> <out-file>  # بکاپ آنلاین (VACUUM INTO) + integrity
+  bun scripts/sqlite-tool.ts integrity <db-file>          # PRAGMA integrity_check
+  ```
+- `scripts/backup-db.sh` — بکاپ آنلاین با ابزار بالا (`VACUUM INTO`: اتمیک و امن حین نوشتن، WAL-safe)، فایل timestamped، بررسی `PRAGMA integrity_check` روی کپی، نگهداشت پیش‌فرض ۱۴ فایل (`BACKUP_KEEP`). داخل کانتینر: `docker compose exec app /app/scripts/backup-db.sh` → `/app/data/backups/`.
 - `scripts/restore-db.sh` — بازیابی نگهبان‌دار: بدون `--force` روی دیتابیس موجود نمی‌نویسد؛ ابتدا integrity بکاپ را چک می‌کند و دیتابیس فعلی را (با `-wal/-shm`) کنار می‌گذارد، پاک نمی‌کند. اول `docker compose stop app` (دستور کامل در §9).
 - **تست بازیابی ماهانه** الزامی است (بکاپی که تست نشده، بکاپ نیست). یک کپی خارج از سرور نگه دارید.
 

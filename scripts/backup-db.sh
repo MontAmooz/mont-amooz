@@ -11,11 +11,14 @@
 #   backup-dir  <db-file dir>/backups   (inside the app_db volume in Docker)
 #   retention   BACKUP_KEEP newest files (default 14)
 #
-# Uses sqlite3 ".backup" (safe while the app is writing), then verifies the
-# copy with PRAGMA integrity_check before keeping it.
+# Uses the bun:sqlite online backup (safe while the app is writing), then
+# verifies the copy with PRAGMA integrity_check before keeping it.
 set -euo pipefail
 
 umask 077
+
+script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+sqlite_tool() { bun "$script_dir/sqlite-tool.ts" "$@"; }
 
 db_file="${1:-}"
 backup_dir="${2:-${BACKUP_DIR:-}}"
@@ -38,13 +41,9 @@ mkdir -p "$backup_dir"
 stamp="$(date +%Y%m%d-%H%M%S)"
 out="$backup_dir/montamooz-$stamp.db"
 
-sqlite3 "$db_file" ".backup '$out'"
-
-if [[ "$(sqlite3 "$out" 'PRAGMA integrity_check;')" != "ok" ]]; then
-  echo "error: backup failed integrity check, removing $out" >&2
-  rm -f "$out"
-  exit 1
-fi
+# The tool writes the snapshot with VACUUM INTO and integrity-checks it;
+# on any failure it exits non-zero and leaves no partial file behind.
+sqlite_tool backup "$db_file" "$out"
 
 keep="${BACKUP_KEEP:-14}"
 if [[ "$keep" =~ ^[0-9]+$ ]] && (( keep > 0 )); then
