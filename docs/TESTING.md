@@ -6,13 +6,15 @@
 
 | Suite | Location | Count (files) | Config |
 |---|---|---|---|
-| Unit | `tests/unit/` | 20 files | `vitest.config.ts` |
+| Unit | `tests/unit/` | 21 files | `vitest.config.ts` |
 | Integration (API, ephemeral dev server + throwaway SQLite) | `tests/integration/` | 34 files | `vitest.config.ts`, helpers in `tests/helpers/server.ts` |
 | E2E (Playwright, Chromium) | `tests/e2e/` | 27 specs | `playwright.config.ts`, infra in `tests/e2e/infra.ts`, `tests/e2e/server-main.ts` |
 
 Latest recorded full-run results at stage `P21` acceptance (2026-11-28, `.diag/73-p21-verify.txt`): **vitest 500 tests passed**, **e2e 79 scenarios** (CI required checks `scan`,`quality`,`test`,`e2e` green).
 
 `P40` added `tests/unit/db-sqlite.test.ts` (4 tests: WAL mode, busy timeout, a concurrent writer waiting without `SQLITE_BUSY`, and fail-soft init on an unopenable database).
+
+`P42` added `tests/unit/sqlite-tool.test.ts` (5 tests, spawning the real `bun scripts/sqlite-tool.ts` CLI): multi-statement `exec` + integrity, online `backup` + integrity/content of the copy, refusal to overwrite an existing backup, corrupt file → non-zero exit, and usage errors → exit 2.
 
 ## 2. Commands (package.json scripts)
 

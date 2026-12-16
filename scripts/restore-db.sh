@@ -17,6 +17,9 @@
 # The current database (and its -wal/-shm files) is moved aside, never deleted.
 set -euo pipefail
 
+script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+sqlite_tool() { bun "$script_dir/sqlite-tool.ts" "$@"; }
+
 force=false
 args=()
 for arg in "$@"; do
@@ -46,7 +49,7 @@ if [[ -f "$db_file" && "$force" != true ]]; then
   exit 1
 fi
 
-if [[ "$(sqlite3 "$backup_file" 'PRAGMA integrity_check;')" != "ok" ]]; then
+if ! sqlite_tool integrity "$backup_file" >/dev/null; then
   echo "error: backup is corrupt: $backup_file" >&2
   exit 1
 fi
@@ -62,5 +65,5 @@ if [[ -f "$db_file" ]]; then
   done
 fi
 
-sqlite3 "$backup_file" ".backup '$db_file'"
+sqlite_tool backup "$backup_file" "$db_file"
 echo "restored: $backup_file -> $db_file"

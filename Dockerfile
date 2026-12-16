@@ -29,8 +29,9 @@ ENV NEXT_TELEMETRY_DISABLED=1 \
     AUTH_SECRET=build-time-placeholder-min-16-chars
 RUN bun run build
 
-# Plain SQL for the first boot of an empty SQLite volume (applied by sqlite3
-# in the runtime entrypoint). Regenerated from the schema on every build.
+# Plain SQL for the first boot of an empty SQLite volume (applied by
+# scripts/sqlite-tool.ts on bun:sqlite in the runtime entrypoint). Regenerated
+# from the schema on every build.
 RUN bunx prisma migrate diff --from-empty --to-schema-datamodel prisma/schema.prisma --script > prisma/init.sql
 
 # ---------- classroom: socket.io mini-service (:3003) ----------
@@ -47,10 +48,9 @@ CMD ["bun", "index.ts"]
 # ---------- runtime: shared app + worker base ----------
 FROM oven/bun:1-slim AS runtime
 WORKDIR /app
-# sqlite3 is required for first-boot schema bootstrap and the backup/restore scripts.
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends sqlite3 ca-certificates \
-    && rm -rf /var/lib/apt/lists/*
+# No apt layer: oven/bun:1-slim already ships ca-certificates, and every SQLite
+# operation (first-boot init, backup, restore, integrity) goes through
+# scripts/sqlite-tool.ts on bun:sqlite instead of the sqlite3 CLI.
 
 COPY --from=build /app/.next/standalone ./
 COPY --from=build /app/.next/static ./.next/static
@@ -69,7 +69,7 @@ COPY --from=build /app/src ./src
 COPY --from=build /app/tsconfig.json ./tsconfig.json
 
 # Ops helpers inside the container (backup/restore against the mounted volume).
-COPY scripts/backup-db.sh scripts/restore-db.sh ./scripts/
+COPY scripts/backup-db.sh scripts/restore-db.sh scripts/sqlite-tool.ts ./scripts/
 
 # Runtime entrypoint: keep it inline so the deployment asset list stays minimal.
 # - empty volume  -> apply prisma/init.sql (schema bootstrap)
@@ -83,7 +83,7 @@ RUN printf '%s\n' \
         'if [ ! -s "$DB_FILE" ]; then' \
         '    echo "[entrypoint] empty database -> applying prisma/init.sql to $DB_FILE"' \
         '    mkdir -p "$(dirname "$DB_FILE")"' \
-        '    sqlite3 "$DB_FILE" < /app/prisma/init.sql' \
+        '    bun /app/scripts/sqlite-tool.ts exec "$DB_FILE" /app/prisma/init.sql' \
         '    if [ "${SEED_DEMO:-false}" = "true" ]; then' \
         '        echo "[entrypoint] SEED_DEMO=true -> seeding demo data (never enable in production)"' \
         '        bun /app/prisma/seed.ts' \
