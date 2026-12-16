@@ -72,7 +72,9 @@ COPY --from=build /app/tsconfig.json ./tsconfig.json
 COPY scripts/backup-db.sh scripts/restore-db.sh scripts/sqlite-tool.ts ./scripts/
 
 # Runtime entrypoint: keep it inline so the deployment asset list stays minimal.
-# - empty volume  -> apply prisma/init.sql (schema bootstrap)
+# - empty volume  -> apply prisma/init.sql into $DB_FILE.init-tmp, then rename it
+#                     into place: a failed init never leaves a half-built DB and
+#                     the next boot retries instead of skipping init forever
 # - SEED_DEMO=true -> seed demo data (never enable in production)
 # - otherwise      -> start the standalone server
 RUN printf '%s\n' \
@@ -80,10 +82,13 @@ RUN printf '%s\n' \
         'set -eu' \
         'DB_FILE="${DATABASE_URL:-file:/app/data/montamooz.db}"' \
         'DB_FILE="${DB_FILE#file:}"' \
+        'INIT_TMP="$DB_FILE.init-tmp"' \
         'if [ ! -s "$DB_FILE" ]; then' \
         '    echo "[entrypoint] empty database -> applying prisma/init.sql to $DB_FILE"' \
         '    mkdir -p "$(dirname "$DB_FILE")"' \
-        '    bun /app/scripts/sqlite-tool.ts exec "$DB_FILE" /app/prisma/init.sql' \
+        '    rm -f "$INIT_TMP" "$INIT_TMP-wal" "$INIT_TMP-shm"' \
+        '    bun /app/scripts/sqlite-tool.ts exec "$INIT_TMP" /app/prisma/init.sql' \
+        '    mv "$INIT_TMP" "$DB_FILE"' \
         '    if [ "${SEED_DEMO:-false}" = "true" ]; then' \
         '        echo "[entrypoint] SEED_DEMO=true -> seeding demo data (never enable in production)"' \
         '        bun /app/prisma/seed.ts' \

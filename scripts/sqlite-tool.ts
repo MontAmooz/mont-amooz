@@ -30,9 +30,19 @@ export function integrityCheck(dbFile: string): string {
   }
 }
 
+// True when the script has at least one statement outside comments. String
+// literals that look like comments only make this more permissive, never skip SQL.
+function hasSqlStatements(sql: string): boolean {
+  const code = sql.replace(/--[^\n]*/g, '').replace(/\/\*[\s\S]*?\*\//g, '')
+  return code.trim() !== ''
+}
+
 /** Apply a multi-statement SQL script, creating the database when missing. */
 export function execSqlFile(dbFile: string, sqlFile: string): void {
   const sql = fs.readFileSync(sqlFile, 'utf8')
+  // An empty or comment-only script (e.g. an init file with nothing to do) is
+  // a no-op: bun:sqlite rejects it with "SQL string mustn't be blank".
+  if (!hasSqlStatements(sql)) return
   fs.mkdirSync(path.dirname(dbFile), { recursive: true })
   const db = new Database(dbFile)
   try {
