@@ -40,6 +40,11 @@ export function listMigrations(migrationsDir: string): Migration[] {
       const sqlFile = path.join(migrationsDir, name, 'migration.sql')
       if (!fs.existsSync(sqlFile)) throw new Error(`missing migration.sql in ${name}`)
       const sql = fs.readFileSync(sqlFile, 'utf8')
+      // An empty or comment-only migration is almost always a mistake (e.g. a
+      // diff redirected into the wrong file); bun:sqlite would reject it anyway.
+      if (!sql.replace(/--[^\n]*/g, '').replace(/\/\*[\s\S]*?\*\//g, '').trim()) {
+        throw new Error(`migration ${name} has no SQL statements`)
+      }
       return { name, sql, checksum: crypto.createHash('sha256').update(sql).digest('hex') }
     })
 }

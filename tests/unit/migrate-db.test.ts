@@ -144,6 +144,13 @@ db.close();`
     expect(runMigrate(db).stdout).toContain('up to date')
   })
 
+  it('rejects an empty migration file', () => {
+    const empty = migrationsFixture((m) => addMigration(m, '0001_empty', '-- nothing here\n'))
+    const result = runMigrate(newDbPath(), empty)
+    expect(result.status).toBe(1)
+    expect(result.stderr).toContain('0001_empty has no SQL statements')
+  })
+
   it('fails with a usage error when the migrations directory is missing', () => {
     const result = runMigrate(newDbPath(), path.join(dir, 'does-not-exist'))
     expect(result.status).toBe(1)

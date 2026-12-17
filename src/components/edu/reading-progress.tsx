@@ -162,8 +162,17 @@ export function ReadingContent({
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
       window.removeEventListener("scroll", onScroll);
+      // A pending debounce must not be lost when the effect re-runs (a content
+      // re-render did exactly that in CI): flush the current position now,
+      // without touching state after unmount.
+      const pending = timer !== undefined ? currentPosition(collectSections()) : latest;
       if (timer) clearTimeout(timer);
-      if (latest) writeLocal(pamphletId, latest);
+      if (pending) {
+        writeLocal(pamphletId, pending);
+        if (inLibraryRef.current) {
+          void api(`/library/${pamphletId}`, { method: "PATCH", json: { position: pending } }).catch(() => undefined);
+        }
+      }
     };
   }, [pamphletId, versionId, content]);
 
