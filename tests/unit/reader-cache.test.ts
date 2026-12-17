@@ -1,0 +1,60 @@
+// P64 (PL-14): the version-aware reader cache (offline fallback only).
+import { describe, expect, it } from 'vitest'
+import { cacheLabel, readReadingCache, writeReadingCache, type CacheStorage } from '@/lib/reader-cache'
+
+function memoryStorage(initial: Record<string, string> = {}): CacheStorage & { data: Map<string, string> } {
+  const data = new Map(Object.entries(initial))
+  return {
+    data,
+    getItem: (k) => data.get(k) ?? null,
+    setItem: (k, v) => void data.set(k, v),
+    removeItem: (k) => void data.delete(k),
+  }
+}
+
+const entry = { versionId: 'ver-2', versionNumber: 2, title: 'جزوهٔ آزمون', content: '## بخش\n\nمتن' }
+
+describe('reader cache (P64)', () => {
+  it('round-trips an entry with a save timestamp', () => {
+    const storage = memoryStorage()
+    writeReadingCache('p1', entry, storage)
+    const cached = readReadingCache('p1', storage)
+    expect(cached).toMatchObject(entry)
+    expect(cached!.savedAt).toMatch(/Z$/)
+  })
+
+  it('is per pamphlet', () => {
+    const storage = memoryStorage()
+    writeReadingCache('p1', entry, storage)
+    expect(readReadingCache('p2', storage)).toBeNull()
+  })
+
+  it('drops a malformed or expired entry', () => {
+    const bad = memoryStorage({ 'ma.reader-cache.p1': '{"versionId":1}' })
+    expect(readReadingCache('p1', bad)).toBeNull()
+    expect(bad.data.has('ma.reader-cache.p1')).toBe(false)
+
+    const old = memoryStorage({
+      'ma.reader-cache.p1': JSON.stringify({ ...entry, savedAt: '2020-01-01T00:00:00.000Z' }),
+    })
+    expect(readReadingCache('p1', old)).toBeNull()
+    expect(old.data.has('ma.reader-cache.p1')).toBe(false)
+  })
+
+  it('labels the fallback with its version, never as the latest', () => {
+    const label = cacheLabel({ ...entry, savedAt: new Date().toISOString() })
+    expect(label).toContain('آفلاین')
+    expect(label).toContain('نسخهٔ ۲')
+    expect(label).not.toContain('آخرین')
+  })
+
+  it('survives a storage that throws', () => {
+    const broken: CacheStorage = {
+      getItem: () => { throw new Error('denied') },
+      setItem: () => { throw new Error('denied') },
+      removeItem: () => { throw new Error('denied') },
+    }
+    expect(readReadingCache('p1', broken)).toBeNull()
+    expect(() => writeReadingCache('p1', entry, broken)).not.toThrow()
+  })
+})
