@@ -808,6 +808,10 @@ model LibraryEntry {
   sourceId     String?
   addedAt      DateTime  @default(now())
   lastOpenedAt DateTime?
+  // PL-10 (D-023): JSON anchor { sectionId, sectionIndex, offset, percent,
+  // versionId, updatedAt } and its derived 0..100 progress.
+  lastPosition    String?
+  progressPercent Int?
   user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   pamphlet     Pamphlet  @relation(fields: [pamphletId], references: [id], onDelete: Cascade)
 

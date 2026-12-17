@@ -32,10 +32,10 @@ import type {
 } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { EmptyBox, ErrorBox, InitialsAvatar, MRStatusBadge, Spinner } from "./bits";
-import { MarkdownViewer } from "./markdown-viewer";
 import { navigate } from "./router";
 import { RatingStars } from "./rating-stars";
 import { PamphletSaveControls } from "./library-views";
+import { ReadingContent } from "./reading-progress";
 import { useFetch } from "./hooks";
 import { PamphletQA } from "./pamphlet-qa";
 import { RelatedPamphlets } from "./related-pamphlets";
@@ -664,7 +664,11 @@ export function PamphletView({ id }: { id: string }) {
             </div>
           )}
           <div className="border-2 border-ink bg-white p-4 md:p-8">
-            <MarkdownViewer content={p.content} />
+            <ReadingContent
+              pamphletId={p.id}
+              versionId={sortedVersions[0]?.id ?? ""}
+              content={p.content}
+            />
           </div>
         </TabsContent>
 

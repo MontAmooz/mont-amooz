@@ -40,6 +40,8 @@ Latest recorded full-run results at stage `P21` acceptance (2026-11-28, `.diag/7
 
 `P62` added `tests/integration/approved-versions.test.ts` (4 tests, SQLite-only): public/anonymous readers see the approved version while the author sees the draft, public search does not match draft content, an author-published version stores the approver identity, a fork copies the approved content, and the library version badge ignores drafts.
 
+`P63` added `tests/unit/reading-position.test.ts` (5 tests: heading slugs, position validation, stored-JSON tolerance, exact/nearest/percent restore) and `tests/e2e/reading-position.spec.ts` (scroll → saved anchor → reload restores the scroll); `tests/integration/library.test.ts` now also round-trips the position through `PATCH/GET /library/[id]` and rejects an invalid percent.
+
 ## 2. Commands (package.json scripts)
 
 ```bash

@@ -27,6 +27,7 @@ type EntryRow = {
   source: string;
   addedAt: Date;
   lastOpenedAt: Date | null;
+  progressPercent: number | null;
   pamphlet: {
     id: string;
     title: string;
@@ -49,6 +50,7 @@ function toItem(row: EntryRow, available: boolean, bookmarked: boolean): Library
     source: row.source,
     addedAt: row.addedAt.toISOString(),
     lastOpenedAt: row.lastOpenedAt?.toISOString() ?? null,
+    progressPercent: row.progressPercent,
     available,
     bookmarked,
     versionNumber: latest?.versionNumber ?? null,
