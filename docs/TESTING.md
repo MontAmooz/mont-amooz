@@ -16,6 +16,8 @@ Latest recorded full-run results at stage `P21` acceptance (2026-11-28, `.diag/7
 
 `P42` added `tests/unit/sqlite-tool.test.ts` (5 tests, spawning the real `bun scripts/sqlite-tool.ts` CLI): multi-statement `exec` + integrity, online `backup` + integrity/content of the copy, refusal to overwrite an existing backup, corrupt file → non-zero exit, and usage errors → exit 2.
 
+`P46` extended it with a `compare` test (identical DB + backup, then a post-backup write is reported) and added `tests/unit/restore-drill.test.ts` (3 tests, spawning `scripts/backup-db.sh` and `scripts/restore-drill.sh`): the newest backup restores into an identical database without touching the live one, no backup → failure, corrupt newest backup → failure.
+
 ## 2. Commands (package.json scripts)
 
 ```bash

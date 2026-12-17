@@ -73,7 +73,8 @@
   ```
 - `scripts/backup-db.sh` — بکاپ آنلاین با ابزار بالا (`VACUUM INTO`: اتمیک و امن حین نوشتن، WAL-safe)، فایل timestamped، بررسی `PRAGMA integrity_check` روی کپی، نگهداشت پیش‌فرض ۱۴ فایل (`BACKUP_KEEP`). داخل کانتینر: `docker compose exec app /app/scripts/backup-db.sh` → `/app/data/backups/`.
 - `scripts/restore-db.sh` — بازیابی نگهبان‌دار: بدون `--force` روی دیتابیس موجود نمی‌نویسد؛ ابتدا integrity بکاپ را چک می‌کند و دیتابیس فعلی را (با `-wal/-shm`) کنار می‌گذارد، پاک نمی‌کند. اول `docker compose stop app` (دستور کامل در §9).
-- **تست بازیابی ماهانه** الزامی است (بکاپی که تست نشده، بکاپ نیست). یک کپی خارج از سرور نگه دارید.
+- `scripts/restore-drill.sh` — **drill خودکار بازیابی**: جدیدترین بکاپ را در یک پوشهٔ موقت ریستور می‌کند و با `sqlite-tool.ts compare` (جدول‌ها، تعداد و digest محتوا) با خود بکاپ مقایسه می‌کند؛ دیتابیس زنده دست نمی‌خورد. اجرا: `docker compose exec app /app/scripts/restore-drill.sh` → `DRILL OK` یا خطا. تست واحد: `tests/unit/restore-drill.test.ts`.
+- **تست بازیابی ماهانه** الزامی است (بکاپی که تست نشده، بکاپ نیست) — با drill بالا یا دستی؛ یک کپی خارج از سرور نگه دارید.
 
 **آینده (PostgreSQL):** `pg_dump` روزانه (cron) → آپلود به MinIO با نگهداشت ۳۰ روز + یک کپی خارج از سرور؛ بازیابی `pg_restore` روی دیتابیس خالی + تأیید با `/api/v1/stats`.
 RTO هدف: < ۴ ساعت · RPO هدف: < ۲۴ ساعت (فعلاً روزانه کافی است).
