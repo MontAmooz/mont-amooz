@@ -30,6 +30,8 @@ Latest recorded full-run results at stage `P21` acceptance (2026-11-28, `.diag/7
 
 `P52` added `tests/unit/edge-rate-limit.test.ts` (5 tests): fixed-window allow/block with `Retry-After`, window reset, per-key isolation, expired-bucket pruning at the store cap, and client-key derivation from `X-Forwarded-For`/`X-Real-IP`. The proxy itself is exercised by every integration test through the ephemeral server.
 
+`P56` added `tests/unit/request-origin.test.ts` (6 tests): same-origin unsafe requests pass (with and without ports), cross-site, null/malformed Origin and unknown Host are rejected, safe methods and Origin-less (non-browser) requests are never blocked.
+
 `P57` added `tests/unit/load-test.test.ts` (3 tests) for the pure load-test helpers (percentiles, CLI parsing/defaults/errors); the load run itself is a manual procedure in `docs/DEPLOYMENT.md §11`.
 
 ## 2. Commands (package.json scripts)

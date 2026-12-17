@@ -19,7 +19,7 @@ const SECRET = (() => {
 // ---------- password hashing (scrypt) ----------
 // Implementation lives in password.ts (pure, no next/headers) so scripts can
 // use it in the standalone runtime; re-exported here for existing importers.
-export { hashPassword, verifyPassword } from "@/lib/server/password";
+export { hashPassword, verifyPassword, timingDummyHash } from "@/lib/server/password";
 
 // ---------- session token (HMAC-SHA256, JWT-like) ----------
 

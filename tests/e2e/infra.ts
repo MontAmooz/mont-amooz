@@ -66,9 +66,11 @@ function pipe(req: IncomingMessage, res: ServerResponse, port: number) {
   // tests pin a fixed IP to fill a bucket). One implicit "unknown" IP for a
   // whole 41-test run would trip the 10/h login limit on its own.
   const hasXff = Object.keys(req.headers).some((k) => k.toLowerCase() === "x-forwarded-for");
+  // Mirror Caddy: the public Host is preserved (`header_up Host {host}`), so
+  // same-origin checks in the app see the browser's origin host.
   const proxied: Record<string, string | string[] | undefined> = {
     ...req.headers,
-    host: `localhost:${port}`,
+    host: req.headers.host ?? `localhost:${port}`,
   };
   if (!hasXff) {
     proxied["x-forwarded-for"] =
@@ -184,7 +186,7 @@ export async function startGateway(): Promise<string> {
     const upstream = net.connect(port, "127.0.0.1", () => {
       const headerBlock =
         `${req.method} ${req.url} HTTP/1.1\r\n` +
-        Object.entries({ ...req.headers, host: `localhost:${port}` })
+        Object.entries({ ...req.headers, host: req.headers.host ?? `localhost:${port}` })
           .map(([k, v]) => `${k}: ${v}`)
           .join("\r\n") +
         "\r\n\r\n";

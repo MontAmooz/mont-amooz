@@ -20,6 +20,7 @@
 | Testing | `docs/TESTING.md` | only commands that actually exist |
 | Deployment | `docs/DEPLOYMENT.md` | design doc — nothing deployed yet |
 | Production-readiness plan | `docs/plans/production-readiness.md` | gates/workstreams and exit criteria; execution state stays in `PROJECT_STATUS.md` |
+| Security reviews | `docs/security/` | dated review findings (fixed vs accepted) and follow-ups; policy stays in `SECURITY.md` |
 | Contributor hygiene | `docs/TESTING.md` (tests) + `AGENTS.md` (rule) + `PROJECT_STATUS.md §J` (status) + full audit in `docs/ROADMAP_RECOVERY.md §9` | four-part ownership, cross-linked |
 | Roadmap recovery evidence | `docs/ROADMAP_RECOVERY.md` | evidence appendix for §C/§D of `PROJECT_STATUS.md` |
 | Development setup | `docs/DEVELOPMENT.md` | environment, DB gotchas, `/tmp` hazard |
