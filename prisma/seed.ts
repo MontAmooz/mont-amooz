@@ -150,6 +150,7 @@ async function main() {
       data: {
         pamphletId: p.id, versionNumber: 1, content: opts.content,
         createdById: opts.authorId, createdAt: opts.createdAt, changeSummary: "انتشار نسخهٔ اول",
+        approvedAt: opts.createdAt, approvedById: opts.authorId,
       },
     });
     await db.contribution.create({
@@ -167,6 +168,7 @@ async function main() {
         data: {
           pamphletId: p.id, versionNumber: v, content: ev.content,
           createdById: opts.authorId, createdAt: d, changeSummary: ev.summary,
+          approvedAt: d, approvedById: opts.authorId,
         },
       });
       // author gains added lines
@@ -812,6 +814,7 @@ $y' = 5(2x+1)^4 \\times 2 = 10(2x+1)^4$
     data: {
       pamphletId: mashotFork.id, versionNumber: 1, content: mashotForkContent,
       createdById: ali.id, createdAt: daysAgo(14), changeSummary: "فورک از جزوهٔ اصلی",
+      approvedAt: daysAgo(14), approvedById: ali.id,
     },
   });
   await db.contribution.create({

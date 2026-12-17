@@ -190,6 +190,8 @@ export interface VersionSummary {
   versionNumber: number;
   changeSummary?: string | null;
   createdAt: string;
+  /** PL-07 (ADR-0018): null = draft, visible only to the author/admin. */
+  approvedAt: string | null;
   createdBy: PamphletAuthor;
 }
 

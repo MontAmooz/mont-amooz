@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { lineDiff } from "@/lib/diff";
 import { fail, ok, readJson, requireUser, unauthorized } from "@/lib/server/http";
 import { notify } from "@/lib/server/notify";
+import { approvedVersionWhere, approvalFor } from "@/lib/server/versions";
 
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -29,7 +30,13 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       target: {
         select: {
           authorId: true,
-          versions: { select: { content: true }, orderBy: { versionNumber: "desc" }, take: 1 },
+          // PL-07: the diff baseline is the published target version.
+          versions: {
+            where: approvedVersionWhere,
+            select: { content: true },
+            orderBy: { versionNumber: "desc" },
+            take: 1,
+          },
         },
       },
     },
@@ -86,6 +93,8 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
         content: sourceContent,
         changeSummary: `ادغام پیشنهاد «${mr.title}»`,
         createdById: mr.source.authorId,
+        // ADR-0018: the target's content owner approves the merged version.
+        ...approvalFor(mr.target.authorId),
       },
     }),
     db.pamphlet.update({

@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { canReadPamphlet } from "@/lib/server/access";
 import { asString, fail, ok, readJson, requireUser, unauthorized } from "@/lib/server/http";
 import type { LibraryItem } from "@/lib/types";
+import { approvedVersionWhere } from "@/lib/server/versions";
 
 const ENTRY_INCLUDE = {
   pamphlet: {
@@ -15,7 +16,7 @@ const ENTRY_INCLUDE = {
       author: { select: { fullName: true } },
       // Latest submitted version: the reader shows it as a version badge and
       // marks it unseen until the entry is opened (D-007/D-008).
-      versions: { orderBy: { versionNumber: "desc" }, take: 1, select: { versionNumber: true, createdAt: true } },
+      versions: { where: approvedVersionWhere, orderBy: { versionNumber: "desc" }, take: 1, select: { versionNumber: true, createdAt: true } },
     },
   },
 } as const;

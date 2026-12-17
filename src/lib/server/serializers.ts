@@ -1,5 +1,6 @@
 // مُنت‌آموز — DB row → API-shape mappers shared by /api/v1 routes.
 import { computePercentages } from "@/lib/diff";
+import { approvedVersionWhere } from "./versions";
 import type { Prisma, Txn } from "@prisma/client";
 import type {
   Contributor,
@@ -39,13 +40,15 @@ export const pamphletSummaryInclude = {
   author: { select: { id: true, fullName: true, title: true } },
   forkedFrom: { select: { id: true, title: true } },
   reviews: { select: { rating: true } },
-  versions: { select: { versionNumber: true, content: true } },
+  // PL-07 (ADR-0018): public summaries/excerpts/search only see approved versions.
+  versions: { where: approvedVersionWhere, select: { versionNumber: true, content: true }, orderBy: { versionNumber: "desc" } },
   forks: { select: { id: true } },
   // ADR-0012 — extractedText rides along for the JS-filter search pattern;
   // fileName so detail responses can map full attachment items from one include
   attachments: {
     select: {
       id: true,
+      versionId: true,
       fileName: true,
       contentType: true,
       sizeBytes: true,

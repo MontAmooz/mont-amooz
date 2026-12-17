@@ -6,6 +6,7 @@ import { db } from "@/lib/db";
 import { canReadPamphlet } from "@/lib/server/access";
 import { asString, fail, ok, readJson, requireUser, unauthorized } from "@/lib/server/http";
 import type { BookmarkItem } from "@/lib/types";
+import { approvedVersionWhere } from "@/lib/server/versions";
 
 const BOOKMARK_INCLUDE = {
   pamphlet: {
@@ -14,7 +15,7 @@ const BOOKMARK_INCLUDE = {
       title: true,
       grade: true,
       subject: true,
-      versions: { orderBy: { versionNumber: "desc" }, take: 1, select: { versionNumber: true } },
+      versions: { where: approvedVersionWhere, orderBy: { versionNumber: "desc" }, take: 1, select: { versionNumber: true } },
     },
   },
 } as const;

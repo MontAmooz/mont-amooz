@@ -38,6 +38,8 @@ Latest recorded full-run results at stage `P21` acceptance (2026-11-28, `.diag/7
 
 `P61` added `tests/e2e/library.spec.ts` (3 Playwright cases: bookmark → saved → un-bookmark, add to library → version badge → unseen update → remove, anonymous login prompt) and extended `tests/integration/library.test.ts` with version/unseen assertions (the hidden-pamphlet cases now also unhide before finishing, since the suite shares one database).
 
+`P62` added `tests/integration/approved-versions.test.ts` (4 tests, SQLite-only): public/anonymous readers see the approved version while the author sees the draft, public search does not match draft content, an author-published version stores the approver identity, a fork copies the approved content, and the library version badge ignores drafts.
+
 ## 2. Commands (package.json scripts)
 
 ```bash
