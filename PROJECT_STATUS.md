@@ -23,8 +23,8 @@
 - **Blocked Tasks:** none. The former blocking decision (initial migration, §E.3/§K) is resolved by ADR-0015 (sequence: SQLite first deployment, PostgreSQL before real payments).
 - **P52 (ACCEPTED, 2026-12-17):** edge flood guard in `src/proxy.ts` (600 req/10 s per IP, health exempt) (PR `#64`).
 - **P54 (ACCEPTED, 2026-12-17):** ADR batch (PR `#66`): MinIO/JWT retired, Sentry deferred (ADR-0017); approved-version semantics (ADR-0018, PL-01); library model + access helper (ADR-0019, PL-02).
-- **Pending Reviews:** `P55` (wave-A closeout).
-- **Next stage ID:** `P56`.
+- **Pending Reviews:** `P56` (auth review), `P57` (load test).
+- **Next stage ID:** `P58`.
 
 ## C. HISTORICAL ROADMAP
 
@@ -150,6 +150,7 @@ Production-readiness plan (owner: Orchestrator; IDs minted per ADR-0014; a wave 
 | P53 | ops: `ci-local` gate mirror so required checks never depend on GitHub Actions availability | ACCEPTED | high | PR `#65`; P45 (plan PR-8.1) | executed `bash scripts/ci-local.sh --fast`: 7 gates passed (secret scan, tsc, lint, hygiene, commits, 745 tests, compose config) | `scripts/ci-local.sh` mirrors the required checks in order (secret scan, `tsc --noEmit`, lint, contributor hygiene, commit-message blocklist vs `origin/main..HEAD`, vitest, Playwright e2e; `--fast` skips e2e; compose config when docker + .env exist), fails on the first red gate and is runnable from any directory; documented in `docs/TESTING.md §2` | maintainer | `scripts/ci-local.sh` | `PROJECT_STATUS.md`, `docs/TESTING.md` | 2026-12-17 |
 | P54 | docs(adr): execute-or-retire MinIO/JWT/Sentry + `PL-01`/`PL-02` design ADRs for the personal-library epic | ACCEPTED | high | PR `#66`; P44 (PD answers), P45 (plan PR-2.6) | ADR-0017/0018/0019 written; `docs/DECISIONS.md` index and ADR count synced | ADR-0017 retires MinIO and JWT for the MVP and defers Sentry (evidence: no dependency/code today); ADR-0018 picks approved-version columns on `PamphletVersion` + shared read filter + backfill + draft label; ADR-0019 defines `LibraryEntry` with hard delete (`@@unique([userId, pamphletId])`, the NULL-distinct trap of the §7.1 sketch is recorded), a separate lightweight `Bookmark` model (owner decision 2026-12-17: bookmarking is distinct from library membership; version-change notifications go to bookmarkers) and the shared `canReadPamphlet` helper; implementation stays in the PL series | maintainer | `docs/adr/0017-*.md`, `docs/adr/0018-*.md`, `docs/adr/0019-*.md`, `docs/DECISIONS.md`, `docs/README.md` | `PROJECT_STATUS.md`, `docs/DECISIONS.md`, `docs/README.md` | 2026-12-17 |
 | P55 | wave-A closeout: P51–P54 accepted, §B/§F/§K synced, next action set | IN_REVIEW | high | P54 (last merged) | branch `docs/p55-wave-a-closeout`, this change | merged rows ACCEPTED; handoff rewritten; docs-only (no code/test change) | maintainer | `PROJECT_STATUS.md` | `PROJECT_STATUS.md` | 2026-12-17 |
+| P57 | ops: load-test tool + recorded baseline on the production build (PR-9.1) | IN_REVIEW | high | P45 (plan PR-9.1), P48 (preflight) | `tests/unit/load-test.test.ts` (3 tests); production build (`bun run build`) + seeded temp DB + 20 concurrent, 10 s per path: health 120 req/s (p95 294ms), stats 104 (317ms), pamphlets 85 (344ms), 0 errors | `scripts/load-test.ts` (per-path workers, per-request X-Forwarded-For so the edge guard does not cap the measurement, p50/p95/p99, status distribution, optional JSON); procedure + baseline table in `docs/DEPLOYMENT.md §11` with the laptop-not-VPS caveat; no app/schema change | maintainer | `scripts/load-test.ts`, `tests/unit/load-test.test.ts` | `PROJECT_STATUS.md`, `docs/DEPLOYMENT.md`, `docs/TESTING.md` | 2026-12-17 |
 
 ## G. Parallel Execution Registry
 
@@ -216,12 +217,12 @@ Authoritative index: [`docs/DECISIONS.md`](docs/DECISIONS.md) → ADR files [`do
 - **P51 (ACCEPTED, 2026-12-17):** Content-Security-Policy in `next.config.ts` (Next-compatible baseline; PR `#63`); e2e 86 passed locally with it active.
 - **P52 (ACCEPTED, 2026-12-17):** edge flood guard in `src/proxy.ts` (600 req/10 s per IP, health exempt) (PR `#64`).
 - **P54 (ACCEPTED, 2026-12-17):** ADR batch (PR `#66`): MinIO/JWT retired, Sentry deferred (ADR-0017); approved-version semantics (ADR-0018, PL-01); library model + access helper (ADR-0019, PL-02).
-- **Pending Reviews:** none.
+- **Pending Reviews:** `P56` (auth review), `P57` (load test).
 - **Blocked:** none in code. Outstanding human/infra inputs: deploy the real OCR engine on the owner's GPU machine (`OCR_ENGINE_URL`) and run the first eval; a VPS for the beta Docker deployment; PostgreSQL execution before real payments (ADR-0015); e-namad + legal review before the real payment gateway; PD-0001 answers are recorded (2026-12-17, §11, `P44`), so `PL-01`/`PL-02` are unblocked.
 - **Important Decisions:** ADR-0001…0016 (§H). `PD-0001` Personal Library & Live Notes (approved 2026-12-14; epic `EPIC-PL` with PL-01…PL-17). `DD-0001` Minimal Dark Mobile Design System (approved; the owner's reference image is embedded). OCR: model direction `docs/research/p30-ocr-latex-research.md`, architecture `docs/research/p31-ocr-pipeline-design.md` + ADR-0016.
 - **Open Risks:** §I items 3–5 and 8–10 stand; item 2 was resolved by `P25`. SQLite single-writer limit until PostgreSQL (ADR-0015); OCR quality is unmeasured until the first real eval run.
 - **Latest Verified Result:** full suite 729 passed (58 files) on the `P49` branch; e2e 86 passed locally with the CSP active (`P51`); CI required checks green on PRs `#57`–`#62`. The known e2e flake class (slow attachments spec) failed once on `#62` and passed on rerun.
 - **Docs Updated for Last Task:** YES — this closeout updates `PROJECT_STATUS.md` §B/§F/§K (registry statuses and handoff).
 - **Next Exact Action:** start `PL-05` (library + bookmark schema/API) from ADR-0018/0019, or continue Wave B when the VPS arrives; owner-only items stay untouched.
-- **Next Task ID:** `P56`.
+- **Next Task ID:** `P58`.
 - **Related Files:** `docs/research/{p30-ocr-latex-research,p31-ocr-pipeline-design,ocr-eval-baseline}.md`, `docs/product/pd-0001-personal-library-live-notes.md`, `docs/design/dd-0001-minimal-dark-mobile-design-system.md`, `docs/adr/0016-ocr-async-worker-and-draft-apply.md`, `docs/plans/production-readiness.md`, `prisma/schema.prisma`, `src/lib/ocr/`, `mini-services/ocr-worker/`.
