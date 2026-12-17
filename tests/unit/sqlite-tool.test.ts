@@ -95,6 +95,23 @@ describe('sqlite-tool (P42)', () => {
     expect(again.stderr).toContain('output already exists')
   })
 
+  it('compares a database with its backup and detects later writes', () => {
+    const compareBackup = path.join(dir, 'compare-backup.db')
+    expect(runTool('backup', dbPath, compareBackup).status).toBe(0)
+
+    const same = runTool('compare', dbPath, compareBackup)
+    expect(same.status).toBe(0)
+    expect(same.stdout.trim()).toBe('identical (1 tables, 2 rows)')
+
+    // A write after the backup must be reported, not silently accepted.
+    const addSql = path.join(dir, 'add.sql')
+    fs.writeFileSync(addSql, "INSERT INTO note (body) VALUES ('third');\n")
+    expect(runTool('exec', dbPath, addSql).status).toBe(0)
+    const differs = runTool('compare', dbPath, compareBackup)
+    expect(differs.status).toBe(1)
+    expect(differs.stdout).toContain('row count differs for note: 3 != 2')
+  })
+
   it('fails on a corrupt database file', () => {
     const corrupt = path.join(dir, 'corrupt.db')
     fs.writeFileSync(corrupt, Buffer.from('this is not a sqlite database'))

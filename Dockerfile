@@ -69,7 +69,7 @@ COPY --from=build /app/src ./src
 COPY --from=build /app/tsconfig.json ./tsconfig.json
 
 # Ops helpers inside the container (backup/restore against the mounted volume).
-COPY scripts/backup-db.sh scripts/restore-db.sh scripts/sqlite-tool.ts ./scripts/
+COPY scripts/backup-db.sh scripts/restore-db.sh scripts/restore-drill.sh scripts/sqlite-tool.ts ./scripts/
 
 # Runtime entrypoint: keep it inline so the deployment asset list stays minimal.
 # - empty volume  -> apply prisma/init.sql into $DB_FILE.init-tmp, then rename it
