@@ -121,6 +121,15 @@ describe("Auth — login", () => {
     expect(res.status).toBe(401);
   });
 
+  test("unknown email returns the same 401 (timing-equalized path)", async () => {
+    const res = await fetch(`${baseUrl()}/api/v1/auth/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...xff() },
+      body: JSON.stringify({ email: `missing-${Date.now()}@montamooz.ir`, password: "whatever-1234" }),
+    });
+    expect(res.status).toBe(401);
+  });
+
   test("missing fields returns 400", async () => {
     const res = await fetch(`${baseUrl()}/api/v1/auth/login`, {
       method: "POST",
