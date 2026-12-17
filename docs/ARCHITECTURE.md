@@ -44,7 +44,8 @@ src/
 │   ├── api/v1/            # REST API — auth, pamphlets, reviews, merge-requests,
 │   │                      # attachments, comments, wallet, market, teachers, slots,
 │   │                      # sessions, courses, lessons(video), exams, notifications,
-│   │                      # interactive-lessons, learn, users, reports, admin, stats
+│   │                      # interactive-lessons, learn, users, reports, admin, stats,
+│   │                      # library, bookmarks (PL-05)
 │   ├── layout.tsx         # RTL، فونت وزیرمتن
 │   ├── page.tsx           # شِل SPA + دیسپچ روت‌های hash
 │   └── globals.css        # توکن‌های برند (Tailwind v4)
@@ -60,7 +61,7 @@ src/
 ├── proxy.ts               # P52: گارد سیلان درخواست (rate limit) روی /api/v1/*
 mini-services/classroom-service/index.ts   # socket.io :3003
 mini-services/ocr-worker/index.ts          # OCR worker loop + :3004 health (P31.8)
-prisma/schema.prisma (۳۴ مدل)  ·  prisma/seed.ts (دادهٔ نمایشی)
+prisma/schema.prisma (۳۶ مدل)  ·  prisma/seed.ts (دادهٔ نمایشی)
 db/custom.db                                # دیتابیس واقعی توسعه
 public/videos, public/courses               # دارایی‌های دوره‌های نمایشی
 ```
