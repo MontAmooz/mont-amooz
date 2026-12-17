@@ -98,3 +98,5 @@ coverage/
 /tmp/
 tests/**/*.db
 .diag/
+db/*.db-wal
+db/*.db-shm
