@@ -114,6 +114,37 @@ describe("Library API (PL-05)", () => {
     const afterOpen = await api<LibraryList>(baseUrl(), "/api/v1/library", { cookie });
     expect(afterOpen.data.items[0].unseen).toBe(false);
 
+    // PL-10: the reading position round-trips through the single-entry API.
+    const position = { sectionId: 'مقدمه', sectionIndex: 0, offset: 120, percent: 42.5, versionId: 'ver-1' };
+    const saved = await api<{ progressPercent: number; position: { sectionId: string; percent: number } }>(
+      baseUrl(),
+      `/api/v1/library/${pamphletId}`,
+      { method: "PATCH", cookie, json: { position } }
+    );
+    expect(saved.status).toBe(200);
+    expect(saved.data.progressPercent).toBe(43);
+    expect(saved.data.position.sectionId).toBe('مقدمه');
+    expect(saved.data.position.percent).toBe(42.5);
+
+    const entry = await api<{ entry: { progressPercent: number; position: { sectionId: string } } }>(
+      baseUrl(),
+      `/api/v1/library/${pamphletId}`,
+      { cookie }
+    );
+    expect(entry.status).toBe(200);
+    expect(entry.data.entry.progressPercent).toBe(43);
+    expect(entry.data.entry.position.sectionId).toBe('مقدمه');
+
+    const invalid = await api(baseUrl(), `/api/v1/library/${pamphletId}`, {
+      method: "PATCH",
+      cookie,
+      json: { position: { ...position, percent: 101 } },
+    });
+    expect(invalid.status).toBe(400);
+
+    const stranger = await registerUser(baseUrl());
+    expect((await api(baseUrl(), `/api/v1/library/${pamphletId}`, { cookie: stranger.cookie })).status).toBe(404);
+
     expect((await api(baseUrl(), `/api/v1/library/${pamphletId}`, { method: "DELETE", cookie })).status).toBe(200);
     const again = await api<{ removed: boolean }>(baseUrl(), `/api/v1/library/${pamphletId}`, { method: "DELETE", cookie });
     expect(again.status).toBe(200);

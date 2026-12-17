@@ -783,6 +783,7 @@ export type LibraryItem = {
   source: string;
   addedAt: string;
   lastOpenedAt: string | null;
+  progressPercent: number | null;
   available: boolean;
   bookmarked: boolean;
   /** Latest submitted version (null when the pamphlet has no version yet). */
