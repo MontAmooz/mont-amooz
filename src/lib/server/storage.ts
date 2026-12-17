@@ -50,12 +50,25 @@ export async function saveFile(buffer: Buffer, ext: string, subdir: string = DEF
   return key;
 }
 
+/** A storage key is one plain file name inside its subdir: never a path escape. */
+export function safeStorageKey(key: string): string {
+  const base = path.basename(key);
+  if (!base || base === "." || base === "..") throw new Error("invalid storage key");
+  return base;
+}
+
 export async function readFile(storageKey: string, subdir: string = DEFAULT_SUBDIR): Promise<Buffer> {
-  return fs.readFile(path.join(dirFor(subdir), storageKey));
+  return fs.readFile(path.join(dirFor(subdir), safeStorageKey(storageKey)));
 }
 
 export async function deleteFile(storageKey: string, subdir: string = DEFAULT_SUBDIR): Promise<void> {
-  await fs.unlink(path.join(dirFor(subdir), storageKey)).catch(() => {});
+  let key: string;
+  try {
+    key = safeStorageKey(storageKey);
+  } catch {
+    return; // nothing safe to delete; keep the best-effort contract
+  }
+  await fs.unlink(path.join(dirFor(subdir), key)).catch(() => {});
 }
 
 export function signedDownloadUrl(attachmentId: string, ttlSeconds = 3600): string {

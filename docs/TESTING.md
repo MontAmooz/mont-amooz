@@ -24,6 +24,8 @@ Latest recorded full-run results at stage `P21` acceptance (2026-11-28, `.diag/7
 
 `P49` added `tests/unit/export-to-pg.test.ts` (6 tests): pure value mapping for null/booleans/numbers/datetimes/strings, BLOB refusal, INSERT rendering, and the CLI exporting a fixture DB with a counts file. The full rehearsal (`scripts/pg-rehearsal.sh`, real PostgreSQL) is manual and documented in `docs/DEPLOYMENT.md §10`.
 
+`P50` extended `tests/unit/storage.test.ts` with `safeStorageKey` cases (plain name kept, directory parts stripped, `.`/`..`/empty rejected) after the storage read/delete path was hardened against key escapes.
+
 ## 2. Commands (package.json scripts)
 
 ```bash
