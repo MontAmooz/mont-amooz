@@ -22,6 +22,8 @@ Latest recorded full-run results at stage `P21` acceptance (2026-11-28, `.diag/7
 
 `P48` added `tests/unit/deploy-preflight.test.ts` (7 tests for the pure rules of `scripts/deploy-preflight.ts`): a complete HTTPS env passes, missing/placeholder/short `AUTH_SECRET`, demo seeding, insecure cookie behind HTTPS, Secure cookie without TLS, URL-shaped domain, missing OCR engine URL, and dotenv parsing.
 
+`P49` added `tests/unit/export-to-pg.test.ts` (6 tests): pure value mapping for null/booleans/numbers/datetimes/strings, BLOB refusal, INSERT rendering, and the CLI exporting a fixture DB with a counts file. The full rehearsal (`scripts/pg-rehearsal.sh`, real PostgreSQL) is manual and documented in `docs/DEPLOYMENT.md §10`.
+
 ## 2. Commands (package.json scripts)
 
 ```bash

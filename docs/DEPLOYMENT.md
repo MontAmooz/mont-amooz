@@ -175,3 +175,27 @@ curl -fsS localhost/api/v1/stats   # از طریق Caddy روی :80
 - **HTTPS:** `APP_DOMAIN=example.com` را در `.env` بگذارید، DNS را به سرور بدهید و پورت‌های 80/443 را باز کنید؛ Caddy گواهی را خودکار می‌گیرد (`docker compose up -d caddy`).
 - **آپدیت ایمیج:** `git pull && docker compose up -d --build`. مهاجرت‌ها هنگام بالا آمدن اپ خودکار اعمال می‌شوند (تراکنشی؛ مهاجرت شکست‌خورده rollback می‌شود و کانتینر با خطای واضح بالا نمی‌آید). پیش از هر ارتقا بکاپ بگیرید: `docker compose exec app /app/scripts/backup-db.sh`. برای برگشت، ایمیج قبلی را با `docker compose up -d` روی همان volume اجرا کنید (مهاجرت‌های اعمال‌شدهٔ ناشناخته باعث خطای صریح می‌شوند، نه اجرای نیمه‌کاره).
 - **healthcheck:** `/api/v1/health` در `docker-compose.yml` برای app و `/health` برای classroom.
+
+## 10. مهاجرت PostgreSQL (ADR-0002/ADR-0015) — rehearsal آماده
+
+وضعیت: **rehearsal خودکار پیاده شد (2026-12-17، `P49`)**؛ اجرای واقعی هنوز انجام نشده (پیش از پرداخت واقعی).
+
+```bash
+bash scripts/pg-rehearsal.sh
+# REHEARSAL OK: 34 tables, 34 tables with matching row counts
+```
+
+`scripts/pg-rehearsal.sh` یک postgres:16 موقت در Docker بالا می‌آورد و **بدون دست زدن به اپ یا دیتابیس فعلی** این مسیر را اثبات می‌کند: ساخت SQLite نمونهٔ seedشده → تولید DDL پستگرس از همان اسکیما (فقط provider عوض می‌شود) → export همهٔ جدول‌ها با `scripts/export-to-pg.ts` (تبدیل BOOLEAN 0/1 و DATETIME میلی‌ثانیه‌ای به timestamp) → import در یک تراکنش → مقایسهٔ مجموعهٔ جدول‌ها و تعداد ردیف هر جدول.
+
+**Runbook اجرای واقعی (W3، هنوز اجرا نشده):**
+
+1. بکاپ کامل SQLite (`scripts/backup-db.sh`) + drill بازیابی (`scripts/restore-drill.sh`) + کپی خارج از سرور.
+2. توقف نوشتن (maintenance): `docker compose stop app ocr-worker`؛ classroom هم اگر داده می‌نویسد.
+3. `prisma/schema.prisma`: `provider = "postgresql"` + `DATABASE_URL` پستگرس؛ `prisma generate` و بازسازی CI artifact (ADR-0010).
+4. DDL: `prisma migrate diff --from-empty --to-schema-datamodel prisma/schema.prisma --script | psql`.
+5. داده: `bun scripts/export-to-pg.ts <sqlite> | psql` (با `SET session_replication_role = replica;` در یک تراکنش).
+6. ولیدیشن: تعداد ردیف جدول‌ها، `/api/v1/stats`، یک walkthrough واقعی (ورود، جزوه، خرید آزمایشی).
+7. کل مجموعه تست روی PostgreSQL (job جدید CI) + drill بازیابی `pg_dump`/`pg_restore` با RTO/RPO اندازه‌گیری‌شده.
+8. rollback: ایمیج/متغیر قبلی روی همان volume SQLite؛ تا وقتی مهاجرت پذیرفته نشده نوشتن روی PG ممنوع.
+
+**محدودیت صادقانه:** rehearsal فعلی خود اپ را روی PostgreSQL اجرا نمی‌کند (کلاینت Prisma باید برای provider جدید تولید شود)؛ آن قدم بخشی از W3 است.
