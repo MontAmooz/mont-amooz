@@ -2,6 +2,8 @@
 // ADR-0012 — optional file attachment alongside the Markdown content.
 import { db } from "@/lib/db";
 import { fail, ok, requireUser, unauthorized } from "@/lib/server/http";
+import { getCurrentUser } from "@/lib/server/auth";
+import { canReadPamphlet } from "@/lib/server/access";
 import { extractText } from "@/lib/server/extract";
 import { saveFile, signedDownloadUrl, signedHtmlUrl, validateFile } from "@/lib/server/storage";
 import type { PamphletAttachmentItem } from "@/lib/types";
@@ -103,12 +105,23 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
 
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const exists = await db.pamphlet.findUnique({ where: { id }, select: { id: true } });
-  if (!exists) return fail("جزوه پیدا نشد", 404);
+  const user = await getCurrentUser();
+  // Same visibility rule as the pamphlet detail (PL-07): hidden stays 404.
+  const read = await canReadPamphlet(user?.id ?? null, id);
+  if (!read.canRead) return fail("جزوه پیدا نشد", 404);
+  const owner = await db.pamphlet.findUnique({ where: { id }, select: { authorId: true } });
+  const canSeeDrafts = !!user && (user.id === owner?.authorId || user.isAdmin);
 
   const rows = await db.pamphletAttachment.findMany({
-    where: { pamphletId: id },
-    select: { id: true, fileName: true, contentType: true, sizeBytes: true, createdAt: true },
+    where: { pamphletId: id, ...(canSeeDrafts ? {} : { version: { approvedAt: { not: null } } }) },
+    select: {
+      id: true,
+      fileName: true,
+      contentType: true,
+      sizeBytes: true,
+      createdAt: true,
+      version: { select: { versionNumber: true } },
+    },
     orderBy: { createdAt: "asc" },
   });
   const items: PamphletAttachmentItem[] = rows.map((a) => ({
@@ -118,6 +131,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
     sizeBytes: a.sizeBytes,
     signedUrl: signedDownloadUrl(a.id),
     htmlUrl: a.contentType === "application/pdf" ? null : signedHtmlUrl(a.id),
+    versionNumber: a.version.versionNumber,
     createdAt: a.createdAt.toISOString(),
   }));
   return ok({ items });

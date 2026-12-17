@@ -101,6 +101,8 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
       sizeBytes: a.sizeBytes,
       signedUrl: signedDownloadUrl(a.id),
       htmlUrl: a.contentType === "application/pdf" ? null : signedHtmlUrl(a.id),
+      // PL-09: the version label shown next to a download.
+      versionNumber: visibleVersions.find((v) => v.id === a.versionId)?.versionNumber ?? null,
       createdAt: a.createdAt.toISOString(),
     })),
     openMergeRequestCount,

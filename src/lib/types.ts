@@ -182,6 +182,8 @@ export interface PamphletAttachmentItem {
   signedUrl: string;
   /** P17 — inline HTML preview URL (Word/Markdown/text); null for PDF */
   htmlUrl: string | null;
+  /** PL-09: the version this attachment belongs to (null if it is not visible). */
+  versionNumber: number | null;
   createdAt: string;
 }
 

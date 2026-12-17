@@ -37,7 +37,71 @@ import { RatingStars } from "./rating-stars";
 import { PamphletSaveControls } from "./library-views";
 import { ReadingContent } from "./reading-progress";
 import { MarkdownViewer } from "./markdown-viewer";
-import { cacheLabel, readReadingCache, writeReadingCache, type CachedReading } from "@/lib/reader-cache";
+import {
+  cacheLabel,
+  pdfDownloadLabel,
+  readOfflineCopy,
+  readPdfDownloads,
+  readReadingCache,
+  recordPdfDownload,
+  removeOfflineCopy,
+  saveOfflineCopy,
+  writeReadingCache,
+  type CachedReading,
+  type DownloadedPdf,
+} from "@/lib/reader-cache";
+
+// PL-09: explicit interactive offline copy (separate from the automatic
+// fallback cache). Device-local by design; the server never stores it.
+function OfflineCopyBox({
+  pamphletId,
+  versionId,
+  versionNumber,
+  title,
+  content,
+}: {
+  pamphletId: string;
+  versionId: string;
+  versionNumber: number;
+  title: string;
+  content: string;
+}) {
+  const [copy, setCopy] = useState<CachedReading | null>(() =>
+    typeof window === "undefined" ? null : readOfflineCopy(pamphletId, window.localStorage)
+  );
+
+  function save() {
+    saveOfflineCopy(pamphletId, { versionId, versionNumber, title, content }, window.localStorage);
+    setCopy(readOfflineCopy(pamphletId, window.localStorage));
+  }
+  function remove() {
+    removeOfflineCopy(pamphletId, window.localStorage);
+    setCopy(null);
+  }
+
+  return (
+    <div className="mt-4 flex flex-wrap items-center gap-3 border-2 border-gray-200 bg-gray-50 p-3 text-xs">
+      <span className="font-black text-gray-600">مطالعهٔ آفلاین (نسخهٔ تعاملی):</span>
+      {copy ? (
+        <>
+          <span className="border border-gold bg-gold/10 px-2 py-0.5 font-bold text-[#8a6a24]">
+            {cacheLabel(copy)}
+          </span>
+          <button type="button" onClick={remove} className="font-bold text-danger underline decoration-2 underline-offset-4">
+            حذف ذخیرهٔ آفلاین
+          </button>
+        </>
+      ) : (
+        <>
+          <span className="text-gray-500">این نسخه روی این دستگاه ذخیره نشده است.</span>
+          <button type="button" onClick={save} className="font-bold text-primary underline decoration-2 underline-offset-4">
+            ذخیره برای آفلاین
+          </button>
+        </>
+      )}
+    </div>
+  );
+}
 import { useFetch } from "./hooks";
 import { PamphletQA } from "./pamphlet-qa";
 import { RelatedPamphlets } from "./related-pamphlets";
@@ -237,6 +301,17 @@ export function PamphletView({ id }: { id: string }) {
   const [cached] = useState<CachedReading | null>(() =>
     typeof window === "undefined" ? null : readReadingCache(id, window.localStorage)
   );
+  const [offlineCopy] = useState<CachedReading | null>(() =>
+    typeof window === "undefined" ? null : readOfflineCopy(id, window.localStorage)
+  );
+  // PL-09: PDF download records are device-side only (§7.8 option a).
+  const [pdfDownloads, setPdfDownloads] = useState<Record<string, DownloadedPdf>>(() =>
+    typeof window === "undefined" ? {} : readPdfDownloads(id, window.localStorage)
+  );
+  function markPdfDownloaded(attachmentId: string, fileName: string, versionNumber: number | null) {
+    recordPdfDownload(id, { attachmentId, fileName, versionNumber }, window.localStorage);
+    setPdfDownloads(readPdfDownloads(id, window.localStorage));
+  }
   useEffect(() => {
     if (!p) return;
     const latest = p.versions[0];
@@ -430,15 +505,16 @@ export function PamphletView({ id }: { id: string }) {
     // it, never a 401/403/404 (a hidden pamphlet stays hidden).
     const offlineFailure =
       detail.errorStatus === null || detail.errorStatus === 0 || detail.errorStatus >= 500;
-    if (cached && offlineFailure) {
+    const fallback = offlineCopy ?? cached;
+    if (fallback && offlineFailure) {
       return (
         <div className="mx-auto max-w-3xl px-4 py-10">
           <div role="status" className="border-2 border-gold bg-gold/10 p-3 text-sm font-medium leading-6 text-[#7a5c1e]">
-            {cacheLabel(cached)} — اتصال برقرار نیست؛ ممکن است این ذخیره‌شده جدیدترین نسخه نباشد.
+            {cacheLabel(fallback)} — اتصال برقرار نیست؛ ممکن است این ذخیره‌شده جدیدترین نسخه نباشد.
           </div>
-          <h1 className="mt-5 text-2xl font-black md:text-3xl">{cached.title}</h1>
+          <h1 className="mt-5 text-2xl font-black md:text-3xl">{fallback.title}</h1>
           <div className="mt-4 border-2 border-ink bg-white p-4 md:p-8">
-            <MarkdownViewer content={cached.content} />
+            <MarkdownViewer content={fallback.content} />
           </div>
           <Button onClick={detail.retry} className="mt-5 h-11 border-2 border-ink font-black">
             تلاش دوباره
@@ -712,6 +788,13 @@ export function PamphletView({ id }: { id: string }) {
               content={p.content}
             />
           </div>
+          <OfflineCopyBox
+            pamphletId={p.id}
+            versionId={sortedVersions[0]?.id ?? ""}
+            versionNumber={sortedVersions[0]?.versionNumber ?? 0}
+            title={p.title}
+            content={p.content}
+          />
         </TabsContent>
 
         {/* پیوست‌ها (ADR-0012) */}
@@ -728,7 +811,11 @@ export function PamphletView({ id }: { id: string }) {
                   <span className="ms-auto flex items-center gap-2">
                     <Button variant="outline" size="sm" asChild
                       className="h-9 border-2 border-ink font-bold">
-                      <a href={a.signedUrl} download={a.fileName}>
+                      <a
+                        href={a.signedUrl}
+                        download={a.fileName}
+                        onClick={() => markPdfDownloaded(a.id, a.fileName, a.versionNumber)}
+                      >
                         <Download className="size-4" aria-hidden="true" /> دانلود
                       </a>
                     </Button>
@@ -762,6 +849,16 @@ export function PamphletView({ id }: { id: string }) {
                       </Button>
                     )}
                   </span>
+                </div>
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b-2 border-gray-100 px-4 py-2 text-[11px]">
+                  <span className="font-bold text-gray-500">
+                    آنلاین · {a.versionNumber !== null ? `نسخهٔ ${faNumber(a.versionNumber)}` : "نسخهٔ نامشخص"}
+                  </span>
+                  {pdfDownloads[a.id] && (
+                    <span className="border border-gold bg-gold/10 px-2 py-0.5 font-bold text-[#8a6a24]">
+                      {pdfDownloadLabel(pdfDownloads[a.id], sortedVersions[0]?.versionNumber ?? null)}
+                    </span>
+                  )}
                 </div>
                 {a.contentType === "application/pdf" ? (
                   <iframe
