@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { countContentLines, lineDiff } from "@/lib/diff";
 import { asString, fail, ok, readJson, requireUser, unauthorized } from "@/lib/server/http";
 import { approvalFor } from "@/lib/server/versions";
+import { notifyBookmarkersOfApprovedVersion } from "@/lib/server/version-notify";
 
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -23,6 +24,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     where: { id },
     select: {
       authorId: true,
+      title: true,
       versions: {
         select: { versionNumber: true, content: true },
         orderBy: { versionNumber: "desc" },
@@ -60,6 +62,14 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       update: { score: { increment: addedCount } },
     }),
   ]);
+
+  // PL-13: the approval event notifies bookmarkers (best-effort, after commit).
+  await notifyBookmarkersOfApprovedVersion({
+    pamphletId: id,
+    pamphletTitle: p.title,
+    versionNumber: nextNumber,
+    actorId: user.id,
+  });
 
   return ok({ versionNumber: nextNumber }, 201);
 }

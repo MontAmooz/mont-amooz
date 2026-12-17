@@ -22,6 +22,7 @@ import { isSqliteBusyError, withBusyRetry } from "@/lib/ocr/worker/retry";
 import { failRateLimit } from "@/lib/server/http";
 import { checkRateLimit, RateLimitError } from "@/lib/server/rate-limit";
 import { approvalFor } from "@/lib/server/versions";
+import { notifyBookmarkersOfApprovedVersion } from "@/lib/server/version-notify";
 
 // ---------- authorization (design §5.1) ----------
 
@@ -327,7 +328,7 @@ export interface ApplyOcrDraftInput {
 export async function applyOcrDraft(
   input: ApplyOcrDraftInput
 ): Promise<{ versionId: string; versionNumber: number }> {
-  return withBusyRetry(
+  const applied = await withBusyRetry(
     () =>
       db.$transaction(async (tx) => {
         // (a) claim the draft: only one apply can win.
@@ -377,7 +378,7 @@ export async function applyOcrDraft(
         // (c) create base + 1 and (d) bookkeeping in the same transaction.
         const pamphletAuthor = await tx.pamphlet.findUniqueOrThrow({
           where: { id: draft.pamphletId },
-          select: { authorId: true },
+          select: { authorId: true, title: true },
         });
         const version = await tx.pamphletVersion.create({
           data: {
@@ -417,9 +418,27 @@ export async function applyOcrDraft(
           },
         });
 
-        return { versionId: version.id, versionNumber: version.versionNumber };
+        return {
+          versionId: version.id,
+          versionNumber: version.versionNumber,
+          pamphletId: draft.pamphletId,
+          pamphletTitle: pamphletAuthor.title,
+          approved: input.userId === pamphletAuthor.authorId,
+        };
       }),
     // Only write conflicts are retried; the whole transaction rolled back.
     { retries: 2, baseMs: 50 }
   );
+
+  // PL-13: only an apply by the content owner is a publication; bookmarkers
+  // are notified after the transaction committed.
+  if (applied.approved) {
+    await notifyBookmarkersOfApprovedVersion({
+      pamphletId: applied.pamphletId,
+      pamphletTitle: applied.pamphletTitle,
+      versionNumber: applied.versionNumber,
+      actorId: input.userId,
+    });
+  }
+  return { versionId: applied.versionId, versionNumber: applied.versionNumber };
 }

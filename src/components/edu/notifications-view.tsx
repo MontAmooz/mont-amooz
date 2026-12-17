@@ -4,7 +4,7 @@
 // Filter tabs (همه / خوانده‌نشده), pagination, mark-all-read; each row links
 // to its notification target and marks it read on click.
 
-import { BookOpenCheck, Calendar, CheckCircle, ClipboardCheck, Flag, GitMerge, GitPullRequest, MessageCircle, MessageSquare, ShoppingBag, UserPlus } from "lucide-react";
+import { BookOpenCheck, Calendar, History, CheckCircle, ClipboardCheck, Flag, GitMerge, GitPullRequest, MessageCircle, MessageSquare, ShoppingBag, UserPlus } from "lucide-react";
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -46,6 +46,8 @@ function NotificationIcon({ type, unread }: { type: string; unread: boolean }) {
       return <BookOpenCheck className="size-4" aria-hidden="true" />;
     case "NEW_USER_REGISTERED":
       return <UserPlus className="size-4" aria-hidden="true" />;
+    case "PAMPHLET_VERSION_PUBLISHED":
+      return <History className="size-4" aria-hidden="true" />;
     default:
       return <GitMerge className="size-4" aria-hidden="true" />;
   }

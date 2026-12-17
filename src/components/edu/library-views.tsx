@@ -15,10 +15,12 @@ import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { api } from "@/lib/client";
 import { faNumber, faRelative } from "@/lib/format";
-import type { BookmarkItem, LibraryItem } from "@/lib/types";
+import type { BookmarkItem, LibraryItem, NotificationItem } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { AuthRequiredBox, EmptyBox, ErrorBox, PageSkeleton, Spinner } from "./bits";
 import { useFetch } from "./hooks";
+import { NotificationRow } from "./notifications-view";
+import { navigate } from "./router";
 import { useEduStore } from "./store";
 
 const LOGIN_HINT =
@@ -262,7 +264,15 @@ export function SavedView() {
 
 export function UpdatesView() {
   const user = useEduStore((s) => s.user);
-  const list = useFetch(() => api<{ items: LibraryItem[] }>("/library"), [user?.id], {
+  const refreshBell = useEduStore((s) => s.refreshNotifications);
+  // PL-13 (D-011/D-025): version-change notifications for bookmarkers ...
+  const notifications = useFetch(
+    () => api<{ items: NotificationItem[] }>("/notifications?pageSize=50"),
+    [user?.id],
+    { enabled: !!user }
+  );
+  // ... plus library pamphlets whose version is newer than the last open.
+  const library = useFetch(() => api<{ items: LibraryItem[] }>("/library"), [user?.id], {
     enabled: !!user,
   });
 
@@ -273,27 +283,80 @@ export function UpdatesView() {
       </div>
     );
   }
-  if (list.loading && !list.data) return <PageSkeleton />;
-  if (list.error) {
+  if ((notifications.loading && !notifications.data) || (library.loading && !library.data)) {
+    return <PageSkeleton />;
+  }
+  if (notifications.error) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-12">
-        <ErrorBox message={list.error} onRetry={list.retry} />
+        <ErrorBox message={notifications.error} onRetry={notifications.retry} />
       </div>
     );
   }
-  // D-011/D-025: only changes that concern the user's own library.
-  const items = (list.data?.items ?? []).filter((item) => item.unseen && item.available);
+
+  const versionNotifications = (notifications.data?.items ?? []).filter(
+    (n) => n.type === "PAMPHLET_VERSION_PUBLISHED"
+  );
+  const notified = new Set(versionNotifications.map((n) => n.relatedId).filter(Boolean));
+  const unseen = (library.data?.items ?? []).filter(
+    (item) => item.unseen && item.available && !notified.has(item.pamphletId)
+  );
+
+  async function openNotification(n: NotificationItem) {
+    try {
+      if (!n.readAt) {
+        await api(`/notifications/${n.id}/read`, { method: "POST" });
+        refreshBell();
+        notifications.retry();
+      }
+    } catch {
+      /* navigation still helps */
+    }
+    if (n.linkUrl) navigate(n.linkUrl);
+  }
+
   return (
     <div className="mx-auto max-w-3xl px-4 py-8">
       <ViewHeader
         title="تغییرات کتابخانه"
-        description="جزوه‌های کتابخانهٔ شما که نسخهٔ تازه‌تری از آخرین بازکردن‌تان دارند. خواندن هر جزوه آن را «دیده‌شده» می‌کند."
+        description="نسخه‌های تازهٔ جزوه‌هایی که بوکمارک یا در کتابخانه ذخیره کرده‌اید. اعلان نسخهٔ جدید برای بوکمارک‌کنندگان می‌آید و خواندن هر مورد آن را «دیده‌شده» می‌کند."
       />
-      {items.length === 0 ? (
+
+      {versionNotifications.length > 0 && (
+        <section className="mt-6">
+          <h2 className="text-sm font-black text-gray-500">اعلان‌های نسخهٔ جدید</h2>
+          <ul className="mt-2 divide-y divide-gray-100 border-2 border-ink bg-white" aria-label="اعلان‌های نسخهٔ جدید">
+            {versionNotifications.map((n) => (
+              <li key={n.id}>
+                <button
+                  type="button"
+                  onClick={() => void openNotification(n)}
+                  className="w-full p-4 text-start transition-colors hover:bg-gray-50"
+                >
+                  <NotificationRow n={n} />
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {unseen.length > 0 && (
+        <section className="mt-8">
+          <h2 className="text-sm font-black text-gray-500">جزوه‌های کتابخانه با نسخهٔ تازه</h2>
+          <ul className="mt-2" aria-label="تغییرات کتابخانه">
+            {unseen.map((item) => (
+              <LibraryRow key={item.id} item={item} onChanged={library.retry} />
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {versionNotifications.length === 0 && unseen.length === 0 && (
         <div className="mt-6">
           <EmptyBox
             title="تغییر تازه‌ای نیست"
-            description="وقتی جزوه‌ای در کتابخانه‌تان نسخهٔ جدید بگیرد اینجا نشان داده می‌شود. اعلان نسخهٔ جدید برای بوکمارک‌شده‌ها پس از پیاده‌سازی گردش تأیید نسخه (PL-13) هم به این صفحه می‌پیوندد."
+            description="وقتی جزوه‌ای که بوکمارک کرده‌اید یا در کتابخانه‌تان هست نسخهٔ جدید بگیرد، اینجا نشان داده می‌شود."
             action={
               <a href="#/library" className="text-sm font-black text-primary underline decoration-2 underline-offset-4">
                 رفتن به کتابخانه
@@ -301,12 +364,6 @@ export function UpdatesView() {
             }
           />
         </div>
-      ) : (
-        <ul className="mt-2" aria-label="تغییرات کتابخانه">
-          {items.map((item) => (
-            <LibraryRow key={item.id} item={item} onChanged={list.retry} />
-          ))}
-        </ul>
       )}
     </div>
   );

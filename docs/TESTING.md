@@ -44,6 +44,8 @@ Latest recorded full-run results at stage `P21` acceptance (2026-11-28, `.diag/7
 
 `P64` added `tests/unit/reader-cache.test.ts` (5 tests: round-trip, per-pamphlet isolation, malformed/expired entries dropped, offline label never says «آخرین», throwing storage tolerated) and `tests/e2e/reader-offline.spec.ts` (the detail API is aborted on reload and the labelled cached content appears).
 
+`P65` added `tests/integration/version-notifications.test.ts` (2 tests: a published version notifies bookmarkers only, never the author or a non-bookmarker; a removed bookmark stops future notifications) and `tests/e2e/updates.spec.ts` (two API sessions: a teacher bookmarks, the author publishes v2, the teacher's updates page shows the real notification and opens the pamphlet).
+
 ## 2. Commands (package.json scripts)
 
 ```bash
