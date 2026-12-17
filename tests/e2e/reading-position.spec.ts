@@ -9,15 +9,19 @@ test("the reading position survives a reload", async ({ page }) => {
 
   await page.goto(`/#/pamphlet/${pamphletId}`);
   await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible({ timeout: 20000 });
+  // The position is only saved once the markdown content is rendered (and the
+  // page is tall enough to scroll) - wait for the content, then poll.
+  await expect(page.locator(".oeg-markdown")).toBeVisible({ timeout: 20000 });
 
   await page.evaluate(() => window.scrollTo({ top: 1600 }));
-  await page.waitForTimeout(1500); // debounce is 800ms
+  await expect.poll(() => page.evaluate(() => window.scrollY), { timeout: 10000 }).toBeGreaterThan(0);
 
-  const saved = await page.evaluate(
-    (id) => window.localStorage.getItem(`ma.reader.${id}`),
-    pamphletId
-  );
-  expect(saved).not.toBeNull();
+  await expect
+    .poll(() => page.evaluate((id) => window.localStorage.getItem(`ma.reader.${id}`), pamphletId), {
+      timeout: 10000,
+    })
+    .not.toBeNull();
+  const saved = await page.evaluate((id) => window.localStorage.getItem(`ma.reader.${id}`), pamphletId);
   expect(JSON.parse(saved!)).toMatchObject({ percent: expect.any(Number) });
 
   await page.reload();
