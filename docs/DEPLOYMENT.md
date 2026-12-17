@@ -28,10 +28,10 @@
 
 ## 3. Dockerfile (پیاده‌شده)
 
-`Dockerfile` چندمرحله‌ای است: `deps` (نصب قفل‌شده + `prisma generate`) → `build` (Next.js standalone + تولید `prisma/init.sql` از اسکیما) → `runtime` (پایهٔ مشترک اپ و worker: کاربر غیر root `bun`؛ بدون apt — `ca-certificates` از خودِ `oven/bun:1-slim` می‌آید و کارهای SQLite با `bun:sqlite` انجام می‌شود) → `worker` / `run`.
+`Dockerfile` چندمرحله‌ای است: `deps` (نصب قفل‌شده + `prisma generate`) → `build` (Next.js standalone + چک هم‌خوانی مهاجرت‌ها با اسکیما) → `runtime` (پایهٔ مشترک اپ و worker: کاربر غیر root `bun`؛ بدون apt — `ca-certificates` از خودِ `oven/bun:1-slim` می‌آید و کارهای SQLite با `bun:sqlite` انجام می‌شود) → `worker` / `run`.
 
 - تصویر app: `output: "standalone"` (next.config.ts) + کپی صریح Prisma runtime (`.prisma` و `@prisma/client`) چون bundler آن‌ها را trace نمی‌کند.
-- entrypoint: اگر volume خالی باشد `prisma/init.sql` را با `bun scripts/sqlite-tool.ts exec` (روی `bun:sqlite`، بدون CLI سیستمی) اعمال می‌کند؛ `SEED_DEMO=true` (فقط صریح) دادهٔ نمایشی می‌ریزد؛ سپس `bun server.js`.
+- entrypoint: مهاجرت‌های `prisma/migrations` را با `bun scripts/migrate-db.ts` اعمال می‌کند (تراکنشی، با checksum؛ روی volume خالی کل اسکیما از مهاجرت پایه ساخته می‌شود)؛ `SEED_DEMO=true` (فقط صریح و فقط اولین بوت) دادهٔ نمایشی می‌ریزد؛ سپس `bun server.js`.
 - سرویس کلاس همان Dockerfile با target جداگانه است: `docker build --target classroom .` (`bun index.ts` روی :3003).
 - **stage worker (P31.8):** از `runtime` ارث می‌برد و فقط چیزهایی را اضافه می‌کند که خروجی standalone ندارد: `poppler-utils` (رندر صفحهٔ PDF)، `sharp` + باینری‌های پلتفرمی `@img/*` (نیتیو؛ قابل bundle نیست) و خودِ `mini-services/ocr-worker`. entrypoint در Compose بازنویسی می‌شود: `bun mini-services/ocr-worker/index.ts`.
 - هیچ secretی در ایمیج نیست؛ `.env` در `.dockerignore` است.
@@ -172,5 +172,5 @@ curl -fsS localhost/api/v1/stats   # از طریق Caddy روی :80
   ```
 
 - **HTTPS:** `APP_DOMAIN=example.com` را در `.env` بگذارید، DNS را به سرور بدهید و پورت‌های 80/443 را باز کنید؛ Caddy گواهی را خودکار می‌گیرد (`docker compose up -d caddy`).
-- **آپدیت ایمیج:** `git pull && docker compose up -d --build`. توجه: `prisma/init.sql` فقط روی volume خالی اعمال می‌شود؛ برای تغییر اسکیما روی دیتابیس موجود، اول بکاپ بگیرید و تغییر را دستی اعمال کنید (مهاجرت خودکار هنوز ندارد).
+- **آپدیت ایمیج:** `git pull && docker compose up -d --build`. مهاجرت‌ها هنگام بالا آمدن اپ خودکار اعمال می‌شوند (تراکنشی؛ مهاجرت شکست‌خورده rollback می‌شود و کانتینر با خطای واضح بالا نمی‌آید). پیش از هر ارتقا بکاپ بگیرید: `docker compose exec app /app/scripts/backup-db.sh`. برای برگشت، ایمیج قبلی را با `docker compose up -d` روی همان volume اجرا کنید (مهاجرت‌های اعمال‌شدهٔ ناشناخته باعث خطای صریح می‌شوند، نه اجرای نیمه‌کاره).
 - **healthcheck:** `/api/v1/health` در `docker-compose.yml` برای app و `/health` برای classroom.

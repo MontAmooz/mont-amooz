@@ -32,7 +32,9 @@ RUN bun run build
 # Plain SQL for the first boot of an empty SQLite volume (applied by
 # scripts/sqlite-tool.ts on bun:sqlite in the runtime entrypoint). Regenerated
 # from the schema on every build.
-RUN bunx prisma migrate diff --from-empty --to-schema-datamodel prisma/schema.prisma --script > prisma/init.sql
+# Schema migrations are the only schema path: the build fails when
+# prisma/migrations drifts from prisma/schema.prisma (exit code 2).
+RUN bunx prisma migrate diff --from-migrations prisma/migrations --to-schema-datamodel prisma/schema.prisma --exit-code
 
 # ---------- classroom: socket.io mini-service (:3003) ----------
 FROM oven/bun:1-slim AS classroom
@@ -61,38 +63,33 @@ COPY --from=build /app/public ./public
 COPY --from=build /app/node_modules/.prisma ./node_modules/.prisma
 COPY --from=build /app/node_modules/@prisma/client ./node_modules/@prisma/client
 
-# First-boot schema SQL, schema, the opt-in demo seed and its imports.
-COPY --from=build /app/prisma/init.sql ./prisma/init.sql
+# Applied migrations + schema + the opt-in demo seed and its imports.
+COPY --from=build /app/prisma/migrations ./prisma/migrations
 COPY --from=build /app/prisma/schema.prisma ./prisma/schema.prisma
 COPY --from=build /app/prisma/seed.ts ./prisma/seed.ts
 COPY --from=build /app/src ./src
 COPY --from=build /app/tsconfig.json ./tsconfig.json
 
 # Ops helpers inside the container (backup/restore against the mounted volume).
-COPY scripts/backup-db.sh scripts/restore-db.sh scripts/restore-drill.sh scripts/sqlite-tool.ts ./scripts/
+COPY scripts/backup-db.sh scripts/restore-db.sh scripts/restore-drill.sh scripts/sqlite-tool.ts scripts/migrate-db.ts ./scripts/
 
 # Runtime entrypoint: keep it inline so the deployment asset list stays minimal.
-# - empty volume  -> apply prisma/init.sql into $DB_FILE.init-tmp, then rename it
-#                     into place: a failed init never leaves a half-built DB and
-#                     the next boot retries instead of skipping init forever
-# - SEED_DEMO=true -> seed demo data (never enable in production)
-# - otherwise      -> start the standalone server
+# - migrations      -> applied in order (transactional, recorded); a fresh volume
+#                      gets the full schema from the baseline migration
+# - SEED_DEMO=true  -> seed demo data only on the first boot of an empty volume
+# - otherwise       -> start the standalone server
 RUN printf '%s\n' \
         '#!/bin/sh' \
         'set -eu' \
         'DB_FILE="${DATABASE_URL:-file:/app/data/montamooz.db}"' \
         'DB_FILE="${DB_FILE#file:}"' \
-        'INIT_TMP="$DB_FILE.init-tmp"' \
-        'if [ ! -s "$DB_FILE" ]; then' \
-        '    echo "[entrypoint] empty database -> applying prisma/init.sql to $DB_FILE"' \
-        '    mkdir -p "$(dirname "$DB_FILE")"' \
-        '    rm -f "$INIT_TMP" "$INIT_TMP-wal" "$INIT_TMP-shm"' \
-        '    bun /app/scripts/sqlite-tool.ts exec "$INIT_TMP" /app/prisma/init.sql' \
-        '    mv "$INIT_TMP" "$DB_FILE"' \
-        '    if [ "${SEED_DEMO:-false}" = "true" ]; then' \
-        '        echo "[entrypoint] SEED_DEMO=true -> seeding demo data (never enable in production)"' \
-        '        bun /app/prisma/seed.ts' \
-        '    fi' \
+        'mkdir -p "$(dirname "$DB_FILE")"' \
+        'fresh=false' \
+        'if [ ! -s "$DB_FILE" ]; then fresh=true; fi' \
+        'bun /app/scripts/migrate-db.ts "$DB_FILE" /app/prisma/migrations' \
+        'if [ "$fresh" = "true" ] && [ "${SEED_DEMO:-false}" = "true" ]; then' \
+        '    echo "[entrypoint] SEED_DEMO=true -> seeding demo data (never enable in production)"' \
+        '    bun /app/prisma/seed.ts' \
         'fi' \
         'exec bun server.js' \
     > /app/docker-entrypoint.sh \

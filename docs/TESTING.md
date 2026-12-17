@@ -18,6 +18,8 @@ Latest recorded full-run results at stage `P21` acceptance (2026-11-28, `.diag/7
 
 `P46` extended it with a `compare` test (identical DB + backup, then a post-backup write is reported) and added `tests/unit/restore-drill.test.ts` (3 tests, spawning `scripts/backup-db.sh` and `scripts/restore-drill.sh`): the newest backup restores into an identical database without touching the live one, no backup → failure, corrupt newest backup → failure.
 
+`P47` added `tests/unit/migrate-db.test.ts` (8 tests, spawning `bun scripts/migrate-db.ts`): ordered apply on a fresh DB, idempotent rerun, refusal of a legacy DB without history until `--baseline`, checksum drift, unknown applied migration, transactional rollback of a failed migration, the committed baseline itself, and a missing migrations directory.
+
 ## 2. Commands (package.json scripts)
 
 ```bash
