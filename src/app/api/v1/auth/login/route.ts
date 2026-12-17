@@ -28,7 +28,13 @@ export async function POST(req: Request) {
   }
 
   const user = await db.user.findUnique({ where: { email } });
-  if (!user || !verifyPassword(password, user.passwordHash)) {
+  if (!user) {
+    // P56 (auth review): burn the same scrypt cost as a real check so the
+    // response time does not reveal whether the account exists.
+    verifyPassword(password, timingDummyHash());
+    return fail("ایمیل یا رمز عبور اشتباه است", 401);
+  }
+  if (!verifyPassword(password, user.passwordHash)) {
     return fail("ایمیل یا رمز عبور اشتباه است", 401);
   }
 
