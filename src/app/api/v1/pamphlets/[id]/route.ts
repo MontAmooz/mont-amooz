@@ -4,6 +4,7 @@ import { getCurrentUser } from "@/lib/server/auth";
 import { signedDownloadUrl, signedHtmlUrl } from "@/lib/server/storage";
 import { fail, ok } from "@/lib/server/http";
 import {
+  attachmentExt,
   buildContributors,
   pamphletSummaryInclude,
   toPamphletSummary,
@@ -25,6 +26,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
           content: true,
           changeSummary: true,
           createdAt: true,
+          approvedAt: true,
           createdBy: { select: { id: true, fullName: true } },
         },
         orderBy: { versionNumber: "desc" },
@@ -62,21 +64,37 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
       : Promise.resolve(null),
   ]);
 
-  const latest = p.versions[0];
+  // PL-07 (ADR-0018): the public sees only approved versions; the author and
+  // admins also see drafts (labelled «پیش‌نویس» in the UI).
+  const canSeeDrafts = !!user && (user.id === p.authorId || user.isAdmin);
+  const visibleVersions = canSeeDrafts ? p.versions : p.versions.filter((v) => v.approvedAt !== null);
+  const visibleVersionIds = new Set(visibleVersions.map((v) => v.id));
+  const visibleAttachments = p.attachments.filter(
+    (a) => canSeeDrafts || visibleVersionIds.has(a.versionId)
+  );
+  const latest = visibleVersions[0];
+  const summary = toPamphletSummary(p);
+  const newestAttachment = [...visibleAttachments].sort(
+    (a, b) => b.createdAt.getTime() - a.createdAt.getTime()
+  )[0];
 
   return ok({
-    ...toPamphletSummary(p),
+    ...summary,
+    versionCount: visibleVersions.length,
+    hasAttachment: visibleAttachments.length > 0,
+    attachmentType: newestAttachment ? attachmentExt(newestAttachment.contentType) : null,
     content: latest?.content ?? "",
     latestVersionNumber: latest?.versionNumber ?? 0,
-    versions: p.versions.map((v) => ({
+    versions: visibleVersions.map((v) => ({
       id: v.id,
       versionNumber: v.versionNumber,
       changeSummary: v.changeSummary,
       createdAt: v.createdAt.toISOString(),
+      approvedAt: v.approvedAt?.toISOString() ?? null,
       createdBy: v.createdBy,
     })),
     contributors: buildContributors(p.contributions, p.authorId),
-    attachments: p.attachments.map((a) => ({
+    attachments: visibleAttachments.map((a) => ({
       id: a.id,
       fileName: a.fileName,
       contentType: a.contentType,

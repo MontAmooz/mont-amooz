@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { countContentLines } from "@/lib/diff";
 import { fail, ok, requireUser, unauthorized } from "@/lib/server/http";
 import { latestContent } from "@/lib/server/serializers";
+import { approvedVersionWhere } from "@/lib/server/versions";
 
 export async function POST(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -22,6 +23,8 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
       teachingMethod: true,
       difficulty: true,
       versions: {
+        // PL-07: fork the content the public can actually read.
+        where: approvedVersionWhere,
         select: { content: true },
         orderBy: { versionNumber: "desc" },
         take: 1,

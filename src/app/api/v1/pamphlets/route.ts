@@ -19,6 +19,7 @@ import {
   unauthorized,
 } from "@/lib/server/http";
 import { latestContent, pamphletSummaryInclude, toPamphletSummary } from "@/lib/server/serializers";
+import { approvedVersionWhere, approvalFor } from "@/lib/server/versions";
 
 // ---------- GET: list ----------
 export async function GET(req: Request) {
@@ -40,7 +41,7 @@ export async function GET(req: Request) {
   // can't be expressed natively in Prisma/SQLite).
   const rows = await db.pamphlet.findMany({
     where: { hiddenAt: null }, // P20 — admin-hidden pamphlets leave the public list
-    include: { ...pamphletSummaryInclude, versions: { select: { versionNumber: true, content: true }, orderBy: { versionNumber: "desc" } } },
+    include: { ...pamphletSummaryInclude, versions: { where: approvedVersionWhere, select: { versionNumber: true, content: true }, orderBy: { versionNumber: "desc" } } },
   });
 
   const nq = normalizePersian(query);
@@ -130,6 +131,8 @@ export async function POST(req: Request) {
           content,
           changeSummary: "انتشار نسخهٔ اول",
           createdById: user.id,
+          // ADR-0018: the author self-publishes, so v1 is approved.
+          ...approvalFor(user.id),
         },
       },
       contributions: {

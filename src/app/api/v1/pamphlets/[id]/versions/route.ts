@@ -2,6 +2,7 @@
 import { db } from "@/lib/db";
 import { countContentLines, lineDiff } from "@/lib/diff";
 import { asString, fail, ok, readJson, requireUser, unauthorized } from "@/lib/server/http";
+import { approvalFor } from "@/lib/server/versions";
 
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -48,6 +49,8 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
         content,
         changeSummary: changeSummary || null,
         createdById: user.id,
+        // ADR-0018 / PD-0001 Q1: the author is the approver (recorded).
+        ...approvalFor(user.id),
       },
     }),
     db.pamphlet.update({ where: { id }, data: { updatedAt: new Date() } }),

@@ -576,6 +576,13 @@ export function PamphletView({ id }: { id: string }) {
         )}
       </div>
 
+      {sortedVersions[0] && sortedVersions[0].approvedAt === null && (
+        <div className="mt-6 border-2 border-danger bg-danger/5 p-3 text-sm font-medium leading-6 text-danger">
+          پیش‌نویس: نسخهٔ {faNumber(sortedVersions[0].versionNumber)} هنوز تأیید نشده است و فقط شما (و مدیر) آن را
+          می‌بینید؛ بقیهٔ کاربران آخرین نسخهٔ تأییدشده را می‌خوانند.
+        </div>
+      )}
+
       {/* tabs */}
       <Tabs
         value={tab}
@@ -754,6 +761,15 @@ export function PamphletView({ id }: { id: string }) {
                   <span className="oeg-mono border-2 border-ink bg-gray-50 px-2 py-1 text-xs font-bold">
                     v{toFaDigits(v.versionNumber)}
                   </span>
+                  {v.approvedAt === null ? (
+                    <span className="border border-danger px-1.5 py-0.5 text-[11px] font-black text-danger">
+                      پیش‌نویس
+                    </span>
+                  ) : (
+                    <span className="border border-gold bg-gold/10 px-1.5 py-0.5 text-[11px] font-black text-[#8a6a24]">
+                      تأییدشده
+                    </span>
+                  )}
                   <span className="min-w-0 flex-1 text-sm font-medium leading-6">
                     {v.changeSummary || <span className="text-gray-400">بدون توضیح تغییرات</span>}
                   </span>

@@ -21,6 +21,7 @@ import type {
 import { isSqliteBusyError, withBusyRetry } from "@/lib/ocr/worker/retry";
 import { failRateLimit } from "@/lib/server/http";
 import { checkRateLimit, RateLimitError } from "@/lib/server/rate-limit";
+import { approvalFor } from "@/lib/server/versions";
 
 // ---------- authorization (design §5.1) ----------
 
@@ -374,6 +375,10 @@ export async function applyOcrDraft(
         }
 
         // (c) create base + 1 and (d) bookkeeping in the same transaction.
+        const pamphletAuthor = await tx.pamphlet.findUniqueOrThrow({
+          where: { id: draft.pamphletId },
+          select: { authorId: true },
+        });
         const version = await tx.pamphletVersion.create({
           data: {
             pamphletId: draft.pamphletId,
@@ -381,6 +386,9 @@ export async function applyOcrDraft(
             content: draft.markdown,
             changeSummary: input.changeSummary || null,
             createdById: input.userId,
+            // ADR-0018: only the content owner's apply is a publication; a
+            // typist/admin apply stays a draft for the author to approve.
+            ...(input.userId === pamphletAuthor.authorId ? approvalFor(input.userId) : {}),
           },
           select: { id: true, versionNumber: true },
         });
