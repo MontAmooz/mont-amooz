@@ -20,6 +20,8 @@ Latest recorded full-run results at stage `P21` acceptance (2026-11-28, `.diag/7
 
 `P47` added `tests/unit/migrate-db.test.ts` (8 tests, spawning `bun scripts/migrate-db.ts`): ordered apply on a fresh DB, idempotent rerun, refusal of a legacy DB without history until `--baseline`, checksum drift, unknown applied migration, transactional rollback of a failed migration, the committed baseline itself, and a missing migrations directory.
 
+`P48` added `tests/unit/deploy-preflight.test.ts` (7 tests for the pure rules of `scripts/deploy-preflight.ts`): a complete HTTPS env passes, missing/placeholder/short `AUTH_SECRET`, demo seeding, insecure cookie behind HTTPS, Secure cookie without TLS, URL-shaped domain, missing OCR engine URL, and dotenv parsing.
+
 ## 2. Commands (package.json scripts)
 
 ```bash
