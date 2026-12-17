@@ -426,7 +426,11 @@ export function PamphletView({ id }: { id: string }) {
   }
 
   if (detail.error || !p) {
-    if (cached) {
+    // The cache must never outlive access: only a network/5xx failure may show
+    // it, never a 401/403/404 (a hidden pamphlet stays hidden).
+    const offlineFailure =
+      detail.errorStatus === null || detail.errorStatus === 0 || detail.errorStatus >= 500;
+    if (cached && offlineFailure) {
       return (
         <div className="mx-auto max-w-3xl px-4 py-10">
           <div role="status" className="border-2 border-gold bg-gold/10 p-3 text-sm font-medium leading-6 text-[#7a5c1e]">

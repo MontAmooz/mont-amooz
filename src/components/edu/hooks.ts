@@ -3,11 +3,14 @@
 // مُنت‌آموز — small shared client hooks.
 
 import { useEffect, useRef, useState } from "react";
+import { ApiError } from "@/lib/client";
 
 interface FetchState<T> {
   data: T | null;
   loading: boolean;
   error: string | null;
+  /** HTTP status when the failure was an API answer; null for network errors. */
+  errorStatus: number | null;
   retry: () => void;
   setData: React.Dispatch<React.SetStateAction<T | null>>;
 }
@@ -16,6 +19,7 @@ interface FetchResult<T> {
   key: string;
   data: T | null;
   error: string | null;
+  errorStatus: number | null;
 }
 
 /**
@@ -48,7 +52,7 @@ export function useFetch<T>(
     fetcherRef
       .current()
       .then((data) => {
-        if (alive) setResult({ key, data, error: null });
+        if (alive) setResult({ key, data, error: null, errorStatus: null });
       })
       .catch((err: unknown) => {
         if (alive) {
@@ -56,6 +60,9 @@ export function useFetch<T>(
             key,
             data: null,
             error: err instanceof Error ? err.message : "خطای نامشخص",
+            // ApiError carries the answer's status; anything else is a network
+            // failure and the only case where cached content may be shown.
+            errorStatus: err instanceof ApiError ? err.status : null,
           });
         }
       });
@@ -71,6 +78,7 @@ export function useFetch<T>(
     // no settled result for the current key → a request is in flight (or gated)
     loading: !current,
     error: current?.error ?? null,
+    errorStatus: current?.errorStatus ?? null,
     retry: () => setNonce((n) => n + 1),
     setData: (updater: React.SetStateAction<T | null>) =>
       setResult((prev) => {
