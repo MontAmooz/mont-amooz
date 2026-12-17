@@ -147,6 +147,7 @@ cp .env.example .env        # اگر هنوز موجود نیست (تسک P25)،
 # اختیاری: SEED_DEMO=true          → فقط برای اولین بوت روی volume خالی (هرگز در پروداکشن)
 # اختیاری: OCR_ENGINE_URL=http://host.docker.internal:8000 → worker OCR (بدون آن در پروداکشن fail می‌شود)
 
+bun scripts/deploy-preflight.ts   # env/compose/Caddyfile/disk را قبل از بالا آوردن چک می‌کند (بدون تغییر چیزی)
 docker compose up -d --build
 docker compose ps           # app باید healthy شود
 curl -fsS localhost/api/v1/stats   # از طریق Caddy روی :80
