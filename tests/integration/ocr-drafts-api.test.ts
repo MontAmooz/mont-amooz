@@ -147,7 +147,10 @@ const APPLY_BODY = { expectedRevision: 0, confirm: true, changeSummary: "باز�
 
 // ---------- 401 ----------
 
-describe("OCR drafts — authentication", () => {
+// P58: these tests inspect the throwaway SQLite file directly; skipped on a PostgreSQL run (TEST_DATABASE_URL).
+const suite = process.env.TEST_DATABASE_URL ? describe.skip : describe;
+
+suite("OCR drafts — authentication", () => {
   test("every draft route is 401 for anonymous callers", async () => {
     const cases: Array<[string, string, unknown]> = [
       ["GET", draftPath("missing"), undefined],
@@ -165,7 +168,7 @@ describe("OCR drafts — authentication", () => {
 
 // ---------- GET ----------
 
-describe("OCR drafts — GET /ocr/drafts/[id]", () => {
+suite("OCR drafts — GET /ocr/drafts/[id]", () => {
   test("author 200 with pages, warnings and edits; admin 200; another user 404", async () => {
     const author = await newUser();
     const pamphletId = await newPamphlet(author.cookie);
@@ -222,7 +225,7 @@ describe("OCR drafts — GET /ocr/drafts/[id]", () => {
 
 // ---------- PATCH ----------
 
-describe("OCR drafts — PATCH /ocr/drafts/[id]", () => {
+suite("OCR drafts — PATCH /ocr/drafts/[id]", () => {
   test("author edit bumps the revision and records editedBy", async () => {
     const author = await newUser();
     const pamphletId = await newPamphlet(author.cookie);
@@ -392,7 +395,7 @@ describe("OCR drafts — PATCH /ocr/drafts/[id]", () => {
 
 // ---------- pages ----------
 
-describe("OCR drafts — GET /ocr/drafts/[id]/pages/[pageNumber]", () => {
+suite("OCR drafts — GET /ocr/drafts/[id]/pages/[pageNumber]", () => {
   test("author and admin 200 with blocks + state; another user 404; unknown page 404", async () => {
     const author = await newUser();
     const pamphletId = await newPamphlet(author.cookie);
@@ -440,7 +443,7 @@ describe("OCR drafts — GET /ocr/drafts/[id]/pages/[pageNumber]", () => {
 
 // ---------- apply ----------
 
-describe("OCR drafts — POST /ocr/drafts/[id]/apply", () => {
+suite("OCR drafts — POST /ocr/drafts/[id]/apply", () => {
   test("happy path: creates base+1, contribution and marks the draft applied", async () => {
     const author = await newUser();
     const pamphletId = await newPamphlet(author.cookie);
@@ -688,7 +691,7 @@ describe("OCR drafts — POST /ocr/drafts/[id]/apply", () => {
 
 // ---------- discard ----------
 
-describe("OCR drafts — POST /ocr/drafts/[id]/discard", () => {
+suite("OCR drafts — POST /ocr/drafts/[id]/discard", () => {
   test("author discards once; a second discard and an apply after it → 409", async () => {
     const author = await newUser();
     const pamphletId = await newPamphlet(author.cookie);

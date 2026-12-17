@@ -126,3 +126,37 @@ Both CI layers must stay green alongside `scan`,`quality`,`test`,`e2e`. `hygiene
 ## 5. Recorded Gate Pattern (stage acceptance)
 
 Preflight (clean tree, `/tmp` headroom, vitest + e2e baselines, services `:3000`/`:3003`, seed counts, no-fallback-secret, required checks, artifact freshness, lockfile/schema diff) → implementation → local gate → squash-merge PR → post-merge verify (test counts, artifact state, DB counts) → `backup-post-pN` bundle in `.diag/`. Example artifacts: `.diag/71-p21-preflight.txt`, `.diag/73-p21-verify.txt`.
+
+## 6. اجرای مجموعه روی PostgreSQL (P58، PR-8.3)
+
+مسیر پیش‌فرض SQLite است؛ این رویه اختیاری است و کلاینت Prisma را برای provider پستگرس تولید می‌کند، پس **هرگز در checkout اصلی اجرا نشود** (کلاینت dev را بازنویسی می‌کند). یک کپی جدا با `node_modules` واقعی (نه hardlink) بسازید:
+
+```bash
+# ۱) یک دیتابیس تست اختصاصی (نام باید test داشته باشد؛ helper وگرنه refuse می‌کند)
+docker run -d --rm --name montamooz-pg-test \
+  -e POSTGRES_PASSWORD=test -e POSTGRES_DB=montamooz_test \
+  -p 127.0.0.1:55432:5432 postgres:16
+
+# ۲) کپی جدا (نمونه؛ مسیر دیگر هم آزاد است)
+T=/tmp/pg-suite && rm -rf $T && mkdir -p $T
+rsync -a --exclude=.next --exclude=.git --exclude=db --exclude=coverage \
+  --exclude=test-results --exclude='*.log' --exclude=design-explorations ./ $T/
+rsync -a node_modules/ $T/node_modules/
+
+# ۳) کلاینت را برای پستگرس تولید کنید
+cd $T
+sed -i 's/provider = "sqlite"/provider = "postgresql"/' prisma/schema.prisma
+DATABASE_URL=postgres://postgres:test@127.0.0.1:55432/montamooz_test bunx prisma generate
+
+# ۴) مجموعهٔ integration را روی پستگرس اجرا کنید
+TEST_DATABASE_URL=postgres://postgres:test@127.0.0.1:55432/montamooz_test \
+AUTH_SECRET=pg-suite-secret-at-least-32-bytes-long bunx vitest run tests/integration
+
+# ۵) پاک‌سازی
+docker rm -f montamooz-pg-test; rm -rf $T
+```
+
+- helper (`tests/helpers/server.ts`) وقتی `TEST_DATABASE_URL` ست باشد، اسکیمای کپی‌شده را به provider پستگرس سوییچ می‌کند و با `db push --force-reset` دیتابیس تست را از نو می‌سازد. URL غیر-test عمداً رد می‌شود تا دیتابیس واقعی پاک نشود.
+- شش فایل OCR و دو تست زمان‌محور (`admin`، `exam-attempts`) فایل SQLite را مستقیم دست می‌زنند؛ روی این اجرا skip می‌شوند (`TEST_DATABASE_URL`) و همچنان در اجرای SQLite پوشش دارند.
+- **نتیجهٔ ثبت‌شده (2026-12-17):** `29 passed | 6 skipped` فایل و `377 passed | 87 skipped | 0 failed` تست. تست‌های واحد وابسته به `bun:sqlite`/`db/custom.db` (sqlite-tool، migrate-db، restore-drill، db-sqlite) بخشی از این اجرا نیستند.
+- ورودی‌های DB با نام `oeg-test-*` در این حالت ساخته نمی‌شوند؛ دیتابیس تست پستگرس بین اجراها از نو reset می‌شود.

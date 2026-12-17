@@ -76,9 +76,17 @@ export async function startTestServer(): Promise<{ baseUrl: string }> {
   cleanupStaleTmpDirs();
   const repoRoot = path.resolve(import.meta.dirname, "..", "..");
 
-  // Fresh DB per test run
-  testDbPath = `/tmp/oeg-test-${Date.now()}.db`;
-  const dbUrl = `file:${testDbPath}`;
+  // Fresh DB per test run. TEST_DATABASE_URL (opt-in, P58) runs the suite
+  // against PostgreSQL instead: the copied schema is switched to the
+  // postgresql provider and db push --force-reset wipes the dedicated test
+  // database. The Prisma client in node_modules must already be generated for
+  // PostgreSQL (procedure: docs/TESTING.md §6).
+  const externalDbUrl = process.env.TEST_DATABASE_URL;
+  if (externalDbUrl && !/test/i.test(new URL(externalDbUrl).pathname)) {
+    throw new Error("TEST_DATABASE_URL must point at a dedicated test database (its name must contain 'test')");
+  }
+  testDbPath = externalDbUrl ? null : `/tmp/oeg-test-${Date.now()}.db`;
+  const dbUrl = externalDbUrl ?? `file:${testDbPath}`;
 
   // Attachment uploads (ADR-0012) must not land inside the app copy: this
   // process's Turbopack watcher has no .git dir to root ignore rules at, so a
@@ -110,7 +118,16 @@ export async function startTestServer(): Promise<{ baseUrl: string }> {
 
   // Push schema + seed against the throwaway DB (seed.ts is the verified fixture)
   try {
-    execSync("bunx prisma db push --skip-generate --accept-data-loss", {
+    if (externalDbUrl) {
+      // Same schema, other provider: the client in node_modules is already
+      // PostgreSQL-generated, so only the datasource line changes.
+      const schemaPath = path.join(appCopyDir, "prisma", "schema.prisma");
+      fs.writeFileSync(
+        schemaPath,
+        fs.readFileSync(schemaPath, "utf8").replace('provider = "sqlite"', 'provider = "postgresql"')
+      );
+    }
+    execSync(`bunx prisma db push --skip-generate --accept-data-loss${externalDbUrl ? " --force-reset" : ""}`, {
       cwd: appCopyDir,
       env: { ...process.env, DATABASE_URL: dbUrl },
       stdio: "pipe",

@@ -195,7 +195,10 @@ function cancelAfterPage(jobId: string, pageNumber: number): OcrEngine {
 
 // ---------- tests ----------
 
-describe("OCR worker (P31.3)", () => {
+// P58: these tests inspect the throwaway SQLite file directly; skipped on a PostgreSQL run (TEST_DATABASE_URL).
+const suite = process.env.TEST_DATABASE_URL ? describe.skip : describe;
+
+suite("OCR worker (P31.3)", () => {
   test("happy path: claims, writes pages, progress and terminal status", async () => {
     const { jobId } = await makeJob();
 
@@ -611,7 +614,7 @@ async function oversizedPng(): Promise<Buffer> {
   return png;
 }
 
-describe("image source normalization (P38)", () => {
+suite("image source normalization (P38)", () => {
   test("normalizes a JPEG upload to the engine's PNG contract with real dimensions", async () => {
     const jpeg = fs.readFileSync(path.join(process.cwd(), "tests", "fixtures", "ocr", "exif-rotated.jpg"));
     const { jobId } = await makeJob({ body: jpeg, contentType: "image/jpeg" });

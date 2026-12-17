@@ -204,7 +204,8 @@ describe("POST /auth/reset/confirm", () => {
     expect((reuse.data as { error: string }).error).toBe("این کد قبلاً استفاده شده است");
   });
 
-  test("expired token → 400 «این کد منقضی شده است» (expiresAt wound back in the throwaway DB)", async () => {
+// P58: winds back a timestamp through the SQLite file; skipped on a PostgreSQL run.
+    test.skipIf(!!process.env.TEST_DATABASE_URL)("expired token → 400 «این کد منقضی شده است» (expiresAt wound back in the throwaway DB)", async () => {
     const cookie = await adminCookie();
     const target = await registerUser(baseUrl());
     const issued = await api<{ token: string }>(
