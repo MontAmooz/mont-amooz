@@ -28,6 +28,8 @@ Latest recorded full-run results at stage `P21` acceptance (2026-11-28, `.diag/7
 
 `P51` added `tests/integration/security-headers.test.ts` (2 tests): the baseline headers and the CSP on an API response and on the HTML shell. The CSP's effect on real flows is covered by the e2e suite (86 passed locally with the CSP active).
 
+`P52` added `tests/unit/edge-rate-limit.test.ts` (5 tests): fixed-window allow/block with `Retry-After`, window reset, per-key isolation, expired-bucket pruning at the store cap, and client-key derivation from `X-Forwarded-For`/`X-Real-IP`. The proxy itself is exercised by every integration test through the ephemeral server.
+
 ## 2. Commands (package.json scripts)
 
 ```bash
