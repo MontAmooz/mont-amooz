@@ -203,3 +203,34 @@ bash scripts/pg-rehearsal.sh
 8. rollback: ایمیج/متغیر قبلی روی همان volume SQLite؛ تا وقتی مهاجرت پذیرفته نشده نوشتن روی PG ممنوع.
 
 **محدودیت صادقانه:** rehearsal فعلی خود اپ را روی PostgreSQL اجرا نمی‌کند (کلاینت Prisma باید برای provider جدید تولید شود)؛ آن قدم بخشی از W3 است.
+
+## 11. Load test (P57)
+
+ابزار: `scripts/load-test.ts` (فقط Bun، بدون وابستگی). هر مسیر جدا اندازه‌گیری می‌شود: `--concurrency` کارگر هم‌زمان به مدت `--duration` ثانیه، سپس p50/p95/p99، نرخ خطا و توزیع status.
+
+```bash
+# ۱) یک کپی جدا بسازید تا dev server و .next ریپو دست نخورند (نمونهٔ کامل در P57)
+#    rsync به /tmp + node_modules با hardlink
+# ۲) دیتابیس seedشدهٔ موقت:
+DATABASE_URL=file:/tmp/load.db bunx prisma db push --skip-generate --accept-data-loss
+DATABASE_URL=file:/tmp/load.db AUTH_SECRET=... UPLOADS_DIR=/tmp/load-uploads bun prisma/seed.ts
+# ۳) build و اجرا در همان کپی:
+DATABASE_URL=file:/tmp/load.db AUTH_SECRET=... bun run build
+DATABASE_URL=file:/tmp/load.db AUTH_SECRET=... PORT=3100 HOSTNAME=127.0.0.1 bun .next/standalone/server.js &
+# ۴) بار:
+bun scripts/load-test.ts --base-url http://127.0.0.1:3100 \
+  --path /api/v1/health --path /api/v1/stats --path /api/v1/pamphlets \
+  --concurrency 20 --duration 10 --json load-result.json
+```
+
+هر درخواست `X-Forwarded-For` مخصوص خودش را دارد تا گارد لبه (۶۰۰/۱۰s به ازای هر IP) سنجش را سقف نزند؛ این تست را روی استقرار عمومی اجرا نکنید.
+
+**مبنای ثبت‌شده (2026-12-17، این لپ‌تاپ، build پروداکشن، ۲۰ هم‌زمان، ۱۰ ثانیه):**
+
+| مسیر | req/s | p50 | p95 | p99 | خطا |
+|---|---|---|---|---|---|
+| `GET /api/v1/health` | 120 | 153ms | 294ms | 359ms | 0 |
+| `GET /api/v1/stats` | 104 | 182ms | 317ms | 420ms | 0 |
+| `GET /api/v1/pamphlets` | 85 | 216ms | 344ms | 486ms | 0 |
+
+این اعداد فقط مبنای رگرسیون‌اند، نه ظرفیت VPS؛ قبل از G1 روی سرور واقعی تکرار می‌شوند (`PR-9.4`). بدون خطا زیر بار ۲۰ خوانندهٔ هم‌زمان.
