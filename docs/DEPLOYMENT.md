@@ -114,6 +114,10 @@ To enable it for production:
 
 `next.config.ts` adds baseline headers to every route: `Content-Security-Policy` (P51), `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy: camera=(), microphone=(), geolocation=()`, plus `Strict-Transport-Security` only when `COOKIE_SECURE=true` at build time (in the Docker stack Caddy sends HSTS instead). The CSP keeps `'unsafe-inline'` for scripts and styles because Next injects inline bootstrap code (and `'unsafe-eval'` in dev only, for Turbopack HMR); everything else is same-origin (`default-src 'self'`, `object-src 'none'`, `base-uri 'self'`, `form-action 'self'`, `frame-ancestors 'self'`). A nonce-based CSP is the remaining follow-up.
 
+### Edge flood guard (P52)
+
+`src/proxy.ts` (Next 16 proxy layer) counts API requests per client IP in memory and answers `429` with `Retry-After` past the limit. Defaults: **600 requests / 10 seconds** per IP (`/api/v1/health` is exempt); it is a flood guard, not a UX limit, because Iranian CGNAT puts many users behind one IP. The key comes from `X-Forwarded-For`, which Caddy overwrites with the real peer address (`header_up X-Forwarded-For {remote_host}`) — do not expose the app port directly. Counters are per process (single app container by design).
+
 ### Beta rate limits
 
 `POST /api/v1/auth/register`: **10 per hour per IP** (raised from 3 for beta, because Iranian CGNAT commonly puts multiple users behind one IP).

@@ -57,9 +57,10 @@ src/
     ├── constants.ts       # GRADES, SUBJECTS, METHODS, … (تاکسونومی فارسی)
     ├── types.ts, format.ts, diff.ts
     └── server/            # فقط سمت سرور: auth.ts (scrypt، HMAC، کوکی، بلیت)
+├── proxy.ts               # P52: گارد سیلان درخواست (rate limit) روی /api/v1/*
 mini-services/classroom-service/index.ts   # socket.io :3003
 mini-services/ocr-worker/index.ts          # OCR worker loop + :3004 health (P31.8)
-prisma/schema.prisma (۳۰ مدل)  ·  prisma/seed.ts (دادهٔ نمایشی)
+prisma/schema.prisma (۳۴ مدل)  ·  prisma/seed.ts (دادهٔ نمایشی)
 db/custom.db                                # دیتابیس واقعی توسعه
 public/videos, public/courses               # دارایی‌های دوره‌های نمایشی
 ```

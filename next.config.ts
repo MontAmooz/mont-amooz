@@ -40,6 +40,12 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   output: "standalone",
   reactStrictMode: false,
+  experimental: {
+    // The proxy layer buffers API request bodies (default 10MB). Attachment
+    // uploads accept up to 20MB, so without a higher cap the body is dropped
+    // and the route answers "invalid data" instead of its own size error.
+    proxyClientMaxBodySize: "25mb",
+  },
   async headers() {
     return [{ source: "/(.*)", headers: securityHeaders }];
   },
