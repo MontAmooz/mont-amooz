@@ -783,6 +783,11 @@ export type LibraryItem = {
   lastOpenedAt: string | null;
   available: boolean;
   bookmarked: boolean;
+  /** Latest submitted version (null when the pamphlet has no version yet). */
+  versionNumber: number | null;
+  versionAt: string | null;
+  /** A version exists that is newer than the last open (D-007 «دیده‌نشده»). */
+  unseen: boolean;
 };
 
 export type BookmarkItem = {
@@ -791,4 +796,5 @@ export type BookmarkItem = {
   grade: string;
   subject: string;
   createdAt: string;
+  versionNumber: number | null;
 };

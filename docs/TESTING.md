@@ -36,6 +36,8 @@ Latest recorded full-run results at stage `P21` acceptance (2026-11-28, `.diag/7
 
 `P59` added `tests/integration/library.test.ts` (8 tests): 401 on every library/bookmark endpoint, idempotent manual add, missing pamphlet 404, hidden-pamphlet rules (author reads it, stranger cannot add, an existing entry stays with `available: false`), mark-opened, idempotent remove, per-user isolation, and bookmark independence from library membership.
 
+`P61` added `tests/e2e/library.spec.ts` (3 Playwright cases: bookmark → saved → un-bookmark, add to library → version badge → unseen update → remove, anonymous login prompt) and extended `tests/integration/library.test.ts` with version/unseen assertions (the hidden-pamphlet cases now also unhide before finishing, since the suite shares one database).
+
 ## 2. Commands (package.json scripts)
 
 ```bash

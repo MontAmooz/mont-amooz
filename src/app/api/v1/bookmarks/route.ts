@@ -8,13 +8,27 @@ import { asString, fail, ok, readJson, requireUser, unauthorized } from "@/lib/s
 import type { BookmarkItem } from "@/lib/types";
 
 const BOOKMARK_INCLUDE = {
-  pamphlet: { select: { id: true, title: true, grade: true, subject: true } },
+  pamphlet: {
+    select: {
+      id: true,
+      title: true,
+      grade: true,
+      subject: true,
+      versions: { orderBy: { versionNumber: "desc" }, take: 1, select: { versionNumber: true } },
+    },
+  },
 } as const;
 
 type BookmarkRow = {
   pamphletId: string;
   createdAt: Date;
-  pamphlet: { id: string; title: string; grade: string; subject: string };
+  pamphlet: {
+    id: string;
+    title: string;
+    grade: string;
+    subject: string;
+    versions: Array<{ versionNumber: number }>;
+  };
 };
 
 function toItem(row: BookmarkRow): BookmarkItem {
@@ -24,6 +38,7 @@ function toItem(row: BookmarkRow): BookmarkItem {
     grade: row.pamphlet.grade,
     subject: row.pamphlet.subject,
     createdAt: row.createdAt.toISOString(),
+    versionNumber: row.pamphlet.versions[0]?.versionNumber ?? null,
   };
 }
 

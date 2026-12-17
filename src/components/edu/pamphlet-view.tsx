@@ -35,6 +35,7 @@ import { EmptyBox, ErrorBox, InitialsAvatar, MRStatusBadge, Spinner } from "./bi
 import { MarkdownViewer } from "./markdown-viewer";
 import { navigate } from "./router";
 import { RatingStars } from "./rating-stars";
+import { PamphletSaveControls } from "./library-views";
 import { useFetch } from "./hooks";
 import { PamphletQA } from "./pamphlet-qa";
 import { RelatedPamphlets } from "./related-pamphlets";
@@ -463,6 +464,10 @@ export function PamphletView({ id }: { id: string }) {
 
       {/* meta badges */}
       <div className="mt-4 flex flex-wrap items-center gap-1.5">
+        <span className="inline-flex items-center gap-1 border border-gold bg-gold/10 px-2 py-0.5 text-xs font-black text-[#8a6a24]">
+          <History className="size-3.5" aria-hidden="true" />
+          نسخهٔ {faNumber(sortedVersions[0]?.versionNumber ?? 1)}
+        </span>
         <Badge variant="outline" className="border-2 border-ink px-2 font-bold">پایهٔ {p.grade}</Badge>
         <Badge variant="outline" className="border-2 border-ink px-2 font-bold">{p.subject}</Badge>
         {p.chapter && (
@@ -529,6 +534,7 @@ export function PamphletView({ id }: { id: string }) {
 
       {/* actions */}
       <div className="mt-6 flex flex-wrap items-center gap-2">
+        <PamphletSaveControls pamphletId={p.id} />
         <Button
           onClick={() => void handleFork()}
           disabled={forking}

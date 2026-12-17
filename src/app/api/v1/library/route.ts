@@ -13,6 +13,9 @@ const ENTRY_INCLUDE = {
       grade: true,
       subject: true,
       author: { select: { fullName: true } },
+      // Latest submitted version: the reader shows it as a version badge and
+      // marks it unseen until the entry is opened (D-007/D-008).
+      versions: { orderBy: { versionNumber: "desc" }, take: 1, select: { versionNumber: true, createdAt: true } },
     },
   },
 } as const;
@@ -23,10 +26,18 @@ type EntryRow = {
   source: string;
   addedAt: Date;
   lastOpenedAt: Date | null;
-  pamphlet: { id: string; title: string; grade: string; subject: string; author: { fullName: string } };
+  pamphlet: {
+    id: string;
+    title: string;
+    grade: string;
+    subject: string;
+    author: { fullName: string };
+    versions: Array<{ versionNumber: number; createdAt: Date }>;
+  };
 };
 
 function toItem(row: EntryRow, available: boolean, bookmarked: boolean): LibraryItem {
+  const latest = row.pamphlet.versions[0] ?? null;
   return {
     id: row.id,
     pamphletId: row.pamphletId,
@@ -39,6 +50,9 @@ function toItem(row: EntryRow, available: boolean, bookmarked: boolean): Library
     lastOpenedAt: row.lastOpenedAt?.toISOString() ?? null,
     available,
     bookmarked,
+    versionNumber: latest?.versionNumber ?? null,
+    versionAt: latest?.createdAt.toISOString() ?? null,
+    unseen: latest ? !row.lastOpenedAt || latest.createdAt > row.lastOpenedAt : false,
   };
 }
 

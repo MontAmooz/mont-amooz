@@ -23,6 +23,7 @@ import type { LucideIcon } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { HomeLibraryStrip } from "./library-views";
 import { Label } from "@/components/ui/label";
 import {
   Select,
@@ -446,6 +447,8 @@ export function HomeView({ params }: { params: HomeParams }) {
           </div>
         </div>
       </section>
+
+      <HomeLibraryStrip />
 
       {/* ---------- stats strip ---------- */}
       <section className="border-b-2 border-ink bg-ink text-white" aria-label="آمار پلتفرم">
