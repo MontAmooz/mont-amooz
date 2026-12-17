@@ -6,6 +6,7 @@ import {
   validateFile,
   signedDownloadUrl,
   verifyDownloadSignature,
+  safeStorageKey,
 } from "@/lib/server/storage";
 
 const PDF = "application/pdf";
@@ -83,5 +84,21 @@ describe("signedDownloadUrl / verifyDownloadSignature", () => {
     const exp = Number(new URLSearchParams(url.split("?")[1]).get("exp"));
     expect(exp).toBeGreaterThanOrEqual(before + 3600 * 1000 - 1000);
     expect(exp).toBeLessThanOrEqual(Date.now() + 3600 * 1000 + 1000);
+  });
+});
+
+describe("safeStorageKey", () => {
+  test("keeps a plain file name unchanged", () => {
+    expect(safeStorageKey("1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed.pdf")).toBe(
+      "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed.pdf"
+    );
+  });
+
+  test("strips directories and rejects path escapes", () => {
+    expect(safeStorageKey("../../etc/passwd")).toBe("passwd");
+    expect(safeStorageKey("sub/dir/file.png")).toBe("file.png");
+    expect(() => safeStorageKey("..")).toThrow("invalid storage key");
+    expect(() => safeStorageKey(".")).toThrow("invalid storage key");
+    expect(() => safeStorageKey("")).toThrow("invalid storage key");
   });
 });
