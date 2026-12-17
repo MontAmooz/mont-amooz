@@ -1,5 +1,7 @@
 // POST /api/v1/pamphlets/[id]/versions — publish a new version (author only)
+// GET  /api/v1/pamphlets/[id]/versions — version history visible to the caller
 import { db } from "@/lib/db";
+import { getCurrentUser } from "@/lib/server/auth";
 import { countContentLines, lineDiff } from "@/lib/diff";
 import { asString, fail, ok, readJson, requireUser, unauthorized } from "@/lib/server/http";
 import { approvalFor } from "@/lib/server/versions";
@@ -72,4 +74,45 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   });
 
   return ok({ versionNumber: nextNumber }, 201);
+}
+
+// PL-08 (ADR-0018): the public gets approved versions only; the author and
+// admins also get drafts, each with its approval state for the «پیش‌نویس»
+// label. Content is not included here (the diff endpoint serves comparisons).
+export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const user = await getCurrentUser();
+
+  const p = await db.pamphlet.findUnique({
+    where: { id },
+    select: {
+      authorId: true,
+      hiddenAt: true,
+      versions: {
+        select: {
+          id: true,
+          versionNumber: true,
+          changeSummary: true,
+          createdAt: true,
+          approvedAt: true,
+          createdBy: { select: { id: true, fullName: true } },
+        },
+        orderBy: { versionNumber: "desc" },
+      },
+    },
+  });
+  if (!p) return fail("جزوه پیدا نشد", 404);
+  if (p.hiddenAt && (!user || (user.id !== p.authorId && !user.isAdmin))) {
+    return fail("جزوه پیدا نشد", 404);
+  }
+  const canSeeDrafts = !!user && (user.id === p.authorId || user.isAdmin);
+  const versions = (canSeeDrafts ? p.versions : p.versions.filter((v) => v.approvedAt !== null)).map((v) => ({
+    id: v.id,
+    versionNumber: v.versionNumber,
+    changeSummary: v.changeSummary,
+    createdAt: v.createdAt.toISOString(),
+    approvedAt: v.approvedAt?.toISOString() ?? null,
+    createdBy: v.createdBy,
+  }));
+  return ok({ versions, currentVersionNumber: versions[0]?.versionNumber ?? 0 });
 }
