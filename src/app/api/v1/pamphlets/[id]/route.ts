@@ -78,7 +78,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
     (a, b) => b.createdAt.getTime() - a.createdAt.getTime()
   )[0];
 
-  return ok({
+  const response = ok({
     ...summary,
     versionCount: visibleVersions.length,
     hasAttachment: visibleAttachments.length > 0,
@@ -108,4 +108,8 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
     isMine: !!user && user.id === p.authorId,
     myReview: myReviewRow ? toReviewItem(myReviewRow, user?.id ?? null) : null,
   });
+  // PL-14: version content must never be served from a browser/intermediary
+  // cache - a stale copy would look like the latest version (risk R2).
+  response.headers.set("Cache-Control", "private, no-store");
+  return response;
 }

@@ -42,6 +42,8 @@ Latest recorded full-run results at stage `P21` acceptance (2026-11-28, `.diag/7
 
 `P63` added `tests/unit/reading-position.test.ts` (5 tests: heading slugs, position validation, stored-JSON tolerance, exact/nearest/percent restore) and `tests/e2e/reading-position.spec.ts` (scroll → saved anchor → reload restores the scroll); `tests/integration/library.test.ts` now also round-trips the position through `PATCH/GET /library/[id]` and rejects an invalid percent. It also added a 9th `migrate-db` case: an empty (comment-only) migration file is rejected instead of applied.
 
+`P64` added `tests/unit/reader-cache.test.ts` (5 tests: round-trip, per-pamphlet isolation, malformed/expired entries dropped, offline label never says «آخرین», throwing storage tolerated) and `tests/e2e/reader-offline.spec.ts` (the detail API is aborted on reload and the labelled cached content appears).
+
 ## 2. Commands (package.json scripts)
 
 ```bash

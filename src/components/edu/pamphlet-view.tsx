@@ -4,7 +4,7 @@
 // GitHub-style tabs: محتوا / پیوست‌ها / تاریخچه / مشارکت‌کنندگان / بازخوردها / درخواست‌های ادغام.
 
 import { GitMerge, Pencil, Star, ThumbsDown, ThumbsUp, ArrowRight, Eye, FileScan, Flag, GitFork, History, Paperclip, Download, Trash2 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -36,6 +36,8 @@ import { navigate } from "./router";
 import { RatingStars } from "./rating-stars";
 import { PamphletSaveControls } from "./library-views";
 import { ReadingContent } from "./reading-progress";
+import { MarkdownViewer } from "./markdown-viewer";
+import { cacheLabel, readReadingCache, writeReadingCache, type CachedReading } from "@/lib/reader-cache";
 import { useFetch } from "./hooks";
 import { PamphletQA } from "./pamphlet-qa";
 import { RelatedPamphlets } from "./related-pamphlets";
@@ -230,6 +232,26 @@ export function PamphletView({ id }: { id: string }) {
 
   const p = detail.data;
 
+  // PL-14: lazy read (SSR-safe) + refresh on every successful load. The cache
+  // is an offline fallback only; the live request always wins.
+  const [cached] = useState<CachedReading | null>(() =>
+    typeof window === "undefined" ? null : readReadingCache(id, window.localStorage)
+  );
+  useEffect(() => {
+    if (!p) return;
+    const latest = p.versions[0];
+    writeReadingCache(
+      p.id,
+      {
+        versionId: latest?.id ?? "",
+        versionNumber: latest?.versionNumber ?? 0,
+        title: p.title,
+        content: p.content,
+      },
+      window.localStorage
+    );
+  }, [p]);
+
   // keep the MR dialog title/desc fresh-ish — clear drafts whenever the
   // pamphlet id changes; adjust state during render on prop change
   // (react.dev/learn/you-might-not-need-an-effect)
@@ -404,6 +426,22 @@ export function PamphletView({ id }: { id: string }) {
   }
 
   if (detail.error || !p) {
+    if (cached) {
+      return (
+        <div className="mx-auto max-w-3xl px-4 py-10">
+          <div role="status" className="border-2 border-gold bg-gold/10 p-3 text-sm font-medium leading-6 text-[#7a5c1e]">
+            {cacheLabel(cached)} — اتصال برقرار نیست؛ ممکن است این ذخیره‌شده جدیدترین نسخه نباشد.
+          </div>
+          <h1 className="mt-5 text-2xl font-black md:text-3xl">{cached.title}</h1>
+          <div className="mt-4 border-2 border-ink bg-white p-4 md:p-8">
+            <MarkdownViewer content={cached.content} />
+          </div>
+          <Button onClick={detail.retry} className="mt-5 h-11 border-2 border-ink font-black">
+            تلاش دوباره
+          </Button>
+        </div>
+      );
+    }
     return (
       <div className="mx-auto max-w-3xl px-4 py-10">
         <ErrorBox
