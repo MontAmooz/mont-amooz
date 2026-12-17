@@ -14,6 +14,7 @@
 | [DEVELOPMENT.md](DEVELOPMENT.md) | برنامه‌نویس | محیط توسعه، گردش کار DB، عیب‌یابی |
 | [GIT-STRATEGY.md](GIT-STRATEGY.md) | برنامه‌نویس | شاخه‌ها، کامیت، انتشار |
 | [DEPLOYMENT.md](DEPLOYMENT.md) | DevOps | طرح استقرار پروداکشن (طرح، هنوز پیاده نشده) |
+| [plans/production-readiness.md](plans/production-readiness.md) | نگهدارنده، DevOps | برنامهٔ MVP → production-ready: دروازه‌ها G0–G3، workstreamها، موج‌ها و وابستگی‌های مالک |
 | [BRAND.md](BRAND.md) | طراح، همه | هویت بصری، پالت، لحن |
 | [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) | همه | کد رفتاری |
 | [../SECURITY.md](../SECURITY.md) | امنیت | گزارش آسیب‌پذیری |
