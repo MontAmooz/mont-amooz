@@ -221,7 +221,8 @@ describe("POST /exams/[id]/attempts/[attemptId]/submit", () => {
     expect(r.data.hasEssay).toBe(true);
   });
 
-  test("timer expired (startedAt wound back in the throwaway DB) → timeLimitReached true", async () => {
+// P58: winds back a timestamp through the SQLite file; skipped on a PostgreSQL run.
+    test.skipIf(!!process.env.TEST_DATABASE_URL)("timer expired (startedAt wound back in the throwaway DB) → timeLimitReached true", async () => {
     const teacher = await registerUser(baseUrl());
     const student = await registerUser(baseUrl());
     const { examId, questions } = await publishExam(teacher.cookie, { durationMinutes: 30, essay: false });

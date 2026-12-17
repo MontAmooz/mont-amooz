@@ -180,7 +180,10 @@ async function makeRetentionJob(
 
 // ---------- tests ----------
 
-describe("OCR retention sweep (P38)", () => {
+// P58: these tests inspect the throwaway SQLite file directly; skipped on a PostgreSQL run (TEST_DATABASE_URL).
+const suite = process.env.TEST_DATABASE_URL ? describe.skip : describe;
+
+suite("OCR retention sweep (P38)", () => {
   test("deletes an expired unconsumed upload (row + file) and keeps a recent one", async () => {
     const old = await makeUpload({ createdAt: new Date(Date.now() - 25 * HOUR) });
     const recent = await makeUpload();

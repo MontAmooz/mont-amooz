@@ -128,7 +128,10 @@ function ocrInputFiles(): string[] {
 
 // ---------- authn / authz ----------
 
-describe("OCR uploads — authentication and authorization", () => {
+// P58: these tests inspect the throwaway SQLite file directly; skipped on a PostgreSQL run (TEST_DATABASE_URL).
+const suite = process.env.TEST_DATABASE_URL ? describe.skip : describe;
+
+suite("OCR uploads — authentication and authorization", () => {
   test("anonymous → 401", async () => {
     const author = await newUser();
     const pamphletId = await newPamphlet(author.cookie);
@@ -157,7 +160,7 @@ describe("OCR uploads — authentication and authorization", () => {
 
 // ---------- validation ----------
 
-describe("OCR uploads — multipart validation", () => {
+suite("OCR uploads — multipart validation", () => {
   test("non-image declared type → 415; spoofed magic bytes → 415", async () => {
     const author = await newUser();
     const pamphletId = await newPamphlet(author.cookie);
@@ -220,7 +223,7 @@ describe("OCR uploads — multipart validation", () => {
 
 // ---------- happy path ----------
 
-describe("OCR uploads — happy path", () => {
+suite("OCR uploads — happy path", () => {
   test("author upload → 201 { uploadId, fileName, sizeBytes }, row owned by the uploader, file stored", async () => {
     const author = await newUser();
     const pamphletId = await newPamphlet(author.cookie);
@@ -245,7 +248,7 @@ describe("OCR uploads — happy path", () => {
 
 // ---------- rate limit ----------
 
-describe("OCR uploads — rate limit", () => {
+suite("OCR uploads — rate limit", () => {
   test("21st upload in the hour → 429 with Retry-After", async () => {
     const author = await newUser();
     const pamphletId = await newPamphlet(author.cookie);
@@ -263,7 +266,7 @@ describe("OCR uploads — rate limit", () => {
 
 // ---------- no orphan file when the DB write fails ----------
 
-describe("OCR uploads — no orphan file on DB failure", () => {
+suite("OCR uploads — no orphan file on DB failure", () => {
   test("a failing OcrUpload insert removes the stored file", async () => {
     const author = await newUser();
     const pamphletId = await newPamphlet(author.cookie);

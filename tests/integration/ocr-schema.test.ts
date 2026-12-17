@@ -90,7 +90,10 @@ async function makeJob(requestedById: string, pamphletId: string, attachmentId?:
   return db.ocrJob.create({ data: { attachmentId, pamphletId, requestedById } });
 }
 
-describe("OCR schema (P31.1)", () => {
+// P58: these tests inspect the throwaway SQLite file directly; skipped on a PostgreSQL run (TEST_DATABASE_URL).
+const suite = process.env.TEST_DATABASE_URL ? describe.skip : describe;
+
+suite("OCR schema (P31.1)", () => {
   test("job, page and draft rows get the documented defaults", async () => {
     const user = await makeUser();
     const pamphlet = await makePamphlet(user.id);

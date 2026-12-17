@@ -195,7 +195,10 @@ function createJob(cookie: string, body: Record<string, unknown>) {
 
 // ---------- 401 ----------
 
-describe("OCR jobs — authentication", () => {
+// P58: these tests inspect the throwaway SQLite file directly; skipped on a PostgreSQL run (TEST_DATABASE_URL).
+const suite = process.env.TEST_DATABASE_URL ? describe.skip : describe;
+
+suite("OCR jobs — authentication", () => {
   test("every job route is 401 for anonymous callers", async () => {
     const id = "missing";
     const cases: Array<[string, string, unknown]> = [
@@ -216,7 +219,7 @@ describe("OCR jobs — authentication", () => {
 
 // ---------- create ----------
 
-describe("OCR jobs — POST /ocr/jobs (attachment)", () => {
+suite("OCR jobs — POST /ocr/jobs (attachment)", () => {
   test("author → 201 QUEUED; draft snapshots base version and source version", async () => {
     const author = await newUser();
     const pamphletId = await newPamphlet(author.cookie);
@@ -295,7 +298,7 @@ describe("OCR jobs — POST /ocr/jobs (attachment)", () => {
   });
 });
 
-describe("OCR jobs — POST /ocr/jobs (upload)", () => {
+suite("OCR jobs — POST /ocr/jobs (upload)", () => {
   test("owned upload → 201, key copied and upload consumed", async () => {
     const author = await newUser();
     const pamphletId = await newPamphlet(author.cookie);
@@ -348,7 +351,7 @@ describe("OCR jobs — POST /ocr/jobs (upload)", () => {
   });
 });
 
-describe("OCR jobs — create rate limit", () => {
+suite("OCR jobs — create rate limit", () => {
   test("11th create in the hour → 429 with Retry-After", async () => {
     const author = await newUser();
     const pamphletId = await newPamphlet(author.cookie);
@@ -374,7 +377,7 @@ describe("OCR jobs — create rate limit", () => {
 
 // ---------- read ----------
 
-describe("OCR jobs — GET /ocr/jobs/[id]", () => {
+suite("OCR jobs — GET /ocr/jobs/[id]", () => {
   test("author 200 (poll shape); another user 404; admin 200 but read-only", async () => {
     const author = await newUser();
     const other = await newUser();
@@ -429,7 +432,7 @@ describe("OCR jobs — GET /ocr/jobs/[id]", () => {
   });
 });
 
-describe("OCR jobs — GET /ocr/jobs (list)", () => {
+suite("OCR jobs — GET /ocr/jobs (list)", () => {
   test("own jobs only; pamphlet/status filters; admin sees others", async () => {
     const author = await newUser();
     const other = await newUser();
@@ -484,7 +487,7 @@ describe("OCR jobs — GET /ocr/jobs (list)", () => {
 
 // ---------- cancel ----------
 
-describe("OCR jobs — POST /ocr/jobs/[id]/cancel", () => {
+suite("OCR jobs — POST /ocr/jobs/[id]/cancel", () => {
   test("QUEUED → 200 CANCELLED; a terminal job → 409", async () => {
     const author = await newUser();
     const pamphletId = await newPamphlet(author.cookie);
@@ -545,7 +548,7 @@ describe("OCR jobs — POST /ocr/jobs/[id]/cancel", () => {
 
 // ---------- retry ----------
 
-describe("OCR jobs — POST /ocr/jobs/[id]/retry", () => {
+suite("OCR jobs — POST /ocr/jobs/[id]/retry", () => {
   test("FAILED with an untouched draft → 200 QUEUED, lease fields cleared, errorCode kept", async () => {
     const author = await newUser();
     const pamphletId = await newPamphlet(author.cookie);
@@ -657,7 +660,7 @@ describe("OCR jobs — POST /ocr/jobs/[id]/retry", () => {
 
 // ---------- delete ----------
 
-describe("OCR jobs — DELETE /ocr/jobs/[id]", () => {
+suite("OCR jobs — DELETE /ocr/jobs/[id]", () => {
   test("active → 409; applied draft → 409", async () => {
     const author = await newUser();
     const pamphletId = await newPamphlet(author.cookie);
@@ -724,7 +727,7 @@ describe("OCR jobs — DELETE /ocr/jobs/[id]", () => {
 
 // ---------- source ----------
 
-describe("OCR jobs — GET /ocr/jobs/[id]/source", () => {
+suite("OCR jobs — GET /ocr/jobs/[id]/source", () => {
   test("attachment source: author 200 inline no-store; another user 404; admin 200", async () => {
     const author = await newUser();
     const other = await newUser();
