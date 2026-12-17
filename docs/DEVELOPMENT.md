@@ -67,6 +67,30 @@ bun prisma studio        # مرورگر داده
 
 > ریزش داده هنگام `db push` طبیعی است (dev)؛ seed همه‌چیز را برمی‌گرداند.
 
+### مهاجرت‌ها (مسیر اسکیمای پروداکشن)
+
+از `P47`، اسکیمای استقرار فقط از راه مهاجرت‌ها اعمال می‌شود: `prisma/migrations/<name>/migration.sql` به ترتیب نام، هر فایل در یک تراکنش، با ثبت نام و checksum در جدول `_montamooz_migrations` (`scripts/migrate-db.ts`). entrypoint ایمیج پیش از بالا آمدن سرور همیشه مهاجرت‌ها را اجرا می‌کند؛ روی volume خالی، مهاجرت پایه کل اسکیما را می‌سازد.
+
+```bash
+# پس از تغییر prisma/schema.prisma، مهاجرت جدید بسازید:
+bunx prisma migrate diff --from-migrations prisma/migrations \
+  --to-schema-datamodel prisma/schema.prisma --script > /tmp/next-migration.sql
+name=$(date +%Y%m%d%H%M%S)_my_change
+mkdir -p "prisma/migrations/$name"
+mv /tmp/next-migration.sql "prisma/migrations/$name/migration.sql"
+
+# اعمال روی دیتابیس توسعه:
+bun scripts/migrate-db.ts db/custom.db
+
+# بررسی هم‌خوانی اسکیما با مهاجرت‌ها (همین چک در build داکر هم هست؛ exit 2 = واگرایی):
+bunx prisma migrate diff --from-migrations prisma/migrations \
+  --to-schema-datamodel prisma/schema.prisma --exit-code
+```
+
+- **هرگز مهاجرت اعمال‌شده را ویرایش نکنید** (checksum mismatch)؛ مهاجرت جدید اضافه کنید.
+- دیتابیس قدیمی که با `db push`/`init.sql` ساخته شده تاریخچهٔ مهاجرت ندارد؛ اگر مطمئنید با اولین مهاجرت یکی است، یک بار `bun scripts/migrate-db.ts db/custom.db --baseline` بزنید (وگرنه از بکاپ شروع کنید).
+- `db push` برای تکرار سریع لوکال می‌ماند، ولی تغییری که قرار است استقرار پیدا کند **باید** مهاجرت داشته باشد.
+
 ### WAL، تایم‌اوت نوشتن و پشتیبان‌گیری
 
 - اپ در اولین اتصال `PRAGMA journal_mode=WAL` را اجرا می‌کند (در فایل دیتابیس ماندگار است) و busy timeout را با پارامتر `socket_timeout` (ثانیه؛ پیش‌فرض ۵) روی هر اتصال استخر تنظیم می‌کند (P40). WAL خواندن و نوشتن را هم‌زمان می‌کند، ولی SQLite در هر لحظه فقط **یک نویسنده** دارد؛ تراکنش‌ها را کوتاه نگه دارید.
