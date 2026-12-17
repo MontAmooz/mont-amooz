@@ -33,6 +33,7 @@ import { NotificationsView } from "@/components/edu/notifications-view";
 import { OcrReviewView } from "@/components/edu/ocr-review-view";
 import { OcrView } from "@/components/edu/ocr-view";
 import { PamphletView } from "@/components/edu/pamphlet-view";
+import { PamphletHistoryView } from "@/components/edu/pamphlet-history-view";
 import { PrivacyView } from "@/components/edu/privacy-view";
 import { ProfileView } from "@/components/edu/profile-view";
 import { ResetConfirmView } from "@/components/edu/reset-view";
@@ -93,6 +94,8 @@ export default function Page() {
         return <HomeView params={route.params} />;
       case "pamphlet":
         return <PamphletView key={route.id} id={route.id} />;
+      case "history":
+        return <PamphletHistoryView key={route.id} id={route.id} />;
       case "create":
         return <CreateView />;
       case "edit":

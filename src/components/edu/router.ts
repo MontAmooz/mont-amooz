@@ -30,6 +30,7 @@ export interface ListParams {
 export type Route =
   | { name: "home"; params: HomeParams }
   | { name: "pamphlet"; id: string }
+  | { name: "history"; id: string }
   | { name: "create" }
   | { name: "edit"; id: string }
   | { name: "requests" }
@@ -156,6 +157,8 @@ export function parseHash(hash: string): Route {
   if (head === "lesson" && id) return { name: "lesson", id };
   switch (head) {
     case "pamphlet":
+      // PL-08: #/pamphlet/{id}/history is the standalone history page (D-010).
+      if (id && extra === "history") return { name: "history", id };
       return id ? { name: "pamphlet", id } : HOME;
     case "edit":
       return id ? { name: "edit", id } : HOME;

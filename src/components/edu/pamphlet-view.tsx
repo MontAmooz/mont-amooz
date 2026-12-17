@@ -798,6 +798,11 @@ export function PamphletView({ id }: { id: string }) {
 
         {/* تاریخچه */}
         <TabsContent value="history" className="mt-4">
+          <div className="mb-3 flex justify-end">
+            <Button variant="outline" size="sm" asChild className="h-9 border-2 border-ink font-bold">
+              <a href={`#/pamphlet/${p.id}/history`}>صفحهٔ کامل تاریخچه و مقایسه</a>
+            </Button>
+          </div>
           {sortedVersions.length === 0 ? (
             <EmptyBox title="نسخه‌ای ثبت نشده است" />
           ) : (

@@ -46,6 +46,8 @@ Latest recorded full-run results at stage `P21` acceptance (2026-11-28, `.diag/7
 
 `P65` added `tests/integration/version-notifications.test.ts` (2 tests: a published version notifies bookmarkers only, never the author or a non-bookmarker; a removed bookmark stops future notifications) and `tests/e2e/updates.spec.ts` (two API sessions: a teacher bookmarks, the author publishes v2, the teacher's updates page shows the real notification and opens the pamphlet).
 
+`P66` added `tests/integration/version-history.test.ts` (3 tests: public approved list + diff, invalid/unknown comparisons, and a draft hidden from strangers but visible to the author) and `tests/e2e/version-history.spec.ts` (history page lists two approved versions and the comparison renders added/removed lines).
+
 ## 2. Commands (package.json scripts)
 
 ```bash
