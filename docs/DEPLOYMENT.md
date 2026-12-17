@@ -112,7 +112,7 @@ To enable it for production:
 
 ### Security headers
 
-`next.config.ts` adds baseline headers to every route: `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy: camera=(), microphone=(), geolocation=()`, plus `Strict-Transport-Security` only when `COOKIE_SECURE=true` at build time (in the Docker stack Caddy sends HSTS instead). A Content-Security-Policy is **not** set yet (Next inline runtime makes it risky) — follow-up.
+`next.config.ts` adds baseline headers to every route: `Content-Security-Policy` (P51), `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy: camera=(), microphone=(), geolocation=()`, plus `Strict-Transport-Security` only when `COOKIE_SECURE=true` at build time (in the Docker stack Caddy sends HSTS instead). The CSP keeps `'unsafe-inline'` for scripts and styles because Next injects inline bootstrap code (and `'unsafe-eval'` in dev only, for Turbopack HMR); everything else is same-origin (`default-src 'self'`, `object-src 'none'`, `base-uri 'self'`, `form-action 'self'`, `frame-ancestors 'self'`). A nonce-based CSP is the remaining follow-up.
 
 ### Beta rate limits
 
