@@ -769,3 +769,26 @@ export type AdminDashboard = {
   recentReports: ReportItem[]; // last 5
   recentSignups: AdminUserRow[]; // last 5
 };
+
+// PL-05 (ADR-0019) — personal library + independent bookmarks
+export type LibraryItem = {
+  id: string;
+  pamphletId: string;
+  title: string;
+  grade: string;
+  subject: string;
+  authorName: string;
+  source: string;
+  addedAt: string;
+  lastOpenedAt: string | null;
+  available: boolean;
+  bookmarked: boolean;
+};
+
+export type BookmarkItem = {
+  pamphletId: string;
+  title: string;
+  grade: string;
+  subject: string;
+  createdAt: string;
+};

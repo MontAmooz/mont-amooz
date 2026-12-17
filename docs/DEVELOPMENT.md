@@ -162,7 +162,7 @@ df -h /tmp                          # verify ≥2GB
   `git bundle create .diag/backup-$(date +%Y%m%d).bundle --all`
 - **CI install:** node_modules از release asset `v0.3.0-deps` بازگردانی می‌شود
   ([ADR-0010](adr/0010-ci-install-reliability.md)) — بعد از هر تغییر `bun.lock`،
-  artifact را محلی بازسازی و جایگزین کنید، وگرنه CI وابستگی‌های کهنه می‌بیند.
+  artifact را محلی بازسازی و جایگزین کنید، وگرنه CI وابستگی‌های کهنه می‌بیند. از 2026-12-17 (`P59`) ورک‌فلوها پس از بازیابی artifact خودشان `bunx prisma generate` را از اسکیمای ریپو اجرا می‌کنند، پس تغییر schema بازسازی دستی artifact نمی‌خواهد؛ فقط تغییر `bun.lock`/پکیج‌ها.
 
 ## مراجع
 

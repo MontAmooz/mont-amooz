@@ -54,6 +54,10 @@ model User {
   courseReviews     CourseReview[]     @relation("GivenCourseReviews")
   lessonProgress    LessonProgress[]
 
+  // PL-05 (ADR-0019) — personal library + independent bookmarks
+  libraryEntries LibraryEntry[]
+  bookmarks      Bookmark[]
+
   // P15 — interactive lessons
   authoredLessons           InteractiveLesson[]         @relation("AuthoredLessons")
   interactiveLessonProgress InteractiveLessonProgress[] @relation("UserLessonProgress")
@@ -105,6 +109,10 @@ model Pamphlet {
   // P31 — OCR → LaTeX draft pipeline
   ocrJobs   OcrJob[]
   ocrDrafts OcrDraft[]
+
+  // PL-05 (ADR-0019)
+  libraryEntries LibraryEntry[]
+  bookmarks      Bookmark[]
 
   @@index([grade, subject])
   @@index([authorId])
@@ -780,4 +788,38 @@ model OcrUpload {
 
   @@index([userId, createdAt])
   @@index([consumedByJobId])
+}
+
+// PL-05 (ADR-0019) — personal library membership. Hard delete: the NULL-distinct
+// trap of a soft removedAt with @@unique([userId, pamphletId, removedAt]) is
+// recorded in the ADR. source: MANUAL | COURSE | PURCHASE (once payments exist).
+model LibraryEntry {
+  id           String    @id @default(cuid())
+  userId       String
+  pamphletId   String
+  source       String    @default("MANUAL")
+  sourceId     String?
+  addedAt      DateTime  @default(now())
+  lastOpenedAt DateTime?
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  pamphlet     Pamphlet  @relation(fields: [pamphletId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, pamphletId])
+  @@index([userId, lastOpenedAt])
+  @@index([pamphletId])
+}
+
+// PL-05 (ADR-0019) — lightweight bookmark, independent of library membership
+// (owner decision 2026-12-17). The pamphletId index serves the version-change
+// notification fan-out (PL-13).
+model Bookmark {
+  id         String   @id @default(cuid())
+  userId     String
+  pamphletId String
+  createdAt  DateTime @default(now())
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  pamphlet   Pamphlet @relation(fields: [pamphletId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, pamphletId])
+  @@index([pamphletId])
 }

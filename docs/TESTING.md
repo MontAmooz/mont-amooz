@@ -34,6 +34,8 @@ Latest recorded full-run results at stage `P21` acceptance (2026-11-28, `.diag/7
 
 `P57` added `tests/unit/load-test.test.ts` (3 tests) for the pure load-test helpers (percentiles, CLI parsing/defaults/errors); the load run itself is a manual procedure in `docs/DEPLOYMENT.md §11`.
 
+`P59` added `tests/integration/library.test.ts` (8 tests): 401 on every library/bookmark endpoint, idempotent manual add, missing pamphlet 404, hidden-pamphlet rules (author reads it, stranger cannot add, an existing entry stays with `available: false`), mark-opened, idempotent remove, per-user isolation, and bookmark independence from library membership.
+
 ## 2. Commands (package.json scripts)
 
 ```bash
