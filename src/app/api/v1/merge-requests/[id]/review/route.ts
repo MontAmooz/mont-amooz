@@ -4,6 +4,7 @@ import { lineDiff } from "@/lib/diff";
 import { fail, ok, readJson, requireUser, unauthorized } from "@/lib/server/http";
 import { notify } from "@/lib/server/notify";
 import { approvedVersionWhere, approvalFor } from "@/lib/server/versions";
+import { notifyBookmarkersOfApprovedVersion } from "@/lib/server/version-notify";
 
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -30,6 +31,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       target: {
         select: {
           authorId: true,
+          title: true,
           // PL-07: the diff baseline is the published target version.
           versions: {
             where: approvedVersionWhere,
@@ -109,6 +111,15 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       update: { score: { increment: gain } },
     }),
   ]);
+
+  // PL-13: the merged version is approved, so bookmarkers of the target get
+  // notified too (best-effort, after commit).
+  await notifyBookmarkersOfApprovedVersion({
+    pamphletId: mr.targetId,
+    pamphletTitle: mr.target.title,
+    versionNumber: nextNumber,
+    actorId: user.id,
+  });
 
   // P11 — notify the MR creator (after the merge transaction commits)
   await notify({

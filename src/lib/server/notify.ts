@@ -16,7 +16,8 @@ export type NotificationType =
   | "EXAM_COMPLETED"
   | "EXAM_GRADED"
   | "LESSON_COMPLETED"
-  | "NEW_USER_REGISTERED";
+  | "NEW_USER_REGISTERED"
+  | "PAMPHLET_VERSION_PUBLISHED";
 
 export type NotifyInput = {
   userId: string; // recipient
