@@ -44,5 +44,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
 
+      - name: Generate the Prisma client from the schema
+        # The restored artifact may carry a client older than
+        # prisma/schema.prisma (any model change). Generating here means
+        # ADR-0010's artifact only has to follow package/bun.lock changes.
+        run: bunx prisma generate
+        env:
+          DATABASE_URL: file:/tmp/ci-generate.db
+
       - name: Run tests (unit + auth integration)
         run: bun run test
