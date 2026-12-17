@@ -42,6 +42,9 @@ bun run test:coverage            # vitest + coverage (informational — ADR-0009
 
 bunx playwright test             # e2e (Playwright; not a package.json script — run via bunx)
 bunx playwright test tests/e2e/exams.spec.ts   # single spec (solo rerun for flake triage)
+
+bash scripts/ci-local.sh         # mirrors every required GitHub check locally (scan, tsc, lint, hygiene, commits, test, e2e, compose)
+bash scripts/ci-local.sh --fast  # the same without the e2e suite
 ```
 
 ### 2.1 Manual OCR evaluation (P31.9) — not a required CI check
