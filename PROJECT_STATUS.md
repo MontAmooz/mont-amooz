@@ -18,11 +18,11 @@
 ## B. Current State
 
 - **Stage:** post-OCR series (2026-12-15): the OCR → LaTeX pipeline is complete in-repo (`P30`/`P31` research+design, `P31.1`–`P31.9` implementation), hardened by `P38`/`P40`, and formalized in ADR-0016 (`P39`). `W1` production foundations are complete; product decisions `PD-0001` (Personal Library & Live Notes) and `DD-0001` (mobile design system) are recorded.
-- **Last Accepted Task:** `P47` (schema migrations; PR `#59`, merged 2026-12-17). Before it: `P46` (restore drill, PR `#58`), `P45` (plan, PR `#57`), `P44` (PD-0001 answers, PR `#56`).
+- **Last Accepted Task:** `P50` (security pass; PR `#62`, merged 2026-12-17). Before it: `P49` (PostgreSQL rehearsal, PR `#61`), `P48` (preflight, PR `#60`), `P47` (schema migrations, PR `#59`).
 - **Active Tasks:** none.
 - **Blocked Tasks:** none. The former blocking decision (initial migration, §E.3/§K) is resolved by ADR-0015 (sequence: SQLite first deployment, PostgreSQL before real payments).
-- **Pending Reviews:** `P48` (deploy preflight).
-- **Next stage ID:** `P48`.
+- **Pending Reviews:** `P51` (CSP).
+- **Next stage ID:** `P52`.
 
 ## C. HISTORICAL ROADMAP
 
@@ -143,6 +143,7 @@ Production-readiness plan (owner: Orchestrator; IDs minted per ADR-0014; a wave 
 | P48 | deploy: preflight checks before `docker compose up` (env/secret/compose/Caddyfile/disk/backup age) | IN_REVIEW | high | P45 (plan PR-1.1/PR-1.2), P46 (backup context) | `tests/unit/deploy-preflight.test.ts` (7 tests); real run: compose valid, Caddyfile valid, disk warn, bad env → 3 fail | `scripts/deploy-preflight.ts` (read-only): `AUTH_SECRET` present/placeholder/length, `SEED_DEMO` off, `COOKIE_SECURE` vs `APP_DOMAIN`, OCR engine URL, free disk for the data volume and `/tmp`, `docker compose config -q`, `caddy validate` (skipped as a warning when the image is absent), and backup age when the app is already running; exit 1 on FAIL, warnings allowed; documented in `docs/DEPLOYMENT.md §9` | maintainer | `scripts/deploy-preflight.ts`, `tests/unit/deploy-preflight.test.ts` | `PROJECT_STATUS.md`, `docs/DEPLOYMENT.md`, `docs/TESTING.md` | 2026-12-17 |
 | P49 | database: PostgreSQL migration rehearsal + SQLite→PG data export (ADR-0002/ADR-0015) | IN_REVIEW | high | P47 (schema migrations), P45 (plan PR-2.3/PR-2.4) | `tests/unit/export-to-pg.test.ts` (6 tests); local rehearsal against postgres:16: 34 tables, 34 tables with matching row counts | `scripts/export-to-pg.ts` (BOOLEAN 0/1 → TRUE/FALSE, DATETIME ms → UTC timestamp, quote escaping, BLOB refused, per-table counts); `scripts/pg-rehearsal.sh` (ephemeral postgres:16, seeded SQLite source, PG DDL from the same schema, transactional import, table-set + row-count validation); runbook and honest limits in `docs/DEPLOYMENT.md §10`; app-on-PG test run remains W3 (client regeneration) | maintainer | `scripts/export-to-pg.ts`, `scripts/pg-rehearsal.sh`, `tests/unit/export-to-pg.test.ts` | `PROJECT_STATUS.md`, `docs/DEPLOYMENT.md`, `docs/TESTING.md` | 2026-12-17 |
 | P50 | security: audit pass + storage key hardening + SECURITY.md sync with the implemented controls | IN_REVIEW | high | P47 (migrations), P25 (headers), P48 (preflight) | `tests/unit/storage.test.ts` (12 tests); grep audit of `src/` for `dangerouslySetInnerHTML`/`eval`/`new Function`/`child_process` shows only the chart CSS string and an args-array poppler spawn | `safeStorageKey` (basename, rejects `.`/`..`/empty) used by `readFile`/`deleteFile` so a bad key can never escape the uploads subdir; `SECURITY.md` corrected to the implemented reality (`ma_session` cookie, no AUTH_SECRET fallback, env-driven Secure cookie, OCR routes in scope, CSP recorded as the remaining deviation); signed-URL verification already uses length check + `timingSafeEqual`; no schema/API change | maintainer | `src/lib/server/storage.ts`, `tests/unit/storage.test.ts`, `SECURITY.md` | `PROJECT_STATUS.md`, `docs/TESTING.md` | 2026-12-17 |
+| P51 | security: Content-Security-Policy for the app | IN_REVIEW | high | P25 (baseline headers), P50 (security pass) | `tests/integration/security-headers.test.ts` (2 tests); local e2e with CSP: 86 passed | CSP in `next.config.ts`: `default-src 'self'`, `script-src 'self' 'unsafe-inline'` (+`'unsafe-eval'` dev only), `style-src 'self' 'unsafe-inline'`, `img-src`/`font-src`/`media-src`/`frame-src`/`worker-src` with data:/blob: as needed, `connect-src 'self' ws: wss:` (classroom), `object-src 'none'`, `base-uri 'self'`, `form-action 'self'`, `frame-ancestors 'self'`; nonce-based CSP recorded as the follow-up; docs synced | maintainer | `next.config.ts`, `tests/integration/security-headers.test.ts` | `PROJECT_STATUS.md`, `docs/DEPLOYMENT.md`, `docs/TESTING.md`, `SECURITY.md` | 2026-12-17 |
 
 ## G. Parallel Execution Registry
 
@@ -201,18 +202,18 @@ Authoritative index: [`docs/DECISIONS.md`](docs/DECISIONS.md) → ADR files [`do
 
 ## K. SESSION HANDOFF
 
-- **Last Accepted Task:** `P47` (schema migrations; PR `#59`, merged 2026-12-17). `P45`/`P46` (plan/restore drill) and `P42`/`P43` (deploy hardening) also merged. The OCR series `P31.1`–`P31.9` and its architecture ADR (`P39`, ADR-0016) are complete and merged; `P38` hardened image sources + retention.
+- **Last Accepted Task:** `P50` (security pass; PR `#62`, merged 2026-12-17). Same wave: `P48` (preflight, PR `#60`), `P49` (PostgreSQL rehearsal, PR `#61`); before them `P45`–`P47`. The OCR series `P31.1`–`P31.9` and ADR-0016 are complete and merged.
 - **Active Tasks:** none.
-- **P45 (ACCEPTED, 2026-12-17):** production-readiness plan merged (PR `#57`) in `docs/plans/production-readiness.md` (gates `G0`–`G3`, workstreams `WS-1`…`WS-10`, Wave A–D, owner dependencies).
-- **P46 (ACCEPTED, 2026-12-17):** automated restore drill (`restore-drill.sh`) + `sqlite-tool compare` (table set, row counts, content digest), shipped in the runtime image (PR `#58`).
-- **P47 (ACCEPTED, 2026-12-17):** schema upgrade path merged (PR `#59`): `prisma/migrations` baseline + `scripts/migrate-db.ts` in the entrypoint (transactional, checksummed) + build-time drift guard; replaces the init.sql-only-on-empty-volume behavior.
-- **P48 (IN_REVIEW, 2026-12-17):** deploy preflight script (env/compose/Caddy/disk/backup age) + tests.
-- **Pending Reviews:** `P48` (deploy preflight).
-- **Blocked:** none in code. Outstanding human/infra inputs: deploy the real OCR engine on the owner's GPU machine (`OCR_ENGINE_URL`; local hosting decided 2026-12-14) and run the first eval; a VPS for the beta Docker deployment; PostgreSQL execution before real payments (ADR-0015); e-namad + legal review before the real payment gateway; PD-0001 answers are recorded (2026-12-17, §11, `P44`), so `PL-01`/`PL-02` are unblocked.
+- **P48 (ACCEPTED, 2026-12-17):** deploy preflight (`scripts/deploy-preflight.ts`): env/secret/compose/Caddyfile/disk/backup age, exit 1 only on blockers.
+- **P49 (ACCEPTED, 2026-12-17):** PostgreSQL rehearsal (`scripts/pg-rehearsal.sh` + `scripts/export-to-pg.ts`): 34 tables, 34 matching row counts on postgres:16; runbook in `docs/DEPLOYMENT.md §10`; actual cutover remains W3.
+- **P50 (ACCEPTED, 2026-12-17):** security pass: storage keys basenamed (no path escape), `SECURITY.md` synced with the implemented controls.
+- **P51 (IN_REVIEW, 2026-12-17):** Content-Security-Policy in `next.config.ts` (Next-compatible baseline); e2e 86 passed locally with it active.
+- **Pending Reviews:** `P51` (CSP).
+- **Blocked:** none in code. Outstanding human/infra inputs: deploy the real OCR engine on the owner's GPU machine (`OCR_ENGINE_URL`) and run the first eval; a VPS for the beta Docker deployment; PostgreSQL execution before real payments (ADR-0015); e-namad + legal review before the real payment gateway; PD-0001 answers are recorded (2026-12-17, §11, `P44`), so `PL-01`/`PL-02` are unblocked.
 - **Important Decisions:** ADR-0001…0016 (§H). `PD-0001` Personal Library & Live Notes (approved 2026-12-14; epic `EPIC-PL` with PL-01…PL-17). `DD-0001` Minimal Dark Mobile Design System (approved; the owner's reference image is embedded). OCR: model direction `docs/research/p30-ocr-latex-research.md`, architecture `docs/research/p31-ocr-pipeline-design.md` + ADR-0016.
 - **Open Risks:** §I items 3–5 and 8–10 stand; item 2 was resolved by `P25`. SQLite single-writer limit until PostgreSQL (ADR-0015); OCR quality is unmeasured until the first real eval run.
-- **Latest Verified Result:** full suite at `P42`: 710 tests, 689 passed + 21 known dev-server 404 flakes (the same 4 files; 80/80 green in isolation). Earlier: `P31.9` 698 (677+21), `P31.8` 671 (650+21), `P31.6` 636. Required checks were green on every merged PR; e2e keeps a documented flake class (KaTeX and lesson-id races fixed; the attachments spec is still slow/flaky at its timeout).
+- **Latest Verified Result:** full suite 729 passed (58 files) on the `P49` branch; e2e 86 passed locally with the CSP active (`P51`); CI required checks green on PRs `#57`–`#62`. The known e2e flake class (slow attachments spec) failed once on `#62` and passed on rerun.
 - **Docs Updated for Last Task:** YES — this closeout updates `PROJECT_STATUS.md` §B/§F/§K (registry statuses and handoff).
-- **Next Exact Action:** merge `P48` (preflight), then the PostgreSQL rehearsal (`PR-2.3`); CI on GitHub Actions is running again, so required checks are usable.
-- **Next Task ID:** `P49`.
-- **Related Files:** `docs/research/{p30-ocr-latex-research,p31-ocr-pipeline-design,ocr-eval-baseline}.md`, `docs/product/pd-0001-personal-library-live-notes.md`, `docs/design/dd-0001-minimal-dark-mobile-design-system.md`, `docs/adr/0016-ocr-async-worker-and-draft-apply.md`, `prisma/schema.prisma`, `src/lib/ocr/`, `mini-services/ocr-worker/`.
+- **Next Exact Action:** merge `P51` after CI; then edge rate limiting (`P52`), the `ci-local` script (`P53`) and the ADR batch (`P54`: execute-or-retire MinIO/JWT/Sentry + `PL-01`/`PL-02`).
+- **Next Task ID:** `P52`.
+- **Related Files:** `docs/research/{p30-ocr-latex-research,p31-ocr-pipeline-design,ocr-eval-baseline}.md`, `docs/product/pd-0001-personal-library-live-notes.md`, `docs/design/dd-0001-minimal-dark-mobile-design-system.md`, `docs/adr/0016-ocr-async-worker-and-draft-apply.md`, `docs/plans/production-readiness.md`, `prisma/schema.prisma`, `src/lib/ocr/`, `mini-services/ocr-worker/`.

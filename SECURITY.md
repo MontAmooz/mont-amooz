@@ -46,5 +46,5 @@
 
 - هیچ fallback برای secret وجود ندارد: `AUTH_SECRET` اجباری است (حداقل ۱۶ کاراکتر) و اپ بدون آن بالا نمی‌آید.
 - کوکی نشست با `COOKIE_SECURE` کنترل می‌شود؛ پیش‌فرض `false` فقط برای HTTP لوکال است و پشت HTTPS باید `true` باشد (HSTS هم از Caddy می‌آید).
-- CSP هنوز تنظیم نشده است؛ فقط هدرهای امنیتی پایه (nosniff، frame-options، referrer-policy، permissions-policy، HSTS پشت HTTPS) فعال‌اند.
+- CSP پایه تنظیم شده است (`default-src 'self'`، `object-src 'none'`، `frame-ancestors 'self'`، …)؛ چون Next اسکریپت/استایل درون‌خطی تزریق می‌کند، `script-src`/`style-src` فعلاً `'unsafe-inline'` دارند و CSP مبتنی بر nonce آیتم باقی‌مانده است. هدرهای پایهٔ دیگر (nosniff، frame-options، referrer-policy، permissions-policy، HSTS پشت HTTPS) هم فعال‌اند.
 - پرداخت فعلاً mock است (ADR-0005) — پس از e-namad، زرین‌پال واقعی جایگزین می‌شود.

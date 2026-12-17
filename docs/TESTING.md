@@ -26,6 +26,8 @@ Latest recorded full-run results at stage `P21` acceptance (2026-11-28, `.diag/7
 
 `P50` extended `tests/unit/storage.test.ts` with `safeStorageKey` cases (plain name kept, directory parts stripped, `.`/`..`/empty rejected) after the storage read/delete path was hardened against key escapes.
 
+`P51` added `tests/integration/security-headers.test.ts` (2 tests): the baseline headers and the CSP on an API response and on the HTML shell. The CSP's effect on real flows is covered by the e2e suite (86 passed locally with the CSP active).
+
 ## 2. Commands (package.json scripts)
 
 ```bash
