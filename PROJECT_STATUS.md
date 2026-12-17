@@ -21,9 +21,10 @@
 - **Last Accepted Task:** `P50` (security pass; PR `#62`, merged 2026-12-17). Before it: `P49` (PostgreSQL rehearsal, PR `#61`), `P48` (preflight, PR `#60`), `P47` (schema migrations, PR `#59`).
 - **Active Tasks:** none.
 - **Blocked Tasks:** none. The former blocking decision (initial migration, §E.3/§K) is resolved by ADR-0015 (sequence: SQLite first deployment, PostgreSQL before real payments).
-- **P52 (IN_REVIEW, 2026-12-17):** edge flood guard in `src/proxy.ts` (600 req/10 s per IP, health exempt).
-- **Pending Reviews:** `P52` (edge rate limit).
-- **Next stage ID:** `P52`.
+- **P52 (ACCEPTED, 2026-12-17):** edge flood guard in `src/proxy.ts` (600 req/10 s per IP, health exempt) (PR `#64`).
+- **P54 (IN_REVIEW, 2026-12-17):** ADR batch: MinIO/JWT retired, Sentry deferred (ADR-0017); approved-version semantics (ADR-0018, PL-01); library model + access helper (ADR-0019, PL-02).
+- **Pending Reviews:** `P54` (ADR batch).
+- **Next stage ID:** `P55`.
 
 ## C. HISTORICAL ROADMAP
 
@@ -147,6 +148,7 @@ Production-readiness plan (owner: Orchestrator; IDs minted per ADR-0014; a wave 
 | P51 | security: Content-Security-Policy for the app | IN_REVIEW | high | P25 (baseline headers), P50 (security pass) | `tests/integration/security-headers.test.ts` (2 tests); local e2e with CSP: 86 passed | CSP in `next.config.ts`: `default-src 'self'`, `script-src 'self' 'unsafe-inline'` (+`'unsafe-eval'` dev only), `style-src 'self' 'unsafe-inline'`, `img-src`/`font-src`/`media-src`/`frame-src`/`worker-src` with data:/blob: as needed, `connect-src 'self' ws: wss:` (classroom), `object-src 'none'`, `base-uri 'self'`, `form-action 'self'`, `frame-ancestors 'self'`; nonce-based CSP recorded as the follow-up; docs synced | maintainer | `next.config.ts`, `tests/integration/security-headers.test.ts` | `PROJECT_STATUS.md`, `docs/DEPLOYMENT.md`, `docs/TESTING.md`, `SECURITY.md` | 2026-12-17 |
 | P52 | security: edge flood guard (in-memory rate limit in the Next 16 proxy layer) | IN_REVIEW | high | P51 (CSP), P10 (per-route limits) | `tests/unit/edge-rate-limit.test.ts` (5 tests); full vitest on this branch (proxy active in the ephemeral server) | `src/proxy.ts` limits `/api/v1/*` per client IP (`X-Forwarded-For` overwritten by Caddy): 600 req/10 s default, 429 + `Retry-After`, `/api/v1/health` exempt; pure fixed-window logic in `src/lib/server/edge-rate-limit.ts`; `experimental.proxyClientMaxBodySize: 25mb` because the proxy buffers bodies (the 10MB default broke the 20MB attachment upload tests); per-process counters (single app container); documented next to the beta limits | maintainer | `src/proxy.ts`, `src/lib/server/edge-rate-limit.ts`, `next.config.ts`, `tests/unit/edge-rate-limit.test.ts` | `PROJECT_STATUS.md`, `docs/ARCHITECTURE.md`, `docs/DEPLOYMENT.md`, `docs/TESTING.md` | 2026-12-17 |
 | P53 | ops: `ci-local` gate mirror so required checks never depend on GitHub Actions availability | IN_REVIEW | high | P45 (plan PR-8.1) | executed `bash scripts/ci-local.sh --fast`: 7 gates passed (secret scan, tsc, lint, hygiene, commits, 745 tests, compose config) | `scripts/ci-local.sh` mirrors the required checks in order (secret scan, `tsc --noEmit`, lint, contributor hygiene, commit-message blocklist vs `origin/main..HEAD`, vitest, Playwright e2e; `--fast` skips e2e; compose config when docker + .env exist), fails on the first red gate and is runnable from any directory; documented in `docs/TESTING.md §2` | maintainer | `scripts/ci-local.sh` | `PROJECT_STATUS.md`, `docs/TESTING.md` | 2026-12-17 |
+| P54 | docs(adr): execute-or-retire MinIO/JWT/Sentry + `PL-01`/`PL-02` design ADRs for the personal-library epic | IN_REVIEW | high | P44 (PD answers), P45 (plan PR-2.6) | ADR-0017/0018/0019 written; `docs/DECISIONS.md` index and ADR count synced | ADR-0017 retires MinIO and JWT for the MVP and defers Sentry (evidence: no dependency/code today); ADR-0018 picks approved-version columns on `PamphletVersion` + shared read filter + backfill + draft label; ADR-0019 defines `LibraryEntry` with hard delete (`@@unique([userId, pamphletId])`, the NULL-distinct trap of the §7.1 sketch is recorded) and the shared `canReadPamphlet` helper; implementation stays in the PL series | maintainer | `docs/adr/0017-*.md`, `docs/adr/0018-*.md`, `docs/adr/0019-*.md`, `docs/DECISIONS.md`, `docs/README.md` | `PROJECT_STATUS.md`, `docs/DECISIONS.md`, `docs/README.md` | 2026-12-17 |
 
 ## G. Parallel Execution Registry
 
@@ -211,13 +213,14 @@ Authoritative index: [`docs/DECISIONS.md`](docs/DECISIONS.md) → ADR files [`do
 - **P49 (ACCEPTED, 2026-12-17):** PostgreSQL rehearsal (`scripts/pg-rehearsal.sh` + `scripts/export-to-pg.ts`): 34 tables, 34 matching row counts on postgres:16; runbook in `docs/DEPLOYMENT.md §10`; actual cutover remains W3.
 - **P50 (ACCEPTED, 2026-12-17):** security pass: storage keys basenamed (no path escape), `SECURITY.md` synced with the implemented controls.
 - **P51 (IN_REVIEW, 2026-12-17):** Content-Security-Policy in `next.config.ts` (Next-compatible baseline); e2e 86 passed locally with it active.
-- **P52 (IN_REVIEW, 2026-12-17):** edge flood guard in `src/proxy.ts` (600 req/10 s per IP, health exempt).
-- **Pending Reviews:** `P52` (edge rate limit).
+- **P52 (ACCEPTED, 2026-12-17):** edge flood guard in `src/proxy.ts` (600 req/10 s per IP, health exempt) (PR `#64`).
+- **P54 (IN_REVIEW, 2026-12-17):** ADR batch: MinIO/JWT retired, Sentry deferred (ADR-0017); approved-version semantics (ADR-0018, PL-01); library model + access helper (ADR-0019, PL-02).
+- **Pending Reviews:** `P54` (ADR batch).
 - **Blocked:** none in code. Outstanding human/infra inputs: deploy the real OCR engine on the owner's GPU machine (`OCR_ENGINE_URL`) and run the first eval; a VPS for the beta Docker deployment; PostgreSQL execution before real payments (ADR-0015); e-namad + legal review before the real payment gateway; PD-0001 answers are recorded (2026-12-17, §11, `P44`), so `PL-01`/`PL-02` are unblocked.
 - **Important Decisions:** ADR-0001…0016 (§H). `PD-0001` Personal Library & Live Notes (approved 2026-12-14; epic `EPIC-PL` with PL-01…PL-17). `DD-0001` Minimal Dark Mobile Design System (approved; the owner's reference image is embedded). OCR: model direction `docs/research/p30-ocr-latex-research.md`, architecture `docs/research/p31-ocr-pipeline-design.md` + ADR-0016.
 - **Open Risks:** §I items 3–5 and 8–10 stand; item 2 was resolved by `P25`. SQLite single-writer limit until PostgreSQL (ADR-0015); OCR quality is unmeasured until the first real eval run.
 - **Latest Verified Result:** full suite 729 passed (58 files) on the `P49` branch; e2e 86 passed locally with the CSP active (`P51`); CI required checks green on PRs `#57`–`#62`. The known e2e flake class (slow attachments spec) failed once on `#62` and passed on rerun.
 - **Docs Updated for Last Task:** YES — this closeout updates `PROJECT_STATUS.md` §B/§F/§K (registry statuses and handoff).
-- **Next Exact Action:** merge `P52` after CI; then the `ci-local` script (`P53`) and the ADR batch (`P54`: execute-or-retire MinIO/JWT/Sentry + `PL-01`/`PL-02`).
-- **Next Task ID:** `P53`.
+- **Next Exact Action:** merge `P54` after CI, then start `PL-05` (library schema + API) from the ADRs, or continue Wave B when the VPS arrives.
+- **Next Task ID:** `P55`.
 - **Related Files:** `docs/research/{p30-ocr-latex-research,p31-ocr-pipeline-design,ocr-eval-baseline}.md`, `docs/product/pd-0001-personal-library-live-notes.md`, `docs/design/dd-0001-minimal-dark-mobile-design-system.md`, `docs/adr/0016-ocr-async-worker-and-draft-apply.md`, `docs/plans/production-readiness.md`, `prisma/schema.prisma`, `src/lib/ocr/`, `mini-services/ocr-worker/`.

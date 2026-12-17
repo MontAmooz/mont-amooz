@@ -13,10 +13,10 @@
 | 0001 | Next.js 16 به‌جای FastAPI | ✅ ACCEPTED | [adr/0001-use-nextjs-instead-of-fastapi.md](adr/0001-use-nextjs-instead-of-fastapi.md) |
 | 0002 | SQLite برای توسعه، PostgreSQL برای پروداکشن | ✅ ACCEPTED — مهاجرت PostgreSQL اجرا نشده؛ ترتیب در ADR-0015 (SQLite در اولین استقرار، PostgreSQL پیش از پرداخت واقعی) | [adr/0002-sqlite-mvp-postgres-production.md](adr/0002-sqlite-mvp-postgres-production.md) |
 | 0003 | Prisma 6 به‌عنوان ORM | ✅ ACCEPTED | [adr/0003-prisma-orm.md](adr/0003-prisma-orm.md) |
-| 0004 | نشست کوکی HMAC به‌جای JWT | ✅ ACCEPTED — مهاجرت به JWT اجرا نشده؛ در انتظار تصمیم (ADR-0014) | [adr/0004-hmac-cookie-sessions.md](adr/0004-hmac-cookie-sessions.md) |
+| 0004 | نشست کوکی HMAC به‌جای JWT | ✅ ACCEPTED — مهاجرت به JWT بازنشسته شد (ADR-0017)؛ قرارداد token اپ موبایل در PL-03 | [adr/0004-hmac-cookie-sessions.md](adr/0004-hmac-cookie-sessions.md) |
 | 0005 | درگاه پرداخت نمایشی (mock) تا e-namad | ✅ ACCEPTED — زرین‌پال اجرا نشده؛ در انتظار تصمیم (ADR-0014) | [adr/0005-mock-payment-gateway.md](adr/0005-mock-payment-gateway.md) |
 | 0006 | کلاس زنده: چت + تخته (بدون WebRTC فعلاً) | ✅ ACCEPTED — WebRTC اجرا نشده؛ در انتظار تصمیم (ADR-0014) | [adr/0006-chat-whiteboard-classroom.md](adr/0006-chat-whiteboard-classroom.md) |
-| 0007 | محتوای جزوه: Markdown در دیتابیس (تا MinIO) | ✅ ACCEPTED — MinIO اجرا نشده (تا حدی با ADR-0012)؛ در انتظار تصمیم (ADR-0014) | [adr/0007-markdown-in-db.md](adr/0007-markdown-in-db.md) |
+| 0007 | محتوای جزوه: Markdown در دیتابیس (تا MinIO) | ✅ ACCEPTED — MinIO برای MVP بازنشسته شد (ADR-0017؛ پیوست‌ها با ADR-0012 روی فایل‌سیستم) | [adr/0007-markdown-in-db.md](adr/0007-markdown-in-db.md) |
 | 0008 | GitHub Flow + Conventional Commits (بازنگری از GitFlow) | ✅ ACCEPTED — اعمال در P2 | [adr/0008-gitflow-going-forward.md](adr/0008-gitflow-going-forward.md) |
 | 0009 | تست: Vitest (واحد + یکپارچگی سبک) + E2E | ✅ ACCEPTED — E2E اجرا شد (P8) | [adr/0009-testing-strategy.md](adr/0009-testing-strategy.md) |
 | 0010 | CI: node_modules به‌صورت release artifact (تحریم خروجی رانرها) | ✅ ACCEPTED — بازگشت پس از ۷ اجرای پایدار | [adr/0010-ci-install-reliability.md](adr/0010-ci-install-reliability.md) |
@@ -26,6 +26,9 @@
 | 0014 | قرارداد شماره‌گذاری مراحل (ادامهٔ ترتیبی سری Pn؛ ثبت واگرایی planned-vs-executed) | ✅ ACCEPTED | [adr/0014-stage-numbering-convention.md](adr/0014-stage-numbering-convention.md) |
 | 0015 | ترتیب پایگاه‌دادهٔ پروداکشن: SQLite در اولین استقرار، اجرای PostgreSQL پیش از پرداخت واقعی | ✅ ACCEPTED | [adr/0015-production-database-sequencing.md](adr/0015-production-database-sequencing.md) |
 | 0016 | OCR ناهمگام: worker اختصاصی (SQLite مشترک، lease token) + اعمال پیش‌نویس فقط با تأیید انسان | ✅ ACCEPTED | [adr/0016-ocr-async-worker-and-draft-apply.md](adr/0016-ocr-async-worker-and-draft-apply.md) |
+| 0017 | سرنوشت MinIO/JWT/Sentry: بازنشستگی MinIO و JWT، تعویق Sentry | ✅ ACCEPTED | [adr/0017-retire-minio-jwt-defer-sentry.md](adr/0017-retire-minio-jwt-defer-sentry.md) |
+| 0018 | معناشناسی نسخهٔ تأییدشده: ستون تأیید روی نسخه + helper مشترک خواندن (PL-01) | ✅ ACCEPTED — پیاده‌سازی: PL-05/PL-07 | [adr/0018-approved-version-semantics.md](adr/0018-approved-version-semantics.md) |
+| 0019 | کتابخانهٔ شخصی: مدل `LibraryEntry` با حذف سخت + helper دسترسی مشترک (PL-02) | ✅ ACCEPTED — پیاده‌سازی: PL-05 | [adr/0019-library-model-and-access.md](adr/0019-library-model-and-access.md) |
 
 ---
 
