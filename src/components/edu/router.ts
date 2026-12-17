@@ -76,7 +76,11 @@ export type Route =
   | { name: "privacy" }
   // P31.6 — OCR review (list + per-job review)
   | { name: "ocr" }
-  | { name: "ocr-review"; id: string };
+  | { name: "ocr-review"; id: string }
+  // PL-06 (P61) — personal library, bookmarks and library updates
+  | { name: "library" }
+  | { name: "saved" }
+  | { name: "updates" };
 
 const HOME: Route = { name: "home", params: {} };
 
@@ -197,6 +201,12 @@ export function parseHash(hash: string): Route {
       return { name: "terms" };
     case "privacy":
       return { name: "privacy" };
+    case "library":
+      return { name: "library" };
+    case "saved":
+      return { name: "saved" };
+    case "updates":
+      return { name: "updates" };
     // P31.6 — #/ocr (my jobs) | #/ocr/{jobId} (review)
     case "ocr":
       return id ? { name: "ocr-review", id } : { name: "ocr" };

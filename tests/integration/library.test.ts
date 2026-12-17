@@ -49,6 +49,8 @@ describe("Library API (PL-05)", () => {
     expect(first.status).toBe(201);
     expect(first.data.item.source).toBe("MANUAL");
     expect(first.data.item.available).toBe(true);
+    expect(first.data.item.versionNumber).toBe(1);
+    expect(first.data.item.unseen).toBe(true); // one version, never opened
 
     const second = await api(baseUrl(), "/api/v1/library", { method: "POST", cookie, json: { pamphletId } });
     expect(second.status).toBe(201);
@@ -90,6 +92,10 @@ describe("Library API (PL-05)", () => {
     const list = await api<LibraryList>(baseUrl(), "/api/v1/library", { cookie: stranger.cookie });
     expect(list.data.items).toHaveLength(1);
     expect(list.data.items[0].available).toBe(false);
+
+    // The whole suite shares one database: never leave the pamphlet hidden
+    // (the seed-count and pagination tests assert the public total).
+    await hideAsAdmin(pamphletId, false);
   });
 
   test("remove is idempotent and mark-opened updates lastOpenedAt", async () => {
@@ -103,6 +109,10 @@ describe("Library API (PL-05)", () => {
     });
     expect(opened.status).toBe(200);
     expect(opened.data.lastOpenedAt).not.toBeNull();
+
+    // Opening the pamphlet marks its version seen.
+    const afterOpen = await api<LibraryList>(baseUrl(), "/api/v1/library", { cookie });
+    expect(afterOpen.data.items[0].unseen).toBe(false);
 
     expect((await api(baseUrl(), `/api/v1/library/${pamphletId}`, { method: "DELETE", cookie })).status).toBe(200);
     const again = await api<{ removed: boolean }>(baseUrl(), `/api/v1/library/${pamphletId}`, { method: "DELETE", cookie });
@@ -128,7 +138,9 @@ describe("Bookmark API (PL-05)", () => {
 
     // Bookmark only: no library entry appears.
     expect((await api(baseUrl(), "/api/v1/bookmarks", { method: "POST", cookie, json: { pamphletId } })).status).toBe(201);
-    expect((await api<BookmarkList>(baseUrl(), "/api/v1/bookmarks", { cookie })).data.items).toHaveLength(1);
+    const bookmarks = await api<BookmarkList>(baseUrl(), "/api/v1/bookmarks", { cookie });
+    expect(bookmarks.data.items).toHaveLength(1);
+    expect(bookmarks.data.items[0].versionNumber).toBe(1);
     expect((await api<LibraryList>(baseUrl(), "/api/v1/library", { cookie })).data.items).toHaveLength(0);
 
     // Library only afterwards: both coexist, the list flags the bookmark.
@@ -157,5 +169,7 @@ describe("Bookmark API (PL-05)", () => {
     await hideAsAdmin(pamphletId, true);
     const r = await api(baseUrl(), "/api/v1/bookmarks", { method: "POST", cookie: stranger.cookie, json: { pamphletId } });
     expect(r.status).toBe(404);
+
+    await hideAsAdmin(pamphletId, false); // shared database: restore the seed state
   });
 });

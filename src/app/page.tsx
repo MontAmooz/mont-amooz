@@ -25,6 +25,7 @@ import LearnView from "@/components/edu/learn-view";
 import { LessonCreateView } from "@/components/edu/lesson-create-view";
 import { LessonPlayerView } from "@/components/edu/lesson-player-view";
 import { LessonsView } from "@/components/edu/lessons-view";
+import { LibraryView, SavedView, UpdatesView } from "@/components/edu/library-views";
 import MarketView from "@/components/edu/market-view";
 import { Navbar } from "@/components/edu/navbar";
 import { NotificationBell } from "@/components/edu/notification-bell";
@@ -177,6 +178,12 @@ export default function Page() {
         );
       case "reset":
         return <ResetConfirmView />;
+      case "library":
+        return <LibraryView />;
+      case "saved":
+        return <SavedView />;
+      case "updates":
+        return <UpdatesView />;
       case "notifications":
         if (!sessionLoaded) return null;
         return user ? (

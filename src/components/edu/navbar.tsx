@@ -4,8 +4,11 @@
 
 import { useState } from "react";
 import {
+  BookMarked,
+  Bookmark,
   BookOpen,
   BookOpenCheck,
+  History,
   ClipboardList,
   GitMerge,
   GraduationCap,
@@ -185,6 +188,15 @@ export function Navbar() {
             <BookOpenCheck className="size-4" aria-hidden="true" /> درس تعاملی
           </NavLink>
           <NavLink
+            hash="#/library"
+            active={route.name === "library" || route.name === "updates"}
+          >
+            <BookMarked className="size-4" aria-hidden="true" /> کتابخانه
+          </NavLink>
+          <NavLink hash="#/saved" active={route.name === "saved"}>
+            <Bookmark className="size-4" aria-hidden="true" /> ذخیره‌شده‌ها
+          </NavLink>
+          <NavLink
             hash="#/requests"
             active={route.name === "requests" || route.name === "request"}
           >
@@ -227,6 +239,24 @@ export function Navbar() {
                   onClick={() => navigate("#/profile")}
                 >
                   <User className="size-4" aria-hidden="true" /> پروفایل من
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  className="h-11 cursor-pointer gap-2 font-bold"
+                  onClick={() => navigate("#/library")}
+                >
+                  <BookMarked className="size-4" aria-hidden="true" /> کتابخانهٔ من
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  className="h-11 cursor-pointer gap-2 font-bold"
+                  onClick={() => navigate("#/saved")}
+                >
+                  <Bookmark className="size-4" aria-hidden="true" /> ذخیره‌شده‌ها
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  className="h-11 cursor-pointer gap-2 font-bold"
+                  onClick={() => navigate("#/updates")}
+                >
+                  <History className="size-4" aria-hidden="true" /> تغییرات کتابخانه
                 </DropdownMenuItem>
                 <DropdownMenuItem
                   className="h-11 cursor-pointer gap-2 font-bold"
@@ -383,6 +413,27 @@ export function Navbar() {
               className="flex h-11 items-center gap-3 border-2 border-transparent px-3 font-bold hover:border-gray-200"
             >
               <BookOpenCheck className="size-5 text-primary" aria-hidden="true" /> درس تعاملی
+            </a>
+            <a
+              href="#/library"
+              onClick={() => setMobileOpen(false)}
+              className="flex h-11 items-center gap-3 border-2 border-transparent px-3 font-bold hover:border-gray-200"
+            >
+              <BookMarked className="size-5 text-primary" aria-hidden="true" /> کتابخانه
+            </a>
+            <a
+              href="#/saved"
+              onClick={() => setMobileOpen(false)}
+              className="flex h-11 items-center gap-3 border-2 border-transparent px-3 font-bold hover:border-gray-200"
+            >
+              <Bookmark className="size-5 text-primary" aria-hidden="true" /> ذخیره‌شده‌ها
+            </a>
+            <a
+              href="#/updates"
+              onClick={() => setMobileOpen(false)}
+              className="flex h-11 items-center gap-3 border-2 border-transparent px-3 font-bold hover:border-gray-200"
+            >
+              <History className="size-5 text-primary" aria-hidden="true" /> تغییرات کتابخانه
             </a>
             <a
               href="#/requests"
