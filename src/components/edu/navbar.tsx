@@ -66,8 +66,8 @@ function NavLink({
       className={cn(
         "inline-flex h-11 items-center gap-1.5 border-2 px-3 text-sm font-bold transition-colors duration-150 md:h-9",
         active
-          ? "border-ink bg-ink text-white"
-          : "border-transparent text-gray-600 hover:border-gray-200 hover:text-ink"
+          ? "border-edge bg-foreground text-background"
+          : "border-transparent text-muted-foreground hover:border-border hover:text-foreground"
       )}
     >
       {children}
@@ -128,15 +128,26 @@ export function Navbar() {
   }
 
   return (
-    <header className="sticky top-0 z-50 border-b-2 border-ink bg-white">
+    <header className="sticky top-0 z-50 border-b-2 border-edge bg-card pt-[env(safe-area-inset-top)]">
       <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4">
+        {/* DD-0001 §3.1: menu alone on the start (right) edge on mobile */}
+        <Button
+          variant="outline"
+          size="icon"
+          className="order-first h-11 w-11 border-2 border-edge lg:hidden"
+          aria-label="باز کردن منو"
+          onClick={() => setMobileOpen(true)}
+        >
+          <Menu className="size-5" aria-hidden="true" />
+        </Button>
+
         {/* logo (RTL start) */}
         <a
           href="#/"
           className="flex shrink-0 items-center gap-2"
           aria-label="مُنت‌آموز — صفحهٔ اصلی"
         >
-          <LogoMark className="size-9 text-ink" />
+          <LogoMark className="size-9 text-foreground" />
           <span className="hidden text-lg font-black sm:inline">
             مُنت <span className="text-primary">آموز</span>
           </span>
@@ -150,7 +161,7 @@ export function Navbar() {
         >
           <div className="relative">
             <Search
-              className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-gray-400"
+              className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
               aria-hidden="true"
             />
             <Input
@@ -159,7 +170,7 @@ export function Navbar() {
               onChange={(e) => setSearch(e.target.value)}
               placeholder="جستجو در جزوه‌ها…"
               aria-label="جستجو در جزوه‌ها"
-              className="h-10 border-2 border-gray-200 bg-white ps-9 focus-visible:border-ink"
+              className="h-10 border-2 border-border bg-card ps-9 focus-visible:border-edge"
             />
           </div>
         </form>
@@ -210,7 +221,7 @@ export function Navbar() {
         <div className="flex shrink-0 items-center gap-2">
           <Button
             onClick={goToCreate}
-            className="h-11 border-2 border-ink font-black md:h-10"
+            className="h-11 border-2 border-edge font-black md:h-10"
           >
             <Plus className="size-4" aria-hidden="true" />
             <span className="hidden sm:inline">بارگذاری جزوه</span>
@@ -220,18 +231,18 @@ export function Navbar() {
           {user ? (
             <DropdownMenu>
               <DropdownMenuTrigger
-                className="flex h-11 items-center gap-2 border-2 border-transparent px-1 outline-none transition-colors hover:border-gray-200 focus-visible:border-ink md:h-10"
+                className="flex h-11 items-center gap-2 border-2 border-transparent px-1 outline-none transition-colors hover:border-border focus-visible:border-edge md:h-10"
                 aria-label="حساب کاربری"
               >
                 <InitialsAvatar
                   name={user.fullName}
-                  className="size-9 border-2 border-ink bg-primary text-sm"
+                  className="size-9 border-2 border-edge bg-primary text-sm max-lg:text-[#0B0B0B]"
                 />
                 <span className="hidden max-w-32 truncate text-sm font-bold md:inline">
                   {user.fullName}
                 </span>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-56 border-2 border-ink">
+              <DropdownMenuContent align="end" className="w-56 border-2 border-edge">
                 <DropdownMenuLabel className="font-black">{user.fullName}</DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem
@@ -327,7 +338,7 @@ export function Navbar() {
             <Button
               variant="outline"
               onClick={() => openAuth()}
-              className="hidden h-11 border-2 border-ink font-black md:inline-flex md:h-10"
+              className="hidden h-11 border-2 border-edge font-black md:inline-flex md:h-10"
             >
               ورود | ثبت‌نام
             </Button>
@@ -336,15 +347,16 @@ export function Navbar() {
           {/* P11 — notification bell (logged-in users only) */}
           <NotificationBell />
 
-          {/* mobile hamburger */}
+          {/* DD-0001 §3.1: mobile search opens the drawer (which holds the
+              search field); desktop keeps the inline search form above. */}
           <Button
             variant="outline"
             size="icon"
-            className="h-11 w-11 border-2 border-ink lg:hidden"
-            aria-label="باز کردن منو"
+            className="h-11 w-11 border-2 border-edge md:hidden"
+            aria-label="جستجو"
             onClick={() => setMobileOpen(true)}
           >
-            <Menu className="size-5" aria-hidden="true" />
+            <Search className="size-5" aria-hidden="true" />
           </Button>
         </div>
       </div>
@@ -352,9 +364,9 @@ export function Navbar() {
       {/* mobile drawer */}
       <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
         <SheetContent side="right" className="w-[300px] gap-0 overflow-y-auto p-0 sm:w-[320px]">
-          <SheetHeader className="border-b-2 border-ink">
+          <SheetHeader className="border-b-2 border-edge">
             <SheetTitle className="flex items-center gap-2 font-black">
-              <LogoMark className="size-7 text-ink" /> مُنت‌آموز
+              <LogoMark className="size-7 text-foreground" /> مُنت‌آموز
             </SheetTitle>
             <SheetDescription className="sr-only">
               منوی ناوبری و جستجوی مُنت‌آموز
@@ -365,7 +377,7 @@ export function Navbar() {
             <form role="search" onSubmit={submitSearch} className="mb-4">
               <div className="relative">
                 <Search
-                  className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-gray-400"
+                  className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
                   aria-hidden="true"
                 />
                 <Input
@@ -374,7 +386,7 @@ export function Navbar() {
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="جستجو در جزوه‌ها…"
                   aria-label="جستجو در جزوه‌ها"
-                  className="h-11 border-2 border-gray-200 bg-white ps-9"
+                  className="h-11 border-2 border-border bg-card ps-9"
                 />
               </div>
             </form>
@@ -382,70 +394,70 @@ export function Navbar() {
             <a
               href="#/"
               onClick={() => setMobileOpen(false)}
-              className="flex h-11 items-center gap-3 border-2 border-transparent px-3 font-bold hover:border-gray-200"
+              className="flex h-11 items-center gap-3 border-2 border-transparent px-3 font-bold hover:border-border"
             >
               <BookOpen className="size-5 text-primary" aria-hidden="true" /> جزوه‌ها
             </a>
             <a
               href="#/courses"
               onClick={() => setMobileOpen(false)}
-              className="flex h-11 items-center gap-3 border-2 border-transparent px-3 font-bold hover:border-gray-200"
+              className="flex h-11 items-center gap-3 border-2 border-transparent px-3 font-bold hover:border-border"
             >
               <PlayCircle className="size-5 text-primary" aria-hidden="true" /> دوره‌های ویدیویی
             </a>
             <a
               href="#/market"
               onClick={() => setMobileOpen(false)}
-              className="flex h-11 items-center gap-3 border-2 border-transparent px-3 font-bold hover:border-gray-200"
+              className="flex h-11 items-center gap-3 border-2 border-transparent px-3 font-bold hover:border-border"
             >
               <GraduationCap className="size-5 text-primary" aria-hidden="true" /> بازارچهٔ تدریس
             </a>
             <a
               href="#/exams"
               onClick={() => setMobileOpen(false)}
-              className="flex h-11 items-center gap-3 border-2 border-transparent px-3 font-bold hover:border-gray-200"
+              className="flex h-11 items-center gap-3 border-2 border-transparent px-3 font-bold hover:border-border"
             >
               <ClipboardList className="size-5 text-primary" aria-hidden="true" /> آزمون‌ها
             </a>
             <a
               href="#/lessons"
               onClick={() => setMobileOpen(false)}
-              className="flex h-11 items-center gap-3 border-2 border-transparent px-3 font-bold hover:border-gray-200"
+              className="flex h-11 items-center gap-3 border-2 border-transparent px-3 font-bold hover:border-border"
             >
               <BookOpenCheck className="size-5 text-primary" aria-hidden="true" /> درس تعاملی
             </a>
             <a
               href="#/library"
               onClick={() => setMobileOpen(false)}
-              className="flex h-11 items-center gap-3 border-2 border-transparent px-3 font-bold hover:border-gray-200"
+              className="flex h-11 items-center gap-3 border-2 border-transparent px-3 font-bold hover:border-border"
             >
               <BookMarked className="size-5 text-primary" aria-hidden="true" /> کتابخانه
             </a>
             <a
               href="#/saved"
               onClick={() => setMobileOpen(false)}
-              className="flex h-11 items-center gap-3 border-2 border-transparent px-3 font-bold hover:border-gray-200"
+              className="flex h-11 items-center gap-3 border-2 border-transparent px-3 font-bold hover:border-border"
             >
               <Bookmark className="size-5 text-primary" aria-hidden="true" /> ذخیره‌شده‌ها
             </a>
             <a
               href="#/updates"
               onClick={() => setMobileOpen(false)}
-              className="flex h-11 items-center gap-3 border-2 border-transparent px-3 font-bold hover:border-gray-200"
+              className="flex h-11 items-center gap-3 border-2 border-transparent px-3 font-bold hover:border-border"
             >
               <History className="size-5 text-primary" aria-hidden="true" /> تغییرات کتابخانه
             </a>
             <a
               href="#/requests"
               onClick={() => setMobileOpen(false)}
-              className="flex h-11 items-center gap-3 border-2 border-transparent px-3 font-bold hover:border-gray-200"
+              className="flex h-11 items-center gap-3 border-2 border-transparent px-3 font-bold hover:border-border"
             >
               <GitMerge className="size-5 text-primary" aria-hidden="true" /> درخواست‌های ادغام
             </a>
             <button
               type="button"
               onClick={goTeachers}
-              className="flex h-11 w-full items-center gap-3 border-2 border-transparent px-3 text-start font-bold hover:border-gray-200"
+              className="flex h-11 w-full items-center gap-3 border-2 border-transparent px-3 text-start font-bold hover:border-border"
             >
               <Users className="size-5 text-primary" aria-hidden="true" /> معلم‌های برتر
             </button>
@@ -457,42 +469,42 @@ export function Navbar() {
                 <a
                   href="#/profile"
                   onClick={() => setMobileOpen(false)}
-                  className="flex h-11 items-center gap-3 border-2 border-transparent px-3 font-bold hover:border-gray-200"
+                  className="flex h-11 items-center gap-3 border-2 border-transparent px-3 font-bold hover:border-border"
                 >
                   <User className="size-5 text-gold" aria-hidden="true" /> پروفایل من
                 </a>
                 <a
                   href="#/my-learning"
                   onClick={() => setMobileOpen(false)}
-                  className="flex h-11 items-center gap-3 border-2 border-transparent px-3 font-bold hover:border-gray-200"
+                  className="flex h-11 items-center gap-3 border-2 border-transparent px-3 font-bold hover:border-border"
                 >
                   <TrendingUp className="size-5 text-gold" aria-hidden="true" /> پیشرفت من
                 </a>
                 <a
                   href="#/wallet"
                   onClick={() => setMobileOpen(false)}
-                  className="flex h-11 items-center gap-3 border-2 border-transparent px-3 font-bold hover:border-gray-200"
+                  className="flex h-11 items-center gap-3 border-2 border-transparent px-3 font-bold hover:border-border"
                 >
                   <Wallet className="size-5 text-gold" aria-hidden="true" /> کیف پول
                 </a>
                 <a
                   href="#/sessions"
                   onClick={() => setMobileOpen(false)}
-                  className="flex h-11 items-center gap-3 border-2 border-transparent px-3 font-bold hover:border-gray-200"
+                  className="flex h-11 items-center gap-3 border-2 border-transparent px-3 font-bold hover:border-border"
                 >
                   <GraduationCap className="size-5 text-gold" aria-hidden="true" /> کلاس‌های من
                 </a>
                 <a
                   href="#/learn"
                   onClick={() => setMobileOpen(false)}
-                  className="flex h-11 items-center gap-3 border-2 border-transparent px-3 font-bold hover:border-gray-200"
+                  className="flex h-11 items-center gap-3 border-2 border-transparent px-3 font-bold hover:border-border"
                 >
                   <PlayCircle className="size-5 text-gold" aria-hidden="true" /> یادگیری من
                 </a>
                 <a
                   href="#/teach"
                   onClick={() => setMobileOpen(false)}
-                  className="flex h-11 items-center gap-3 border-2 border-transparent px-3 font-bold hover:border-gray-200"
+                  className="flex h-11 items-center gap-3 border-2 border-transparent px-3 font-bold hover:border-border"
                 >
                   <Video className="size-5 text-gold" aria-hidden="true" /> پنل تدریس
                 </a>
@@ -511,7 +523,7 @@ export function Navbar() {
                   setMobileOpen(false);
                   openAuth();
                 }}
-                className="h-11 w-full border-2 border-ink font-black"
+                className="h-11 w-full border-2 border-edge font-black"
               >
                 ورود | ثبت‌نام
               </Button>

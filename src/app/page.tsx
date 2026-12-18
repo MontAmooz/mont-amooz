@@ -27,6 +27,8 @@ import { LessonPlayerView } from "@/components/edu/lesson-player-view";
 import { LessonsView } from "@/components/edu/lessons-view";
 import { LibraryView, SavedView, UpdatesView } from "@/components/edu/library-views";
 import MarketView from "@/components/edu/market-view";
+import { mobileNavState } from "@/lib/mobile-nav";
+import { MobileBottomNav } from "@/components/edu/mobile-bottom-nav";
 import { Navbar } from "@/components/edu/navbar";
 import { NotificationBell } from "@/components/edu/notification-bell";
 import { NotificationsView } from "@/components/edu/notifications-view";
@@ -343,11 +345,20 @@ export default function Page() {
     }
   }
 
+  // DD-0001 §3.3/§2.10: reserve room for the fixed bottom nav (mobile only,
+  // hidden in the reader) so the footer never sits under it.
+  const showMobileNav = mobileNavState(route.name).visible;
+
   return (
-    <div className="flex min-h-screen flex-col bg-background">
+    <div
+      className={`flex min-h-screen flex-col bg-background${
+        showMobileNav ? " pb-[calc(4rem+env(safe-area-inset-bottom))] lg:pb-0" : ""
+      }`}
+    >
       <Navbar />
       <main className="flex-1">{renderView()}</main>
       <SiteFooter />
+      <MobileBottomNav />
       <AuthDialog />
     </div>
   );

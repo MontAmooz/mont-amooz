@@ -28,22 +28,22 @@ export function RelatedPamphlets({ pamphletId, enabled }: { pamphletId: string; 
         <BookOpen className="size-5 text-primary" aria-hidden="true" /> جزوه‌های مرتبط
       </h2>
       {related.loading && !related.data ? (
-        <div className="mt-3 h-24 animate-pulse border-2 border-gray-100 bg-gray-50" aria-hidden="true" />
+        <div className="mt-3 h-24 animate-pulse border-2 border-border bg-muted" aria-hidden="true" />
       ) : (
         <ul className="oeg-scroll mt-3 flex gap-3 overflow-x-auto pb-2">
           {items.map((r) => (
             <li key={r.id} className="w-64 shrink-0">
               <a
                 href={`#/pamphlet/${r.id}`}
-                className="flex h-full flex-col border-2 border-ink bg-white p-4 transition-all duration-150 hover:-translate-y-1 hover:shadow-[5px_5px_0_0_#111827] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                className="flex h-full flex-col border-2 border-edge bg-card p-4 transition-all duration-150 hover:-translate-y-1 hover:shadow-[5px_5px_0_0_#111827] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
               >
                 <span className="line-clamp-2 text-sm font-black leading-6">{r.title}</span>
                 <span className="mt-1 text-xs font-bold text-primary">{r.author.fullName}</span>
-                <span className="mt-3 flex flex-wrap gap-1 text-[11px] font-bold text-gray-600">
-                  <span className="border-2 border-gray-200 px-1.5 py-0.5">{r.grade}</span>
-                  <span className="border-2 border-gray-200 px-1.5 py-0.5">{r.subject}</span>
+                <span className="mt-3 flex flex-wrap gap-1 text-[11px] font-bold text-muted-foreground">
+                  <span className="border-2 border-border px-1.5 py-0.5">{r.grade}</span>
+                  <span className="border-2 border-border px-1.5 py-0.5">{r.subject}</span>
                 </span>
-                <span className="mt-3 flex items-center justify-between border-t-2 border-gray-100 pt-2 text-xs text-gray-500">
+                <span className="mt-3 flex items-center justify-between border-t-2 border-border pt-2 text-xs text-muted-foreground">
                   <span className="oeg-mono font-bold">{faNumber(r.viewCount)} بازدید</span>
                   {r.ratingAvg > 0 && (
                     <span className="oeg-mono font-bold">★ {faRating(r.ratingAvg)}</span>

@@ -14,7 +14,7 @@ const QUICK_LINKS = [
 
 export function SiteFooter() {
   return (
-    <footer className="mt-auto border-t-2 border-ink bg-ink pb-[env(safe-area-inset-bottom)] text-white">
+    <footer className="mt-auto border-t-2 border-edge bg-ink pb-[env(safe-area-inset-bottom)] text-white">
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-10 md:grid-cols-3 md:py-12">
         <div>
           <div className="flex items-center gap-2">
@@ -35,7 +35,7 @@ export function SiteFooter() {
               <li key={link.hash}>
                 <a
                   href={link.hash}
-                  className="inline-flex h-8 items-center text-white/70 transition-colors hover:text-white hover:underline"
+                  className="inline-flex min-h-11 items-center text-white/70 transition-colors hover:text-white hover:underline"
                 >
                   {link.label}
                 </a>
@@ -56,13 +56,13 @@ export function SiteFooter() {
               href="https://t.me/MontAmooz"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-white/70 transition-colors hover:text-white hover:underline"
+              className="inline-flex min-h-11 items-center text-white/70 transition-colors hover:text-white hover:underline"
             >
               گروه تلگرام معلمان
             </a>
             <a
               href="mailto:mohammad.montajebii@gmail.com"
-              className="text-white/70 transition-colors hover:text-white hover:underline"
+              className="inline-flex min-h-11 items-center text-white/70 transition-colors hover:text-white hover:underline"
             >
               <span className="oeg-mono" dir="ltr">mohammad.montajebii@gmail.com</span>
             </a>
@@ -75,10 +75,10 @@ export function SiteFooter() {
 
       <div className="border-t border-white/10 py-4 text-center text-xs text-white/40">
         <nav aria-label="پیوندهای حقوقی" className="mb-2 flex flex-wrap items-center justify-center gap-x-5 gap-y-1 text-sm">
-          <a href="#/terms" className="text-white/60 transition-colors hover:text-white hover:underline">
+          <a href="#/terms" className="inline-flex min-h-11 items-center text-white/60 transition-colors hover:text-white hover:underline">
             شرایط استفاده
           </a>
-          <a href="#/privacy" className="text-white/60 transition-colors hover:text-white hover:underline">
+          <a href="#/privacy" className="inline-flex min-h-11 items-center text-white/60 transition-colors hover:text-white hover:underline">
             حریم خصوصی
           </a>
         </nav>

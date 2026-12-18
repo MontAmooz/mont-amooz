@@ -50,36 +50,36 @@ function CourseGridCard({ course }: { course: CourseCard }) {
   return (
     <a
       href={`#/course/${course.id}`}
-      className="flex flex-col border-2 border-ink bg-white transition-all duration-150 hover:-translate-y-1 hover:border-primary hover:shadow-[4px_4px_0_0_#111827] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+      className="flex flex-col border-2 border-edge bg-card transition-all duration-150 hover:-translate-y-1 hover:border-primary hover:shadow-[4px_4px_0_0_#111827] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
     >
       <CourseCover
         src={course.coverUrl}
         title={course.title}
-        className="aspect-video w-full border-b-2 border-ink"
+        className="aspect-video w-full border-b-2 border-edge"
       />
       <div className="flex flex-1 flex-col p-4">
         <h2 className="line-clamp-2 min-h-11 font-black leading-6">{course.title}</h2>
-        <p className="mt-1 truncate text-xs font-bold text-gray-500">{course.teacher.fullName}</p>
+        <p className="mt-1 truncate text-xs font-bold text-muted-foreground">{course.teacher.fullName}</p>
 
         <div className="mt-3 flex flex-wrap gap-1">
-          <Badge variant="outline" className="border-2 border-gray-200 px-1.5 text-[11px] font-bold text-gray-600">
+          <Badge variant="outline" className="border-2 border-border px-1.5 text-[11px] font-bold text-muted-foreground">
             {course.grade}
           </Badge>
-          <Badge variant="outline" className="border-2 border-gray-200 px-1.5 text-[11px] font-bold text-gray-600">
+          <Badge variant="outline" className="border-2 border-border px-1.5 text-[11px] font-bold text-muted-foreground">
             {course.subject}
           </Badge>
           {course.level && (
-            <Badge variant="outline" className="border-2 border-gold bg-gold/10 px-1.5 text-[11px] font-bold text-[#8a6a24]">
+            <Badge variant="outline" className="border-2 border-gold bg-gold/10 px-1.5 text-[11px] font-bold text-[#8a6a24] max-lg:text-[#E8C97A]">
               {course.level}
             </Badge>
           )}
         </div>
 
-        <div className="mt-4 flex items-center justify-between gap-2 border-t-2 border-gray-100 pt-3 text-xs text-gray-600">
+        <div className="mt-4 flex items-center justify-between gap-2 border-t-2 border-border pt-3 text-xs text-muted-foreground">
           <span className="flex items-center gap-1">
             <RatingStars value={course.ratingAvg} />
             <b className="oeg-mono">{faRating(course.ratingAvg)}</b>
-            <span className="oeg-mono text-gray-400">({faNumber(course.ratingCount)})</span>
+            <span className="oeg-mono text-muted-foreground">({faNumber(course.ratingCount)})</span>
           </span>
           <span className="flex items-center gap-1">
             <Users className="size-3.5" aria-hidden="true" />
@@ -93,7 +93,7 @@ function CourseGridCard({ course }: { course: CourseCard }) {
 
         <div className="mt-3">
           {course.price === 0 ? (
-            <Badge className="border-2 border-gold bg-gold/15 px-2 font-black text-[#8a6a24]">رایگان</Badge>
+            <Badge className="border-2 border-gold bg-gold/15 px-2 font-black text-[#8a6a24] max-lg:text-[#E8C97A]">رایگان</Badge>
           ) : (
             <span className="oeg-mono text-sm font-black text-primary">{faToman(course.price)}</span>
           )}
@@ -118,10 +118,10 @@ function FilterSelect({
 }) {
   return (
     <div className="space-y-1.5">
-      <Label className="text-xs font-black text-gray-500">{label}</Label>
+      <Label className="text-xs font-black text-muted-foreground">{label}</Label>
       <Select value={value ?? "all"} onValueChange={(v) => onChange(v === "all" ? undefined : v)}>
         <SelectTrigger
-          className="h-11 w-full border-2 border-gray-200 bg-white font-medium hover:border-ink md:h-10"
+          className="h-11 w-full border-2 border-border bg-card font-medium hover:border-edge md:h-10"
           aria-label={label}
         >
           <SelectValue placeholder={placeholder} />
@@ -231,7 +231,7 @@ export default function CoursesView({ params }: { params: ListParams }) {
       />
       <Button
         variant="outline"
-        className="h-11 w-full border-2 border-ink font-bold hover:bg-gray-50 md:h-10"
+        className="h-11 w-full border-2 border-edge font-bold hover:bg-muted md:h-10"
         onClick={() => navigate(listHash("courses", { q: params.q }))}
       >
         <X className="size-4" aria-hidden="true" /> حذف فیلترها
@@ -242,11 +242,11 @@ export default function CoursesView({ params }: { params: ListParams }) {
   return (
     <div>
       {/* ---------- hero-lite band ---------- */}
-      <section className="oeg-grid-bg border-b-2 border-ink bg-white">
+      <section className="oeg-grid-bg border-b-2 border-edge bg-card">
         <div className="mx-auto max-w-7xl px-4 py-10 text-center md:py-14">
           <p className="oeg-mono text-sm font-bold text-gold">دوره‌های ویدیویی معلم‌ها</p>
           <h1 className="mt-3 text-3xl font-black md:text-5xl">دوره‌های ویدیویی</h1>
-          <p className="mx-auto mt-4 max-w-xl text-sm leading-8 text-gray-600 md:text-base">
+          <p className="mx-auto mt-4 max-w-xl text-sm leading-8 text-muted-foreground md:text-base">
             دوره‌های ساختارمند همکاران؛ درس به درس تماشا کنید، پیشرفتان ثبت می‌شود و
             دسترسی مادام‌العمر است.
           </p>
@@ -263,7 +263,7 @@ export default function CoursesView({ params }: { params: ListParams }) {
           >
             <div className="relative min-w-0 flex-1">
               <Search
-                className="pointer-events-none absolute start-4 top-1/2 size-5 -translate-y-1/2 text-gray-400"
+                className="pointer-events-none absolute start-4 top-1/2 size-5 -translate-y-1/2 text-muted-foreground"
                 aria-hidden="true"
               />
               <Input
@@ -272,10 +272,10 @@ export default function CoursesView({ params }: { params: ListParams }) {
                 onChange={(e) => setQ(e.target.value)}
                 placeholder="جستجو در عنوان دوره‌ها و نام معلم‌ها…"
                 aria-label="جستجو در دوره‌ها"
-                className="h-12 border-2 border-ink bg-white ps-12 text-base focus-visible:border-primary"
+                className="h-12 border-2 border-edge bg-card ps-12 text-base focus-visible:border-primary"
               />
             </div>
-            <Button type="submit" className="h-12 border-2 border-ink px-5 font-black" aria-label="جستجو">
+            <Button type="submit" className="h-12 border-2 border-edge px-5 font-black" aria-label="جستجو">
               جستجو
             </Button>
           </form>
@@ -286,11 +286,11 @@ export default function CoursesView({ params }: { params: ListParams }) {
       <section className="mx-auto max-w-7xl px-4 py-10 md:py-12">
         <div className="grid gap-6 lg:grid-cols-[260px,1fr]">
           <aside className="hidden lg:block" aria-label="فیلترهای دوره‌ها">
-            <div className="sticky top-24 border-2 border-ink bg-white p-4">
+            <div className="sticky top-24 border-2 border-edge bg-card p-4">
               <h3 className="mb-4 flex items-center gap-2 font-black">
                 <Filter className="size-4 text-primary" aria-hidden="true" /> فیلترها
                 {activeFilters.length > 0 && (
-                  <span className="oeg-mono border-2 border-ink bg-gold px-1.5 text-xs font-bold text-white">
+                  <span className="oeg-mono border-2 border-edge bg-gold px-1.5 text-xs font-bold text-white max-lg:text-[#0B0B0B]">
                     {toFaDigits(activeFilters.length)}
                   </span>
                 )}
@@ -306,19 +306,19 @@ export default function CoursesView({ params }: { params: ListParams }) {
                   <Skeleton className="h-6 w-24" />
                 ) : (
                   <>
-                    {faNumber(total)} <span className="text-gray-500">دوره</span>
+                    {faNumber(total)} <span className="text-muted-foreground">دوره</span>
                   </>
                 )}
               </div>
 
               <Button
                 variant="outline"
-                className="h-11 border-2 border-ink font-bold lg:hidden"
+                className="h-11 border-2 border-edge font-bold lg:hidden"
                 onClick={() => setFiltersOpen(true)}
               >
                 <Filter className="size-4" aria-hidden="true" /> فیلترها
                 {activeFilters.length > 0 && (
-                  <span className="oeg-mono border-2 border-ink bg-gold px-1.5 text-xs font-bold text-white">
+                  <span className="oeg-mono border-2 border-edge bg-gold px-1.5 text-xs font-bold text-white max-lg:text-[#0B0B0B]">
                     {toFaDigits(activeFilters.length)}
                   </span>
                 )}
@@ -330,7 +330,7 @@ export default function CoursesView({ params }: { params: ListParams }) {
                     key={chip.key}
                     type="button"
                     onClick={() => setFilter(chip.key, undefined)}
-                    className="inline-flex h-8 items-center gap-1 border-2 border-gray-200 bg-gray-50 px-2 text-xs font-bold text-gray-600 transition-colors hover:border-danger hover:text-danger"
+                    className="inline-flex min-h-11 lg:min-h-8 items-center gap-1 border-2 border-border bg-muted px-2 text-xs font-bold text-muted-foreground transition-colors hover:border-danger hover:text-danger"
                     aria-label={`حذف فیلتر ${chip.label}`}
                   >
                     {chip.label}
@@ -351,7 +351,7 @@ export default function CoursesView({ params }: { params: ListParams }) {
                 action={
                   <Button
                     variant="outline"
-                    className="h-11 border-2 border-ink font-bold"
+                    className="h-11 border-2 border-edge font-bold"
                     onClick={() => navigate(listHash("courses", {}))}
                   >
                     حذف فیلترها
@@ -372,14 +372,14 @@ export default function CoursesView({ params }: { params: ListParams }) {
                   variant="outline"
                   disabled={page <= 1}
                   onClick={() => navigate(listHash("courses", { ...params, page: page - 1 }))}
-                  className="h-11 w-11 border-2 border-ink p-0 md:h-10 md:w-10"
+                  className="h-11 w-11 border-2 border-edge p-0 md:h-10 md:w-10"
                   aria-label="صفحهٔ قبل"
                 >
                   <ChevronRight className="size-4" aria-hidden="true" />
                 </Button>
                 {pageWindow(page, totalPages).map((item, i) =>
                   item === "…" ? (
-                    <span key={`gap-${i}`} className="px-1 font-bold text-gray-400" aria-hidden="true">
+                    <span key={`gap-${i}`} className="px-1 font-bold text-muted-foreground" aria-hidden="true">
                       …
                     </span>
                   ) : (
@@ -391,8 +391,8 @@ export default function CoursesView({ params }: { params: ListParams }) {
                       className={cn(
                         "oeg-mono h-11 w-11 border-2 p-0 font-bold md:h-10 md:w-10",
                         item === page
-                          ? "border-ink bg-ink text-white hover:bg-ink"
-                          : "border-ink bg-white hover:bg-gray-50"
+                          ? "border-edge bg-foreground text-background hover:bg-foreground/90"
+                          : "border-edge bg-card hover:bg-muted"
                       )}
                     >
                       {faNumber(item)}
@@ -403,7 +403,7 @@ export default function CoursesView({ params }: { params: ListParams }) {
                   variant="outline"
                   disabled={page >= totalPages}
                   onClick={() => navigate(listHash("courses", { ...params, page: page + 1 }))}
-                  className="h-11 w-11 border-2 border-ink p-0 md:h-10 md:w-10"
+                  className="h-11 w-11 border-2 border-edge p-0 md:h-10 md:w-10"
                   aria-label="صفحهٔ بعد"
                 >
                   <ChevronLeft className="size-4" aria-hidden="true" />
@@ -417,7 +417,7 @@ export default function CoursesView({ params }: { params: ListParams }) {
       {/* mobile filters sheet */}
       <Sheet open={filtersOpen} onOpenChange={setFiltersOpen}>
         <SheetContent side="right" className="w-[300px] gap-0 overflow-y-auto p-0 sm:w-[320px]">
-          <SheetHeader className="border-b-2 border-ink">
+          <SheetHeader className="border-b-2 border-edge">
             <SheetTitle className="flex items-center gap-2 font-black">
               <Filter className="size-5 text-primary" aria-hidden="true" /> فیلترها
             </SheetTitle>
@@ -426,9 +426,9 @@ export default function CoursesView({ params }: { params: ListParams }) {
             </SheetDescription>
           </SheetHeader>
           <div className="p-4">{filtersPanel}</div>
-          <SheetFooter className="border-t-2 border-gray-100">
+          <SheetFooter className="border-t-2 border-border">
             <Button
-              className="h-11 w-full border-2 border-ink font-black"
+              className="h-11 w-full border-2 border-edge font-black"
               onClick={() => setFiltersOpen(false)}
             >
               مشاهدهٔ نتایج ({faNumber(total)})

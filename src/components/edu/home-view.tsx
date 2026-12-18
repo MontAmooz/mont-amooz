@@ -92,7 +92,7 @@ function SectionHead({
     <div>
       <p className="oeg-mono text-xs font-bold text-gold">{overline}</p>
       <h2 className="mt-2 text-2xl font-black md:text-3xl">{title}</h2>
-      {desc && <p className="mt-2 max-w-2xl text-sm leading-6 text-gray-500">{desc}</p>}
+      {desc && <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">{desc}</p>}
     </div>
   );
 }
@@ -112,12 +112,12 @@ function FilterSelect({
 }) {
   return (
     <div className="space-y-1.5">
-      <Label className="text-xs font-black text-gray-500">{label}</Label>
+      <Label className="text-xs font-black text-muted-foreground">{label}</Label>
       <Select
         value={value ?? "all"}
         onValueChange={(v) => onChange(v === "all" ? undefined : v)}
       >
-        <SelectTrigger className="h-11 w-full border-2 border-gray-200 bg-white font-medium hover:border-ink md:h-10" aria-label={label}>
+        <SelectTrigger className="h-11 w-full border-2 border-border bg-card font-medium hover:border-edge md:h-10" aria-label={label}>
           <SelectValue placeholder={placeholder} />
         </SelectTrigger>
         <SelectContent>
@@ -182,7 +182,7 @@ function FiltersPanel({
       />
       <Button
         variant="outline"
-        className="h-11 w-full border-2 border-ink font-bold hover:bg-gray-50 md:h-10"
+        className="h-11 w-full border-2 border-edge font-bold hover:bg-muted md:h-10"
         onClick={onClear}
       >
         <X className="size-4" aria-hidden="true" /> حذف فیلترها
@@ -221,14 +221,14 @@ function Pagination({
         variant="outline"
         disabled={page <= 1}
         onClick={() => onPage(page - 1)}
-        className="h-11 w-11 border-2 border-ink p-0 md:h-10 md:w-10"
+        className="h-11 w-11 border-2 border-edge p-0 md:h-10 md:w-10"
         aria-label="صفحهٔ قبل"
       >
         <ChevronRight className="size-4" aria-hidden="true" />
       </Button>
       {pageWindow(page, totalPages).map((item, i) =>
         item === "…" ? (
-          <span key={`gap-${i}`} className="px-1 font-bold text-gray-400" aria-hidden="true">
+          <span key={`gap-${i}`} className="px-1 font-bold text-muted-foreground" aria-hidden="true">
             …
           </span>
         ) : (
@@ -240,8 +240,8 @@ function Pagination({
             className={cn(
               "oeg-mono h-11 w-11 border-2 p-0 font-bold md:h-10 md:w-10",
               item === page
-                ? "border-ink bg-ink text-white hover:bg-ink"
-                : "border-ink bg-white hover:bg-gray-50"
+                ? "border-edge bg-foreground text-background hover:bg-foreground/90"
+                : "border-edge bg-card hover:bg-muted"
             )}
           >
             {faNumber(item)}
@@ -252,7 +252,7 @@ function Pagination({
         variant="outline"
         disabled={page >= totalPages}
         onClick={() => onPage(page + 1)}
-        className="h-11 w-11 border-2 border-ink p-0 md:h-10 md:w-10"
+        className="h-11 w-11 border-2 border-edge p-0 md:h-10 md:w-10"
         aria-label="صفحهٔ بعد"
       >
         <ChevronLeft className="size-4" aria-hidden="true" />
@@ -372,7 +372,7 @@ export function HomeView({ params }: { params: HomeParams }) {
   return (
     <div>
       {/* ---------- hero ---------- */}
-      <section className="oeg-grid-bg border-b-2 border-ink bg-white">
+      <section className="oeg-grid-bg border-b-2 border-edge bg-card">
         <div className="mx-auto max-w-7xl px-4 py-12 text-center md:py-16">
           <p className="oeg-mono text-sm font-bold text-gold">⟨ پلتفرم آموزشی گیت‌محور ⟩</p>
           <h1 className="mt-4 text-4xl font-black leading-[1.25] md:text-5xl lg:text-6xl">
@@ -380,7 +380,7 @@ export function HomeView({ params }: { params: HomeParams }) {
             <br />
             جزوه‌های درسی ایران
           </h1>
-          <p className="mx-auto mt-5 max-w-2xl text-sm leading-8 text-gray-600 md:text-base">
+          <p className="mx-auto mt-5 max-w-2xl text-sm leading-8 text-muted-foreground md:text-base">
             همه‌چیز را همه‌کس می‌داند؛ ما تصمیم گرفتیم همه را کنار هم بیاوریم.
             معلم‌ها جزوه می‌گذارند، جامعه بهترش می‌کند — مثل گیت‌هاب، برای آموزش.
           </p>
@@ -398,7 +398,7 @@ export function HomeView({ params }: { params: HomeParams }) {
           >
             <div className="relative min-w-0 flex-1">
               <Search
-                className="pointer-events-none absolute start-4 top-1/2 size-5 -translate-y-1/2 text-gray-400"
+                className="pointer-events-none absolute start-4 top-1/2 size-5 -translate-y-1/2 text-muted-foreground"
                 aria-hidden="true"
               />
               <Input
@@ -407,12 +407,12 @@ export function HomeView({ params }: { params: HomeParams }) {
                 onChange={(e) => setQ(e.target.value)}
                 placeholder="جستجو در عنوان، توضیحات و محتوای جزوه‌ها…"
                 aria-label="جستجو در جزوه‌ها"
-                className="h-12 border-2 border-ink bg-white ps-12 text-base focus-visible:border-primary"
+                className="h-12 border-2 border-edge bg-card ps-12 text-base focus-visible:border-primary"
               />
             </div>
             <Button
               type="submit"
-              className="h-12 border-2 border-ink px-5 font-black md:px-6"
+              className="h-12 border-2 border-edge px-5 font-black md:px-6"
               aria-label="جستجو"
             >
               جستجو
@@ -422,7 +422,7 @@ export function HomeView({ params }: { params: HomeParams }) {
           <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
             <Button
               onClick={goToCreate}
-              className="oeg-hard-shadow h-12 border-2 border-ink px-6 text-base font-black transition-all duration-150 active:translate-x-1 active:translate-y-1 active:shadow-none"
+              className="oeg-hard-shadow h-12 border-2 border-edge px-6 text-base font-black transition-all duration-150 active:translate-x-1 active:translate-y-1 active:shadow-none"
             >
               <Upload className="size-5" aria-hidden="true" /> بارگذاری جزوه
             </Button>
@@ -431,7 +431,7 @@ export function HomeView({ params }: { params: HomeParams }) {
               onClick={() =>
                 document.getElementById("browse")?.scrollIntoView({ behavior: "smooth", block: "start" })
               }
-              className="h-12 border-2 border-ink px-6 text-base font-black hover:bg-gray-50"
+              className="h-12 border-2 border-edge px-6 text-base font-black hover:bg-muted"
             >
               شروع کنید — رایگان
             </Button>
@@ -440,7 +440,7 @@ export function HomeView({ params }: { params: HomeParams }) {
               onClick={() =>
                 document.getElementById("how-it-works")?.scrollIntoView({ behavior: "smooth", block: "start" })
               }
-              className="h-12 border-2 border-transparent px-4 text-sm font-bold text-gray-500 hover:text-ink"
+              className="h-12 border-2 border-transparent px-4 text-sm font-bold text-muted-foreground hover:text-foreground"
             >
               آشنایی با روش کار ←
             </Button>
@@ -451,7 +451,7 @@ export function HomeView({ params }: { params: HomeParams }) {
       <HomeLibraryStrip />
 
       {/* ---------- stats strip ---------- */}
-      <section className="border-b-2 border-ink bg-ink text-white" aria-label="آمار پلتفرم">
+      <section className="border-b-2 border-edge bg-foreground text-background" aria-label="آمار پلتفرم">
         <div className="mx-auto grid max-w-7xl grid-cols-2 md:grid-cols-4">
           {statsCells.map((cell, i) => (
             <div
@@ -465,43 +465,43 @@ export function HomeView({ params }: { params: HomeParams }) {
             >
               <cell.icon className="mx-auto size-6 text-gold" aria-hidden="true" />
               <p className="oeg-mono mt-2 text-2xl font-bold md:text-3xl">{cell.value}</p>
-              <p className="mt-1 text-xs text-white/60">{cell.label}</p>
+              <p className="mt-1 text-xs text-background/60">{cell.label}</p>
             </div>
           ))}
         </div>
       </section>
 
       {/* ---------- Phase 2 promo band ---------- */}
-      <section className="border-b-2 border-ink bg-secondary" aria-label="تازه‌های مُنت‌آموز">
+      <section className="border-b-2 border-edge bg-secondary" aria-label="تازه‌های مُنت‌آموز">
         <div className="mx-auto max-w-7xl px-4 py-8 md:py-10">
-          <p className="oeg-mono text-center text-xs font-bold text-[#8a6a24]">
+          <p className="oeg-mono text-center text-xs font-bold text-[#8a6a24] max-lg:text-[#E8C97A]">
             جدید | فاز ۲
           </p>
           <div className="mt-4 grid gap-4 md:grid-cols-2">
             <a
               href="#/market"
-              className="group flex items-start gap-4 border-2 border-ink bg-white p-5 transition-all duration-150 hover:-translate-y-1 hover:shadow-[5px_5px_0_0_#111827] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+              className="group flex items-start gap-4 border-2 border-edge bg-card p-5 transition-all duration-150 hover:-translate-y-1 hover:shadow-[5px_5px_0_0_#111827] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
             >
-              <span className="flex size-12 shrink-0 items-center justify-center border-2 border-ink bg-primary text-white">
+              <span className="flex size-12 shrink-0 items-center justify-center border-2 border-edge bg-primary text-white max-lg:text-[#0B0B0B]">
                 <GraduationCap className="size-6" aria-hidden="true" />
               </span>
               <span className="min-w-0">
                 <span className="block text-lg font-black">بازارچهٔ تدریس</span>
-                <span className="mt-1 block text-sm leading-6 text-gray-600">
+                <span className="mt-1 block text-sm leading-6 text-muted-foreground">
                   از همان معلمی که جزوه‌اش را خواندی، کلاس خصوصی رزرو کن — با تختهٔ سفید زنده.
                 </span>
               </span>
             </a>
             <a
               href="#/courses"
-              className="group flex items-start gap-4 border-2 border-ink bg-white p-5 transition-all duration-150 hover:-translate-y-1 hover:shadow-[5px_5px_0_0_#111827] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+              className="group flex items-start gap-4 border-2 border-edge bg-card p-5 transition-all duration-150 hover:-translate-y-1 hover:shadow-[5px_5px_0_0_#111827] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
             >
-              <span className="flex size-12 shrink-0 items-center justify-center border-2 border-ink bg-gold text-white">
+              <span className="flex size-12 shrink-0 items-center justify-center border-2 border-edge bg-gold text-white max-lg:text-[#0B0B0B]">
                 <PlayCircle className="size-6" aria-hidden="true" />
               </span>
               <span className="min-w-0">
                 <span className="block text-lg font-black">دوره‌های ویدیویی</span>
-                <span className="mt-1 block text-sm leading-6 text-gray-600">
+                <span className="mt-1 block text-sm leading-6 text-muted-foreground">
                   دوره‌های ساختارمند معلم‌ها؛ درس‌به‌درس تماشا کن، پیشرفتت ثبت می‌شود.
                 </span>
               </span>
@@ -521,11 +521,11 @@ export function HomeView({ params }: { params: HomeParams }) {
         <div className="mt-8 grid gap-6 lg:grid-cols-[260px,1fr]">
           {/* desktop filters */}
           <aside className="hidden lg:block" aria-label="فیلترهای جستجو">
-            <div className="sticky top-24 border-2 border-ink bg-white p-4">
+            <div className="sticky top-24 border-2 border-edge bg-card p-4">
               <h3 className="mb-4 flex items-center gap-2 font-black">
                 <Filter className="size-4 text-primary" aria-hidden="true" /> فیلترها
                 {activeFilters.length > 0 && (
-                  <span className="oeg-mono border-2 border-ink bg-gold px-1.5 text-xs font-bold text-white">
+                  <span className="oeg-mono border-2 border-edge bg-gold px-1.5 text-xs font-bold text-white max-lg:text-[#0B0B0B]">
                     {toFaDigits(activeFilters.length)}
                   </span>
                 )}
@@ -546,19 +546,19 @@ export function HomeView({ params }: { params: HomeParams }) {
                   <Skeleton className="h-6 w-24" />
                 ) : (
                   <>
-                    {faNumber(total)} <span className="text-gray-500">جزوه</span>
+                    {faNumber(total)} <span className="text-muted-foreground">جزوه</span>
                   </>
                 )}
               </div>
 
               <Button
                 variant="outline"
-                className="h-11 border-2 border-ink font-bold lg:hidden"
+                className="h-11 border-2 border-edge font-bold lg:hidden"
                 onClick={() => setFiltersOpen(true)}
               >
                 <Filter className="size-4" aria-hidden="true" /> فیلترها
                 {activeFilters.length > 0 && (
-                  <span className="oeg-mono border-2 border-ink bg-gold px-1.5 text-xs font-bold text-white">
+                  <span className="oeg-mono border-2 border-edge bg-gold px-1.5 text-xs font-bold text-white max-lg:text-[#0B0B0B]">
                     {toFaDigits(activeFilters.length)}
                   </span>
                 )}
@@ -570,7 +570,7 @@ export function HomeView({ params }: { params: HomeParams }) {
                     key={chip.key}
                     type="button"
                     onClick={() => setFilter(chip.key, undefined)}
-                    className="inline-flex h-8 items-center gap-1 border-2 border-gray-200 bg-gray-50 px-2 text-xs font-bold text-gray-600 transition-colors hover:border-danger hover:text-danger"
+                    className="inline-flex min-h-11 lg:min-h-8 items-center gap-1 border-2 border-border bg-muted px-2 text-xs font-bold text-muted-foreground transition-colors hover:border-danger hover:text-danger"
                     aria-label={`حذف فیلتر ${chip.label}`}
                   >
                     {chip.label}
@@ -592,7 +592,7 @@ export function HomeView({ params }: { params: HomeParams }) {
                 action={
                   <Button
                     variant="outline"
-                    className="h-11 border-2 border-ink font-bold"
+                    className="h-11 border-2 border-edge font-bold"
                     onClick={() => navigate(homeHash({}))}
                   >
                     حذف فیلترها
@@ -620,7 +620,7 @@ export function HomeView({ params }: { params: HomeParams }) {
       <LessonsBand />
 
       {/* ---------- how it works ---------- */}
-      <section id="how-it-works" className="border-y-2 border-ink bg-gray-50 scroll-mt-20" aria-label="چطور کار می‌کند">
+      <section id="how-it-works" className="border-y-2 border-edge bg-muted scroll-mt-20" aria-label="چطور کار می‌کند">
         <div className="mx-auto max-w-7xl px-4 py-10 md:py-14">
           <SectionHead
             overline="چرخهٔ همکاری"
@@ -631,18 +631,18 @@ export function HomeView({ params }: { params: HomeParams }) {
             {HOW_IT_WORKS.map((step, i) => (
               <li
                 key={step.title}
-                className="border-2 border-ink bg-white p-5 transition-all duration-200 hover:-translate-y-1 hover:shadow-[4px_4px_0_0_#111827]"
+                className="border-2 border-edge bg-card p-5 transition-all duration-200 hover:-translate-y-1 hover:shadow-[4px_4px_0_0_#111827]"
               >
                 <div className="flex items-center justify-between">
-                  <span className="flex size-10 items-center justify-center border-2 border-ink bg-gold font-black text-white">
+                  <span className="flex size-10 items-center justify-center border-2 border-edge bg-gold font-black text-white max-lg:text-[#0B0B0B]">
                     <step.icon className="size-5" aria-hidden="true" />
                   </span>
-                  <span className="oeg-mono text-3xl font-bold text-gray-200">
+                  <span className="oeg-mono text-3xl font-bold text-muted-foreground/30">
                     {faNumber(i + 1)}
                   </span>
                 </div>
                 <h3 className="mt-4 font-black">{step.title}</h3>
-                <p className="mt-2 text-sm leading-6 text-gray-600">{step.desc}</p>
+                <p className="mt-2 text-sm leading-6 text-muted-foreground">{step.desc}</p>
               </li>
             ))}
           </ol>
@@ -662,13 +662,13 @@ export function HomeView({ params }: { params: HomeParams }) {
               <a
                 key={t.id}
                 href={`#/user/${t.id}`}
-                className="w-[240px] shrink-0 snap-start border-2 border-ink bg-white p-4 transition-all duration-150 hover:-translate-y-0.5 hover:border-primary focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                className="w-[240px] shrink-0 snap-start border-2 border-edge bg-card p-4 transition-all duration-150 hover:-translate-y-0.5 hover:border-primary focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
               >
                 <div className="flex items-center gap-3">
-                  <InitialsAvatar name={t.fullName} className="size-12 border-2 border-ink text-base" />
+                  <InitialsAvatar name={t.fullName} className="size-12 border-2 border-edge text-base" />
                   <div className="min-w-0">
                     <p className="truncate font-black">{t.fullName}</p>
-                    {t.title && <p className="truncate text-xs text-gray-500">{t.title}</p>}
+                    {t.title && <p className="truncate text-xs text-muted-foreground">{t.title}</p>}
                   </div>
                 </div>
                 {t.expertise && (
@@ -681,14 +681,14 @@ export function HomeView({ params }: { params: HomeParams }) {
                       .map((tag) => (
                         <span
                           key={tag}
-                          className="border border-gray-200 bg-gray-50 px-1.5 py-0.5 text-[11px] font-bold text-gray-600"
+                          className="border border-border bg-muted px-1.5 py-0.5 text-[11px] font-bold text-muted-foreground"
                         >
                           {tag}
                         </span>
                       ))}
                   </div>
                 )}
-                <div className="mt-3 flex items-center justify-between border-t-2 border-gray-100 pt-3 text-xs text-gray-600">
+                <div className="mt-3 flex items-center justify-between border-t-2 border-border pt-3 text-xs text-muted-foreground">
                   <span>
                     جزوه: <b className="oeg-mono">{faNumber(t.pamphletCount)}</b>
                   </span>
@@ -709,7 +709,7 @@ export function HomeView({ params }: { params: HomeParams }) {
       {/* mobile filters sheet */}
       <Sheet open={filtersOpen} onOpenChange={setFiltersOpen}>
         <SheetContent side="right" className="w-[300px] gap-0 overflow-y-auto p-0 sm:w-[320px]">
-          <SheetHeader className="border-b-2 border-ink">
+          <SheetHeader className="border-b-2 border-edge">
             <SheetTitle className="flex items-center gap-2 font-black">
               <Filter className="size-5 text-primary" aria-hidden="true" /> فیلترها
             </SheetTitle>
@@ -724,9 +724,9 @@ export function HomeView({ params }: { params: HomeParams }) {
               onClear={() => navigate(homeHash({ q: params.q }))}
             />
           </div>
-          <SheetFooter className="border-t-2 border-gray-100">
+          <SheetFooter className="border-t-2 border-border">
             <Button
-              className="h-11 w-full border-2 border-ink font-black"
+              className="h-11 w-full border-2 border-edge font-black"
               onClick={() => setFiltersOpen(false)}
             >
               مشاهدهٔ نتایج ({faNumber(total)})
@@ -750,20 +750,20 @@ function LessonsBand() {
   if (list.error || items.length === 0) return null;
 
   return (
-    <section className="border-b-2 border-ink bg-white" aria-label="درس‌های تعاملی">
+    <section className="border-b-2 border-edge bg-card" aria-label="درس‌های تعاملی">
       <div className="mx-auto max-w-7xl px-4 py-10 md:py-12">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <p className="oeg-mono text-sm font-bold text-primary">جدید | یادگیری گام‌به‌گام</p>
             <h2 className="mt-2 text-2xl font-black md:text-3xl">درس‌های تعاملی</h2>
-            <p className="mt-2 max-w-2xl text-sm leading-7 text-gray-600">
+            <p className="mt-2 max-w-2xl text-sm leading-7 text-muted-foreground">
               بخوان، پاسخ بده، جلو برو — درس‌های کوتاهی که مثل تمرینِ حل‌مسئله پیش می‌روند.
             </p>
           </div>
           <Button
             variant="outline"
             onClick={() => navigate("#/lessons")}
-            className="h-11 border-2 border-ink font-bold md:h-10"
+            className="h-11 border-2 border-edge font-bold md:h-10"
           >
             مشاهدهٔ همه ({faNumber(list.data?.total ?? items.length)})
           </Button>
@@ -773,18 +773,18 @@ function LessonsBand() {
             <a
               key={l.id}
               href={`#/lesson/${l.id}`}
-              className="flex w-72 shrink-0 flex-col border-2 border-ink bg-white p-4 transition-all duration-150 hover:-translate-y-1 hover:shadow-[5px_5px_0_0_#111827] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+              className="flex w-72 shrink-0 flex-col border-2 border-edge bg-card p-4 transition-all duration-150 hover:-translate-y-1 hover:shadow-[5px_5px_0_0_#111827] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
             >
               <h3 className="line-clamp-2 min-h-11 font-black leading-6">{l.title}</h3>
               <p className="mt-1 text-xs font-bold text-primary">{l.teacher.fullName}</p>
-              <div className="mt-3 flex flex-wrap gap-1 text-[11px] font-bold text-gray-600">
-                <span className="border-2 border-gray-200 px-1.5 py-0.5">{l.grade}</span>
-                <span className="border-2 border-gray-200 px-1.5 py-0.5">{l.subject}</span>
+              <div className="mt-3 flex flex-wrap gap-1 text-[11px] font-bold text-muted-foreground">
+                <span className="border-2 border-border px-1.5 py-0.5">{l.grade}</span>
+                <span className="border-2 border-border px-1.5 py-0.5">{l.subject}</span>
                 {l.estimatedMinutes && (
-                  <span className="border-2 border-gray-200 px-1.5 py-0.5">~{faNumber(l.estimatedMinutes)} دقیقه</span>
+                  <span className="border-2 border-border px-1.5 py-0.5">~{faNumber(l.estimatedMinutes)} دقیقه</span>
                 )}
               </div>
-              <div className="mt-4 flex items-center justify-between border-t-2 border-gray-100 pt-3 text-xs text-gray-600">
+              <div className="mt-4 flex items-center justify-between border-t-2 border-border pt-3 text-xs text-muted-foreground">
                 <span className="oeg-mono font-bold">{faNumber(l.stepCount)} گام</span>
                 {l.myProgress?.completed ? (
                   <span className="font-black text-success">تکمیل شده ✓</span>
@@ -793,7 +793,7 @@ function LessonsBand() {
                     {faNumber(l.myProgress.currentStep)} از {faNumber(l.stepCount)}
                   </span>
                 ) : (
-                  <span className="font-bold text-gray-400">شروع نکرده</span>
+                  <span className="font-bold text-muted-foreground">شروع نکرده</span>
                 )}
               </div>
             </a>

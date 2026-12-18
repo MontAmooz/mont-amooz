@@ -31,7 +31,7 @@ export function InitialsAvatar({
     <span
       aria-hidden="true"
       className={cn(
-        "inline-flex select-none items-center justify-center bg-gold font-black leading-none text-white",
+        "inline-flex select-none items-center justify-center bg-gold font-black leading-none text-white max-lg:text-[#0B0B0B]",
         className
       )}
     >
@@ -61,9 +61,9 @@ export function LogoMark({ className }: { className?: string }) {
         strokeWidth="2.5"
         strokeLinecap="square"
       />
-      <circle cx="7" cy="5.75" r="2.6" fill="#DD614C" stroke="#111827" strokeWidth="1.6" />
-      <circle cx="7" cy="18.5" r="2.6" fill="#DD614C" stroke="#111827" strokeWidth="1.6" />
-      <circle cx="18.5" cy="18.5" r="2.6" fill="#DAA144" stroke="#111827" strokeWidth="1.6" />
+      <circle cx="7" cy="5.75" r="2.6" fill="#DD614C" stroke="currentColor" strokeWidth="1.6" />
+      <circle cx="7" cy="18.5" r="2.6" fill="#DD614C" stroke="currentColor" strokeWidth="1.6" />
+      <circle cx="18.5" cy="18.5" r="2.6" fill="#DAA144" stroke="currentColor" strokeWidth="1.6" />
     </svg>
   );
 }
@@ -87,7 +87,7 @@ export function ErrorBox({
       )}
     >
       <p className="font-black text-danger">دریافت اطلاعات ناموفق بود</p>
-      <p className="mt-1 text-sm leading-6 text-gray-600">
+      <p className="mt-1 text-sm leading-6 text-muted-foreground">
         {message ?? "خطای نامشخص رخ داد."}
       </p>
       <Button
@@ -112,10 +112,10 @@ export function EmptyBox({
   action?: React.ReactNode;
 }) {
   return (
-    <div className="border-2 border-dashed border-gray-300 bg-gray-50 p-8 text-center">
-      <p className="font-black text-lg text-ink">{title}</p>
+    <div className="border-2 border-dashed border-border bg-muted p-8 text-center">
+      <p className="font-black text-lg text-foreground">{title}</p>
       {description && (
-        <p className="mt-2 text-sm leading-6 text-gray-500">{description}</p>
+        <p className="mt-2 text-sm leading-6 text-muted-foreground">{description}</p>
       )}
       {action && <div className="mt-4 flex justify-center">{action}</div>}
     </div>
@@ -125,7 +125,7 @@ export function EmptyBox({
 /** Gold info note. */
 export function InfoNote({ children }: { children: React.ReactNode }) {
   return (
-    <div className="border-2 border-gold bg-gold/10 p-3 text-sm font-medium leading-6 text-[#7a5c1e]">
+    <div className="border-2 border-gold bg-gold/10 p-3 text-sm font-medium leading-6 text-[#7a5c1e] max-lg:text-[#E8C97A]">
       {children}
     </div>
   );
@@ -143,12 +143,12 @@ export function AuthRequiredBox({
 }) {
   const openAuth = useEduStore((s) => s.openAuth);
   return (
-    <div className="mx-auto max-w-md border-2 border-dashed border-gray-300 bg-gray-50 p-8 text-center">
-      <Lock className="mx-auto size-10 text-gray-400" aria-hidden="true" />
+    <div className="mx-auto max-w-md border-2 border-dashed border-border bg-muted p-8 text-center">
+      <Lock className="mx-auto size-10 text-muted-foreground" aria-hidden="true" />
       <p className="mt-4 font-black text-lg">{title}</p>
-      {hint && <p className="mt-2 text-sm leading-6 text-gray-500">{hint}</p>}
+      {hint && <p className="mt-2 text-sm leading-6 text-muted-foreground">{hint}</p>}
       <Button
-        className="mt-5 h-11 border-2 border-ink px-6"
+        className="mt-5 h-11 border-2 border-edge px-6"
         onClick={() => openAuth(hint)}
       >
         {actionLabel}
@@ -162,7 +162,7 @@ export function SkeletonCards({ count = 6 }: { count?: number }) {
   return (
     <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3" aria-busy="true">
       {Array.from({ length: count }).map((_, i) => (
-        <div key={i} className="border-2 border-gray-200 bg-white p-4">
+        <div key={i} className="border-2 border-border bg-card p-4">
           <div className="flex gap-2">
             <Skeleton className="h-6 w-16" />
             <Skeleton className="h-6 w-14" />
@@ -207,7 +207,7 @@ export function Spinner() {
 /** Merge-request status badge (باز / ادغام‌شده / ردشده). */
 export function MRStatusBadge({ status }: { status: MRStatus }) {
   const styles: Record<MRStatus, string> = {
-    OPEN: "border-gold bg-gold/15 text-[#8a6a24]",
+    OPEN: "border-gold bg-gold/15 text-[#8a6a24] max-lg:text-[#E8C97A]",
     MERGED: "border-success bg-success/10 text-success",
     REJECTED: "border-danger bg-danger/10 text-danger",
   };
@@ -226,7 +226,7 @@ export function SessionStatusBadge({ status }: { status: string }) {
     <Badge
       className={cn(
         "border-2 px-2 font-bold",
-        SESSION_STATUS_STYLES[status] ?? "bg-gray-100 text-gray-700 border-gray-300"
+        SESSION_STATUS_STYLES[status] ?? "bg-muted text-muted-foreground border-border"
       )}
     >
       {SESSION_STATUS_LABELS[status] ?? status}
@@ -240,7 +240,7 @@ export function TxnTypeBadge({ type }: { type: string }) {
     <Badge
       className={cn(
         "border-2 px-2 font-bold",
-        TXN_STYLES[type] ?? "bg-gray-100 text-gray-700 border-gray-300"
+        TXN_STYLES[type] ?? "bg-muted text-muted-foreground border-border"
       )}
     >
       {TXN_LABELS[type] ?? type}
@@ -259,7 +259,7 @@ export function CourseCover({
   className?: string;
 }) {
   return (
-    <span className={cn("relative block overflow-hidden bg-white", className)}>
+    <span className={cn("relative block overflow-hidden bg-card", className)}>
       {src ? (
         <img
           src={src}
@@ -268,7 +268,7 @@ export function CourseCover({
           loading="lazy"
         />
       ) : (
-        <span className="flex size-full items-center justify-center bg-gradient-to-br from-[#f6efe4] to-[#fdf3ec]">
+        <span className="flex size-full items-center justify-center bg-gradient-to-br from-[#f6efe4] to-[#fdf3ec] max-lg:from-[#252525] max-lg:to-[#151515]">
           <PlayCircle className="size-10 text-primary" aria-hidden="true" />
         </span>
       )}

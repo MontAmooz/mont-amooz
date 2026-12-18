@@ -41,17 +41,34 @@
   --color-brand: #dd614c;
   --color-brand-foreground: #ffffff;
   --color-gold: #daa144;
-  --color-success: #16a34a;
+  --color-success: var(--success);
   --color-warning: #d97706;
-  --color-danger: #dc2626;
+  --color-danger: var(--danger);
   --color-ink: #111827;
-  --radius-sm: 0;
-  --radius-md: 0;
-  --radius-lg: 0;
-  --radius-xl: 0;
+  /* strong edge: ink on desktop, DD-0001 border-subtle on mobile */
+  --color-edge: var(--edge);
+  --radius-sm: var(--r-sm);
+  --radius-md: var(--r-md);
+  --radius-lg: var(--r-lg);
+  --radius-xl: var(--r-xl);
 }
 
 :root {
+  color-scheme: light;
+  --r-sm: 0px;
+  --r-md: 0px;
+  --r-lg: 0px;
+  --r-xl: 0px;
+  --edge: #111827;
+  --success: #16a34a;
+  --danger: #dc2626;
+  --md-fg: #111827;
+  --md-accent: #a33d2b;
+  --md-soft: #f4f4f5;
+  --md-soft-border: #e5e7eb;
+  --md-quote-bg: #fdf9f0;
+  --diff-add-bg: #ecfdf3;
+  --diff-del-bg: #fef2f2;
   --radius: 0rem;
   --background: #ffffff;
   --foreground: #111827;
@@ -120,6 +137,57 @@
   --sidebar-ring: oklch(0.556 0 0);
 }
 
+/* ---------- dark mobile shell (DD-0001 §2.1 seed tokens, < lg) ----------
+   Desktop keeps the light BRAND palette; below the lg breakpoint the same
+   semantic tokens resolve to the approved dark-first mobile values, so
+   token-based surfaces flip without per-component dark: variants. */
+@media (width < 64rem) {
+  :root {
+    color-scheme: dark;
+    --r-sm: 8px;
+    --r-md: 12px;
+    --r-lg: 16px;
+    --r-xl: 20px;
+    --radius: 0.5rem;
+    --background: #0B0B0B;
+    --foreground: #F1F1EE;
+    --card: #151515;
+    --card-foreground: #F1F1EE;
+    --popover: #252525;
+    --popover-foreground: #F1F1EE;
+    --primary: #D98260;
+    --primary-foreground: #0B0B0B;
+    --secondary: #252525;
+    --secondary-foreground: #F1F1EE;
+    --muted: #252525;
+    --muted-foreground: #A6A6A0;
+    --accent: #252525;
+    --accent-foreground: #F1F1EE;
+    --destructive: #F87171;
+    --border: #303030;
+    --input: #303030;
+    --ring: #D98260;
+    --edge: #303030;
+    --success: #4ADE80;
+    --danger: #F87171;
+    --md-fg: #F1F1EE;
+    --md-accent: #D98260;
+    --md-soft: #252525;
+    --md-soft-border: #303030;
+    --md-quote-bg: #252525;
+    --diff-add-bg: #12301E;
+    --diff-del-bg: #33191D;
+    --sidebar: #151515;
+    --sidebar-foreground: #F1F1EE;
+    --sidebar-primary: #D98260;
+    --sidebar-primary-foreground: #0B0B0B;
+    --sidebar-accent: #252525;
+    --sidebar-accent-foreground: #F1F1EE;
+    --sidebar-border: #303030;
+    --sidebar-ring: #D98260;
+  }
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
@@ -132,8 +200,8 @@
     font-family: var(--font-vazir), "Vazirmatn", system-ui, sans-serif;
   }
   ::selection {
-    background: #dd614c;
-    color: #ffffff;
+    background: var(--primary);
+    color: var(--primary-foreground);
   }
 }
 
@@ -151,26 +219,26 @@
   height: 8px;
 }
 .oeg-scroll::-webkit-scrollbar-track {
-  background: #f4f4f5;
+  background: var(--md-soft);
 }
 .oeg-scroll::-webkit-scrollbar-thumb {
-  background: #dd614c;
-  border: 2px solid #f4f4f5;
+  background: var(--primary);
+  border: 2px solid var(--md-soft);
 }
 .oeg-scroll {
   scrollbar-width: thin;
-  scrollbar-color: #dd614c #f4f4f5;
+  scrollbar-color: var(--primary) var(--md-soft);
 }
 
 /* ---------- markdown viewer (RTL Persian handout content) ---------- */
 .oeg-markdown {
   line-height: 2;
-  color: #111827;
+  color: var(--md-fg);
   word-break: break-word;
 }
-.oeg-markdown h1 { font-size: 1.6rem; font-weight: 800; margin: 1.4rem 0 0.8rem; border-bottom: 3px solid #111827; padding-bottom: 0.5rem; }
+.oeg-markdown h1 { font-size: 1.6rem; font-weight: 800; margin: 1.4rem 0 0.8rem; border-bottom: 3px solid var(--md-fg); padding-bottom: 0.5rem; }
 .oeg-markdown h2 { font-size: 1.3rem; font-weight: 800; margin: 1.3rem 0 0.7rem; border-inline-start: 5px solid #dd614c; padding-inline-start: 0.7rem; }
-.oeg-markdown h3 { font-size: 1.1rem; font-weight: 700; margin: 1.1rem 0 0.5rem; color: #a33d2b; }
+.oeg-markdown h3 { font-size: 1.1rem; font-weight: 700; margin: 1.1rem 0 0.5rem; color: var(--md-accent); }
 .oeg-markdown p { margin: 0.65rem 0; }
 .oeg-markdown ul, .oeg-markdown ol { margin: 0.7rem 0; padding-inline-start: 1.4rem; }
 .oeg-markdown ul { list-style: disc; }
@@ -179,15 +247,15 @@
 .oeg-markdown strong { font-weight: 800; }
 .oeg-markdown blockquote {
   border-inline-start: 4px solid #daa144;
-  background: #fdf9f0;
+  background: var(--md-quote-bg);
   padding: 0.7rem 1rem;
   margin: 1rem 0;
   font-weight: 500;
 }
 .oeg-markdown code {
   font-family: var(--font-mono-code), "JetBrains Mono", monospace;
-  background: #f4f4f5;
-  border: 1px solid #e5e7eb;
+  background: var(--md-soft);
+  border: 1px solid var(--md-soft-border);
   padding: 0.1rem 0.35rem;
   font-size: 0.85em;
   direction: ltr;
@@ -215,22 +283,22 @@
   font-size: 0.92em;
 }
 .oeg-markdown th {
-  background: #111827;
-  color: #ffffff;
+  background: var(--md-fg);
+  color: var(--background);
   font-weight: 700;
 }
 .oeg-markdown th, .oeg-markdown td {
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--md-soft-border);
   padding: 0.5rem 0.75rem;
   text-align: right;
 }
 .oeg-markdown hr {
   border: none;
-  border-top: 2px dashed #e5e7eb;
+  border-top: 2px dashed var(--md-soft-border);
   margin: 1.4rem 0;
 }
 .oeg-markdown a {
-  color: #a33d2b;
+  color: var(--md-accent);
   text-decoration: underline;
   text-decoration-color: #dd614c;
   text-underline-offset: 3px;
@@ -239,11 +307,11 @@
 
 /* ---------- diff view ---------- */
 .oeg-diff-add {
-  background: #ecfdf3;
+  background: var(--diff-add-bg);
   border-inline-start: 4px solid #16a34a;
 }
 .oeg-diff-del {
-  background: #fef2f2;
+  background: var(--diff-del-bg);
   border-inline-start: 4px solid #dc2626;
   text-decoration: line-through;
   text-decoration-color: rgba(220, 38, 38, 0.5);
@@ -251,7 +319,7 @@
 
 /* ---------- brutalist hard shadow (used sparingly) ---------- */
 .oeg-hard-shadow {
-  box-shadow: 6px 6px 0 0 #111827;
+  box-shadow: 6px 6px 0 0 var(--edge);
 }
 .oeg-hard-shadow-brand {
   box-shadow: 6px 6px 0 0 #dd614c;
