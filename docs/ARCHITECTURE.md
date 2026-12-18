@@ -57,6 +57,7 @@ src/
     ├── client.ts          # api<T>() — کلاینت متمرکز fetch
     ├── constants.ts       # GRADES, SUBJECTS, METHODS, … (تاکسونومی فارسی)
     ├── types.ts, format.ts, diff.ts
+    ├── reading-position.ts, reader-cache.ts, reader-tools.ts  # PL-09/10/16: قرارداد موقعیت، کش نسخه‌آگاه، extension point
     └── server/            # فقط سمت سرور: auth.ts (scrypt، HMAC، کوکی، بلیت)
 ├── proxy.ts               # P52: گارد سیلان درخواست (rate limit) روی /api/v1/*
 mini-services/classroom-service/index.ts   # socket.io :3003
