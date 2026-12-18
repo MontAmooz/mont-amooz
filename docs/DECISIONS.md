@@ -29,6 +29,7 @@
 | 0017 | سرنوشت MinIO/JWT/Sentry: بازنشستگی MinIO و JWT، تعویق Sentry | ✅ ACCEPTED | [adr/0017-retire-minio-jwt-defer-sentry.md](adr/0017-retire-minio-jwt-defer-sentry.md) |
 | 0018 | معناشناسی نسخهٔ تأییدشده: ستون تأیید روی نسخه + helper مشترک خواندن (PL-01) | ✅ ACCEPTED — پیاده‌سازی: PL-05/PL-07 | [adr/0018-approved-version-semantics.md](adr/0018-approved-version-semantics.md) |
 | 0019 | کتابخانهٔ شخصی: مدل `LibraryEntry` با حذف سخت + helper دسترسی مشترک (PL-02) | ✅ ACCEPTED — پیاده‌سازی: PL-05 | [adr/0019-library-model-and-access.md](adr/0019-library-model-and-access.md) |
+| 0020 | راهبرد موبایل: PWA برای iOS/دسکتاپ، اپ Android به‌صورت TWA روی همان PWA | ✅ ACCEPTED — اسکلت: PL-15 | [adr/0020-mobile-strategy.md](adr/0020-mobile-strategy.md) |
 
 ---
 
