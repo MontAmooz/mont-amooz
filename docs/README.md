@@ -26,7 +26,7 @@
 | [../PROJECT_DOCUMENTATION_GUIDE.md](../PROJECT_DOCUMENTATION_GUIDE.md) | همه | مسئولیت هر سند و قواعد به‌روزرسانی |
 | [TESTING.md](TESTING.md) | برنامه‌نویس | فرمان‌های تست + Hygiene Tests |
 | [PRODUCT_SPEC.md](PRODUCT_SPEC.md) | همه | قابلیت‌های پیاده‌شده در برابر برنامه‌ریزی‌شده + فهرست تصمیم‌های محصولی (PD) |
-| [product/](product/) | همه | تصمیم‌های محصولی تأییدشده: [PD-0001 کتابخانهٔ شخصی و جزوه‌های زنده](product/pd-0001-personal-library-live-notes.md) + اپیک `EPIC-PL` |
+| [product/](product/) | همه | تصمیم‌های محصولی تأییدشده: [PD-0001 کتابخانهٔ شخصی و جزوه‌های زنده](product/pd-0001-personal-library-live-notes.md) + اپیک `EPIC-PL` + [ماتریس پذیرش PL-17](product/pl-17-acceptance-matrix.md) |
 | [design/](design/) | طراح، توسعه‌دهنده | تصمیم‌های طراحی تأییدشده: [DD-0001 زبان بصری موبایل مینیمال تیره](design/dd-0001-minimal-dark-mobile-design-system.md) + [assets/mobile/](assets/mobile/) (مرجع تصویری موبایل — تحویل‌شده 2026-12-14) |
 | [ROADMAP_RECOVERY.md](ROADMAP_RECOVERY.md) | نگهدارنده | بازیابی نقشهٔ راه تاریخی + گزارش Contributor Hygiene Audit |
 
