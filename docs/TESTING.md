@@ -6,9 +6,9 @@
 
 | Suite | Location | Count (files) | Config |
 |---|---|---|---|
-| Unit | `tests/unit/` | 21 files | `vitest.config.ts` |
-| Integration (API, ephemeral dev server + throwaway SQLite) | `tests/integration/` | 34 files | `vitest.config.ts`, helpers in `tests/helpers/server.ts` |
-| E2E (Playwright, Chromium) | `tests/e2e/` | 27 specs | `playwright.config.ts`, infra in `tests/e2e/infra.ts`, `tests/e2e/server-main.ts` |
+| Unit | `tests/unit/` | 34 files | `vitest.config.ts` |
+| Integration (API, ephemeral dev server + throwaway SQLite) | `tests/integration/` | 41 files | `vitest.config.ts`, helpers in `tests/helpers/server.ts` |
+| E2E (Playwright, Chromium) | `tests/e2e/` | 33 specs | `playwright.config.ts`, infra in `tests/e2e/infra.ts`, `tests/e2e/server-main.ts` |
 
 Latest recorded full-run results at stage `P21` acceptance (2026-11-28, `.diag/73-p21-verify.txt`): **vitest 500 tests passed**, **e2e 79 scenarios** (CI required checks `scan`,`quality`,`test`,`e2e` green).
 

@@ -23,6 +23,7 @@ model User {
   role         String   @default("معلم") // معلم | دانش‌آموز | تایپیست | برنامه‌نویس
   isAdmin      Boolean  @default(false) // founder-only admin panel access (P10)
   suspendedAt  DateTime? // P20 — set = blocked at login; existing sessions die on next request
+  sessionVersion Int @default(0) // P56/F4 follow-up — bump invalidates all existing sessions
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 

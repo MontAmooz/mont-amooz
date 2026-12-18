@@ -30,7 +30,10 @@ export async function POST(req: Request) {
 
   const newHash = hashPassword(newPassword);
   await db.$transaction([
-    db.user.update({ where: { id: record.userId }, data: { passwordHash: newHash } }),
+    db.user.update({
+      where: { id: record.userId },
+      data: { passwordHash: newHash, sessionVersion: { increment: 1 } },
+    }),
     db.passwordResetToken.update({ where: { id: record.id }, data: { usedAt: new Date() } }),
   ]);
 

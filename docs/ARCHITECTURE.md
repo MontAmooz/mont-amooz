@@ -138,7 +138,7 @@ erDiagram
 
 ```
 register/login → scrypt(salt:hash) در User.passwordHash
-login موفق → توکن = b64url({uid, iat, exp:+7d}) + "." + HMAC-SHA256(AUTH_SECRET)
+login موفق → توکن = b64url({uid, v: sessionVersion, iat, exp:+7d}) + "." + HMAC-SHA256(AUTH_SECRET) (v = نسخهٔ sessionVersion در زمان صدور؛ bump آن تمام توکن‌های قدیمی را باطل می‌کند)
 → کوکی ma_session (httpOnly, sameSite=lax, secure=false فعلاً)
 هر request محافظت‌شده → verify امضا + exp → db.user.findUnique
 ```
