@@ -61,7 +61,7 @@ src/
 ├── proxy.ts               # P52: گارد سیلان درخواست (rate limit) روی /api/v1/*
 mini-services/classroom-service/index.ts   # socket.io :3003
 mini-services/ocr-worker/index.ts          # OCR worker loop + :3004 health (P31.8)
-prisma/schema.prisma (۳۶ مدل)  ·  prisma/seed.ts (دادهٔ نمایشی)
+prisma/schema.prisma (۳۸ مدل)  ·  prisma/seed.ts (دادهٔ نمایشی)
 db/custom.db                                # دیتابیس واقعی توسعه
 public/videos, public/courses               # دارایی‌های دوره‌های نمایشی
 ```

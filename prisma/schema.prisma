@@ -117,6 +117,10 @@ model Pamphlet {
   libraryEntries LibraryEntry[]
   bookmarks      Bookmark[]
 
+  // PL-11/PL-12 (ADR-0019) — course/session linkage
+  courseLinks  CoursePamphlet[]
+  sessionLinks SessionPamphlet[]
+
   @@index([grade, subject])
   @@index([authorId])
 }
@@ -303,6 +307,9 @@ model ClassSession {
   messages SessionMessage[]
   review   SessionReview?
 
+  // PL-12 (ADR-0019) — session materials
+  pamphlets SessionPamphlet[]
+
   @@index([teacherId])
   @@index([studentId])
 }
@@ -351,6 +358,9 @@ model VideoCourse {
   lessons     VideoLesson[]
   enrollments CourseEnrollment[]
   reviews     CourseReview[]
+
+  // PL-11 (ADR-0019) — pamphlets attached to this course
+  pamphlets CoursePamphlet[]
 
   @@index([grade, subject])
   @@index([teacherId])
@@ -832,5 +842,31 @@ model Bookmark {
   pamphlet   Pamphlet @relation(fields: [pamphletId], references: [id], onDelete: Cascade)
 
   @@unique([userId, pamphletId])
+  @@index([pamphletId])
+}
+
+// PL-11 (ADR-0019) — pamphlet attached to a course. Access follows the course
+// enrollment when the course is paid (canReadPamphlet).
+model CoursePamphlet {
+  courseId   String
+  pamphletId String
+  addedAt    DateTime @default(now())
+  course     VideoCourse @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  pamphlet   Pamphlet    @relation(fields: [pamphletId], references: [id], onDelete: Cascade)
+
+  @@id([courseId, pamphletId])
+  @@index([pamphletId])
+}
+
+// PL-12 (ADR-0019) — material of one class session, readable only by its
+// teacher, student and admins.
+model SessionPamphlet {
+  sessionId  String
+  pamphletId String
+  addedAt    DateTime @default(now())
+  session    ClassSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  pamphlet   Pamphlet     @relation(fields: [pamphletId], references: [id], onDelete: Cascade)
+
+  @@id([sessionId, pamphletId])
   @@index([pamphletId])
 }

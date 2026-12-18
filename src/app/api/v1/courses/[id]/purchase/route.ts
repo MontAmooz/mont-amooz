@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { PLATFORM_COMMISSION_PERCENT } from "@/lib/constants";
 import { fail, ok, requireUser, unauthorized } from "@/lib/server/http";
 import { notify } from "@/lib/server/notify";
+import { addLibraryEntries } from "@/lib/server/library";
 
 class AlreadyEnrolled extends Error {}
 class InsufficientFunds extends Error {}
@@ -26,12 +27,26 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
 
   const price = course.price;
 
+  // PL-11 (ADR-0019): the course's pamphlets enter the student's library on
+  // enrollment (Q11). Access itself is checked by canReadPamphlet.
+  const coursePamphlets = await db.coursePamphlet.findMany({
+    where: { courseId: course.id },
+    select: { pamphletId: true },
+  });
+  const libraryRows = coursePamphlets.map((link) => ({
+    userId: user.id,
+    pamphletId: link.pamphletId,
+    source: "COURSE",
+    sourceId: course.id,
+  }));
+
   // free course: direct enrollment, no money moves
   if (price === 0) {
     try {
       await db.courseEnrollment.create({
         data: { courseId: course.id, studentId: user.id, price: 0 },
       });
+      await addLibraryEntries(db, libraryRows);
       return ok({ ok: true }, 201);
     } catch (e) {
       if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") {
@@ -59,6 +74,7 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
       await tx.courseEnrollment.create({
         data: { courseId: course.id, studentId: user.id, price },
       });
+      await addLibraryEntries(tx, libraryRows);
 
       // student: COURSE_PURCHASE −price
       const w = await tx.wallet.upsert({

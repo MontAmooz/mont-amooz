@@ -2,6 +2,7 @@
 import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/server/auth";
 import { signedDownloadUrl, signedHtmlUrl } from "@/lib/server/storage";
+import { canReadPamphlet } from "@/lib/server/access";
 import { fail, ok } from "@/lib/server/http";
 import {
   attachmentExt,
@@ -38,11 +39,11 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   });
   if (!p) return fail("جزوه پیدا نشد", 404);
 
-  // P20 — an admin-hidden pamphlet 404s for everyone except its author and
-  // admins (the author must still see what they published).
-  if (p.hiddenAt && (!user || (user.id !== p.authorId && !user.isAdmin))) {
-    return fail("جزوه پیدا نشد", 404);
-  }
+  // P20/PL-11/PL-12 — one shared rule (ADR-0019): a hidden pamphlet, a paid-course
+  // pamphlet without enrollment and session material all answer the same 404 to
+  // outsiders (the author and admins still see their own content).
+  const read = await canReadPamphlet(user?.id ?? null, id);
+  if (!read.canRead) return fail("جزوه پیدا نشد", 404);
 
   // Fire-and-forget view counter (best-effort).
   void db.pamphlet
