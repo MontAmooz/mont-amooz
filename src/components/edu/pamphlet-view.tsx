@@ -785,6 +785,7 @@ export function PamphletView({ id }: { id: string }) {
             <ReadingContent
               pamphletId={p.id}
               versionId={sortedVersions[0]?.id ?? ""}
+              versionNumber={sortedVersions[0]?.versionNumber ?? 0}
               content={p.content}
             />
           </div>

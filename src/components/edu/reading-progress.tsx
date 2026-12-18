@@ -18,6 +18,7 @@ import {
 } from "@/lib/reading-position";
 import { MarkdownViewer } from "./markdown-viewer";
 import { useEduStore } from "./store";
+import { getReaderTools } from "@/lib/reader-tools";
 
 const SAVE_DEBOUNCE_MS = 800;
 
@@ -44,10 +45,12 @@ function writeLocal(pamphletId: string, position: ReadingPosition): void {
 export function ReadingContent({
   pamphletId,
   versionId,
+  versionNumber,
   content,
 }: {
   pamphletId: string;
   versionId: string;
+  versionNumber: number;
   content: string;
 }) {
   const user = useEduStore((s) => s.user);
@@ -55,7 +58,8 @@ export function ReadingContent({
   const inLibraryRef = useRef(false);
   const userScrolledRef = useRef(false);
   const [notice, setNotice] = useState<string | null>(null);
-  const [percent, setPercent] = useState(0);
+  const [position, setPosition] = useState<ReadingPosition | null>(null);
+  const percent = position?.percent ?? 0;
 
   // Section anchors from the rendered headings (ids assigned once per content).
   function collectSections(): SectionAnchor[] {
@@ -101,7 +105,7 @@ export function ReadingContent({
     const target = resolveRestoreTarget(sections, saved, maxScrollTop());
     if (target.kind === "none") return;
     window.scrollTo({ top: target.top });
-    setPercent(saved?.percent ?? 0);
+    setPosition(saved);
     if (target.kind === "nearest") {
       setNotice("بخش قبلی در نسخهٔ تازه پیدا نشد؛ نزدیک‌ترین بخش باز شد. پیشرفت شما پاک نشده است.");
     } else if (target.kind === "percent") {
@@ -147,7 +151,7 @@ export function ReadingContent({
       const sections = collectSections();
       const position = currentPosition(sections);
       latest = position;
-      setPercent(position.percent);
+      setPosition(position);
       writeLocal(pamphletId, position);
       if (inLibraryRef.current) {
         void api(`/library/${pamphletId}`, { method: "PATCH", json: { position } }).catch(() => undefined);
@@ -196,6 +200,12 @@ export function ReadingContent({
       <div ref={containerRef}>
         <MarkdownViewer content={content} />
       </div>
+      {/* PL-16: the single mount point for future reader tools (none ship in the MVP). */}
+      {getReaderTools().map((tool) => (
+        <section key={tool.id} aria-label={tool.title} className="mt-6">
+          {tool.mount({ pamphletId, versionId, versionNumber, content, position })}
+        </section>
+      ))}
     </div>
   );
 }

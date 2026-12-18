@@ -54,6 +54,8 @@ Latest recorded full-run results at stage `P21` acceptance (2026-11-28, `.diag/7
 
 `P69` added `tests/unit/pwa-manifest.test.ts` (3 tests: required manifest fields, 192/512/maskable icons on disk with matching PNG dimensions, service worker + apple icon present) and `tests/e2e/pwa.spec.ts` (manifest linked and served, every declared icon reachable, the service worker becomes active).
 
+`P72` added `tests/unit/reader-tools.test.ts` (3 tests): registration order and context passing, duplicate-id rejection, and the no-op example rendering nothing. The reader mount point renders nothing while no tool is registered.
+
 ## 2. Commands (package.json scripts)
 
 ```bash
