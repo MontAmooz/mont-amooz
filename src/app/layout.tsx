@@ -32,7 +32,15 @@ export const metadata: Metadata = {
   appleWebApp: { capable: true, statusBarStyle: "default", title: "مُنت‌آموز" },
 };
 
-export const viewport: Viewport = { themeColor: "#dd614c" };
+// DD-0001 §2.10: edge-to-edge viewport so env(safe-area-inset-*) works;
+// browser chrome follows the same split as the shell (dark < lg, brand ≥ lg).
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(max-width: 1023px)", color: "#0B0B0B" },
+    { media: "(min-width: 1024px)", color: "#dd614c" },
+  ],
+  viewportFit: "cover",
+};
 
 export default function RootLayout({
   children,

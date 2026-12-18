@@ -61,23 +61,23 @@ export function NotificationRow({ n, compact }: { n: NotificationItem; compact?:
       <span
         className={cn(
           "flex size-9 shrink-0 items-center justify-center border-2",
-          unread ? "border-primary bg-primary/10 text-primary" : "border-gray-200 bg-gray-50 text-gray-400"
+          unread ? "border-primary bg-primary/10 text-primary" : "border-border bg-muted text-muted-foreground"
         )}
         aria-hidden="true"
       >
         <NotificationIcon type={n.type} unread={unread} />
       </span>
       <span className="min-w-0 flex-1">
-        <span className={cn("block text-sm leading-6", unread ? "font-black" : "font-medium text-gray-600")}>
+        <span className={cn("block text-sm leading-6", unread ? "font-black" : "font-medium text-muted-foreground")}>
           {n.title}
           {unread && <span className="ms-2 inline-block size-2 rounded-full bg-danger" aria-label="خوانده‌نشده" />}
         </span>
         {n.body && (
-          <span className={cn("block text-xs leading-6 text-gray-500", compact && "line-clamp-2")}>
+          <span className={cn("block text-xs leading-6 text-muted-foreground", compact && "line-clamp-2")}>
             {n.body}
           </span>
         )}
-        <span className="block text-[11px] text-gray-400">{faRelative(n.createdAt)}</span>
+        <span className="block text-[11px] text-muted-foreground">{faRelative(n.createdAt)}</span>
       </span>
     </span>
   );
@@ -149,7 +149,7 @@ export function NotificationsView() {
           size="sm"
           onClick={() => void markAllRead()}
           disabled={!data || data.total === 0}
-          className="h-9 border-2 border-ink font-bold"
+          className="h-9 border-2 border-edge font-bold"
         >
           علامت‌گذاری همه به‌عنوان خوانده
         </Button>
@@ -173,8 +173,8 @@ export function NotificationsView() {
             className={cn(
               "border-2 px-4 py-2 text-sm font-bold transition-colors",
               filter === value
-                ? "border-ink bg-ink text-white"
-                : "border-gray-200 bg-white text-gray-500 hover:border-ink hover:text-ink"
+                ? "border-edge bg-foreground text-background"
+                : "border-border bg-card text-muted-foreground hover:border-edge hover:text-foreground"
             )}
           >
             {label}
@@ -191,12 +191,12 @@ export function NotificationsView() {
           <ErrorBox message={list.error} onRetry={list.retry} />
         ) : data && data.items.length > 0 ? (
           <>
-            <ul className="divide-y divide-gray-100 border-2 border-ink bg-white">
+            <ul className="divide-y divide-border border-2 border-edge bg-card">
               {data.items.map((n) => (
                 <li key={n.id}>
                   <button
                     onClick={() => void openNotification(n)}
-                    className="block w-full p-4 text-start transition-colors hover:bg-gray-50"
+                    className="block w-full p-4 text-start transition-colors hover:bg-muted"
                   >
                     <NotificationRow n={n} />
                   </button>
@@ -210,11 +210,11 @@ export function NotificationsView() {
                   size="sm"
                   disabled={page <= 1}
                   onClick={() => setPage((p) => Math.max(1, p - 1))}
-                  className="h-9 border-2 border-ink font-bold"
+                  className="h-9 border-2 border-edge font-bold"
                 >
                   قبلی
                 </Button>
-                <span className="text-sm font-bold text-gray-500">
+                <span className="text-sm font-bold text-muted-foreground">
                   صفحه {page} از {totalPages}
                 </span>
                 <Button
@@ -222,7 +222,7 @@ export function NotificationsView() {
                   size="sm"
                   disabled={page >= totalPages}
                   onClick={() => setPage((p) => p + 1)}
-                  className="h-9 border-2 border-ink font-bold"
+                  className="h-9 border-2 border-edge font-bold"
                 >
                   بعدی
                 </Button>

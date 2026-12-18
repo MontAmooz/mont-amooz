@@ -30,7 +30,7 @@ const LOGIN_HINT =
 function VersionBadge({ version, unseen }: { version: number | null; unseen?: boolean }) {
   if (version === null) return null;
   return (
-    <span className="inline-flex items-center gap-1 border border-gold bg-gold/10 px-1.5 py-0.5 text-[11px] font-black text-[#8a6a24]">
+    <span className="inline-flex items-center gap-1 border border-gold bg-gold/10 px-1.5 py-0.5 text-[11px] font-black text-[#8a6a24] max-lg:text-[#E8C97A]">
       <History className="size-3" aria-hidden="true" />
       نسخهٔ {faNumber(version)}
       {unseen && <span className="text-primary">· تازه</span>}
@@ -39,7 +39,7 @@ function VersionBadge({ version, unseen }: { version: number | null; unseen?: bo
 }
 
 function MetaLine({ children }: { children: React.ReactNode }) {
-  return <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-500">{children}</div>;
+  return <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">{children}</div>;
 }
 
 function LibraryRow({ item, onChanged }: { item: LibraryItem; onChanged: () => void }) {
@@ -64,7 +64,7 @@ function LibraryRow({ item, onChanged }: { item: LibraryItem; onChanged: () => v
   }
 
   return (
-    <li className="flex items-start gap-3 border-b border-gray-200 py-3 last:border-b-0">
+    <li className="flex items-start gap-3 border-b border-border py-3 last:border-b-0">
       <div className="min-w-0 flex-1">
         <a href={`#/pamphlet/${item.pamphletId}`} className="font-black leading-6 hover:text-primary">
           {item.title}
@@ -82,7 +82,7 @@ function LibraryRow({ item, onChanged }: { item: LibraryItem; onChanged: () => v
           )}
           {!item.available && <span className="font-bold text-danger">در دسترس نیست</span>}
         </MetaLine>
-        <p className="mt-1 text-[11px] text-gray-400">
+        <p className="mt-1 text-[11px] text-muted-foreground">
           {item.lastOpenedAt
             ? `آخرین بازکردن ${faRelative(item.lastOpenedAt)}`
             : `افزودن ${faRelative(item.addedAt)}`}
@@ -94,7 +94,7 @@ function LibraryRow({ item, onChanged }: { item: LibraryItem; onChanged: () => v
         onClick={() => void remove()}
         disabled={removing}
         aria-label={`حذف «${item.title}» از کتابخانه`}
-        className="h-9 shrink-0 text-gray-400 hover:text-danger"
+        className="h-9 shrink-0 text-muted-foreground hover:text-danger"
       >
         {removing ? <Spinner /> : <Trash2 className="size-4" aria-hidden="true" />}
       </Button>
@@ -124,7 +124,7 @@ function BookmarkRow({ item, onChanged }: { item: BookmarkItem; onChanged: () =>
   }
 
   return (
-    <li className="flex items-start gap-3 border-b border-gray-200 py-3 last:border-b-0">
+    <li className="flex items-start gap-3 border-b border-border py-3 last:border-b-0">
       <div className="min-w-0 flex-1">
         <a href={`#/pamphlet/${item.pamphletId}`} className="font-black leading-6 hover:text-primary">
           {item.title}
@@ -143,7 +143,7 @@ function BookmarkRow({ item, onChanged }: { item: BookmarkItem; onChanged: () =>
         onClick={() => void remove()}
         disabled={removing}
         aria-label={`حذف بوکمارک «${item.title}»`}
-        className="h-9 shrink-0 text-gray-400 hover:text-danger"
+        className="h-9 shrink-0 text-muted-foreground hover:text-danger"
       >
         {removing ? <Spinner /> : <Trash2 className="size-4" aria-hidden="true" />}
       </Button>
@@ -153,9 +153,9 @@ function BookmarkRow({ item, onChanged }: { item: BookmarkItem; onChanged: () =>
 
 function ViewHeader({ title, description }: { title: string; description: string }) {
   return (
-    <header className="border-b-2 border-ink pb-4">
+    <header className="border-b-2 border-edge pb-4">
       <h1 className="text-2xl font-black md:text-3xl">{title}</h1>
-      <p className="mt-2 text-sm leading-6 text-gray-500">{description}</p>
+      <p className="mt-2 text-sm leading-6 text-muted-foreground">{description}</p>
     </header>
   );
 }
@@ -324,14 +324,14 @@ export function UpdatesView() {
 
       {versionNotifications.length > 0 && (
         <section className="mt-6">
-          <h2 className="text-sm font-black text-gray-500">اعلان‌های نسخهٔ جدید</h2>
-          <ul className="mt-2 divide-y divide-gray-100 border-2 border-ink bg-white" aria-label="اعلان‌های نسخهٔ جدید">
+          <h2 className="text-sm font-black text-muted-foreground">اعلان‌های نسخهٔ جدید</h2>
+          <ul className="mt-2 divide-y divide-border border-2 border-edge bg-card" aria-label="اعلان‌های نسخهٔ جدید">
             {versionNotifications.map((n) => (
               <li key={n.id}>
                 <button
                   type="button"
                   onClick={() => void openNotification(n)}
-                  className="w-full p-4 text-start transition-colors hover:bg-gray-50"
+                  className="w-full p-4 text-start transition-colors hover:bg-muted"
                 >
                   <NotificationRow n={n} />
                 </button>
@@ -343,7 +343,7 @@ export function UpdatesView() {
 
       {unseen.length > 0 && (
         <section className="mt-8">
-          <h2 className="text-sm font-black text-gray-500">جزوه‌های کتابخانه با نسخهٔ تازه</h2>
+          <h2 className="text-sm font-black text-muted-foreground">جزوه‌های کتابخانه با نسخهٔ تازه</h2>
           <ul className="mt-2" aria-label="تغییرات کتابخانه">
             {unseen.map((item) => (
               <LibraryRow key={item.id} item={item} onChanged={library.retry} />
@@ -458,7 +458,7 @@ export function PamphletSaveControls({ pamphletId }: { pamphletId: string }) {
         aria-pressed={state?.inLibrary ?? false}
         className={cn(
           "h-11 border-2 font-black md:h-10",
-          state?.inLibrary ? "border-ink bg-ink text-white hover:bg-ink/90" : "border-ink hover:bg-gray-50"
+          state?.inLibrary ? "border-edge bg-foreground text-background hover:bg-foreground/90/90" : "border-edge hover:bg-muted"
         )}
       >
         {busy === "library" ? (
@@ -478,7 +478,7 @@ export function PamphletSaveControls({ pamphletId }: { pamphletId: string }) {
         aria-label={state?.bookmarked ? "حذف بوکمارک" : "بوکمارک کردن"}
         className={cn(
           "h-11 border-2 font-black md:h-10",
-          state?.bookmarked ? "border-gold text-[#8a6a24] hover:bg-gold/10" : "border-ink hover:bg-gray-50"
+          state?.bookmarked ? "border-gold text-[#8a6a24] max-lg:text-[#E8C97A] hover:bg-gold/10" : "border-edge hover:bg-muted"
         )}
       >
         {busy === "bookmark" ? (
@@ -506,7 +506,7 @@ export function HomeLibraryStrip() {
   const lastOpened = items.find((item) => item.lastOpenedAt && item.available);
 
   return (
-    <section className="border-b-2 border-ink bg-white">
+    <section className="border-b-2 border-edge bg-card">
       <div className="mx-auto max-w-7xl px-4 py-8">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <h2 className="text-xl font-black">کتابخانهٔ من</h2>
@@ -517,10 +517,10 @@ export function HomeLibraryStrip() {
         {lastOpened && (
           <a
             href={`#/pamphlet/${lastOpened.pamphletId}`}
-            className="mt-4 flex items-center justify-between gap-4 border-2 border-ink bg-primary/5 p-4 transition-colors hover:bg-primary/10"
+            className="mt-4 flex items-center justify-between gap-4 border-2 border-edge bg-primary/5 p-4 transition-colors hover:bg-primary/10"
           >
             <span className="min-w-0">
-              <span className="block text-xs font-bold text-gray-500">ادامهٔ خواندن</span>
+              <span className="block text-xs font-bold text-muted-foreground">ادامهٔ خواندن</span>
               <span className="mt-1 block truncate font-black">{lastOpened.title}</span>
             </span>
             <span className="shrink-0">
@@ -529,13 +529,13 @@ export function HomeLibraryStrip() {
           </a>
         )}
         {items.length === 0 ? (
-          <p className="mt-3 text-sm text-gray-500">
+          <p className="mt-3 text-sm text-muted-foreground">
             هنوز چیزی در کتابخانه نیست — از صفحهٔ هر جزوه «افزودن به کتابخانه» را بزنید.
           </p>
         ) : (
           <ul className="mt-2" aria-label="آخرین جزوه‌های کتابخانه">
             {items.slice(0, 3).map((item) => (
-              <li key={item.id} className="flex items-center justify-between gap-3 border-b border-gray-200 py-2 last:border-b-0">
+              <li key={item.id} className="flex items-center justify-between gap-3 border-b border-border py-2 last:border-b-0">
                 <a href={`#/pamphlet/${item.pamphletId}`} className="min-w-0 flex-1 truncate text-sm font-bold hover:text-primary">
                   {item.title}
                 </a>

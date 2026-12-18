@@ -80,11 +80,11 @@ function OfflineCopyBox({
   }
 
   return (
-    <div className="mt-4 flex flex-wrap items-center gap-3 border-2 border-gray-200 bg-gray-50 p-3 text-xs">
-      <span className="font-black text-gray-600">مطالعهٔ آفلاین (نسخهٔ تعاملی):</span>
+    <div className="mt-4 flex flex-wrap items-center gap-3 border-2 border-border bg-muted p-3 text-xs">
+      <span className="font-black text-muted-foreground">مطالعهٔ آفلاین (نسخهٔ تعاملی):</span>
       {copy ? (
         <>
-          <span className="border border-gold bg-gold/10 px-2 py-0.5 font-bold text-[#8a6a24]">
+          <span className="border border-gold bg-gold/10 px-2 py-0.5 font-bold text-[#8a6a24] max-lg:text-[#E8C97A]">
             {cacheLabel(copy)}
           </span>
           <button type="button" onClick={remove} className="font-bold text-danger underline decoration-2 underline-offset-4">
@@ -93,7 +93,7 @@ function OfflineCopyBox({
         </>
       ) : (
         <>
-          <span className="text-gray-500">این نسخه روی این دستگاه ذخیره نشده است.</span>
+          <span className="text-muted-foreground">این نسخه روی این دستگاه ذخیره نشده است.</span>
           <button type="button" onClick={save} className="font-bold text-primary underline decoration-2 underline-offset-4">
             ذخیره برای آفلاین
           </button>
@@ -167,16 +167,16 @@ function ReviewForm({
   return (
     <form
       onSubmit={submit}
-      className="border-2 border-ink bg-white p-4 md:p-5"
+      className="border-2 border-edge bg-card p-4 md:p-5"
       aria-label={initial ? "ویرایش بازخورد شما" : "ثبت بازخورد جدید"}
     >
       <h3 className="font-black">{initial ? "بازخورد شما (قابل ویرایش)" : "ثبت بازخورد شما"}</h3>
-      <p className="mt-1 text-xs text-gray-500">
+      <p className="mt-1 text-xs text-muted-foreground">
         امتیاز و نظرتان دربارهٔ این جزوه را بنویسید؛ برای مؤلف و سایر معلم‌ها ارزشمند است.
       </p>
       <div className="mt-4 flex flex-wrap items-center gap-3">
         <RatingStars value={rating} onChange={setRating} size="lg" />
-        <span className="oeg-mono text-sm font-bold text-gray-500">
+        <span className="oeg-mono text-sm font-bold text-muted-foreground">
           {rating > 0 ? `${toFaDigits(rating)} از ۵` : "بدون امتیاز"}
         </span>
       </div>
@@ -184,9 +184,9 @@ function ReviewForm({
         value={comment}
         onChange={(e) => setComment(e.target.value)}
         placeholder="مثلاً: توضیح مفهومی فصل ۲ عالی بود، اما تمرین‌های کم داشت…"
-        className="mt-4 min-h-24 border-2 bg-white leading-7"
+        className="mt-4 min-h-24 border-2 bg-card leading-7"
       />
-      <Button type="submit" disabled={busy} className="mt-3 h-11 border-2 border-ink font-black md:h-10">
+      <Button type="submit" disabled={busy} className="mt-3 h-11 border-2 border-edge font-black md:h-10">
         {busy && <Spinner />}
         {initial ? "به‌روزرسانی بازخورد" : "ثبت بازخورد"}
       </Button>
@@ -206,20 +206,20 @@ function ReviewRow({
   return (
     <article className="p-4 md:p-5">
       <div className="flex flex-wrap items-center gap-3">
-        <InitialsAvatar name={review.user.fullName} className="size-9 border-2 border-ink text-xs" />
+        <InitialsAvatar name={review.user.fullName} className="size-9 border-2 border-edge text-xs" />
         <div className="min-w-0">
           <p className="truncate text-sm font-bold">
             {review.user.fullName}
             {isMine && <span className="ms-2 text-xs font-bold text-primary">(شما)</span>}
           </p>
-          <p className="text-xs text-gray-400">{faRelative(review.createdAt)}</p>
+          <p className="text-xs text-muted-foreground">{faRelative(review.createdAt)}</p>
         </div>
         <span className="ms-auto flex items-center gap-1.5">
           <RatingStars value={review.rating} />
-          <span className="oeg-mono text-xs font-bold text-gray-500">{faRating(review.rating)}</span>
+          <span className="oeg-mono text-xs font-bold text-muted-foreground">{faRating(review.rating)}</span>
         </span>
       </div>
-      <p className="mt-3 whitespace-pre-wrap text-sm leading-7 text-gray-700">{review.comment}</p>
+      <p className="mt-3 whitespace-pre-wrap text-sm leading-7 text-muted-foreground">{review.comment}</p>
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <Button
           variant="outline"
@@ -231,7 +231,7 @@ function ReviewRow({
             "h-9 border-2 font-bold",
             review.myVote === 1
               ? "border-success bg-success/10 text-success"
-              : "border-gray-200 text-gray-600 hover:border-success hover:text-success"
+              : "border-border text-muted-foreground hover:border-success hover:text-success"
           )}
         >
           <ThumbsUp className={cn("size-4", review.myVote === 1 && "fill-success")} aria-hidden="true" />
@@ -247,13 +247,13 @@ function ReviewRow({
             "h-9 border-2 font-bold",
             review.myVote === -1
               ? "border-danger bg-danger/10 text-danger"
-              : "border-gray-200 text-gray-600 hover:border-danger hover:text-danger"
+              : "border-border text-muted-foreground hover:border-danger hover:text-danger"
           )}
         >
           <ThumbsDown className={cn("size-4", review.myVote === -1 && "fill-danger")} aria-hidden="true" />
           <span className="oeg-mono">{faNumber(review.unhelpful)}</span>
         </Button>
-        <span className="text-xs text-gray-400">آیا این بازخورد مفید بود؟</span>
+        <span className="text-xs text-muted-foreground">آیا این بازخورد مفید بود؟</span>
       </div>
     </article>
   );
@@ -509,14 +509,14 @@ export function PamphletView({ id }: { id: string }) {
     if (fallback && offlineFailure) {
       return (
         <div className="mx-auto max-w-3xl px-4 py-10">
-          <div role="status" className="border-2 border-gold bg-gold/10 p-3 text-sm font-medium leading-6 text-[#7a5c1e]">
+          <div role="status" className="border-2 border-gold bg-gold/10 p-3 text-sm font-medium leading-6 text-[#7a5c1e] max-lg:text-[#E8C97A]">
             {cacheLabel(fallback)} — اتصال برقرار نیست؛ ممکن است این ذخیره‌شده جدیدترین نسخه نباشد.
           </div>
           <h1 className="mt-5 text-2xl font-black md:text-3xl">{fallback.title}</h1>
-          <div className="mt-4 border-2 border-ink bg-white p-4 md:p-8">
+          <div className="mt-4 border-2 border-edge bg-card p-4 md:p-8">
             <MarkdownViewer content={fallback.content} />
           </div>
-          <Button onClick={detail.retry} className="mt-5 h-11 border-2 border-ink font-black">
+          <Button onClick={detail.retry} className="mt-5 h-11 border-2 border-edge font-black">
             تلاش دوباره
           </Button>
         </div>
@@ -549,13 +549,13 @@ export function PamphletView({ id }: { id: string }) {
       {/* back + fork lineage */}
       <a
         href="#/"
-        className="inline-flex h-9 items-center gap-1 text-sm font-bold text-gray-500 transition-colors hover:text-primary"
+        className="inline-flex min-h-11 items-center gap-1 text-sm font-bold text-muted-foreground transition-colors hover:text-primary"
       >
         <ArrowRight className="size-4" aria-hidden="true" /> بازگشت به کتابخانه
       </a>
 
       {p.forkedFromId && (
-        <div className="mt-4 border-2 border-gold bg-gold/10 p-3 text-sm font-medium text-[#7a5c1e]">
+        <div className="mt-4 border-2 border-gold bg-gold/10 p-3 text-sm font-medium text-[#7a5c1e] max-lg:text-[#E8C97A]">
           این جزوه فورکی از{" "}
           <a
             href={`#/pamphlet/${p.forkedFromId}`}
@@ -569,7 +569,7 @@ export function PamphletView({ id }: { id: string }) {
 
       {/* header */}
       <h1 className="mt-4 text-3xl font-black leading-snug md:text-4xl">{p.title}</h1>
-      <p className="mt-2 text-sm text-gray-600">
+      <p className="mt-2 text-sm text-muted-foreground">
         نوشتهٔ{" "}
         <a
           href={`#/user/${p.author.id}`}
@@ -582,19 +582,19 @@ export function PamphletView({ id }: { id: string }) {
 
       {/* meta badges */}
       <div className="mt-4 flex flex-wrap items-center gap-1.5">
-        <span className="inline-flex items-center gap-1 border border-gold bg-gold/10 px-2 py-0.5 text-xs font-black text-[#8a6a24]">
+        <span className="inline-flex items-center gap-1 border border-gold bg-gold/10 px-2 py-0.5 text-xs font-black text-[#8a6a24] max-lg:text-[#E8C97A]">
           <History className="size-3.5" aria-hidden="true" />
           نسخهٔ {faNumber(sortedVersions[0]?.versionNumber ?? 1)}
         </span>
-        <Badge variant="outline" className="border-2 border-ink px-2 font-bold">پایهٔ {p.grade}</Badge>
-        <Badge variant="outline" className="border-2 border-ink px-2 font-bold">{p.subject}</Badge>
+        <Badge variant="outline" className="border-2 border-edge px-2 font-bold">پایهٔ {p.grade}</Badge>
+        <Badge variant="outline" className="border-2 border-edge px-2 font-bold">{p.subject}</Badge>
         {p.chapter && (
-          <Badge variant="outline" className="border-2 border-ink px-2 font-bold">فصل: {p.chapter}</Badge>
+          <Badge variant="outline" className="border-2 border-edge px-2 font-bold">فصل: {p.chapter}</Badge>
         )}
         <span
           className={cn(
             "border px-2 py-0.5 text-xs font-bold",
-            METHOD_STYLES[p.teachingMethod] ?? "border-gray-300 bg-gray-100 text-gray-700"
+            METHOD_STYLES[p.teachingMethod] ?? "border-border bg-muted text-muted-foreground"
           )}
         >
           {p.teachingMethod}
@@ -602,7 +602,7 @@ export function PamphletView({ id }: { id: string }) {
         <span
           className={cn(
             "border px-2 py-0.5 text-xs font-bold",
-            DIFFICULTY_STYLES[p.difficulty] ?? "border-gray-300 bg-gray-100 text-gray-700"
+            DIFFICULTY_STYLES[p.difficulty] ?? "border-border bg-muted text-muted-foreground"
           )}
         >
           {p.difficulty}
@@ -612,7 +612,7 @@ export function PamphletView({ id }: { id: string }) {
             variant="ghost"
             size="sm"
             onClick={() => setReportOpen(true)}
-            className="h-7 gap-1 px-2 text-xs font-bold text-gray-400 hover:text-danger"
+            className="h-7 gap-1 px-2 text-xs font-bold text-muted-foreground hover:text-danger"
           >
             <Flag className="size-3.5" aria-hidden="true" /> گزارش
           </Button>
@@ -624,26 +624,26 @@ export function PamphletView({ id }: { id: string }) {
       )}
 
       {/* stats */}
-      <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-gray-600">
+      <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted-foreground">
         <span className="flex items-center gap-1.5">
           <RatingStars value={p.ratingAvg} />
-          <b className="text-ink">{faRating(p.ratingAvg)}</b>
+          <b className="text-foreground">{faRating(p.ratingAvg)}</b>
           <span className="text-xs">({faNumber(p.ratingCount)} بازخورد)</span>
         </span>
         <span className="flex items-center gap-1.5">
-          <Eye className="size-4 text-gray-400" aria-hidden="true" />
+          <Eye className="size-4 text-muted-foreground" aria-hidden="true" />
           <span className="oeg-mono">{faNumber(p.viewCount)}</span> بازدید
         </span>
         <span className="flex items-center gap-1.5">
-          <GitFork className="size-4 text-gray-400" aria-hidden="true" />
+          <GitFork className="size-4 text-muted-foreground" aria-hidden="true" />
           <span className="oeg-mono">{faNumber(p.forkCount)}</span> فورک
         </span>
         <span className="flex items-center gap-1.5">
-          <History className="size-4 text-gray-400" aria-hidden="true" />
+          <History className="size-4 text-muted-foreground" aria-hidden="true" />
           <span className="oeg-mono">{faNumber(p.versionCount)}</span> نسخه
         </span>
         {p.openMergeRequestCount > 0 && (
-          <span className="flex items-center gap-1.5 border-2 border-gold bg-gold/15 px-2 py-0.5 text-xs font-bold text-[#8a6a24]">
+          <span className="flex items-center gap-1.5 border-2 border-gold bg-gold/15 px-2 py-0.5 text-xs font-bold text-[#8a6a24] max-lg:text-[#E8C97A]">
             <GitMerge className="size-4" aria-hidden="true" />
             {faNumber(p.openMergeRequestCount)} درخواست ادغام باز
           </span>
@@ -656,7 +656,7 @@ export function PamphletView({ id }: { id: string }) {
         <Button
           onClick={() => void handleFork()}
           disabled={forking}
-          className="h-11 border-2 border-ink px-5 font-black md:h-10"
+          className="h-11 border-2 border-edge px-5 font-black md:h-10"
         >
           {forking ? <Spinner /> : <GitFork className="size-4" aria-hidden="true" />}
           فورک (کپی و بهبود)
@@ -667,7 +667,7 @@ export function PamphletView({ id }: { id: string }) {
             <Button
               variant="outline"
               onClick={() => navigate(`#/edit/${id}`)}
-              className="h-11 border-2 border-ink font-black hover:bg-gray-50 md:h-10"
+              className="h-11 border-2 border-edge font-black hover:bg-muted md:h-10"
             >
               <Pencil className="size-4" aria-hidden="true" /> ویرایش و نسخهٔ جدید
             </Button>
@@ -675,7 +675,7 @@ export function PamphletView({ id }: { id: string }) {
               <Button
                 variant="outline"
                 onClick={() => setMrOpen(true)}
-                className="h-11 border-2 border-gold font-black text-[#8a6a24] hover:bg-gold/10 md:h-10"
+                className="h-11 border-2 border-gold font-black text-[#8a6a24] max-lg:text-[#E8C97A] hover:bg-gold/10 md:h-10"
               >
                 <GitMerge className="size-4" aria-hidden="true" /> پیشنهاد ادغام با نسخهٔ اصلی
               </Button>
@@ -710,65 +710,65 @@ export function PamphletView({ id }: { id: string }) {
         }}
         className="mt-8"
       >
-        <TabsList className="h-auto w-full justify-start gap-0 rounded-none border-b-2 border-gray-200 bg-transparent p-0 sm:w-fit">
+        <TabsList className="h-auto w-full justify-start gap-0 rounded-none border-b-2 border-border bg-transparent p-0 sm:w-fit">
           <TabsTrigger
             value="content"
-            className="rounded-none border-b-2 border-transparent px-4 py-3 text-sm font-bold text-gray-500 data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-primary data-[state=active]:shadow-none"
+            className="rounded-none border-b-2 border-transparent px-4 py-3 text-sm font-bold text-muted-foreground data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-primary data-[state=active]:shadow-none"
           >
             محتوا
           </TabsTrigger>
           {p.attachments.length > 0 && (
             <TabsTrigger
               value="attachments"
-              className="rounded-none border-b-2 border-transparent px-4 py-3 text-sm font-bold text-gray-500 data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-primary data-[state=active]:shadow-none"
+              className="rounded-none border-b-2 border-transparent px-4 py-3 text-sm font-bold text-muted-foreground data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-primary data-[state=active]:shadow-none"
             >
               پیوست‌ها
-              <span className="oeg-mono ms-1 bg-gray-100 px-1.5 text-xs">
+              <span className="oeg-mono ms-1 bg-muted px-1.5 text-xs">
                 {faNumber(p.attachments.length)}
               </span>
             </TabsTrigger>
           )}
           <TabsTrigger
             value="history"
-            className="rounded-none border-b-2 border-transparent px-4 py-3 text-sm font-bold text-gray-500 data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-primary data-[state=active]:shadow-none"
+            className="rounded-none border-b-2 border-transparent px-4 py-3 text-sm font-bold text-muted-foreground data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-primary data-[state=active]:shadow-none"
           >
             تاریخچه
-            <span className="oeg-mono ms-1 bg-gray-100 px-1.5 text-xs">
+            <span className="oeg-mono ms-1 bg-muted px-1.5 text-xs">
               {faNumber(p.versions.length)}
             </span>
           </TabsTrigger>
           <TabsTrigger
             value="contributors"
-            className="rounded-none border-b-2 border-transparent px-4 py-3 text-sm font-bold text-gray-500 data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-primary data-[state=active]:shadow-none"
+            className="rounded-none border-b-2 border-transparent px-4 py-3 text-sm font-bold text-muted-foreground data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-primary data-[state=active]:shadow-none"
           >
             مشارکت‌کنندگان
-            <span className="oeg-mono ms-1 bg-gray-100 px-1.5 text-xs">
+            <span className="oeg-mono ms-1 bg-muted px-1.5 text-xs">
               {faNumber(p.contributors.length)}
             </span>
           </TabsTrigger>
           <TabsTrigger
             value="reviews"
-            className="rounded-none border-b-2 border-transparent px-4 py-3 text-sm font-bold text-gray-500 data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-primary data-[state=active]:shadow-none"
+            className="rounded-none border-b-2 border-transparent px-4 py-3 text-sm font-bold text-muted-foreground data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-primary data-[state=active]:shadow-none"
           >
             بازخوردها
           </TabsTrigger>
           <TabsTrigger
             value="qa"
-            className="rounded-none border-b-2 border-transparent px-4 py-3 text-sm font-bold text-gray-500 data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-primary data-[state=active]:shadow-none"
+            className="rounded-none border-b-2 border-transparent px-4 py-3 text-sm font-bold text-muted-foreground data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-primary data-[state=active]:shadow-none"
           >
             پرسش و پاسخ
             {p.commentCount > 0 && (
-              <span className="oeg-mono ms-1 bg-gray-100 px-1.5 text-xs">
+              <span className="oeg-mono ms-1 bg-muted px-1.5 text-xs">
                 {faNumber(p.commentCount)}
               </span>
             )}
           </TabsTrigger>
           <TabsTrigger
             value="mrs"
-            className="rounded-none border-b-2 border-transparent px-4 py-3 text-sm font-bold text-gray-500 data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-primary data-[state=active]:shadow-none"
+            className="rounded-none border-b-2 border-transparent px-4 py-3 text-sm font-bold text-muted-foreground data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-primary data-[state=active]:shadow-none"
           >
             درخواست‌های ادغام
-            <span className="oeg-mono ms-1 bg-gray-100 px-1.5 text-xs">
+            <span className="oeg-mono ms-1 bg-muted px-1.5 text-xs">
               {faNumber(p.openMergeRequestCount)}
             </span>
           </TabsTrigger>
@@ -777,11 +777,11 @@ export function PamphletView({ id }: { id: string }) {
         {/* محتوا */}
         <TabsContent value="content" className="mt-4">
           {pdfFirst && (
-            <div className="mb-4 border-2 border-gold bg-gold/10 p-3 text-sm font-medium text-[#7a5c1e]">
+            <div className="mb-4 border-2 border-gold bg-gold/10 p-3 text-sm font-medium text-[#7a5c1e] max-lg:text-[#E8C97A]">
               این جزوه به‌صورت PDF ارائه شده است — از تب «پیوست‌ها» ببینید یا دانلود کنید.
             </div>
           )}
-          <div className="border-2 border-ink bg-white p-4 md:p-8">
+          <div className="border-2 border-edge bg-card p-4 md:p-8">
             <ReadingContent
               pamphletId={p.id}
               versionId={sortedVersions[0]?.id ?? ""}
@@ -802,16 +802,16 @@ export function PamphletView({ id }: { id: string }) {
         {p.attachments.length > 0 && (
           <TabsContent value="attachments" className="mt-4 space-y-4">
             {p.attachments.map((a) => (
-              <div key={a.id} className="border-2 border-ink bg-white">
-                <div className="flex flex-wrap items-center gap-3 border-b-2 border-gray-100 p-4">
+              <div key={a.id} className="border-2 border-edge bg-card">
+                <div className="flex flex-wrap items-center gap-3 border-b-2 border-border p-4">
                   <Paperclip className="size-4 shrink-0 text-primary" aria-hidden="true" />
                   <span className="min-w-0 break-all text-sm font-black">{a.fileName}</span>
-                  <span className="text-xs text-gray-400">
+                  <span className="text-xs text-muted-foreground">
                     {faFileSize(a.sizeBytes)} · این پیوست در تاریخ {faRelative(a.createdAt)} آپلود شده است
                   </span>
                   <span className="ms-auto flex items-center gap-2">
                     <Button variant="outline" size="sm" asChild
-                      className="h-9 border-2 border-ink font-bold">
+                      className="h-9 border-2 border-edge font-bold">
                       <a
                         href={a.signedUrl}
                         download={a.fileName}
@@ -826,7 +826,7 @@ export function PamphletView({ id }: { id: string }) {
                         size="sm"
                         disabled={ocrAttachmentId === a.id}
                         onClick={() => void startOcr(a.id)}
-                        className="h-9 border-2 border-ink font-bold"
+                        className="h-9 border-2 border-edge font-bold"
                       >
                         {ocrAttachmentId === a.id ? (
                           <Spinner />
@@ -851,12 +851,12 @@ export function PamphletView({ id }: { id: string }) {
                     )}
                   </span>
                 </div>
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b-2 border-gray-100 px-4 py-2 text-[11px]">
-                  <span className="font-bold text-gray-500">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b-2 border-border px-4 py-2 text-[11px]">
+                  <span className="font-bold text-muted-foreground">
                     آنلاین · {a.versionNumber !== null ? `نسخهٔ ${faNumber(a.versionNumber)}` : "نسخهٔ نامشخص"}
                   </span>
                   {pdfDownloads[a.id] && (
-                    <span className="border border-gold bg-gold/10 px-2 py-0.5 font-bold text-[#8a6a24]">
+                    <span className="border border-gold bg-gold/10 px-2 py-0.5 font-bold text-[#8a6a24] max-lg:text-[#E8C97A]">
                       {pdfDownloadLabel(pdfDownloads[a.id], sortedVersions[0]?.versionNumber ?? null)}
                     </span>
                   )}
@@ -871,7 +871,7 @@ export function PamphletView({ id }: { id: string }) {
                   // P17 — Word/Markdown inline preview. Sandboxed: the HTML is
                   // user content; scripts/forms/same-origin access stay off.
                   <div>
-                    <div className="flex items-center justify-between border-b-2 border-gray-100 px-4 py-2 text-xs text-gray-500">
+                    <div className="flex items-center justify-between border-b-2 border-border px-4 py-2 text-xs text-muted-foreground">
                       <span>پیش‌نمایش از محتوای فایل — برای قالب‌بندی اصلی، فایل را دانلود کنید</span>
                       <a href={a.signedUrl} download={a.fileName} className="font-bold text-primary hover:underline">
                         دانلود فایل اصلی
@@ -879,13 +879,13 @@ export function PamphletView({ id }: { id: string }) {
                     </div>
                     <iframe
                       src={a.htmlUrl}
-                      className="h-[700px] w-full bg-white"
+                      className="h-[700px] w-full bg-card"
                       title={`پیش‌نمایش ${a.fileName}`}
                       sandbox="allow-same-origin"
                     />
                   </div>
                 ) : (
-                  <p className="p-4 text-xs text-gray-500">
+                  <p className="p-4 text-xs text-muted-foreground">
                     پیش‌نمایش این نوع فایل در دسترس نیست؛ برای مشاهده دانلود کنید.
                   </p>
                 )}
@@ -897,17 +897,17 @@ export function PamphletView({ id }: { id: string }) {
         {/* تاریخچه */}
         <TabsContent value="history" className="mt-4">
           <div className="mb-3 flex justify-end">
-            <Button variant="outline" size="sm" asChild className="h-9 border-2 border-ink font-bold">
+            <Button variant="outline" size="sm" asChild className="h-9 border-2 border-edge font-bold">
               <a href={`#/pamphlet/${p.id}/history`}>صفحهٔ کامل تاریخچه و مقایسه</a>
             </Button>
           </div>
           {sortedVersions.length === 0 ? (
             <EmptyBox title="نسخه‌ای ثبت نشده است" />
           ) : (
-            <ul className="oeg-scroll max-h-96 divide-y divide-gray-100 overflow-y-auto border-2 border-ink bg-white">
+            <ul className="oeg-scroll max-h-96 divide-y divide-border overflow-y-auto border-2 border-edge bg-card">
               {sortedVersions.map((v) => (
                 <li key={v.id} className="flex flex-wrap items-center gap-3 p-4">
-                  <span className="oeg-mono border-2 border-ink bg-gray-50 px-2 py-1 text-xs font-bold">
+                  <span className="oeg-mono border-2 border-edge bg-muted px-2 py-1 text-xs font-bold">
                     v{toFaDigits(v.versionNumber)}
                   </span>
                   {v.approvedAt === null ? (
@@ -915,14 +915,14 @@ export function PamphletView({ id }: { id: string }) {
                       پیش‌نویس
                     </span>
                   ) : (
-                    <span className="border border-gold bg-gold/10 px-1.5 py-0.5 text-[11px] font-black text-[#8a6a24]">
+                    <span className="border border-gold bg-gold/10 px-1.5 py-0.5 text-[11px] font-black text-[#8a6a24] max-lg:text-[#E8C97A]">
                       تأییدشده
                     </span>
                   )}
                   <span className="min-w-0 flex-1 text-sm font-medium leading-6">
-                    {v.changeSummary || <span className="text-gray-400">بدون توضیح تغییرات</span>}
+                    {v.changeSummary || <span className="text-muted-foreground">بدون توضیح تغییرات</span>}
                   </span>
-                  <span className="text-xs text-gray-400">
+                  <span className="text-xs text-muted-foreground">
                     {v.createdBy.fullName} · {faRelative(v.createdAt)}
                   </span>
                 </li>
@@ -933,18 +933,18 @@ export function PamphletView({ id }: { id: string }) {
 
         {/* مشارکت‌کنندگان */}
         <TabsContent value="contributors" className="mt-4">
-          <div className="border-2 border-ink bg-white p-4 md:p-6">
+          <div className="border-2 border-edge bg-card p-4 md:p-6">
             <h3 className="font-black">
               سهم مالکیت فکری — جمع: <span className="oeg-mono text-primary">۱۰۰٪</span>
             </h3>
-            <p className="mt-1 text-xs leading-6 text-gray-500">
+            <p className="mt-1 text-xs leading-6 text-muted-foreground">
               سهم هر نفر بر اساس خطوط محتوای نوشته‌شده (جزوهٔ اولیه، نسخه‌های جدید و ادغام‌های تأییدشده) محاسبه می‌شود.
             </p>
             <div className="mt-6 space-y-5">
               {p.contributors.map((c) => (
                 <div key={c.userId}>
                   <div className="flex flex-wrap items-center gap-3">
-                    <InitialsAvatar name={c.fullName} className="size-9 border-2 border-ink text-xs" />
+                    <InitialsAvatar name={c.fullName} className="size-9 border-2 border-edge text-xs" />
                     <a
                       href={`#/user/${c.userId}`}
                       className="font-bold transition-colors hover:text-primary"
@@ -952,7 +952,7 @@ export function PamphletView({ id }: { id: string }) {
                       {c.fullName}
                     </a>
                     {c.isAuthor && (
-                      <Badge className="border-2 border-ink bg-ink px-2 text-xs font-bold text-white">
+                      <Badge className="border-2 border-edge bg-edge px-2 text-xs font-bold text-white">
                         مؤلف اصلی
                       </Badge>
                     )}
@@ -960,7 +960,7 @@ export function PamphletView({ id }: { id: string }) {
                       {toFaDigits(c.percentage)}٪
                     </span>
                   </div>
-                  <div className="mt-2 h-3 border-2 border-ink bg-gray-100" role="presentation">
+                  <div className="mt-2 h-3 border-2 border-edge bg-muted" role="presentation">
                     {/* runtime-computed width: contribution percentage */}
                     <div
                       className={cn(
@@ -994,7 +994,7 @@ export function PamphletView({ id }: { id: string }) {
               description="تجربهٔ شما از استفادهٔ این جزوه در کلاس، برای مؤلف و سایر معلم‌ها راهنمای خوبی است."
               action={
                 <Button
-                  className="h-11 border-2 border-ink font-black"
+                  className="h-11 border-2 border-edge font-black"
                   onClick={() => openAuth("برای ثبت بازخورد و امتیاز وارد حساب کاربری شوید.")}
                 >
                   ورود | ثبت‌نام
@@ -1011,7 +1011,7 @@ export function PamphletView({ id }: { id: string }) {
           ) : reviews.error ? (
             <ErrorBox message={reviews.error} onRetry={reviews.retry} />
           ) : reviews.data && reviews.data.items.length > 0 ? (
-            <div className="divide-y divide-gray-100 border-2 border-ink bg-white">
+            <div className="divide-y divide-border border-2 border-edge bg-card">
               <p className="p-4 text-sm font-black">
                 {faNumber(reviews.data.items.length)} بازخورد ثبت‌شده
               </p>
@@ -1047,18 +1047,18 @@ export function PamphletView({ id }: { id: string }) {
           ) : mrs.error ? (
             <ErrorBox message={mrs.error} onRetry={mrs.retry} />
           ) : mrs.data && mrs.data.items.length > 0 ? (
-            <ul className="divide-y divide-gray-100 border-2 border-ink bg-white">
+            <ul className="divide-y divide-border border-2 border-edge bg-card">
               {mrs.data.items.map((mr) => (
                 <li key={mr.id}>
                   <a
                     href={`#/request/${mr.id}`}
-                    className="block p-4 transition-colors hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                    className="block p-4 transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
                   >
                     <div className="flex flex-wrap items-center gap-2">
                       <MRStatusBadge status={mr.status} />
                       <span className="font-black">{mr.title}</span>
                     </div>
-                    <p className="mt-2 text-xs text-gray-400">
+                    <p className="mt-2 text-xs text-muted-foreground">
                       {mr.createdBy.fullName} · {faRelative(mr.createdAt)}
                     </p>
                   </a>
@@ -1079,7 +1079,7 @@ export function PamphletView({ id }: { id: string }) {
 
       {/* propose merge dialog */}
       <Dialog open={mrOpen} onOpenChange={setMrOpen}>
-        <DialogContent className="border-2 border-ink sm:max-w-md">
+        <DialogContent className="border-2 border-edge sm:max-w-md">
           <DialogHeader>
             <DialogTitle className="text-xl font-black">پیشنهاد ادغام با جزوهٔ اصلی</DialogTitle>
             <DialogDescription>
@@ -1095,7 +1095,7 @@ export function PamphletView({ id }: { id: string }) {
                 value={mrTitle}
                 onChange={(e) => setMrTitle(e.target.value)}
                 placeholder="مثلاً: افزودن ۱۵ تمرین کنکوری به فصل ۲"
-                className="h-11 border-2 bg-white md:h-10"
+                className="h-11 border-2 bg-card md:h-10"
               />
             </div>
             <div className="space-y-1.5">
@@ -1105,14 +1105,14 @@ export function PamphletView({ id }: { id: string }) {
                 value={mrDesc}
                 onChange={(e) => setMrDesc(e.target.value)}
                 placeholder="چه چیزهایی را بهبود دادید و چرا؟"
-                className="min-h-24 border-2 bg-white leading-7"
+                className="min-h-24 border-2 bg-card leading-7"
               />
             </div>
             <DialogFooter>
               <Button
                 type="submit"
                 disabled={mrBusy}
-                className="h-11 w-full border-2 border-ink font-black md:h-10 sm:w-auto"
+                className="h-11 w-full border-2 border-edge font-black md:h-10 sm:w-auto"
               >
                 {mrBusy && <Spinner />} <GitMerge className="size-4" aria-hidden="true" /> ثبت درخواست ادغام
               </Button>

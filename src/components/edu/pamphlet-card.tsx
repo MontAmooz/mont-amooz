@@ -16,14 +16,14 @@ export function PamphletCard({ pamphlet }: { pamphlet: PamphletSummary }) {
   return (
     <a
       href={`#/pamphlet/${p.id}`}
-      className="group flex flex-col border-2 border-ink bg-white p-4 transition-all duration-150 hover:-translate-y-0.5 hover:border-primary hover:shadow-[4px_4px_0_0_#DD614C] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+      className="group flex flex-col border-2 border-edge bg-card p-4 transition-all duration-150 hover:-translate-y-0.5 hover:border-primary hover:shadow-[4px_4px_0_0_#DD614C] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
     >
       {/* badges */}
       <div className="flex flex-wrap items-center gap-1.5">
         <span
           className={cn(
             "border px-2 py-0.5 text-xs font-bold",
-            METHOD_STYLES[p.teachingMethod] ?? "border-gray-300 bg-gray-100 text-gray-700"
+            METHOD_STYLES[p.teachingMethod] ?? "border-border bg-muted text-muted-foreground"
           )}
         >
           {p.teachingMethod}
@@ -31,13 +31,13 @@ export function PamphletCard({ pamphlet }: { pamphlet: PamphletSummary }) {
         <span
           className={cn(
             "border px-2 py-0.5 text-xs font-bold",
-            DIFFICULTY_STYLES[p.difficulty] ?? "border-gray-300 bg-gray-100 text-gray-700"
+            DIFFICULTY_STYLES[p.difficulty] ?? "border-border bg-muted text-muted-foreground"
           )}
         >
           {p.difficulty}
         </span>
         {p.forkedFromTitle && (
-          <span className="inline-flex items-center gap-1 border border-gray-300 bg-gray-50 px-2 py-0.5 text-xs font-bold text-gray-500">
+          <span className="inline-flex items-center gap-1 border border-border bg-muted px-2 py-0.5 text-xs font-bold text-muted-foreground">
             <GitFork className="size-3" aria-hidden="true" />
             فورک از: {p.forkedFromTitle}
           </span>
@@ -49,37 +49,37 @@ export function PamphletCard({ pamphlet }: { pamphlet: PamphletSummary }) {
         {p.title}
       </h3>
       {p.description && (
-        <p className="mt-1 line-clamp-2 text-sm leading-6 text-gray-600">{p.description}</p>
+        <p className="mt-1 line-clamp-2 text-sm leading-6 text-muted-foreground">{p.description}</p>
       )}
 
       {/* author */}
       <div className="mt-4 flex items-center gap-2">
-        <InitialsAvatar name={p.author.fullName} className="size-9 border-2 border-ink text-xs" />
+        <InitialsAvatar name={p.author.fullName} className="size-9 border-2 border-edge text-xs" />
         <div className="min-w-0">
           <p className="truncate text-sm font-bold">{p.author.fullName}</p>
-          <p className="truncate text-xs text-gray-500">
+          <p className="truncate text-xs text-muted-foreground">
             پایهٔ {p.grade} · {p.subject}
           </p>
         </div>
       </div>
 
       {/* stats */}
-      <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 border-t-2 border-gray-100 pt-3 text-xs text-gray-600">
+      <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 border-t-2 border-border pt-3 text-xs text-muted-foreground">
         <span className="flex items-center gap-1">
           <RatingStars value={p.ratingAvg} />
-          <span className="font-bold text-ink">{faRating(p.ratingAvg)}</span>
+          <span className="font-bold text-foreground">{faRating(p.ratingAvg)}</span>
           <span>({faNumber(p.ratingCount)})</span>
         </span>
         <span className="flex items-center gap-1">
-          <Eye className="size-4 text-gray-400" aria-hidden="true" />
+          <Eye className="size-4 text-muted-foreground" aria-hidden="true" />
           <span className="oeg-mono">{faNumber(p.viewCount)}</span>
         </span>
         <span className="flex items-center gap-1">
-          <GitFork className="size-4 text-gray-400" aria-hidden="true" />
+          <GitFork className="size-4 text-muted-foreground" aria-hidden="true" />
           <span className="oeg-mono">{faNumber(p.forkCount)}</span>
         </span>
         <span className="flex items-center gap-1">
-          <History className="size-4 text-gray-400" aria-hidden="true" />
+          <History className="size-4 text-muted-foreground" aria-hidden="true" />
           <span className="oeg-mono">{faNumber(p.versionCount)}</span>
         </span>
       </div>

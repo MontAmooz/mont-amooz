@@ -70,7 +70,7 @@ function SessionCard({
   }
 
   return (
-    <article className="border-2 border-ink bg-white p-4 md:p-5">
+    <article className="border-2 border-edge bg-card p-4 md:p-5">
       <div className="flex flex-wrap items-center gap-2">
         <SessionStatusBadge status={session.status} />
         <h2 className="min-w-0 flex-1 font-black leading-6">
@@ -79,16 +79,16 @@ function SessionCard({
         <button
           type="button"
           onClick={() => void copyCode()}
-          className="oeg-mono inline-flex h-8 items-center gap-1.5 border-2 border-gray-200 bg-gray-50 px-2 text-sm font-bold tracking-widest transition-colors hover:border-ink"
+          className="oeg-mono inline-flex min-h-11 lg:min-h-8 items-center gap-1.5 border-2 border-border bg-muted px-2 text-sm font-bold tracking-widest transition-colors hover:border-edge"
           aria-label={`کپی کد جلسه ${session.meetingCode}`}
           title="کپی کد جلسه"
         >
           {session.meetingCode}
-          <Copy className="size-3.5 text-gray-400" aria-hidden="true" />
+          <Copy className="size-3.5 text-muted-foreground" aria-hidden="true" />
         </button>
       </div>
 
-      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm text-gray-600">
+      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm text-muted-foreground">
         <span>
           {isTeacher ? "دانش‌آموز:" : "معلم:"}{" "}
           <a href={`#/user/${counterpart.id}`} className="font-bold text-primary hover:underline">
@@ -96,20 +96,20 @@ function SessionCard({
           </a>
         </span>
         <span className="flex items-center gap-1.5">
-          <CalendarDays className="size-4 text-gray-400" aria-hidden="true" />
+          <CalendarDays className="size-4 text-muted-foreground" aria-hidden="true" />
           {faDateTime(session.startAt)}
         </span>
         <span>{faDuration(session.durationMinutes)}</span>
-        <span className="oeg-mono font-black text-ink">{faToman(session.price)}</span>
+        <span className="oeg-mono font-black text-foreground">{faToman(session.price)}</span>
       </div>
 
       {(session.canJoin ||
         (session.myRole === "student" && session.status === "COMPLETED" && !session.hasReview)) && (
-        <div className="mt-4 flex flex-wrap gap-2 border-t-2 border-gray-100 pt-4">
+        <div className="mt-4 flex flex-wrap gap-2 border-t-2 border-border pt-4">
           {session.canJoin && (
             <Button
               onClick={() => navigate(`#/session/${session.id}`)}
-              className="oeg-hard-shadow h-11 border-2 border-ink px-5 font-black transition-all duration-150 active:translate-x-1 active:translate-y-1 active:shadow-none md:h-10"
+              className="oeg-hard-shadow h-11 border-2 border-edge px-5 font-black transition-all duration-150 active:translate-x-1 active:translate-y-1 active:shadow-none md:h-10"
             >
               <DoorOpen className="size-4" aria-hidden="true" /> ورود به کلاس
             </Button>
@@ -141,7 +141,7 @@ function SessionCard({
             <Button
               variant="outline"
               onClick={() => onAction("review", session)}
-              className="h-11 border-2 border-gold font-black text-[#8a6a24] hover:bg-gold/10 md:h-10"
+              className="h-11 border-2 border-gold font-black text-[#8a6a24] max-lg:text-[#E8C97A] hover:bg-gold/10 md:h-10"
             >
               ثبت بازخورد
             </Button>
@@ -228,7 +228,7 @@ export default function SessionsView() {
   return (
     <div className="mx-auto max-w-4xl px-4 py-10">
       <h1 className="text-3xl font-black">کلاس‌های من</h1>
-      <p className="mt-2 max-w-2xl text-sm leading-7 text-gray-500">
+      <p className="mt-2 max-w-2xl text-sm leading-7 text-muted-foreground">
         جلساتی که رزرو کرده‌اید و جلساتی که تدریس می‌کنید، همه این‌جاست؛ با کد جلسه می‌توانید
         وارد اتاق درس شوید.
       </p>
@@ -243,7 +243,7 @@ export default function SessionsView() {
         </Tabs>
 
         {/* upcoming / past segmented control */}
-        <div className="flex border-2 border-ink bg-white" role="group" aria-label="فیلتر زمان جلسه‌ها">
+        <div className="flex border-2 border-edge bg-card" role="group" aria-label="فیلتر زمان جلسه‌ها">
           {(
             [
               { value: "all", label: "همه" },
@@ -258,7 +258,7 @@ export default function SessionsView() {
               onClick={() => setWhen(option.value)}
               className={cn(
                 "h-11 px-4 text-sm font-bold transition-colors md:h-10",
-                when === option.value ? "bg-ink text-white" : "text-gray-600 hover:bg-gray-50"
+                when === option.value ? "bg-foreground text-background" : "text-muted-foreground hover:bg-muted"
               )}
             >
               {option.label}
@@ -293,7 +293,7 @@ export default function SessionsView() {
             }
             action={
               <Button
-                className="h-11 border-2 border-ink font-black md:h-10"
+                className="h-11 border-2 border-edge font-black md:h-10"
                 onClick={() => navigate("#/market")}
               >
                 رفتن به بازارچهٔ تدریس
@@ -325,7 +325,7 @@ export default function SessionsView() {
           if (!open && busyId === null) setConfirm(null);
         }}
       >
-        <AlertDialogContent className="border-2 border-ink">
+        <AlertDialogContent className="border-2 border-edge">
           {confirm?.action === "cancel" ? (
             <>
               <AlertDialogHeader>
@@ -352,7 +352,7 @@ export default function SessionsView() {
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
-                <AlertDialogCancel className="h-11 border-2 border-ink font-bold md:h-10" disabled={busyId !== null}>
+                <AlertDialogCancel className="h-11 border-2 border-edge font-bold md:h-10" disabled={busyId !== null}>
                   انصراف
                 </AlertDialogCancel>
                 <AlertDialogAction
@@ -361,7 +361,7 @@ export default function SessionsView() {
                     void runCancel();
                   }}
                   disabled={busyId !== null}
-                  className="h-11 border-2 border-ink bg-danger font-black text-white hover:bg-danger/90 md:h-10"
+                  className="h-11 border-2 border-edge bg-danger font-black text-white max-lg:text-[#0B0B0B] hover:bg-danger/90 md:h-10"
                 >
                   {busyId ? <Spinner /> : <X className="size-4" aria-hidden="true" />}
                   بله، لغو کن
@@ -378,7 +378,7 @@ export default function SessionsView() {
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
-                <AlertDialogCancel className="h-11 border-2 border-ink font-bold md:h-10" disabled={busyId !== null}>
+                <AlertDialogCancel className="h-11 border-2 border-edge font-bold md:h-10" disabled={busyId !== null}>
                   انصراف
                 </AlertDialogCancel>
                 <AlertDialogAction
@@ -387,7 +387,7 @@ export default function SessionsView() {
                     void runComplete();
                   }}
                   disabled={busyId !== null}
-                  className="h-11 border-2 border-ink bg-success font-black text-white hover:bg-success/90 md:h-10"
+                  className="h-11 border-2 border-edge bg-success font-black text-white max-lg:text-[#0B0B0B] hover:bg-success/90 md:h-10"
                 >
                   {busyId ? <Spinner /> : <CheckCheck className="size-4" aria-hidden="true" />}
                   بله، پایان جلسه
@@ -466,7 +466,7 @@ function ReviewDialog({
 
   return (
     <Dialog open onOpenChange={(open) => !busy && !open && onClose()}>
-      <DialogContent className="border-2 border-ink sm:max-w-md">
+      <DialogContent className="border-2 border-edge sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="text-xl font-black">بازخورد جلسه با {session.teacher.fullName}</DialogTitle>
           <DialogDescription>
@@ -476,7 +476,7 @@ function ReviewDialog({
         <form className="space-y-4" onSubmit={submit}>
           <div className="flex flex-wrap items-center gap-3">
             <RatingStars value={rating} onChange={setRating} size="lg" />
-            <span className="oeg-mono text-sm font-bold text-gray-500">
+            <span className="oeg-mono text-sm font-bold text-muted-foreground">
               {rating > 0 ? `${toFaDigits(rating)} از ۵` : "بدون امتیاز"}
             </span>
           </div>
@@ -484,11 +484,11 @@ function ReviewDialog({
             value={comment}
             onChange={(e) => setComment(e.target.value)}
             placeholder="مثلاً: توضیح‌ها روان بود و تمرین‌های خوبی حل کردیم…"
-            className="min-h-24 border-2 bg-white leading-7"
+            className="min-h-24 border-2 bg-card leading-7"
             aria-label="متن بازخورد جلسه"
           />
           <DialogFooter>
-            <Button type="submit" disabled={busy} className="h-11 w-full border-2 border-ink font-black md:h-10 sm:w-auto">
+            <Button type="submit" disabled={busy} className="h-11 w-full border-2 border-edge font-black md:h-10 sm:w-auto">
               {busy && <Spinner />} ثبت بازخورد
             </Button>
           </DialogFooter>

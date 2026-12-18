@@ -61,12 +61,12 @@ export function NotificationBell() {
     <div className="relative">
       <button
         onClick={() => void toggle()}
-        className="relative flex h-11 items-center justify-center border-2 border-transparent px-2 text-gray-600 transition-colors hover:border-gray-200 hover:text-ink md:h-10"
+        className="relative flex h-11 items-center justify-center border-2 border-transparent px-2 text-muted-foreground transition-colors hover:border-border hover:text-foreground md:h-10"
         aria-label={`اعلان‌ها${unread > 0 ? ` (${faNumber(unread)} خوانده‌نشده)` : ""}`}
       >
         <Bell className="size-5" aria-hidden="true" />
         {unread > 0 && (
-          <span className="absolute -top-0.5 start-1 flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-white bg-danger px-1 text-[10px] font-black text-white">
+          <span className="absolute -top-0.5 start-1 flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-card bg-danger px-1 text-[10px] font-black text-white max-lg:text-[#0B0B0B]">
             {unread > 9 ? "۹+" : faNumber(unread)}
           </span>
         )}
@@ -78,9 +78,9 @@ export function NotificationBell() {
           <div
             role="dialog"
             aria-label="اعلان‌های اخیر"
-            className="absolute end-0 z-50 mt-2 w-80 border-2 border-ink bg-white shadow-lg"
+            className="absolute end-0 z-50 mt-2 w-80 border-2 border-edge bg-card shadow-lg"
           >
-            <div className="flex items-center justify-between border-b-2 border-gray-100 p-3">
+            <div className="flex items-center justify-between border-b-2 border-border p-3">
               <span className="text-sm font-black">اعلان‌های اخیر</span>
               <a
                 href="#/notifications"
@@ -91,16 +91,16 @@ export function NotificationBell() {
               </a>
             </div>
             {loading ? (
-              <p className="flex items-center justify-center gap-2 p-6 text-sm text-gray-500">
+              <p className="flex items-center justify-center gap-2 p-6 text-sm text-muted-foreground">
                 <Spinner /> در حال بارگذاری…
               </p>
             ) : items && items.length > 0 ? (
-              <ul className="oeg-scroll max-h-96 divide-y divide-gray-100 overflow-y-auto">
+              <ul className="oeg-scroll max-h-96 divide-y divide-border overflow-y-auto">
                 {items.map((n) => (
                   <li key={n.id}>
                     <button
                       onClick={() => void openNotification(n)}
-                      className="block w-full p-3 text-start transition-colors hover:bg-gray-50"
+                      className="block w-full p-3 text-start transition-colors hover:bg-muted"
                     >
                       <NotificationRow n={n} compact />
                     </button>
@@ -108,7 +108,7 @@ export function NotificationBell() {
                 ))}
               </ul>
             ) : (
-              <p className="p-6 text-center text-sm text-gray-400">اعلانی ندارید</p>
+              <p className="p-6 text-center text-sm text-muted-foreground">اعلانی ندارید</p>
             )}
           </div>
         </>

@@ -1,5 +1,7 @@
 // P8 — mobile viewport: no horizontal overflow at 390×844, drawer + filters
-// sheet (2 scenarios).
+// sheet (2 scenarios). PL-04 remainder: dark mobile shell — four-tab bottom
+// nav (DD-0001 §3.3), dark canvas tokens, reader hides the nav, desktop ≥lg
+// keeps the light palette and no bottom nav.
 import { test, expect } from "@playwright/test";
 
 test.use({ viewport: { width: 390, height: 844 } });
@@ -26,4 +28,39 @@ test("hamburger drawer and filters sheet open", async ({ page }) => {
   await page.getByRole("button", { name: "فیلترها" }).first().click();
   const sheet = page.locator('[data-slot="sheet-content"], [role="dialog"]').last();
   await expect(sheet.getByRole("combobox").first()).toBeVisible({ timeout: 20000 });
+});
+
+test("dark mobile shell: bottom nav with four tabs and dark canvas at 390px", async ({ page }) => {
+  await page.goto("/");
+  await page.locator('a[href^="#/pamphlet/"]').first().waitFor({ timeout: 20000 });
+
+  const nav = page.getByRole("navigation", { name: "ناوبری موبایل" });
+  await expect(nav).toBeVisible();
+  for (const label of ["خانه", "کتابخانه", "دوره‌ها", "کلاس‌ها"]) {
+    await expect(nav.getByRole("link", { name: label, exact: true })).toBeVisible();
+  }
+  await expect(nav.getByRole("link", { name: "خانه", exact: true })).toHaveAttribute("aria-current", "page");
+
+  // DD-0001 §2.1 canvas token resolves on mobile (body bg comes from --background)
+  const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  expect(bg).toBe("rgb(11, 11, 11)");
+
+  // Tapping کتابخانه navigates and moves the active pill (guest sees the auth box)
+  await nav.getByRole("link", { name: "کتابخانه", exact: true }).click();
+  await expect(page.getByText("برای دیدن کتابخانه وارد حساب کاربری شوید")).toBeVisible({ timeout: 20000 });
+  await expect(nav.getByRole("link", { name: "کتابخانه", exact: true })).toHaveAttribute("aria-current", "page");
+});
+
+test("reader hides the bottom nav; desktop keeps light canvas and no bottom nav", async ({ page }) => {
+  await page.goto("/");
+  await page.locator('a[href^="#/pamphlet/"]').first().waitFor({ timeout: 20000 });
+  await page.locator('a[href^="#/pamphlet/"]').first().click();
+  await expect(page.getByRole("navigation", { name: "ناوبری موبایل" })).toBeHidden({ timeout: 20000 });
+
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/");
+  await page.locator('a[href^="#/pamphlet/"]').first().waitFor({ timeout: 20000 });
+  await expect(page.getByRole("navigation", { name: "ناوبری موبایل" })).toBeHidden();
+  const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  expect(bg).toBe("rgb(255, 255, 255)");
 });
