@@ -64,6 +64,8 @@ mini-services/ocr-worker/index.ts          # OCR worker loop + :3004 health (P31
 prisma/schema.prisma (۳۸ مدل)  ·  prisma/seed.ts (دادهٔ نمایشی)
 db/custom.db                                # دیتابیس واقعی توسعه
 public/videos, public/courses               # دارایی‌های دوره‌های نمایشی
+public/manifest.webmanifest, public/sw.js    # PWA (PL-14): manifest نصب‌شدنی + service worker شبکه‌اول
+public/icons/                               # آیکون‌های PWA (ساخته‌شده از logo.svg با scripts/generate-icons.ts)
 ```
 
 ## 4. مدل داده (ERD)
