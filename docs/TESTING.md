@@ -50,6 +50,8 @@ Latest recorded full-run results at stage `P21` acceptance (2026-11-28, `.diag/7
 
 `P67` extended `tests/unit/reader-cache.test.ts` to 7 cases (explicit offline copy separate from the automatic cache; per-attachment PDF records; stale-version label that never says «آخرین») and `tests/e2e/reader-offline.spec.ts` to 2 (the interactive version is saved for offline and removed).
 
+`P68` added `tests/integration/course-session-pamphlets.test.ts` (4 tests): a paid-course pamphlet is 404 until purchase, then readable and in the library with source COURSE (detach removes the entries); a free course keeps pamphlets public; only the course teacher can attach; session materials are readable only by the session's teacher/student, enter their libraries with source SESSION and disappear on detach.
+
 ## 2. Commands (package.json scripts)
 
 ```bash

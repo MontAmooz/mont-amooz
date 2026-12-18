@@ -197,6 +197,12 @@ export default function CourseView({ id }: { id: string }) {
     () => api<CourseDetail>(`/courses/${id}`),
     [id, user?.id] // refetch after login so enrolled/locked update
   );
+  // PL-11: pamphlets attached to this course (the access rule lives on the
+  // pamphlet detail; this is only the entry list).
+  const coursePamphlets = useFetch<{ items: Array<{ id: string; title: string; grade: string; subject: string }> }>(
+    () => api(`/courses/${id}/pamphlets`),
+    [id]
+  );
   const wallet = useFetch<WalletResponse>(() => api<WalletResponse>("/wallet"), [user?.id], {
     enabled: !!user,
   });
@@ -341,6 +347,31 @@ export default function CourseView({ id }: { id: string }) {
               </p>
             )}
           </section>
+
+          {/* PL-11 — course pamphlets */}
+          {coursePamphlets.data && coursePamphlets.data.items.length > 0 && (
+            <section className="mt-10" aria-label="جزوه‌های این دوره">
+              <h2 className="text-xl font-black">جزوه‌های این دوره</h2>
+              <ul className="mt-4 divide-y divide-gray-100 border-2 border-ink bg-white">
+                {coursePamphlets.data.items.map((pamphlet) => (
+                  <li key={pamphlet.id} className="flex flex-wrap items-center gap-3 p-4">
+                    <a
+                      href={`#/pamphlet/${pamphlet.id}`}
+                      className="min-w-0 flex-1 font-black hover:text-primary"
+                    >
+                      {pamphlet.title}
+                    </a>
+                    <span className="text-xs text-gray-500">
+                      {pamphlet.grade} · {pamphlet.subject}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-2 text-xs text-gray-400">
+                جزوه‌های دوره پس از خرید به کتابخانهٔ شما هم اضافه می‌شوند.
+              </p>
+            </section>
+          )}
 
           {/* reviews */}
           <section className="mt-10" aria-label="بازخوردهای دوره">
