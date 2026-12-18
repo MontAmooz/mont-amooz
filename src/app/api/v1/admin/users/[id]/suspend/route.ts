@@ -22,7 +22,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
 
   await db.user.update({
     where: { id },
-    data: { suspendedAt: body.suspended ? new Date() : null },
+    data: { suspendedAt: body.suspended ? new Date() : null, sessionVersion: { increment: 1 } },
   });
 
   return ok({ ok: true, suspended: body.suspended });

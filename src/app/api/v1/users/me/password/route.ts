@@ -45,7 +45,7 @@ export async function POST(req: Request) {
 
   await db.user.update({
     where: { id: user.id },
-    data: { passwordHash: hashPassword(newPassword) },
+    data: { passwordHash: hashPassword(newPassword), sessionVersion: { increment: 1 } },
   });
 
   return ok({ changed: true });
