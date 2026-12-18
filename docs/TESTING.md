@@ -48,6 +48,8 @@ Latest recorded full-run results at stage `P21` acceptance (2026-11-28, `.diag/7
 
 `P66` added `tests/integration/version-history.test.ts` (3 tests: public approved list + diff, invalid/unknown comparisons, and a draft hidden from strangers but visible to the author) and `tests/e2e/version-history.spec.ts` (history page lists two approved versions and the comparison renders added/removed lines).
 
+`P67` extended `tests/unit/reader-cache.test.ts` to 7 cases (explicit offline copy separate from the automatic cache; per-attachment PDF records; stale-version label that never says «آخرین») and `tests/e2e/reader-offline.spec.ts` to 2 (the interactive version is saved for offline and removed).
+
 ## 2. Commands (package.json scripts)
 
 ```bash

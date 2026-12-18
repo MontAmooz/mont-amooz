@@ -1,6 +1,17 @@
 // P64 (PL-14): the version-aware reader cache (offline fallback only).
 import { describe, expect, it } from 'vitest'
-import { cacheLabel, readReadingCache, writeReadingCache, type CacheStorage } from '@/lib/reader-cache'
+import {
+  cacheLabel,
+  pdfDownloadLabel,
+  readOfflineCopy,
+  readPdfDownloads,
+  readReadingCache,
+  recordPdfDownload,
+  removeOfflineCopy,
+  saveOfflineCopy,
+  writeReadingCache,
+  type CacheStorage,
+} from '@/lib/reader-cache'
 
 function memoryStorage(initial: Record<string, string> = {}): CacheStorage & { data: Map<string, string> } {
   const data = new Map(Object.entries(initial))
@@ -56,5 +67,34 @@ describe('reader cache (P64)', () => {
     }
     expect(readReadingCache('p1', broken)).toBeNull()
     expect(() => writeReadingCache('p1', entry, broken)).not.toThrow()
+  })
+
+  it('keeps the explicit offline copy separate from the automatic cache', () => {
+    const storage = memoryStorage()
+    writeReadingCache('p1', entry, storage)
+    saveOfflineCopy('p1', { ...entry, versionNumber: 3 }, storage)
+    expect(readReadingCache('p1', storage)!.versionNumber).toBe(2)
+    expect(readOfflineCopy('p1', storage)!.versionNumber).toBe(3)
+    removeOfflineCopy('p1', storage)
+    expect(readOfflineCopy('p1', storage)).toBeNull()
+    expect(readReadingCache('p1', storage)).not.toBeNull()
+  })
+
+  it('records PDF downloads per attachment and labels them against the online version', () => {
+    const storage = memoryStorage()
+    recordPdfDownload('p1', { attachmentId: 'a1', fileName: 'one.pdf', versionNumber: 2 }, storage)
+    recordPdfDownload('p1', { attachmentId: 'a2', fileName: 'two.pdf', versionNumber: null }, storage)
+    const all = readPdfDownloads('p1', storage)
+    expect(Object.keys(all).sort()).toEqual(['a1', 'a2'])
+
+    expect(pdfDownloadLabel(all.a1, 2)).toContain('نسخهٔ ۲')
+    expect(pdfDownloadLabel(all.a1, 2)).not.toContain('آنلاین')
+    // A newer online version is stated explicitly, and the download is never «آخرین».
+    const stale = pdfDownloadLabel(all.a1, 5)
+    expect(stale).toContain('دانلودشده در این دستگاه')
+    expect(stale).toContain('نسخهٔ آنلاین ۵ است')
+    expect(stale).not.toContain('آخرین')
+    expect(pdfDownloadLabel(all.a2, 5)).toContain('نسخهٔ نامشخص')
+    expect(readPdfDownloads('missing', storage)).toEqual({})
   })
 })
