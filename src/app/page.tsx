@@ -60,6 +60,12 @@ export default function Page() {
     void refreshSession();
   }, []);
 
+  // PL-14: register the minimal service worker (network-first; see public/sw.js).
+  useEffect(() => {
+    if (!("serviceWorker" in navigator)) return;
+    void navigator.serviceWorker.register("/sw.js").catch(() => undefined);
+  }, []);
+
   // P11 — poll unread notification count every 30s while logged in
   const refreshNotifications = useEduStore((s) => s.refreshNotifications);
   useEffect(() => {

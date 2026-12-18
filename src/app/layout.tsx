@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Vazirmatn, JetBrains_Mono, Darker_Grotesque } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
@@ -26,8 +26,13 @@ export const metadata: Metadata = {
   description:
     "مرجع آزاد و مشارکتی جزوه‌های درسی؛ معلم‌ها جزوه می‌گذارند، جامعه بهبود می‌دهد. فورک، پیشنهاد ادغام، رتبه‌بندی و تاریخچهٔ نسخه‌ها — مثل گیت‌هاب، برای آموزش.",
   keywords: ["جزوه", "آموزش", "متن‌باز", "معلم", "دانش‌آموز", "مُنت‌آموز", "جزوه رایگان"],
-  icons: { icon: "/logo.svg" },
+  // PL-14: installable PWA (manifest + icons generated from the logo).
+  manifest: "/manifest.webmanifest",
+  icons: { icon: "/logo.svg", apple: "/icons/apple-touch-icon.png" },
+  appleWebApp: { capable: true, statusBarStyle: "default", title: "مُنت‌آموز" },
 };
+
+export const viewport: Viewport = { themeColor: "#dd614c" };
 
 export default function RootLayout({
   children,

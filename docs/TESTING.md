@@ -52,6 +52,8 @@ Latest recorded full-run results at stage `P21` acceptance (2026-11-28, `.diag/7
 
 `P68` added `tests/integration/course-session-pamphlets.test.ts` (4 tests): a paid-course pamphlet is 404 until purchase, then readable and in the library with source COURSE (detach removes the entries); a free course keeps pamphlets public; only the course teacher can attach; session materials are readable only by the session's teacher/student, enter their libraries with source SESSION and disappear on detach.
 
+`P69` added `tests/unit/pwa-manifest.test.ts` (3 tests: required manifest fields, 192/512/maskable icons on disk with matching PNG dimensions, service worker + apple icon present) and `tests/e2e/pwa.spec.ts` (manifest linked and served, every declared icon reachable, the service worker becomes active).
+
 ## 2. Commands (package.json scripts)
 
 ```bash
