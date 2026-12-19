@@ -20,6 +20,9 @@ function throwawayDbPath(): string {
 
 let db: PrismaClient;
 beforeAll(() => {
+  // PostgreSQL runs have no throwaway SQLite file; the db is only needed by
+  // the SQLite-only "drafts" describe, which is skipped on a PostgreSQL run.
+  if (pgRun) return;
   db = new PrismaClient({ datasourceUrl: `file:${throwawayDbPath()}` });
 });
 afterAll(async () => {
