@@ -99,12 +99,12 @@ From P30 §6.3. The last column is intentionally empty until the first real run:
 
 | Case | Threshold | First real run |
 |---|---|---|
-| Digital PDF text layer (after normalization) | CER ≤ 0.5 %, numbers 100 % preserved | _pending_ |
-| Scanned printed Persian | CER ≤ 3 %, WER ≤ 10 % | _pending_ |
-| Handwriting | CER ≤ 10 %, mandatory human review | _pending_ |
-| Formula | CDM ≥ 0.90 printed / ≥ 0.80 handwritten; compile rate ≥ 98 % | _pending_ (harness reports edit similarity + structural rate, not CDM) |
-| Table | TEDS ≥ 0.85 | _pending_ |
-| Hallucination proxy | ≤ 5 % (project-chosen, not in the research doc) | _pending_ |
+| Digital PDF text layer (after normalization) | CER ≤ 0.5 %, numbers 100 % preserved | CER 0.0 %, WER 0.0 % on `sample.pdf` (1-page digital PDF with text layer, 38 ref chars) ✓; no numbers in fixture |
+| Scanned printed Persian | CER ≤ 3 %, WER ≤ 10 % | CER 0.0 %, WER 0.0 % on `persian-text.png` (18 ref chars, synthetic image) ✓ |
+| Handwriting | CER ≤ 10 %, mandatory human review | not run (no handwriting fixture) |
+| Formula | CDM ≥ 0.90 printed / ≥ 0.80 handwritten; compile rate ≥ 98 % | edit similarity 100 % on `persian-text.png` (1 formula) ✓; `sample.pdf` has 0 formulas (n/a); structural rate 100 % (1/1 balanced) ✓ (harness reports edit similarity + structural rate, not CDM) |
+| Table | TEDS ≥ 0.85 | n/a (no parseable table fixture) |
+| Hallucination proxy | ≤ 5 % (project-chosen, not in the research doc) | 0.0 % on `sample.pdf` (has text layer) ✓ |
 
 The harness applies the scanned-printed text rows (3 % / 10 %), formula
 similarity 0.90, structural rate 0.98, table 0.85 and hallucination 0.05 to the
@@ -114,5 +114,18 @@ for that.
 
 ## First real run
 
-_To be filled after running against the real P30 engine: date, engine id/version,
-fixture set, aggregate metrics, failed thresholds and the review decision._
+**Date:** 2026-12-19
+**Engine:** Surya 2.5 via llama.cpp CUDA (RTX 3050 4 GB), exposed as HTTP `POST /v1/recognize` + `GET /health` on `http://127.0.0.1:8123`; harness engine id `http`, version `http-1`.
+**Fixture set:** `tests/ocr-eval/fixtures/` — `persian-text.png` (synthetic image, 1 page) and `sample.pdf` (1-page digital PDF with text layer). 2 fixtures, 2 pages, 0 skipped, 0 errors.
+**Aggregate metrics:**
+- text: CER 0.0 %, WER 0.0 %
+- formula: edit similarity 50.0 % aggregate (= 100 % on persian-text; sample.pdf has 0 expected/0 found), structural rate 100 % (1/1 balanced)
+- table: n/a
+- hallucination proxy: 0.0 %
+- confidence: mean 0.93, min 0.92, low pages (< 0.5) = 0
+- latency: p50 3475 ms, p95 5057 ms, total ~17.1 s
+**Per-fixture:**
+- `persian-text.png`: confidence 0.92, latency 3475 ms, CER 0.0 %, WER 0.0 %, formula similarity 100 % (1/1)
+- `sample.pdf`: confidence 0.94, latency 5057 ms, CER 0.0 %, WER 0.0 %, hallucination 0.0 %, text layer present
+**Failed thresholds:** none applicable (all applicable gates passed; handwriting/table not run).
+**Review decision:** baseline recorded; the committed fixture set is a plumbing set (synthetic, project-authored), so these numbers validate the pipeline end-to-end against the real engine but are not a quality golden set. Per P30 §6.1, a 30–50 pamphlet / 300+ page stratified set with double annotation is needed before drawing accuracy conclusions.
