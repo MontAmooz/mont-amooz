@@ -62,4 +62,28 @@ describe("Version-change notifications (PL-13)", () => {
     expect(publish.status).toBe(201);
     expect(await notifications(reader.cookie, pamphletId)).toHaveLength(0);
   });
+
+  test("every bookmarker gets exactly one notification, batched in one publish", async () => {
+    const author = await registerUser(baseUrl());
+    const pamphletId = await createPamphlet(baseUrl(), author.cookie);
+    const bookmarkers = [await registerUser(baseUrl()), await registerUser(baseUrl()), await registerUser(baseUrl())];
+
+    // One author self-bookmark: it must be dropped from the batch, not counted.
+    for (const user of [...bookmarkers, author]) {
+      const r = await api(baseUrl(), "/api/v1/bookmarks", { method: "POST", cookie: user.cookie, json: { pamphletId } });
+      expect(r.status).toBe(201);
+    }
+
+    const publish = await api(baseUrl(), `/api/v1/pamphlets/${pamphletId}/versions`, {
+      method: "POST",
+      cookie: author.cookie,
+      json: { content: longContent("نسخهٔ سوم"), changeSummary: "نسخهٔ سوم" },
+    });
+    expect(publish.status).toBe(201);
+
+    for (const user of bookmarkers) {
+      expect(await notifications(user.cookie, pamphletId)).toHaveLength(1);
+    }
+    expect(await notifications(author.cookie, pamphletId)).toHaveLength(0);
+  });
 });

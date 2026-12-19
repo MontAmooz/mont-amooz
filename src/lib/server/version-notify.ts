@@ -2,7 +2,6 @@
 // approved, the users who bookmarked the pamphlet get one notification.
 // Best-effort like every notification: a failure must never break publishing.
 import { db } from "@/lib/db";
-import { notify } from "@/lib/server/notify";
 import { logger } from "@/lib/server/logger";
 
 export async function notifyBookmarkersOfApprovedVersion(input: {
@@ -12,28 +11,35 @@ export async function notifyBookmarkersOfApprovedVersion(input: {
   actorId: string;
 }): Promise<void> {
   try {
-    // Bookmarkers are the notification audience (owner decision). notify()
-    // skips the actor, so an author who bookmarked their own pamphlet is safe.
+    // Bookmarkers are the notification audience (owner decision). Self-
+    // notification is dropped here, exactly like notify() would.
     const bookmarks = await db.bookmark.findMany({
       where: { pamphletId: input.pamphletId },
       select: { userId: true },
     });
-    for (const { userId } of bookmarks) {
-      await notify({
-        userId,
-        actorId: input.actorId,
-        type: "PAMPHLET_VERSION_PUBLISHED",
-        title: "نسخهٔ جدید جزوه",
-        body: `«${input.pamphletTitle}» نسخهٔ ${input.versionNumber} را منتشر کرد`,
-        linkUrl: `#/pamphlet/${input.pamphletId}`,
-        relatedId: input.pamphletId,
-        relatedType: "pamphlet",
+    const recipients = bookmarks.filter((b) => b.userId !== input.actorId);
+    // One INSERT per chunk instead of one round trip per bookmarker: publishing
+    // must not slow down with the audience size. Chunked because SQLite caps
+    // bound parameters (500 rows × 8 columns stays well under the limit).
+    const CHUNK = 500;
+    for (let i = 0; i < recipients.length; i += CHUNK) {
+      const chunk = recipients.slice(i, i + CHUNK);
+      await db.notification.createMany({
+        data: chunk.map(({ userId }) => ({
+          userId,
+          type: "PAMPHLET_VERSION_PUBLISHED",
+          title: "نسخهٔ جدید جزوه",
+          body: `«${input.pamphletTitle}» نسخهٔ ${input.versionNumber} را منتشر کرد`,
+          linkUrl: `#/pamphlet/${input.pamphletId}`,
+          relatedId: input.pamphletId,
+          relatedType: "pamphlet",
+        })),
       });
     }
     logger.info("version.notify_bookmarkers", {
       pamphletId: input.pamphletId,
       versionNumber: input.versionNumber,
-      recipients: bookmarks.length,
+      recipients: recipients.length,
     });
   } catch (error) {
     logger.warn("version.notify_bookmarkers_failed", {
