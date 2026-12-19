@@ -5,6 +5,7 @@
 import type { PrismaClient } from "@prisma/client";
 import { OcrEngineError, type OcrPageInput } from "../engine";
 import { normalizeImage } from "../preprocess/images";
+import { renderPdfPages } from "../preprocess/pdf";
 
 /** The slice of storage.ts the worker needs (injected in tests). */
 export interface OcrWorkerStorage {
@@ -75,6 +76,14 @@ export async function loadPageInputs(opts: {
       dpi: 0,
       textLayer: text,
     }));
+  }
+
+  if (contentType === "application/pdf") {
+    // Render each PDF page to a normalized PNG input; the text layer travels
+    // with each page as a second pass for born-digital PDFs (design §4.2).
+    const pages: OcrPageInput[] = [];
+    for await (const page of renderPdfPages(buffer)) pages.push(page);
+    return pages;
   }
 
   if (contentType.startsWith("image/")) {
