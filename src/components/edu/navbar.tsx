@@ -64,7 +64,7 @@ function NavLink({
       href={hash}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "inline-flex h-11 items-center gap-1.5 border-2 px-3 text-sm font-bold transition-colors duration-150 md:h-9",
+        "flex items-center gap-2 border-2 px-3 text-sm font-bold transition-colors duration-150 md:h-9 min-w-[120px] whitespace-nowrap",
         active
           ? "border-edge bg-foreground text-background"
           : "border-transparent text-muted-foreground hover:border-border hover:text-foreground"
@@ -221,7 +221,7 @@ export function Navbar() {
         <div className="flex shrink-0 items-center gap-2">
           <Button
             onClick={goToCreate}
-            className="h-11 border-2 border-edge font-black md:h-10"
+            className="h-11 border-2 border-edge font-black md:h-10 min-w-[140px]"
           >
             <Plus className="size-4" aria-hidden="true" />
             <span className="hidden sm:inline">بارگذاری جزوه</span>
@@ -231,7 +231,7 @@ export function Navbar() {
           {user ? (
             <DropdownMenu>
               <DropdownMenuTrigger
-                className="flex h-11 items-center gap-2 border-2 border-transparent px-1 outline-none transition-colors hover:border-border focus-visible:border-edge md:h-10"
+                className="flex h-11 items-center gap-2 border-2 border-transparent px-1 outline-none transition-colors hover:border-border focus-visible:border-edge md:h-10 min-w-[140px]"
                 aria-label="حساب کاربری"
               >
                 <InitialsAvatar
@@ -394,63 +394,63 @@ export function Navbar() {
             <a
               href="#/"
               onClick={() => setMobileOpen(false)}
-              className="flex h-11 items-center gap-3 border-2 border-transparent px-3 font-bold hover:border-border"
+              className="flex h-11 items-center gap-3 border-2 border-transparent px-3 font-bold whitespace-nowrap hover:border-border"
             >
               <BookOpen className="size-5 text-primary" aria-hidden="true" /> جزوه‌ها
             </a>
             <a
               href="#/courses"
               onClick={() => setMobileOpen(false)}
-              className="flex h-11 items-center gap-3 border-2 border-transparent px-3 font-bold hover:border-border"
+              className="flex h-11 items-center gap-3 border-2 border-transparent px-3 font-bold whitespace-nowrap hover:border-border"
             >
               <PlayCircle className="size-5 text-primary" aria-hidden="true" /> دوره‌های ویدیویی
             </a>
             <a
               href="#/market"
               onClick={() => setMobileOpen(false)}
-              className="flex h-11 items-center gap-3 border-2 border-transparent px-3 font-bold hover:border-border"
+              className="flex h-11 items-center gap-3 border-2 border-transparent px-3 font-bold whitespace-nowrap hover:border-border"
             >
               <GraduationCap className="size-5 text-primary" aria-hidden="true" /> بازارچهٔ تدریس
             </a>
             <a
               href="#/exams"
               onClick={() => setMobileOpen(false)}
-              className="flex h-11 items-center gap-3 border-2 border-transparent px-3 font-bold hover:border-border"
+              className="flex h-11 items-center gap-3 border-2 border-transparent px-3 font-bold whitespace-nowrap hover:border-border"
             >
               <ClipboardList className="size-5 text-primary" aria-hidden="true" /> آزمون‌ها
             </a>
             <a
               href="#/lessons"
               onClick={() => setMobileOpen(false)}
-              className="flex h-11 items-center gap-3 border-2 border-transparent px-3 font-bold hover:border-border"
+              className="flex h-11 items-center gap-3 border-2 border-transparent px-3 font-bold whitespace-nowrap hover:border-border"
             >
               <BookOpenCheck className="size-5 text-primary" aria-hidden="true" /> درس تعاملی
             </a>
             <a
               href="#/library"
               onClick={() => setMobileOpen(false)}
-              className="flex h-11 items-center gap-3 border-2 border-transparent px-3 font-bold hover:border-border"
+              className="flex h-11 items-center gap-3 border-2 border-transparent px-3 font-bold whitespace-nowrap hover:border-border"
             >
               <BookMarked className="size-5 text-primary" aria-hidden="true" /> کتابخانه
             </a>
             <a
               href="#/saved"
               onClick={() => setMobileOpen(false)}
-              className="flex h-11 items-center gap-3 border-2 border-transparent px-3 font-bold hover:border-border"
+              className="flex h-11 items-center gap-3 border-2 border-transparent px-3 font-bold whitespace-nowrap hover:border-border"
             >
               <Bookmark className="size-5 text-primary" aria-hidden="true" /> ذخیره‌شده‌ها
             </a>
             <a
               href="#/updates"
               onClick={() => setMobileOpen(false)}
-              className="flex h-11 items-center gap-3 border-2 border-transparent px-3 font-bold hover:border-border"
+              className="flex h-11 items-center gap-3 border-2 border-transparent px-3 font-bold whitespace-nowrap hover:border-border"
             >
               <History className="size-5 text-primary" aria-hidden="true" /> تغییرات کتابخانه
             </a>
             <a
               href="#/requests"
               onClick={() => setMobileOpen(false)}
-              className="flex h-11 items-center gap-3 border-2 border-transparent px-3 font-bold hover:border-border"
+              className="flex h-11 items-center gap-3 border-2 border-transparent px-3 font-bold whitespace-nowrap hover:border-border"
             >
               <GitMerge className="size-5 text-primary" aria-hidden="true" /> درخواست‌های ادغام
             </a>
