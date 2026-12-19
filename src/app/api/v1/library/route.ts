@@ -1,7 +1,7 @@
 // /api/v1/library — GET (my entries) · POST (add a pamphlet to my library)
 // PL-05, ADR-0019. Membership is independent of bookmarks (/api/v1/bookmarks).
 import { db } from "@/lib/db";
-import { canReadPamphlet } from "@/lib/server/access";
+import { canReadPamphlet, canReadPamphlets } from "@/lib/server/access";
 import { asString, fail, ok, readJson, requireUser, unauthorized } from "@/lib/server/http";
 import type { LibraryItem } from "@/lib/types";
 import { approvedVersionWhere } from "@/lib/server/versions";
@@ -73,12 +73,20 @@ export async function GET() {
   ]);
   const bookmarked = new Set(bookmarks.map((b) => b.pamphletId));
 
+  // One access decision per entry in a bounded number of queries — the list
+  // must not run the full access rule once per row (N+1).
+  const decisions = await canReadPamphlets(
+    user.id,
+    rows.map((row) => row.pamphletId)
+  );
+
   // A hidden/removed pamphlet keeps its entry and shows as unavailable (PD-0001 Q10).
-  const items = await Promise.all(
-    rows.map(async (row) => {
-      const read = await canReadPamphlet(user.id, row.pamphletId);
-      return toItem(row as EntryRow, read.canRead, bookmarked.has(row.pamphletId));
-    })
+  const items = rows.map((row) =>
+    toItem(
+      row as EntryRow,
+      decisions.get(row.pamphletId)?.canRead ?? false,
+      bookmarked.has(row.pamphletId)
+    )
   );
   return ok({ items, total: items.length });
 }

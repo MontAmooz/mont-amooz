@@ -6,7 +6,7 @@
 
 | Suite | Location | Count (files) | Config |
 |---|---|---|---|
-| Unit | `tests/unit/` | 34 files | `vitest.config.ts` |
+| Unit | `tests/unit/` | 36 files | `vitest.config.ts` |
 | Integration (API, ephemeral dev server + throwaway SQLite) | `tests/integration/` | 41 files | `vitest.config.ts`, helpers in `tests/helpers/server.ts` |
 | E2E (Playwright, Chromium) | `tests/e2e/` | 33 specs | `playwright.config.ts`, infra in `tests/e2e/infra.ts`, `tests/e2e/server-main.ts` |
 
@@ -55,6 +55,8 @@ Latest recorded full-run results at stage `P21` acceptance (2026-11-28, `.diag/7
 `P69` added `tests/unit/pwa-manifest.test.ts` (3 tests: required manifest fields, 192/512/maskable icons on disk with matching PNG dimensions, service worker + apple icon present) and `tests/e2e/pwa.spec.ts` (manifest linked and served, every declared icon reachable, the service worker becomes active).
 
 `P72` added `tests/unit/reader-tools.test.ts` (3 tests): registration order and context passing, duplicate-id rejection, and the no-op example rendering nothing. The reader mount point renders nothing while no tool is registered.
+
+The API hot-paths performance pass added `tests/unit/access-batch.test.ts` (9 tests: every branch of the shared access rule — public/hidden/paid-course/session/anonymous/admin — the single-vs-batch equivalence of `canReadPamphlet`, and the N+1 guard that 1000 pamphlets resolve in at most 5 queries with no per-row `findUnique`), extended `tests/integration/version-notifications.test.ts` with a third case (every bookmarker gets exactly one notification from a single publish; the author's self-bookmark stays excluded), and added `scripts/perf-hot-paths.ts` — a bounded before/after benchmark (HTTP p50/p95 plus Prisma query counts) for `GET /api/v1/library` and `POST /api/v1/pamphlets/[id]/versions`. Run it with `TEST_PORT=<free port> bun scripts/perf-hot-paths.ts --json out.json` on both sides of a change; it spawns the same ephemeral server as the integration suite and cleans up after itself.
 
 ## 2. Commands (package.json scripts)
 
