@@ -1,0 +1,96 @@
+// P78 — landing filter UX: grouped pills/chips, grade→subject cascade,
+// active summary, per-group clear, mobile sheet, overflow checks.
+import { test, expect } from "@playwright/test";
+
+const aside = (page: import("@playwright/test").Page) =>
+  page.locator('aside[aria-label="فیلترهای جستجو"]');
+const waitCards = async (page: import("@playwright/test").Page) => {
+  await page.locator('a[href^="#/pamphlet/"]').first().waitFor({ timeout: 20000 });
+};
+
+test("grade pill narrows subject options (فیزیک disabled) and summary shows grade", async ({ page }) => {
+  await page.goto("/");
+  await waitCards(page);
+  const aside = page.locator('aside[aria-label="فیلترهای جستجو"]');
+  await aside.getByRole("button", { name: "هفتم", exact: true }).click();
+  await expect(page).toHaveURL(/grade=/);
+  // grade هفتم is متوسطه first cycle: علوم covers the split sciences
+  await expect(aside.getByRole("button", { name: "فیزیک", exact: true })).toBeDisabled();
+  await expect(aside.getByRole("button", { name: "دینی", exact: true })).toBeEnabled();
+  // summary shows the grade and the cascade note under it
+  await expect(aside.getByText("پایه هفتم", { exact: true })).toBeVisible();
+  await expect(aside.getByText(/مقطع: متوسطه/).first()).toBeVisible();
+  // consequence helper under the subject group
+  await expect(aside.getByText(/درس‌های سازگار با پایه هفتم/).first()).toBeVisible();
+});
+
+test("selecting an incompatible subject then a grade resets the subject", async ({ page }) => {
+  await page.goto("/");
+  await waitCards(page);
+  const aside = page.locator('aside[aria-label="فیلترهای جستجو"]');
+  await aside.getByRole("button", { name: "فیزیک", exact: true }).click();
+  await expect(page).toHaveURL(/subject=/);
+  await aside.getByRole("button", { name: "هفتم", exact: true }).click();
+  await expect(page).toHaveURL(/grade=/);
+  // subject=فیزیک must be dropped by the cascade
+  await expect(page).not.toHaveURL(/subject=/);
+  // فیزیک is disabled in the subject group after the grade is set
+  await expect(aside.getByRole("button", { name: "فیزیک", exact: true })).toBeDisabled();
+});
+
+test("active summary and toolbar chips reflect choices", async ({ page }) => {
+  await page.goto("/");
+  await waitCards(page);
+  const aside = page.locator('aside[aria-label="فیلترهای جستجو"]');
+  await aside.getByRole("button", { name: "دهم", exact: true }).click();
+  await aside.getByRole("button", { name: "ریاضی", exact: true }).click();
+  await aside.getByRole("button", { name: "مفهومی", exact: true }).click();
+  // summary sentence
+  await expect(aside.getByText("پایه دهم · ریاضی · مفهومی")).toBeVisible();
+  // result count in the summary
+  await expect(aside.getByText(/نتایج:/).first()).toBeVisible();
+  // toolbar chips for each active filter
+  await expect(page.getByRole("button", { name: "حذف فیلتر پایه: دهم" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "حذف فیلتر درس: ریاضی" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "حذف فیلتر روش: مفهومی" })).toBeVisible();
+});
+
+test("clearing a group via the active chip removes the filter", async ({ page }) => {
+  await page.goto("/");
+  await waitCards(page);
+  const aside = page.locator('aside[aria-label="فیلترهای جستجو"]');
+  await aside.getByRole("button", { name: "دهم", exact: true }).click();
+  await expect(page).toHaveURL(/grade=/);
+  // clicking the active grade chip toggles it off
+  await aside.getByRole("button", { name: "دهم", exact: true }).click();
+  await expect(page).not.toHaveURL(/grade=/);
+  await expect(aside.getByText("همهٔ فیلترها خالی")).toBeVisible();
+});
+
+test("mobile viewport opens the filters sheet and applies the cascade", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await waitCards(page);
+  await page.getByRole("button", { name: "فیلترها" }).first().click();
+  const sheet = page.locator('[data-slot="sheet-content"]');
+  await expect(sheet).toBeVisible({ timeout: 20000 });
+  // sticky footer with the result count
+  await expect(sheet.getByText(/مشاهدهٔ نتایج \(/)).toBeVisible();
+  // grade pills inside the sheet
+  await sheet.getByRole("button", { name: "هفتم", exact: true }).click();
+  // فیزیک is disabled with grade هفتم inside the sheet too
+  await expect(sheet.getByRole("button", { name: "فیزیک", exact: true })).toBeDisabled();
+  await expect(page).toHaveURL(/grade=/);
+});
+
+test("no horizontal overflow at 1280 and 1440", async ({ page }) => {
+  for (const width of [1280, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/");
+    await waitCards(page);
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth
+    );
+    expect(overflow).toBeLessThanOrEqual(1);
+  }
+});
