@@ -657,7 +657,7 @@ export function HomeView({ params }: { params: HomeParams }) {
             title="معلم‌های برتر"
             desc="فعال‌ترین مؤلفان و مشارکت‌کنندگان کتابخانه — با جزوه، ادغام و امتیاز واقعی جامعه."
           />
-          <div className="oeg-scroll -mx-4 mt-8 flex snap-x gap-4 overflow-x-auto px-4 pb-3">
+          <div className="oeg-scroll -mx-4 mt-6 flex snap-x scroll-px-4 gap-4 overflow-x-auto px-4 pt-2 pb-3">
             {teachers.data.items.map((t) => (
               <a
                 key={t.id}
@@ -768,7 +768,7 @@ function LessonsBand() {
             مشاهدهٔ همه ({faNumber(list.data?.total ?? items.length)})
           </Button>
         </div>
-        <div className="oeg-scroll mt-6 flex gap-4 overflow-x-auto pb-2">
+        <div className="oeg-scroll -mx-2 mt-4 flex gap-4 overflow-x-auto px-2 pt-2 pb-2">
           {items.map((l) => (
             <a
               key={l.id}

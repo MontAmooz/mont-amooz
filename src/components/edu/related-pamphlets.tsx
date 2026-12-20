@@ -30,7 +30,7 @@ export function RelatedPamphlets({ pamphletId, enabled }: { pamphletId: string; 
       {related.loading && !related.data ? (
         <div className="mt-3 h-24 animate-pulse border-2 border-border bg-muted" aria-hidden="true" />
       ) : (
-        <ul className="oeg-scroll mt-3 flex gap-3 overflow-x-auto pb-2">
+        <ul className="oeg-scroll -mx-2 mt-1 flex gap-3 overflow-x-auto px-2 pt-2 pb-2">
           {items.map((r) => (
             <li key={r.id} className="w-64 shrink-0">
               <a
