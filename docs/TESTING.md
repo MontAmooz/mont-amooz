@@ -75,7 +75,14 @@ bash scripts/ci-local.sh         # mirrors every required GitHub check locally (
 bash scripts/ci-local.sh --fast  # the same without the e2e suite
 ```
 
-### 2.1 Manual OCR evaluation (P31.9) — not a required CI check
+### 2.1 CI trigger scope and cost (P75)
+
+- **`test`, `quality`, `e2e` run on `pull_request` only.** `main` is protected with strict required checks (`scan`, `quality`, `test`, `e2e`), so the merged tree is the tree the PR checks already tested. The old `push: main` triggers re-ran the whole suite (~11 runner-minutes) after every merge.
+- **Docs-only PRs skip the heavy steps.** When every changed file matches `*.md`, `docs/**` or `design-explorations/**`, the required jobs still run and report success (~15 s: checkout + diff) but skip dependency restore, type check/lint, test and e2e.
+- **Fast guards stay everywhere.** `hygiene` and `scan` also run on `push: main` (a few seconds, post-merge safety net); `commit-lint` runs on every PR. All workflows now cancel superseded runs of the same ref (`concurrency.cancel-in-progress`).
+- **Quota note:** GitHub-hosted standard runners are free for public repositories (no monthly minute cap); private repositories on the Free plan include 2,000 minutes/month. The scope above saves queue time/compute, not billed minutes on this public repo.
+
+### 2.2 Manual OCR evaluation (P31.9) — not a required CI check
 
 The OCR evaluation harness runs the real preprocessing + engine adapter over image/PDF fixtures
 with expected Markdown and reports accuracy metrics. It needs no database and no worker. Details
