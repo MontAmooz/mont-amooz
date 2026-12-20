@@ -53,7 +53,7 @@ export function SiteFooter() {
           </p>
           <p className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
             <a
-              href="https://t.me/MontAmooz"
+              href="https://t.me/OpenEduGit"
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex min-h-11 items-center text-white/70 transition-colors hover:text-white hover:underline"
