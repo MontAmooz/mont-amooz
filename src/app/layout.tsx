@@ -49,7 +49,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="fa" dir="rtl" suppressHydrationWarning>
+      {/* Browser extensions (e.g. Grammarly) inject data-* attributes on <body> before hydration. */}
       <body
+        suppressHydrationWarning
         className={`${vazir.variable} ${jetbrainsMono.variable} ${darkerGrotesque.variable} antialiased bg-background text-foreground`}
       >
         {children}
