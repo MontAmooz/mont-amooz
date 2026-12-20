@@ -331,7 +331,7 @@ export function HomeView({ params }: { params: HomeParams }) {
           <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
             <Button
               onClick={goToCreate}
-              className="oeg-hard-shadow h-12 border-2 border-edge px-6 text-base font-black transition-all duration-150 active:translate-x-1 active:translate-y-1 active:shadow-none"
+              className="oeg-hard-shadow h-12 border-2 border-edge px-6 text-base font-black transition-all duration-150 hover:translate-x-1 hover:translate-y-1 hover:shadow-none! active:translate-x-1 active:translate-y-1 active:shadow-none!"
             >
               <Upload className="size-5" aria-hidden="true" /> بارگذاری جزوه
             </Button>
