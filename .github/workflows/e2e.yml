@@ -1,9 +1,9 @@
 name: E2E
 
 on:
+  # PR-only: main is protected (strict required checks), so the merged tree is
+  # the tree the PR checks already tested; push-to-main runs duplicated the suite.
   pull_request:
-    branches: [main]
-  push:
     branches: [main]
 
 concurrency:
@@ -26,16 +26,37 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # Docs-only PRs still finish this required check green (~15s) without
+      # restoring deps, installing Chromium or running the e2e suite.
+      - name: Detect docs-only change
+        id: scope
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -e
+          run=true
+          if git fetch --no-tags origin "$BASE_SHA" --depth=1 >/dev/null 2>&1; then
+            changed=$(git diff --name-only "$BASE_SHA" HEAD 2>/dev/null || echo unknown)
+            if [ "$changed" != "unknown" ] && ! printf '%s\n' "$changed" | grep -qEv '(\.md$|^docs/|^design-explorations/)'; then
+              run=false
+              echo "Docs-only change — e2e skipped."
+            fi
+          fi
+          echo "run=$run" >> "$GITHUB_OUTPUT"
+
       - uses: oven-sh/setup-bun@v2
+        if: steps.scope.outputs.run == 'true'
         with:
           bun-version: latest # same reason as test.yml (openssl probe ≥1.4.4)
 
       # Issue #4 workaround (ADR-0010): node_modules ships as a release asset.
       - uses: actions/setup-node@v4
+        if: steps.scope.outputs.run == 'true'
         with:
           node-version: 20 # OpenSSL 3 must match the artifact's Prisma engine
 
       - name: Restore node_modules from release artifact
+        if: steps.scope.outputs.run == 'true'
         run: |
           gh release download v0.3.0-deps --repo MontAmooz/mont-amooz \
             --pattern "node_modules-ci.tgz" --output /tmp/deps.tgz
@@ -45,6 +66,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
 
       - name: Generate the Prisma client from the schema
+        if: steps.scope.outputs.run == 'true'
         # The restored artifact may carry a client older than
         # prisma/schema.prisma (any model change). Generating here means
         # ADR-0010's artifact only has to follow package/bun.lock changes.
@@ -53,11 +75,13 @@ jobs:
           DATABASE_URL: file:/tmp/ci-generate.db
 
       - name: Verify classroom-service deps
+        if: steps.scope.outputs.run == 'true'
         run: |
           test -d mini-services/classroom-service/node_modules || \
             { echo "::error::classroom node_modules missing"; exit 1; }
 
       - name: Cache Playwright browsers
+        if: steps.scope.outputs.run == 'true'
         id: pw-cache
         uses: actions/cache@v4
         with:
@@ -65,14 +89,15 @@ jobs:
           key: pw-${{ runner.os }}-${{ hashFiles('bun.lock') }}-v1
 
       - name: Install Playwright Chromium (cache miss)
-        if: steps.pw-cache.outputs.cache-hit != 'true'
+        if: steps.scope.outputs.run == 'true' && steps.pw-cache.outputs.cache-hit != 'true'
         run: node node_modules/playwright/cli.js install --with-deps chromium
 
       - name: Install Playwright system deps (cache hit)
-        if: steps.pw-cache.outputs.cache-hit == 'true'
+        if: steps.scope.outputs.run == 'true' && steps.pw-cache.outputs.cache-hit == 'true'
         run: node node_modules/playwright/cli.js install-deps chromium
 
       - name: Run E2E
+        if: steps.scope.outputs.run == 'true'
         run: node node_modules/playwright/cli.js test
 
       - name: Upload traces on failure

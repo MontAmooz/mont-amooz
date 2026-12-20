@@ -3,6 +3,10 @@ on:
   pull_request:
     types: [opened, synchronize, reopened]
 
+concurrency:
+  group: commit-lint-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   check-commits:
     runs-on: ubuntu-latest

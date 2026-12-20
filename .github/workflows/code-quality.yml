@@ -1,9 +1,9 @@
 name: Code Quality
 
 on:
+  # PR-only: main is protected (strict required checks), so the merged tree is
+  # the tree the PR checks already tested; push-to-main runs duplicated the suite.
   pull_request:
-    branches: [main]
-  push:
     branches: [main]
 
 concurrency:
@@ -17,7 +17,26 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # Docs-only PRs still finish this required check green (~15s) without
+      # restoring deps or running tsc/eslint.
+      - name: Detect docs-only change
+        id: scope
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -e
+          run=true
+          if git fetch --no-tags origin "$BASE_SHA" --depth=1 >/dev/null 2>&1; then
+            changed=$(git diff --name-only "$BASE_SHA" HEAD 2>/dev/null || echo unknown)
+            if [ "$changed" != "unknown" ] && ! printf '%s\n' "$changed" | grep -qEv '(\.md$|^docs/|^design-explorations/)'; then
+              run=false
+              echo "Docs-only change — type check and lint skipped."
+            fi
+          fi
+          echo "run=$run" >> "$GITHUB_OUTPUT"
+
       - uses: oven-sh/setup-bun@v2
+        if: steps.scope.outputs.run == 'true'
         with:
           bun-version: latest # artifact pattern made installs moot; 1.4.4+ reports versions.openssl=3.x which Prisma needs for runtime engine detection (1.2.23 → falls back to 1.1.x → engine not found)
 
@@ -27,12 +46,14 @@ jobs:
       # Refresh: rebuild locally + replace the v0.3.0-deps asset after any
       # bun.lock change.
       - uses: actions/setup-node@v4
+        if: steps.scope.outputs.run == 'true'
         with:
           node-version: 20 # OpenSSL 3 — Prisma runtime detection must match the
                            # debian-openssl-3.0.x engine shipped in the artifact
                            # (runner default node reports openssl 1.1 → engine
                            # not found → every DB query 500s; issue #4)
       - name: Restore node_modules from release artifact
+        if: steps.scope.outputs.run == 'true'
         run: |
           gh release download v0.3.0-deps --repo MontAmooz/mont-amooz \
             --pattern "node_modules-ci.tgz" --output /tmp/deps.tgz
@@ -42,6 +63,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
 
       - name: Generate the Prisma client from the schema
+        if: steps.scope.outputs.run == 'true'
         # The restored artifact may carry a client older than
         # prisma/schema.prisma (any model change). Generating here means
         # ADR-0010's artifact only has to follow package/bun.lock changes.
@@ -50,7 +72,9 @@ jobs:
           DATABASE_URL: file:/tmp/ci-generate.db
 
       - name: Type check
+        if: steps.scope.outputs.run == 'true'
         run: bunx tsc --noEmit
 
       - name: Lint
+        if: steps.scope.outputs.run == 'true'
         run: bun run lint
