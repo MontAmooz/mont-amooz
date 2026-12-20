@@ -57,3 +57,27 @@ test("pagination navigates pages", async ({ page }) => {
   // user-visible signal: the current-page chip moves to ۲ after the refetch
   await expect(page.locator('nav[aria-label="صفحه‌بندی نتایج"] [aria-current="page"]')).toHaveText(/۲|2/, { timeout: 15000 });
 });
+
+test("upload CTA presses on hover and releases on mouse-out", async ({ page }) => {
+  await page.goto("/");
+  const cta = page.locator("button.oeg-hard-shadow").filter({ hasText: "بارگذاری جزوه" }).first();
+  await cta.scrollIntoViewIfNeeded();
+
+  const style = () =>
+    cta.evaluate((el) => ({
+      translate: getComputedStyle(el).translate,
+      shadow: getComputedStyle(el).boxShadow,
+    }));
+  const idle = await style();
+  expect(idle.translate).toBe("none");
+  expect(idle.shadow).toContain("6px 6px");
+
+  await cta.hover();
+  await expect.poll(async () => (await style()).translate).toBe("4px 4px");
+  await expect.poll(async () => (await style()).shadow).not.toContain("6px 6px");
+
+  // moving the pointer away plays the same transition backwards
+  await page.mouse.move(0, 0);
+  await expect.poll(async () => (await style()).translate).toBe("none");
+  await expect.poll(async () => (await style()).shadow).toContain("6px 6px");
+});
