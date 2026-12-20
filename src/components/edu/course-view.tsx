@@ -283,7 +283,7 @@ export default function CourseView({ id }: { id: string }) {
 
           <div className="mt-3 flex flex-wrap items-center gap-1.5">
             <Badge variant="outline" className="border-2 border-gray-200 px-2 font-bold text-gray-600">
-              {course.grade}
+              {course.stage} · {course.grade}
             </Badge>
             <Badge variant="outline" className="border-2 border-gray-200 px-2 font-bold text-gray-600">
               {course.subject}

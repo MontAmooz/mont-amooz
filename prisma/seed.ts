@@ -133,14 +133,14 @@ async function main() {
 
   // helper: pamphlet + v1 + author contribution
   async function makePamphlet(opts: {
-    title: string; description: string; grade: string; subject: string; chapter?: string;
+    title: string; description: string; grade: string; stage?: string; subject: string; chapter?: string;
     method: string; difficulty: string; content: string; authorId: string;
     createdAt: Date; viewCount?: number; extraVersions?: { content: string; summary: string; days: number }[];
   }) {
     const p = await db.pamphlet.create({
       data: {
         title: opts.title, description: opts.description,
-        grade: opts.grade, subject: opts.subject, chapter: opts.chapter ?? null,
+        grade: opts.grade, stage: opts.stage, subject: opts.subject, chapter: opts.chapter ?? null,
         teachingMethod: opts.method, difficulty: opts.difficulty,
         authorId: opts.authorId, viewCount: opts.viewCount ?? 0,
         createdAt: opts.createdAt, updatedAt: opts.createdAt,
@@ -1246,14 +1246,14 @@ $y' = 5(2x+1)^4 \\times 2 = 10(2x+1)^4$
 
   // ---------- video courses ----------
   async function makeCourse(opts: {
-    teacher: typeof mohammad; title: string; description: string; grade: string; subject: string;
+    teacher: typeof mohammad; title: string; description: string; grade: string; stage?: string; subject: string;
     level?: string; price: number; cover: string; video: string; days: number;
     lessons: { title: string; minutes: number; free?: boolean; description?: string }[];
   }) {
     const c = await db.videoCourse.create({
       data: {
         teacherId: opts.teacher.id, title: opts.title, description: opts.description,
-        grade: opts.grade, subject: opts.subject, level: opts.level ?? null,
+        grade: opts.grade, stage: opts.stage, subject: opts.subject, level: opts.level ?? null,
         price: opts.price, coverUrl: opts.cover, status: "PUBLISHED",
         createdAt: daysAgo(opts.days), updatedAt: daysAgo(opts.days),
       },
@@ -2208,14 +2208,14 @@ $\\Delta G < 0$ → واکنش خودبه‌خودی. $\\Delta G > 0$ → به �
 
   // ---------- exam expansion (10 published + 2 drafts) ----------
   async function makeExam(opts: {
-    teacher: typeof mohammad; title: string; description: string; grade: string; subject: string;
+    teacher: typeof mohammad; title: string; description: string; grade: string; stage?: string; subject: string;
     published: boolean; days: number;
     questions: { text: string; options: string[]; correct: number; points?: number }[];
   }) {
     const e = await db.exam.create({
       data: {
         teacherId: opts.teacher.id, title: opts.title, description: opts.description,
-        grade: opts.grade, subject: opts.subject, published: opts.published,
+        grade: opts.grade, stage: opts.stage, subject: opts.subject, published: opts.published,
         createdAt: daysAgo(opts.days), updatedAt: daysAgo(opts.days),
       },
     });
@@ -2441,6 +2441,7 @@ $\\Delta G < 0$ → واکنش خودبه‌خودی. $\\Delta G > 0$ → به �
     title: string;
     description: string;
     grade: string;
+    stage?: string;
     subject: string;
     estimatedMinutes: number;
     published: boolean;
@@ -2465,6 +2466,7 @@ $\\Delta G < 0$ → واکنش خودبه‌خودی. $\\Delta G > 0$ → به �
         title: opts.title,
         description: opts.description,
         grade: opts.grade,
+        stage: opts.stage,
         subject: opts.subject,
         published: opts.published,
         estimatedMinutes: opts.estimatedMinutes,
@@ -3087,6 +3089,68 @@ $\\Delta G < 0$ → واکنش خودبه‌خودی. $\\Delta G > 0$ → به �
   });
   await applyTxn(hossein.id, { type: "SESSION_PAYMENT", amount: -100_000, description: "رزرو جلسهٔ «توابع نمایی و لگاریتم» با علی رضایی", at: daysAgo(1), refType: "SESSION", refId: upSlot3.id });
   console.log("🏫 +5 sessions created (2 completed + reviews, 1 cancelled, 2 upcoming)");
+
+  // ---------- education stages demo (ADR-0021) ----------
+  await makePamphlet({
+    title: "کسرها با پیتزا — ریاضی چهارم دبستان",
+    description: "مقایسه و جمع کسرهای ساده با شکل و مثال روزمره؛ تمرین‌های کوتاه برای پایهٔ چهارم.",
+    grade: "چهارم", stage: "ابتدایی", subject: "ریاضی", chapter: "فصل ۳ — کسرها",
+    method: "مثال‌محور", difficulty: "مقدماتی",
+    content: `# کسرها با پیتزا
+
+## کسر یعنی چه؟
+
+اگر یک پیتزا را به ۴ قسمت مساوی تقسیم کنیم و ۱ قسمت را بخوریم، $\\frac{1}{4}$ از پیتزا را خورده‌ایم.
+
+## مقایسهٔ کسرها
+
+- $\\frac{1}{4}$ با $\\frac{2}{4}$: مخرج‌ها یکی است؛ هر کس صورت بزرگ‌تر، کسر بزرگ‌تر.
+- $\\frac{1}{2}$ با $\\frac{1}{4}$: وقتی مخرج کوچک‌تر است، هر قطعه بزرگ‌تر است!
+
+> ✍️ **تمرین:** $\\frac{2}{5} + \\frac{1}{5}$ چند است؟`,
+    authorId: ali.id, createdAt: daysAgo(6), viewCount: 57,
+  });
+
+  await makePamphlet({
+    title: "همگرایی سری‌های مثبت — معیارهای مقایسه",
+    description: "مرور سریع معیارهای مقایسه، نسبت و ریشه برای سری‌های مثبت؛ مناسب ریاضی عمومی ۱.",
+    grade: "کارشناسی", stage: "دانشگاهی", subject: "ریاضی", chapter: "فصل ۹ — سری‌ها",
+    method: "مفهومی", difficulty: "پیشرفته",
+    content: `# همگرایی سری‌های مثبت
+
+## معیار مقایسه
+
+اگر $0 \\le a_n \\le b_n$ و $\\sum b_n$ همگرا باشد، آن‌گاه $\\sum a_n$ نیز همگرا است.
+
+## معیار نسبت
+
+اگر $\\lim_{n\\to\\infty} \\frac{a_{n+1}}{a_n} = L$:
+- $L < 1$: همگرا
+- $L > 1$: واگرا
+- $L = 1$: معیار بی‌نتیجه است
+
+> ✍️ **تمرین:** همگرایی $\\sum \\frac{n}{2^n}$ را با معیار نسبت بررسی کنید.`,
+    authorId: mohammad.id, createdAt: daysAgo(9), viewCount: 34,
+  });
+
+  await makeExam({
+    teacher: mohammad, title: "میان‌ترم ریاضی عمومی ۱", grade: "کارشناسی", stage: "دانشگاهی", subject: "ریاضی",
+    description: "چند سؤال کوتاه از حد، مشتق و سری.", published: true, days: 3,
+    questions: [
+      { text: "حاصل $\\lim_{x\\to 0} \\frac{\\sin x}{x}$ کدام است؟", options: ["$0$", "$1$", "$\\infty$", "وجود ندارد"], correct: 1 },
+      { text: "مشتق $f(x) = x^2 e^x$ کدام است؟", options: ["$2x e^x$", "$x(x+2)e^x$", "$(x^2+x)e^x$", "$2x e^{2x}$"], correct: 1, points: 2 },
+    ],
+  });
+
+  await makeInteractiveLesson({
+    teacher: ali, title: "جمع و تفریق تا ۱۰۰", description: "دو گام کوتاه برای تمرین جمع و تفریق پایهٔ دوم.",
+    grade: "دوم", stage: "ابتدایی", subject: "ریاضی", estimatedMinutes: 5, published: true, days: 4,
+    steps: [
+      { type: "TEXT", content: "برای جمع $37 + 25$: اول یک‌ها را جمع کنید (۷ + ۵ = ۱۲)، سپس ده‌ها (۳۰ + ۲۰ = ۵۰) و در آخر ۵۰ + ۱۲ = ۶۲." },
+      { type: "MC", content: "حاصل $48 + 27$ کدام است؟", options: ["۶۵", "۷۵", "۸۵"], correct: 1, explanation: "۸ + ۷ = ۱۵ و ۴۰ + ۲۰ = ۶۰؛ پس ۶۰ + ۱۵ = ۷۵." },
+    ],
+  });
+  console.log("🎓 education-stage demo content created (ابتدایی / دانشگاهی)");
 
   const counts = {
     users: await db.user.count(),

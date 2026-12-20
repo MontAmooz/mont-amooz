@@ -483,7 +483,7 @@ export function ProfileView({ id, isMe }: { id: string; isMe?: boolean }) {
               >
                 <h3 className="text-sm font-black leading-7">{l.title}</h3>
                 <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-500">
-                  <span>{l.grade}</span>
+                  <span>{l.stage} · {l.grade}</span>
                   <span>{l.subject}</span>
                   <span className="oeg-mono">{faNumber(l.stepCount)} گام</span>
                   {l.estimatedMinutes && (

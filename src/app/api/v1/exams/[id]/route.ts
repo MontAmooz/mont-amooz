@@ -1,6 +1,6 @@
 // /api/v1/exams/[id] — GET (viewer-shaped detail) + PATCH (owner edit) + DELETE (P12)
 import { db } from "@/lib/db";
-import { GRADES, SUBJECTS } from "@/lib/constants";
+import { GRADES, resolveStageForGrade, SUBJECTS, isStage } from "@/lib/constants";
 import { asString, fail, ok, oneOf, readJson, requireUser, unauthorized } from "@/lib/server/http";
 import {
   parseExamQuestions,
@@ -98,6 +98,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     select: {
       id: true,
       teacherId: true,
+      grade: true,
       durationMinutes: true,
       _count: { select: { attempts: true } },
     },
@@ -112,6 +113,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     title?: string;
     description?: string | null;
     grade?: string;
+    stage?: string;
     subject?: string;
     published?: boolean;
     durationMinutes?: number | null;
@@ -129,10 +131,17 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     if (description.length > 2000) return fail("توضیحات آزمون حداکثر ۲۰۰۰ نویسه است");
     data.description = description || null;
   }
-  if (body.grade !== undefined) {
-    const grade = oneOf(body.grade, GRADES);
-    if (!grade) return fail("پایه نامعتبر است");
-    data.grade = grade;
+  if (body.grade !== undefined || body.stage !== undefined) {
+    let grade = exam.grade;
+    if (body.grade !== undefined) {
+      const parsed = oneOf(body.grade, GRADES);
+      if (!parsed) return fail("پایه نامعتبر است");
+      grade = parsed;
+      data.grade = grade;
+    }
+    const stage = resolveStageForGrade(grade, body.stage);
+    if (!isStage(stage)) return fail(stage);
+    data.stage = stage;
   }
   if (body.subject !== undefined) {
     const subject = oneOf(body.subject, SUBJECTS);

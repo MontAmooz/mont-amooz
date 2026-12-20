@@ -35,7 +35,14 @@ import {
 } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import { api } from "@/lib/client";
-import { COURSE_SORT_OPTIONS, GRADES, SUBJECTS } from "@/lib/constants";
+import {
+  ALL_GRADES,
+  COURSE_SORT_OPTIONS,
+  STAGES,
+  SUBJECTS,
+  gradesForStage,
+  isValidStageGrade,
+} from "@/lib/constants";
 import { faNumber, faRating, faToman, toFaDigits } from "@/lib/format";
 import type { CourseCard, CourseListResponse } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -63,7 +70,7 @@ function CourseGridCard({ course }: { course: CourseCard }) {
 
         <div className="mt-3 flex flex-wrap gap-1">
           <Badge variant="outline" className="border-2 border-border px-1.5 text-[11px] font-bold text-muted-foreground">
-            {course.grade}
+            {course.stage} · {course.grade}
           </Badge>
           <Badge variant="outline" className="border-2 border-border px-1.5 text-[11px] font-bold text-muted-foreground">
             {course.subject}
@@ -180,13 +187,14 @@ export default function CoursesView({ params }: { params: ListParams }) {
   const listQuery = useMemo(() => {
     const query = new URLSearchParams();
     if (params.q) query.set("query", params.q);
+    if (params.stage) query.set("stage", params.stage);
     if (params.grade) query.set("grade", params.grade);
     if (params.subject) query.set("subject", params.subject);
     query.set("sort", params.sort ?? "newest");
     query.set("page", String(params.page ?? 1));
     query.set("pageSize", String(PAGE_SIZE));
     return query.toString();
-  }, [params.q, params.grade, params.subject, params.sort, params.page]);
+  }, [params.q, params.stage, params.grade, params.subject, params.sort, params.page]);
 
   const list = useFetch<CourseListResponse>(
     () => api<CourseListResponse>(`/courses?${listQuery}`),
@@ -196,6 +204,7 @@ export default function CoursesView({ params }: { params: ListParams }) {
   const activeFilters = useMemo(() => {
     const chips: Array<{ key: keyof ListParams; label: string }> = [];
     if (params.q) chips.push({ key: "q", label: `جستجو: ${params.q}` });
+    if (params.stage) chips.push({ key: "stage", label: `مقطع: ${params.stage}` });
     if (params.grade) chips.push({ key: "grade", label: `پایه: ${params.grade}` });
     if (params.subject) chips.push({ key: "subject", label: `درس: ${params.subject}` });
     return chips;
@@ -208,9 +217,27 @@ export default function CoursesView({ params }: { params: ListParams }) {
   const filtersPanel = (
     <div className="space-y-4">
       <FilterSelect
+        label="مقطع تحصیلی"
+        value={params.stage}
+        options={STAGES.map((st) => ({ value: st, label: st }))}
+        placeholder="همهٔ مقاطع"
+        onChange={(v) =>
+          navigate(
+            listHash("courses", {
+              ...params,
+              stage: v,
+              ...(v && params.grade && !isValidStageGrade(v, params.grade)
+                ? { grade: undefined, subject: undefined }
+                : {}),
+              page: 1,
+            })
+          )
+        }
+      />
+      <FilterSelect
         label="پایهٔ تحصیلی"
         value={params.grade}
-        options={GRADES.map((g) => ({ value: g, label: g }))}
+        options={(params.stage ? gradesForStage(params.stage as (typeof STAGES)[number]) : ALL_GRADES).map((g) => ({ value: g, label: g }))}
         placeholder="همهٔ پایه‌ها"
         onChange={(v) => setFilter("grade", v)}
       />

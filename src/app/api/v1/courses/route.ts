@@ -1,6 +1,6 @@
 // /api/v1/courses — GET (list/search/sort/paginate, PUBLISHED only) + POST (create)
 import { db } from "@/lib/db";
-import { DIFFICULTIES, GRADES, SUBJECTS } from "@/lib/constants";
+import { DIFFICULTIES, GRADES, resolveStageForGrade, SUBJECTS, isStage } from "@/lib/constants";
 import { normalizePersian } from "@/lib/format";
 import { asString, fail, ok, oneOf, readJson, requireUser, unauthorized } from "@/lib/server/http";
 import { courseCardInclude, toCourseCard } from "@/lib/server/serializers";
@@ -60,6 +60,7 @@ export async function GET(req: Request) {
   const url = new URL(req.url);
   const query = (url.searchParams.get("query") ?? "").trim();
   const grade = url.searchParams.get("grade") ?? "";
+  const stage = url.searchParams.get("stage") ?? "";
   const subject = url.searchParams.get("subject") ?? "";
   const sort = url.searchParams.get("sort") ?? "newest";
   const page = Math.max(1, parseInt(url.searchParams.get("page") ?? "1", 10) || 1);
@@ -73,6 +74,7 @@ export async function GET(req: Request) {
     where: {
       status: "PUBLISHED",
       ...(grade ? { grade } : {}),
+      ...(stage ? { stage } : {}),
       ...(subject ? { subject } : {}),
     },
     include: { ...courseCardInclude, teacher: { select: { id: true, fullName: true, title: true } } },
@@ -126,6 +128,8 @@ export async function POST(req: Request) {
   if (description.length > 2000) return fail("توضیحات دوره حداکثر ۲۰۰۰ نویسه است");
   const grade = oneOf(body.grade, GRADES);
   if (!grade) return fail("پایه تحصیلی انتخاب‌شده معتبر نیست");
+  const stage = resolveStageForGrade(grade, body.stage);
+  if (!isStage(stage)) return fail(stage);
   const subject = oneOf(body.subject, SUBJECTS);
   if (!subject) return fail("درس انتخاب‌شده معتبر نیست");
   let level: string | null = null;
@@ -157,6 +161,7 @@ export async function POST(req: Request) {
       title,
       description: description || null,
       grade,
+      stage,
       subject,
       level,
       price,

@@ -6,9 +6,9 @@
 
 | Suite | Location | Count (files) | Config |
 |---|---|---|---|
-| Unit | `tests/unit/` | 37 files | `vitest.config.ts` |
-| Integration (API, ephemeral dev server + throwaway SQLite) | `tests/integration/` | 41 files | `vitest.config.ts`, helpers in `tests/helpers/server.ts` |
-| E2E (Playwright, Chromium) | `tests/e2e/` | 36 specs | `playwright.config.ts`, infra in `tests/e2e/infra.ts`, `tests/e2e/server-main.ts` |
+| Unit | `tests/unit/` | 38 files | `vitest.config.ts` |
+| Integration (API, ephemeral dev server + throwaway SQLite) | `tests/integration/` | 42 files | `vitest.config.ts`, helpers in `tests/helpers/server.ts` |
+| E2E (Playwright, Chromium) | `tests/e2e/` | 37 specs | `playwright.config.ts`, infra in `tests/e2e/infra.ts`, `tests/e2e/server-main.ts` |
 
 Latest recorded full-run results at stage `P21` acceptance (2026-11-28, `.diag/73-p21-verify.txt`): **vitest 500 tests passed**, **e2e 79 scenarios** (CI required checks `scan`,`quality`,`test`,`e2e` green).
 
@@ -55,6 +55,8 @@ Latest recorded full-run results at stage `P21` acceptance (2026-11-28, `.diag/7
 `P69` added `tests/unit/pwa-manifest.test.ts` (3 tests: required manifest fields, 192/512/maskable icons on disk with matching PNG dimensions, service worker + apple icon present) and `tests/e2e/pwa.spec.ts` (manifest linked and served, every declared icon reachable, the service worker becomes active).
 
 `P72` added `tests/unit/reader-tools.test.ts` (3 tests): registration order and context passing, duplicate-id rejection, and the no-op example rendering nothing. The reader mount point renders nothing while no tool is registered.
+
+`P77` added `tests/unit/education-stages.test.ts` (5 tests: the three stages and their grade lists, stageForGrade over every grade, isStage/isValidStageGrade rejection, resolveStageForGrade derive/match/mismatch/error messages), extended `tests/unit/filter-taxonomy.test.ts` with the elementary subject set, added `tests/integration/education-stages.test.ts` (5 tests: omitted stage derived from grade, explicit stage persisted, mismatch/unknown stage/unknown grade rejected with the exact Persian errors, pamphlet list stage filter combined with grade, exam create derivation + list filter) and `tests/e2e/education-stages.spec.ts` (2 cases: stage pill narrows the grade options + toolbar chip, changing the stage drops an incompatible grade). The seed gained ابتدایی/دانشگاهی demo content (2 pamphlets, 1 exam, 1 interactive lesson) while keeping every seed-integrity threshold.
 
 `P78` added `tests/unit/filter-taxonomy.test.ts` (4 tests: the six current grades map to متوسطه, every existing subject reachable for at least one grade, the exact علوم set for هفتم–نهم versus every subject for دهم–دوازدهم, cascade-note text) and `tests/e2e/filters-ux.spec.ts` (6 Playwright cases: grade pill narrows subject options, incompatible subject reset with the persisted notice, active summary with a real result count + toolbar chips, clearing via the toolbar chip, mobile sheet cascade with the footer inside the viewport, no horizontal overflow and a bounded scrollable sidebar at 1280/1440×900); the home.spec grade test was moved from the combobox to the new grade pill.
 

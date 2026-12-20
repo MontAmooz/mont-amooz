@@ -93,17 +93,20 @@ test("mobile viewport opens the filters sheet and applies the cascade", async ({
 });
 
 test("no horizontal overflow and a bounded sidebar at 1280 and 1440", async ({ page }) => {
+  // one navigation: the second width is measured by resizing (a second cold
+  // page load can eat the whole test timeout on the ephemeral dev server)
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/");
+  await waitCards(page);
+  const panel = page.locator('aside[aria-label="فیلترهای جستجو"] > div');
   for (const width of [1280, 1440]) {
     await page.setViewportSize({ width, height: 900 });
-    await page.goto("/");
-    await waitCards(page);
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth
     );
     expect(overflow).toBeLessThanOrEqual(1);
 
     // the taller pill panel must scroll inside the sticky sidebar, not run past the viewport
-    const panel = page.locator('aside[aria-label="فیلترهای جستجو"] > div');
     const box = await panel.boundingBox();
     expect(box).not.toBeNull();
     expect(box!.height).toBeLessThanOrEqual(900);

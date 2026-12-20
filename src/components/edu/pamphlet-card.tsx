@@ -58,7 +58,7 @@ export function PamphletCard({ pamphlet }: { pamphlet: PamphletSummary }) {
         <div className="min-w-0">
           <p className="truncate text-sm font-bold">{p.author.fullName}</p>
           <p className="truncate text-xs text-muted-foreground">
-            پایهٔ {p.grade} · {p.subject}
+            {p.stage} · {p.grade} · {p.subject}
           </p>
         </div>
       </div>

@@ -297,7 +297,7 @@ function LessonHeader({ lesson }: { lesson: LessonDetail }) {
       <h1 className="mt-3 text-2xl font-black leading-snug md:text-3xl">{lesson.title}</h1>
       {lesson.description && <p className="mt-2 text-sm leading-7 text-gray-600">{lesson.description}</p>}
       <div className="mt-4 flex flex-wrap items-center gap-2">
-        <Badge variant="outline" className="border-2 border-ink px-2 font-bold">پایهٔ {lesson.grade}</Badge>
+        <Badge variant="outline" className="border-2 border-ink px-2 font-bold">{lesson.stage} · پایهٔ {lesson.grade}</Badge>
         <Badge variant="outline" className="border-2 border-ink px-2 font-bold">{lesson.subject}</Badge>
         {!lesson.published && (
           <Badge variant="outline" className="border-2 border-gold px-2 font-bold text-[#8a6a24]">پیش‌نویس</Badge>

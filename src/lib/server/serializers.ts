@@ -93,6 +93,7 @@ export function toPamphletSummary(p: PamphletSummaryRow): PamphletSummary {
     title: p.title,
     description: p.description,
     grade: p.grade,
+    stage: p.stage,
     subject: p.subject,
     chapter: p.chapter,
     teachingMethod: p.teachingMethod,
@@ -348,6 +349,7 @@ export function toCourseCard(c: CourseCardRow): CourseCard {
     title: c.title,
     coverUrl: c.coverUrl,
     grade: c.grade,
+    stage: c.stage,
     subject: c.subject,
     level: c.level,
     price: c.price,
@@ -411,6 +413,7 @@ export type ExamRow = {
   title: string;
   description: string | null;
   grade: string;
+  stage: string;
   subject: string;
   published: boolean;
   durationMinutes: number | null;
@@ -436,6 +439,7 @@ export function toExamSummary(e: ExamRow): ExamSummary {
     title: e.title,
     description: e.description,
     grade: e.grade,
+    stage: e.stage,
     subject: e.subject,
     published: e.published,
     durationMinutes: e.durationMinutes,

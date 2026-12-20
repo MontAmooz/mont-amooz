@@ -1,22 +1,13 @@
-// P78 — grade ↔ subject compatibility for the landing filters.
-// The six grades in this app are متوسطه. In the first cycle (هفتم–نهم) the
-// split sciences are taught under علوم, so that is the only science subject
-// offered; the second cycle keeps every subject because رشته is not modelled
-// yet (so حسابان/هندسه/آمار stay enabled for all of دهم–دوازدهم).
-// The stage structure is exported so a «مقطع» group can be added above grade.
-// Short-lived shim: when the education-stages branch lands (STAGES/GRADES_BY_STAGE
-// in lib/constants), replace the stage helpers here with the shared ones.
+// P78/P77 — grade ↔ subject compatibility for the landing filters.
+// Stages and stage↔grade mapping come from the shared taxonomy (ADR-0021).
+// In متوسطه first cycle (هفتم–نهم) the split sciences are taught under علوم,
+// so that is the only science subject offered; the second cycle keeps every
+// subject because رشته is not modelled yet.
 
-import { SUBJECTS } from "@/lib/constants";
+import { STAGES, SUBJECTS, stageForGrade as stageOfGrade, type Stage } from "@/lib/constants";
 
-export const STAGES = ["ابتدایی", "متوسطه", "دانشگاهی"] as const;
-export type Stage = (typeof STAGES)[number];
-
-const STAGE_GRADES: Record<Stage, readonly string[]> = {
-  ابتدایی: [],
-  متوسطه: ["هفتم", "هشتم", "نهم", "دهم", "یازدهم", "دوازدهم"],
-  دانشگاهی: [],
-};
+export { STAGES };
+export type { Stage };
 
 /** متوسطه اول: علوم جای فیزیک/شیمی/زیست‌شناسی/هندسه/حسابان/آمار. */
 const MIDDLE_SCHOOL_GRADES: readonly string[] = ["هفتم", "هشتم", "نهم"];
@@ -31,9 +22,13 @@ const MIDDLE_SCHOOL_SUBJECTS: readonly string[] = [
   "جغرافیا",
 ];
 
+const STAGE_SUBJECTS: Partial<Record<Stage, readonly string[]>> = {
+  ابتدایی: ["ریاضی", "علوم", "ادبیات فارسی", "دینی"],
+};
+
 export function stageForGrade(grade?: string): Stage | undefined {
   if (!grade) return undefined;
-  return STAGES.find((stage) => STAGE_GRADES[stage].includes(grade));
+  return stageOfGrade(grade) ?? undefined;
 }
 
 export function subjectsForGrade(grade?: string): string[] {
@@ -43,7 +38,8 @@ export function subjectsForGrade(grade?: string): string[] {
   if (stage === "متوسطه" && MIDDLE_SCHOOL_GRADES.includes(grade)) {
     return [...MIDDLE_SCHOOL_SUBJECTS];
   }
-  return [...SUBJECTS];
+  const stageSubjects = STAGE_SUBJECTS[stage];
+  return stageSubjects ? [...stageSubjects] : [...SUBJECTS];
 }
 
 export function isSubjectAllowedForGrade(subject: string, grade?: string): boolean {
@@ -57,6 +53,11 @@ export function gradeCascadeNote(grade?: string): string | undefined {
   if (!grade) return undefined;
   const stage = stageForGrade(grade);
   if (!stage) return undefined;
-  const cycle = MIDDLE_SCHOOL_GRADES.includes(grade) ? " (دورهٔ اول)" : " (دورهٔ دوم)";
+  const cycle =
+    stage === "متوسطه"
+      ? MIDDLE_SCHOOL_GRADES.includes(grade)
+        ? " (دورهٔ اول)"
+        : " (دورهٔ دوم)"
+      : "";
   return `مقطع: ${stage}${cycle} — درس‌های مرتبط: ${subjectsForGrade(grade).join("، ")}`;
 }

@@ -17,7 +17,15 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { api } from "@/lib/client";
-import { DIFFICULTIES, GRADES, SUBJECTS, TEACHING_METHODS } from "@/lib/constants";
+import {
+  ALL_GRADES,
+  DIFFICULTIES,
+  STAGES,
+  SUBJECTS,
+  TEACHING_METHODS,
+  gradesForStage,
+  isValidStageGrade,
+} from "@/lib/constants";
 import { faFileSize, faNumber } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { AuthRequiredBox, PageSkeleton, Spinner } from "./bits";
@@ -31,6 +39,7 @@ const STEPS = ["مشخصات جزوه", "محتوای جزوه", "بازبینی
 interface CreateForm {
   title: string;
   description: string;
+  stage: string;
   grade: string;
   subject: string;
   chapter: string;
@@ -77,6 +86,7 @@ export function CreateView() {
   const [form, setForm] = useState<CreateForm>({
     title: "",
     description: "",
+    stage: "",
     grade: "",
     subject: "",
     chapter: "",
@@ -154,6 +164,7 @@ export function CreateView() {
           title: form.title.trim(),
           description: form.description.trim() || undefined,
           grade: form.grade,
+          stage: form.stage || undefined,
           subject: form.subject,
           chapter: form.chapter.trim() || undefined,
           teachingMethod: form.teachingMethod,
@@ -293,13 +304,32 @@ export function CreateView() {
             </Field>
 
             <div className="grid gap-5 sm:grid-cols-2">
+              <Field label="مقطع تحصیلی" error={errors.stage}>
+                <Select
+                  value={form.stage}
+                  onValueChange={(v) => {
+                    set("stage", v);
+                    if (form.grade && !isValidStageGrade(v, form.grade)) set("grade", "");
+                  }}
+                >
+                  <SelectTrigger className={selectTrigger(!!errors.stage)} aria-label="مقطع تحصیلی">
+                    <SelectValue placeholder="انتخاب کنید" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {STAGES.map((st) => (
+                      <SelectItem key={st} value={st}>{st}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </Field>
+
               <Field label="پایهٔ تحصیلی" required error={errors.grade}>
                 <Select value={form.grade} onValueChange={(v) => set("grade", v)}>
                   <SelectTrigger className={selectTrigger(!!errors.grade)} aria-label="پایهٔ تحصیلی">
                     <SelectValue placeholder="انتخاب کنید" />
                   </SelectTrigger>
                   <SelectContent>
-                    {GRADES.map((g) => (
+                    {(form.stage ? gradesForStage(form.stage as (typeof STAGES)[number]) : ALL_GRADES).map((g) => (
                       <SelectItem key={g} value={g}>{g}</SelectItem>
                     ))}
                   </SelectContent>
@@ -477,6 +507,7 @@ export function CreateView() {
                 [
                   ["عنوان", form.title],
                   ["توضیحات", form.description || "—"],
+                  ["مقطع", form.stage || "—"],
                   ["پایه", form.grade],
                   ["درس", form.subject],
                   ["فصل", form.chapter || "—"],

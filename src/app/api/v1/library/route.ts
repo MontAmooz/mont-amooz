@@ -12,6 +12,7 @@ const ENTRY_INCLUDE = {
       id: true,
       title: true,
       grade: true,
+      stage: true,
       subject: true,
       author: { select: { fullName: true } },
       // Latest submitted version: the reader shows it as a version badge and
@@ -32,6 +33,7 @@ type EntryRow = {
     id: string;
     title: string;
     grade: string;
+    stage: string;
     subject: string;
     author: { fullName: string };
     versions: Array<{ versionNumber: number; createdAt: Date }>;
@@ -45,6 +47,7 @@ function toItem(row: EntryRow, available: boolean, bookmarked: boolean): Library
     pamphletId: row.pamphletId,
     title: row.pamphlet.title,
     grade: row.pamphlet.grade,
+    stage: row.pamphlet.stage,
     subject: row.pamphlet.subject,
     authorName: row.pamphlet.author.fullName,
     source: row.source,

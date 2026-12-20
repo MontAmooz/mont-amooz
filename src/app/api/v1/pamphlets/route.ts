@@ -1,11 +1,6 @@
 // /api/v1/pamphlets — GET (list/search/sort/paginate) + POST (create)
 import { db } from "@/lib/db";
-import {
-  DIFFICULTIES,
-  GRADES,
-  SUBJECTS,
-  TEACHING_METHODS,
-} from "@/lib/constants";
+import { DIFFICULTIES, GRADES, resolveStageForGrade, SUBJECTS, TEACHING_METHODS, isStage } from "@/lib/constants";
 import { countContentLines } from "@/lib/diff";
 import { normalizePersian } from "@/lib/format";
 import type { PamphletListResponse, PamphletSummary } from "@/lib/types";
@@ -26,6 +21,7 @@ export async function GET(req: Request) {
   const url = new URL(req.url);
   const query = (url.searchParams.get("query") ?? "").trim();
   const grade = url.searchParams.get("grade") ?? "";
+  const stage = url.searchParams.get("stage") ?? "";
   const subject = url.searchParams.get("subject") ?? "";
   const method = url.searchParams.get("method") ?? url.searchParams.get("teachingMethod") ?? "";
   const difficulty = url.searchParams.get("difficulty") ?? "";
@@ -47,6 +43,7 @@ export async function GET(req: Request) {
   const nq = normalizePersian(query);
   const filtered = rows.filter((p) => {
     if (grade && p.grade !== grade) return false;
+    if (stage && p.stage !== stage) return false;
     if (subject && p.subject !== subject) return false;
     if (method && p.teachingMethod !== method) return false;
     if (difficulty && p.difficulty !== difficulty) return false;
@@ -102,6 +99,8 @@ export async function POST(req: Request) {
   if (description.length > 500) return fail("توضیحات حداکثر ۵۰۰ نویسه است");
   const grade = oneOf(body.grade, GRADES);
   if (!grade) return fail("پایه تحصیلی انتخاب‌شده معتبر نیست");
+  const stage = resolveStageForGrade(grade, body.stage);
+  if (!isStage(stage)) return fail(stage);
   const subject = oneOf(body.subject, SUBJECTS);
   if (!subject) return fail("درس انتخاب‌شده معتبر نیست");
   const chapter = asString(body.chapter)?.trim() ?? "";
@@ -120,6 +119,7 @@ export async function POST(req: Request) {
       title,
       description: description || null,
       grade,
+      stage,
       subject,
       chapter: chapter || null,
       teachingMethod,

@@ -9,6 +9,7 @@ import { useEffect, useState } from "react";
 
 export interface HomeParams {
   q?: string;
+  stage?: string;
   grade?: string;
   subject?: string;
   method?: string;
@@ -20,6 +21,7 @@ export interface HomeParams {
 
 export interface ListParams {
   q?: string;
+  stage?: string;
   grade?: string;
   subject?: string;
   /** courses: newest | top | popular | price_asc | price_desc — market: rating | price_asc | price_desc | sessions */
@@ -89,7 +91,7 @@ function parseListParams(query: URLSearchParams): ListParams {
   const params: ListParams = {};
   const q = query.get("q")?.trim();
   if (q) params.q = q;
-  for (const key of ["grade", "subject", "sort"] as const) {
+  for (const key of ["stage", "grade", "subject", "sort"] as const) {
     const value = query.get(key);
     if (value) params[key] = value;
   }
@@ -102,6 +104,7 @@ function parseListParams(query: URLSearchParams): ListParams {
 export function listHash(base: "courses" | "market", params: ListParams): string {
   const query = new URLSearchParams();
   if (params.q) query.set("q", params.q);
+  if (params.stage) query.set("stage", params.stage);
   if (params.grade) query.set("grade", params.grade);
   if (params.subject) query.set("subject", params.subject);
   if (params.sort) query.set("sort", params.sort);
@@ -120,7 +123,7 @@ export function parseHash(hash: string): Route {
     const params: HomeParams = {};
     const q = query.get("q")?.trim();
     if (q) params.q = q;
-    const keys = ["grade", "subject", "method", "difficulty", "sort"] as const;
+    const keys = ["stage", "grade", "subject", "method", "difficulty", "sort"] as const;
     for (const key of keys) {
       const value = query.get(key);
       if (value) params[key] = value;
@@ -242,6 +245,7 @@ export function parseHash(hash: string): Route {
 export function homeHash(params: HomeParams): string {
   const query = new URLSearchParams();
   if (params.q) query.set("q", params.q);
+  if (params.stage) query.set("stage", params.stage);
   if (params.grade) query.set("grade", params.grade);
   if (params.subject) query.set("subject", params.subject);
   if (params.method) query.set("method", params.method);

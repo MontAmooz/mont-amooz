@@ -51,6 +51,7 @@ export interface ExamSummary {
   title: string;
   description: string | null;
   grade: string;
+  stage: string;
   subject: string;
   published: boolean;
   durationMinutes: number | null;
@@ -128,7 +129,7 @@ export interface ExamAttemptDetail {
 
 export interface MyExamAttemptSummary {
   id: string;
-  exam: { id: string; title: string; grade: string; subject: string };
+  exam: { id: string; title: string; grade: string; stage: string; subject: string };
   status: ExamAttemptStatus;
   autoScore: number;
   manualScore: number | null;
@@ -155,6 +156,7 @@ export interface PamphletSummary {
   title: string;
   description?: string | null;
   grade: string;
+  stage: string;
   subject: string;
   chapter?: string | null;
   teachingMethod: string;
@@ -423,6 +425,7 @@ export interface CourseCard {
   title: string;
   coverUrl?: string | null;
   grade: string;
+  stage: string;
   subject: string;
   level: CourseCardLevel;
   price: number; // Toman; 0 = free
@@ -535,6 +538,7 @@ export type LessonSummary = {
   title: string;
   description: string | null;
   grade: string;
+  stage: string;
   subject: string;
   published: boolean;
   estimatedMinutes: number | null;
@@ -597,7 +601,7 @@ export type AdvanceResult =
     };
 
 export type MyLessonProgressSummary = {
-  lesson: { id: string; title: string; grade: string; subject: string };
+  lesson: { id: string; title: string; grade: string; stage: string; subject: string };
   currentStep: number;
   stepCount: number;
   completed: boolean;
@@ -610,6 +614,7 @@ export type TeacherLessonCard = {
   id: string;
   title: string;
   grade: string;
+  stage: string;
   subject: string;
   estimatedMinutes: number | null;
   stepCount: number;
@@ -622,6 +627,7 @@ export interface TeacherAnalyticsItem {
   title: string;
   subject: string;
   grade: string;
+  stage: string;
   viewCount: number;
   versionCount: number;
   reviewCount: number;
@@ -780,6 +786,7 @@ export type LibraryItem = {
   pamphletId: string;
   title: string;
   grade: string;
+  stage: string;
   subject: string;
   authorName: string;
   source: string;
@@ -799,6 +806,7 @@ export type BookmarkItem = {
   pamphletId: string;
   title: string;
   grade: string;
+  stage: string;
   subject: string;
   createdAt: string;
   versionNumber: number | null;

@@ -1,7 +1,7 @@
 // /api/v1/interactive-lessons/[id] — GET (viewer-shaped detail) + PATCH
 // (owner edit; steps lock once any progress exists) + DELETE (P15).
 import { db } from "@/lib/db";
-import { GRADES, SUBJECTS } from "@/lib/constants";
+import { GRADES, resolveStageForGrade, SUBJECTS, isStage } from "@/lib/constants";
 import { asString, fail, ok, oneOf, readJson, requireUser, unauthorized } from "@/lib/server/http";
 import {
   parseInteractiveSteps,
@@ -34,6 +34,7 @@ function toLessonSummary(
     title: string;
     description: string | null;
     grade: string;
+    stage: string;
     subject: string;
     published: boolean;
     estimatedMinutes: number | null;
@@ -49,6 +50,7 @@ function toLessonSummary(
     title: lesson.title,
     description: lesson.description,
     grade: lesson.grade,
+    stage: lesson.stage,
     subject: lesson.subject,
     published: lesson.published,
     estimatedMinutes: lesson.estimatedMinutes,
@@ -148,7 +150,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   const { id } = await params;
   const lesson = await db.interactiveLesson.findUnique({
     where: { id },
-    select: { id: true, teacherId: true, _count: { select: { progress: true } } },
+    select: { id: true, teacherId: true, grade: true, stage: true, _count: { select: { progress: true } } },
   });
   if (!lesson) return fail("درس پیدا نشد", 404);
   if (lesson.teacherId !== user.id) return fail("فقط نویسندهٔ درس می‌تواند ویرایش کند", 403);
@@ -160,6 +162,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     title?: string;
     description?: string | null;
     grade?: string;
+    stage?: string;
     subject?: string;
     published?: boolean;
     estimatedMinutes?: number | null;
@@ -177,10 +180,17 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     if (description.length > 2000) return fail("توضیحات درس حداکثر ۲۰۰۰ نویسه است");
     data.description = description || null;
   }
-  if (body.grade !== undefined) {
-    const grade = oneOf(body.grade, GRADES);
-    if (!grade) return fail("پایه نامعتبر است");
-    data.grade = grade;
+  if (body.grade !== undefined || body.stage !== undefined) {
+    let grade = lesson.grade;
+    if (body.grade !== undefined) {
+      const parsed = oneOf(body.grade, GRADES);
+      if (!parsed) return fail("پایه نامعتبر است");
+      grade = parsed;
+      data.grade = grade;
+    }
+    const stage = resolveStageForGrade(grade, body.stage);
+    if (!isStage(stage)) return fail(stage);
+    data.stage = stage;
   }
   if (body.subject !== undefined) {
     const subject = oneOf(body.subject, SUBJECTS);

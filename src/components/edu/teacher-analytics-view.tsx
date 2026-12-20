@@ -123,7 +123,7 @@ export default function TeacherAnalyticsView() {
                         <span className="oeg-mono ms-2 text-xs text-gray-400">v{faNumber(p.versionCount)}</span>
                       </td>
                       <td className="p-3 text-xs text-gray-600">
-                        {p.grade} · {p.subject}
+                        {p.stage} · {p.grade} · {p.subject}
                       </td>
                       <td className="oeg-mono p-3 font-bold">{faNumber(p.viewCount)}</td>
                       <td className="oeg-mono p-3 font-bold">{faNumber(p.forkCount)}</td>

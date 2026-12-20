@@ -14,6 +14,7 @@ const BOOKMARK_INCLUDE = {
       id: true,
       title: true,
       grade: true,
+      stage: true,
       subject: true,
       versions: { where: approvedVersionWhere, orderBy: { versionNumber: "desc" }, take: 1, select: { versionNumber: true } },
     },
@@ -27,6 +28,7 @@ type BookmarkRow = {
     id: string;
     title: string;
     grade: string;
+    stage: string;
     subject: string;
     versions: Array<{ versionNumber: number }>;
   };
@@ -37,6 +39,7 @@ function toItem(row: BookmarkRow): BookmarkItem {
     pamphletId: row.pamphletId,
     title: row.pamphlet.title,
     grade: row.pamphlet.grade,
+    stage: row.pamphlet.stage,
     subject: row.pamphlet.subject,
     createdAt: row.createdAt.toISOString(),
     versionNumber: row.pamphlet.versions[0]?.versionNumber ?? null,

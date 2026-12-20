@@ -19,7 +19,13 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { api } from "@/lib/client";
-import { GRADES, SUBJECTS } from "@/lib/constants";
+import {
+  ALL_GRADES,
+  STAGES,
+  SUBJECTS,
+  gradesForStage,
+  isValidStageGrade,
+} from "@/lib/constants";
 import { faNumber } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { ErrorBox, PageSkeleton, Spinner } from "./bits";
@@ -65,6 +71,7 @@ export function ExamCreateView({ editId }: { editId?: string }) {
   const [step, setStep] = useState(0);
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
+  const [stage, setStage] = useState("");
   const [grade, setGrade] = useState("");
   const [subject, setSubject] = useState("");
   const [published, setPublished] = useState(false);
@@ -85,6 +92,7 @@ export function ExamCreateView({ editId }: { editId?: string }) {
           title: string;
           description: string | null;
           grade: string;
+          stage: string;
           subject: string;
           published: boolean;
           isMine: boolean;
@@ -100,6 +108,7 @@ export function ExamCreateView({ editId }: { editId?: string }) {
         }
         setTitle(exam.title);
         setDescription(exam.description ?? "");
+        setStage(exam.stage ?? "");
         setGrade(exam.grade);
         setSubject(exam.subject);
         setPublished(exam.published);
@@ -230,6 +239,7 @@ export function ExamCreateView({ editId }: { editId?: string }) {
         title: title.trim(),
         description: description.trim() || undefined,
         grade,
+        stage: stage || undefined,
         subject,
         published,
         durationMinutes: durationMinutes ? Number(durationMinutes) : null,
@@ -329,13 +339,32 @@ export function ExamCreateView({ editId }: { editId?: string }) {
             </div>
             <div className="grid gap-5 sm:grid-cols-2">
               <div className="space-y-1.5">
+                <Label className="text-sm font-black">مقطع تحصیلی</Label>
+                <Select
+                  value={stage}
+                  onValueChange={(v) => {
+                    setStage(v);
+                    if (grade && !isValidStageGrade(v, grade)) setGrade("");
+                  }}
+                >
+                  <SelectTrigger className="h-11 w-full border-2 bg-white font-medium md:h-10" aria-label="مقطع">
+                    <SelectValue placeholder="انتخاب کنید" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {STAGES.map((st) => (
+                      <SelectItem key={st} value={st}>{st}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-1.5">
                 <Label className="text-sm font-black">پایهٔ تحصیلی <span className="text-danger">*</span></Label>
                 <Select value={grade} onValueChange={setGrade}>
                   <SelectTrigger className="h-11 w-full border-2 bg-white font-medium md:h-10" aria-label="پایه">
                     <SelectValue placeholder="انتخاب کنید" />
                   </SelectTrigger>
                   <SelectContent>
-                    {GRADES.map((g) => (
+                    {(stage ? gradesForStage(stage as (typeof STAGES)[number]) : ALL_GRADES).map((g) => (
                       <SelectItem key={g} value={g}>{g}</SelectItem>
                     ))}
                   </SelectContent>
@@ -533,6 +562,7 @@ export function ExamCreateView({ editId }: { editId?: string }) {
               {(
                 [
                   ["عنوان", title],
+                  ["مقطع", stage || "—"],
                   ["پایه", grade],
                   ["درس", subject],
                   ["تعداد سؤال", `${faNumber(questions.length)} سؤال`],
