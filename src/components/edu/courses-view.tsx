@@ -41,6 +41,7 @@ import {
   STAGES,
   SUBJECTS,
   gradesForStage,
+  isStage,
   isValidStageGrade,
 } from "@/lib/constants";
 import { faNumber, faRating, faToman, toFaDigits } from "@/lib/format";
@@ -237,7 +238,7 @@ export default function CoursesView({ params }: { params: ListParams }) {
       <FilterSelect
         label="پایهٔ تحصیلی"
         value={params.grade}
-        options={(params.stage ? gradesForStage(params.stage as (typeof STAGES)[number]) : ALL_GRADES).map((g) => ({ value: g, label: g }))}
+        options={(params.stage && isStage(params.stage) ? gradesForStage(params.stage) : ALL_GRADES).map((g) => ({ value: g, label: g }))}
         placeholder="همهٔ پایه‌ها"
         onChange={(v) => setFilter("grade", v)}
       />

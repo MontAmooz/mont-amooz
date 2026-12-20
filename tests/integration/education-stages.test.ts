@@ -128,4 +128,29 @@ describe("Education stages (ADR-0021)", () => {
     const detail = await api<{ stage: string }>(baseUrl(), `/api/v1/exams/${derived.data.id}`, { cookie });
     expect(detail.data.stage).toBe("متوسطه");
   });
+
+  test("exam update: stage-only change uses the stored grade, mismatch is rejected", async () => {
+    const { cookie } = await registerUser(baseUrl());
+    const created = await api<{ id: string }>(baseUrl(), "/api/v1/exams", {
+      method: "POST",
+      cookie,
+      json: examPayload({ grade: "هفتم" }),
+    });
+    expect(created.status).toBe(201);
+
+    const stageOnly = await api<Record<string, unknown>>(baseUrl(), `/api/v1/exams/${created.data.id}`, {
+      method: "PATCH",
+      cookie,
+      json: { stage: "متوسطه" },
+    });
+    expect(stageOnly.status).toBe(200);
+
+    const mismatch = await api<ErrorBody>(baseUrl(), `/api/v1/exams/${created.data.id}`, {
+      method: "PATCH",
+      cookie,
+      json: { stage: "دانشگاهی" },
+    });
+    expect(mismatch.status).toBe(400);
+    expect(mismatch.data.error).toBe("مقطع تحصیلی با پایهٔ تحصیلی هم‌خوانی ندارد");
+  });
 });

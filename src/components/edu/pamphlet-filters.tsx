@@ -23,6 +23,7 @@ import {
   SUBJECTS,
   TEACHING_METHODS,
   gradesForStage,
+  isStage,
 } from "@/lib/constants";
 import { faNumber } from "@/lib/format";
 import {
@@ -183,7 +184,7 @@ export function FiltersPanel({
   };
 
   const gradeOptions = (
-    params.stage ? gradesForStage(params.stage as (typeof STAGES)[number]) : ALL_GRADES
+    params.stage && isStage(params.stage) ? gradesForStage(params.stage) : ALL_GRADES
   ).map((g) => ({ value: g, label: g }));
   const subjectOptions: Option[] = SUBJECTS.map((s) => {
     const allowed = isSubjectAllowedForGrade(s, params.grade);

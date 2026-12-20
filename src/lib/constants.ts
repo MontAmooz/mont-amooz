@@ -34,9 +34,9 @@ export function stageForGrade(grade: string): Stage | null {
   return null;
 }
 
-/** پایه‌های یک مقطع (کپی read-only). */
+/** پایه‌های یک مقطع (کپی read-only؛ مقدار نامعتبر خالی است). */
 export function gradesForStage(stage: Stage): readonly string[] {
-  return GRADES_BY_STAGE[stage];
+  return GRADES_BY_STAGE[stage] ? [...GRADES_BY_STAGE[stage]] : [];
 }
 
 /** آیا پایه برای این مقطع مجاز است. */

@@ -40,7 +40,7 @@ export function RelatedPamphlets({ pamphletId, enabled }: { pamphletId: string; 
                 <span className="line-clamp-2 text-sm font-black leading-6">{r.title}</span>
                 <span className="mt-1 text-xs font-bold text-primary">{r.author.fullName}</span>
                 <span className="mt-3 flex flex-wrap gap-1 text-[11px] font-bold text-muted-foreground">
-                  <span className="border-2 border-border px-1.5 py-0.5">{r.grade}</span>
+                  <span className="border-2 border-border px-1.5 py-0.5">{r.stage} · {r.grade}</span>
                   <span className="border-2 border-border px-1.5 py-0.5">{r.subject}</span>
                 </span>
                 <span className="mt-3 flex items-center justify-between border-t-2 border-border pt-2 text-xs text-muted-foreground">

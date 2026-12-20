@@ -23,7 +23,7 @@ const MIDDLE_SCHOOL_SUBJECTS: readonly string[] = [
 ];
 
 const STAGE_SUBJECTS: Partial<Record<Stage, readonly string[]>> = {
-  ابتدایی: ["ریاضی", "علوم", "ادبیات فارسی", "دینی"],
+  ابتدایی: ["ریاضی", "علوم", "ادبیات فارسی", "دینی", "زبان انگلیسی"],
 };
 
 export function stageForGrade(grade?: string): Stage | undefined {

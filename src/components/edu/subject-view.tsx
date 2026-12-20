@@ -8,7 +8,7 @@ import { BookOpen, ChevronDown, ChevronUp } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { api } from "@/lib/client";
-import { SUBJECTS, TEACHING_METHODS } from "@/lib/constants";
+import { ALL_GRADES, SUBJECTS, TEACHING_METHODS, stageForGrade } from "@/lib/constants";
 import { faNumber } from "@/lib/format";
 import type { PamphletListResponse } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -40,9 +40,7 @@ export default function SubjectView({ subject }: { subject: string }) {
     }
     // grade groups follow the canonical GRADES order, method groups the
     // TEACHING_METHODS order; anything unknown goes last
-    const order: readonly string[] = mode === "grade"
-      ? ["هفتم", "هشتم", "نهم", "دهم", "یازدهم", "دوازدهم"]
-      : TEACHING_METHODS;
+    const order: readonly string[] = mode === "grade" ? ALL_GRADES : TEACHING_METHODS;
     const keys = [...by.keys()].sort((a, b) => {
       const ia = (order as readonly string[]).indexOf(a);
       const ib = (order as readonly string[]).indexOf(b);
@@ -125,7 +123,9 @@ export default function SubjectView({ subject }: { subject: string }) {
                     className="flex w-full items-center gap-2 border-s-4 border-gold ps-3 text-start"
                   >
                     <h2 className="text-xl font-black">
-                      {mode === "grade" ? `پایهٔ ${group.key}` : group.key}
+                      {mode === "grade"
+                        ? `${stageForGrade(group.key) ?? "—"} · پایهٔ ${group.key}`
+                        : group.key}
                     </h2>
                     <span className="oeg-mono text-sm font-bold text-gray-400">
                       {faNumber(group.items.length)} جزوه

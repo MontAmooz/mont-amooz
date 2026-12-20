@@ -33,7 +33,7 @@ describe("filter-taxonomy stage mapping", () => {
   });
 
   test("elementary grades get the basic subject set", () => {
-    expect(subjectsForGrade("دوم")).toEqual(["ریاضی", "علوم", "ادبیات فارسی", "دینی"]);
+    expect(subjectsForGrade("دوم")).toEqual(["ریاضی", "علوم", "ادبیات فارسی", "دینی", "زبان انگلیسی"]);
     expect(isSubjectAllowedForGrade("حسابان", "دوم")).toBe(false);
     expect(isSubjectAllowedForGrade("ریاضی", "دوم")).toBe(true);
   });
