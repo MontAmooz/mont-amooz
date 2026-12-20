@@ -32,7 +32,9 @@ async function maskable(size: number): Promise<void> {
 await plain(192);
 await plain(512);
 await maskable(512);
-await sharp(logoSvg, { density: 300 }).resize(180, 180).png().toFile(path.join(outDir, "apple-touch-icon.png"));
+const appleIcon = await sharp(logoSvg, { density: 300 }).resize(180, 180).png().toBuffer();
+fs.writeFileSync(path.join(outDir, "apple-touch-icon.png"), appleIcon);
+fs.writeFileSync(path.join(root, "src", "app", "apple-icon.png"), appleIcon);
 
 // Browser-tab favicon: the Next app-router convention file (metadata adds the link).
 await sharp(logoSvg, { density: 300 })
@@ -40,4 +42,4 @@ await sharp(logoSvg, { density: 300 })
   .png()
   .toFile(path.join(root, "src", "app", "icon.png"));
 
-console.log(`icons written to ${outDir} + src/app/icon.png`);
+console.log(`icons written to ${outDir} + src/app/{icon,apple-icon}.png`);
