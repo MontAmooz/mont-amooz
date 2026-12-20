@@ -28,7 +28,6 @@ export const metadata: Metadata = {
   keywords: ["جزوه", "آموزش", "متن‌باز", "معلم", "دانش‌آموز", "مُنت‌آموز", "جزوه رایگان"],
   // PL-14: installable PWA (manifest + icons generated from the logo).
   manifest: "/manifest.webmanifest",
-  icons: { icon: "/logo.svg", apple: "/icons/apple-touch-icon.png" },
   appleWebApp: { capable: true, statusBarStyle: "default", title: "مُنت‌آموز" },
 };
 
