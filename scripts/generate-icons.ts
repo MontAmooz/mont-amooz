@@ -34,4 +34,10 @@ await plain(512);
 await maskable(512);
 await sharp(logoSvg, { density: 300 }).resize(180, 180).png().toFile(path.join(outDir, "apple-touch-icon.png"));
 
-console.log(`icons written to ${outDir}`);
+// Browser-tab favicon: the Next app-router convention file (metadata adds the link).
+await sharp(logoSvg, { density: 300 })
+  .resize(48, 48)
+  .png()
+  .toFile(path.join(root, "src", "app", "icon.png"));
+
+console.log(`icons written to ${outDir} + src/app/icon.png`);
