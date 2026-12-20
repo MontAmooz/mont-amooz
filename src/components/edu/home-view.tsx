@@ -629,7 +629,7 @@ export function HomeView({ params }: { params: HomeParams }) {
               className="h-11 w-full border-2 border-edge font-black"
               onClick={() => setFiltersOpen(false)}
             >
-              مشاهدهٔ نتایج ({faNumber(total)})
+              مشاهدهٔ نتایج ({list.loading && !list.data ? "…" : faNumber(total)})
             </Button>
           </SheetFooter>
         </SheetContent>

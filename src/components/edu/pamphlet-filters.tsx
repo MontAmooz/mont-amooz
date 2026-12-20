@@ -136,8 +136,8 @@ export function FiltersPanel({
   /** undefined while the first list request is in flight */
   total?: number;
 }) {
-  // persists after the cascade reset navigates, until the next interaction
-  const [cascadeNotice, setCascadeNotice] = useState<string | null>(null);
+  // persists only while the grade that caused it stays selected
+  const [cascadeNotice, setCascadeNotice] = useState<{ text: string; grade: string } | null>(null);
 
   const effectiveSubject =
     params.subject && isSubjectAllowedForGrade(params.subject, params.grade)
@@ -156,7 +156,10 @@ export function FiltersPanel({
     if (key === "grade") {
       const next = value === params.grade ? undefined : value;
       if (next && params.subject && !isSubjectAllowedForGrade(params.subject, next)) {
-        setCascadeNotice(`درس «${params.subject}» با پایهٔ «${next}» سازگار نیست و حذف شد.`);
+        setCascadeNotice({
+          text: `درس «${params.subject}» با پایهٔ «${next}» سازگار نیست و حذف شد.`,
+          grade: next,
+        });
       }
       onGrade(next);
       return;
@@ -202,12 +205,12 @@ export function FiltersPanel({
         </p>
       </div>
 
-      {cascadeNotice ? (
+      {cascadeNotice && cascadeNotice.grade === params.grade ? (
         <p
           role="status"
           className="border-2 border-danger/40 bg-danger/5 p-2 text-xs font-bold text-danger"
         >
-          {cascadeNotice}
+          {cascadeNotice.text}
         </p>
       ) : null}
 

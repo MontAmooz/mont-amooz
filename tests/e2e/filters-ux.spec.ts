@@ -32,10 +32,13 @@ test("selecting an incompatible subject then a grade resets the subject", async 
   await expect(page).toHaveURL(/grade=/);
   // subject=فیزیک must be dropped by the cascade
   await expect(page).not.toHaveURL(/subject=/);
-  // the reason stays on screen until the next interaction
+  // the reason stays on screen until the grade that caused it changes
   await expect(aside.getByText(/سازگار نیست و حذف شد/)).toBeVisible();
   // فیزیک is disabled in the subject group after the grade is set
   await expect(aside.getByRole("button", { name: "فیزیک", exact: true })).toBeDisabled();
+  // clearing the grade from the toolbar hides the now-stale notice
+  await page.getByRole("button", { name: "حذف فیلتر پایه: هفتم" }).click();
+  await expect(aside.getByText(/سازگار نیست و حذف شد/)).toBeHidden();
 });
 
 test("active summary and toolbar chips reflect choices", async ({ page }) => {
@@ -45,14 +48,16 @@ test("active summary and toolbar chips reflect choices", async ({ page }) => {
   await aside.getByRole("button", { name: "دهم", exact: true }).click();
   await aside.getByRole("button", { name: "ریاضی", exact: true }).click();
   await aside.getByRole("button", { name: "جمع‌بندی", exact: true }).click();
+  await aside.getByRole("button", { name: "متوسط", exact: true }).click();
   // summary sentence
-  await expect(aside.getByText("پایه دهم · ریاضی · جمع‌بندی")).toBeVisible();
+  await expect(aside.getByText("پایه دهم · ریاضی · جمع‌بندی · متوسط")).toBeVisible();
   // a real count with Persian digits, not the «…» loading placeholder
-  await expect(aside.getByText(/نتایج: [۰-۹]+ جزوه/).first()).toBeVisible();
+  await expect(aside.getByText(/نتایج: [۰-۹٬]+ جزوه/).first()).toBeVisible();
   // toolbar chips for each active filter
   await expect(page.getByRole("button", { name: "حذف فیلتر پایه: دهم" })).toBeVisible();
   await expect(page.getByRole("button", { name: "حذف فیلتر درس: ریاضی" })).toBeVisible();
   await expect(page.getByRole("button", { name: "حذف فیلتر روش: جمع‌بندی" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "حذف فیلتر سطح: متوسط" })).toBeVisible();
 });
 
 test("clearing via the toolbar chip removes the filter", async ({ page }) => {
