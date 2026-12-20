@@ -8,6 +8,7 @@ import {
   Bookmark,
   BookOpen,
   BookOpenCheck,
+  ChevronDown,
   History,
   ClipboardList,
   GitMerge,
@@ -50,6 +51,19 @@ import { InitialsAvatar, LogoMark, Spinner } from "./bits";
 import { homeHash, navigate, useHashRoute } from "./router";
 import { useEduStore } from "./store";
 
+// Desktop bar keeps the four primary destinations; these live under «بیشتر» (and in the mobile drawer).
+const SECONDARY_ROUTES = new Set([
+  "lessons",
+  "lesson",
+  "lesson-new",
+  "lesson-edit",
+  "library",
+  "updates",
+  "saved",
+  "requests",
+  "request",
+]);
+
 function NavLink({
   hash,
   active,
@@ -64,7 +78,7 @@ function NavLink({
       href={hash}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "flex items-center gap-2 border-2 px-3 text-sm font-bold transition-colors duration-150 md:h-9 min-w-[120px] whitespace-nowrap",
+        "flex shrink-0 items-center gap-1.5 whitespace-nowrap border-2 px-3 text-sm font-bold transition-colors duration-150 md:h-9",
         active
           ? "border-edge bg-foreground text-background"
           : "border-transparent text-muted-foreground hover:border-border hover:text-foreground"
@@ -134,7 +148,7 @@ export function Navbar() {
         <Button
           variant="outline"
           size="icon"
-          className="order-first h-11 w-11 border-2 border-edge lg:hidden"
+          className="order-first h-11 w-11 border-2 border-edge xl:hidden"
           aria-label="باز کردن منو"
           onClick={() => setMobileOpen(true)}
         >
@@ -155,7 +169,7 @@ export function Navbar() {
 
         {/* desktop search */}
         <form
-          className="hidden min-w-0 max-w-sm flex-1 md:block"
+          className="hidden min-w-0 max-w-sm flex-1 md:block xl:min-w-[180px]"
           role="search"
           onSubmit={submitSearch}
         >
@@ -176,7 +190,7 @@ export function Navbar() {
         </form>
 
         {/* desktop nav links */}
-        <nav className="hidden items-center gap-1 lg:flex" aria-label="ناوبری اصلی">
+        <nav className="hidden items-center gap-1 xl:flex" aria-label="ناوبری اصلی">
           <NavLink hash="#/" active={route.name === "home"}>
             <BookOpen className="size-4" aria-hidden="true" /> جزوه‌ها
           </NavLink>
@@ -192,27 +206,43 @@ export function Navbar() {
           >
             <ClipboardList className="size-4" aria-hidden="true" /> آزمون‌ها
           </NavLink>
-          <NavLink
-            hash="#/lessons"
-            active={route.name === "lessons" || route.name === "lesson" || route.name === "lesson-new" || route.name === "lesson-edit"}
-          >
-            <BookOpenCheck className="size-4" aria-hidden="true" /> درس تعاملی
-          </NavLink>
-          <NavLink
-            hash="#/library"
-            active={route.name === "library" || route.name === "updates"}
-          >
-            <BookMarked className="size-4" aria-hidden="true" /> کتابخانه
-          </NavLink>
-          <NavLink hash="#/saved" active={route.name === "saved"}>
-            <Bookmark className="size-4" aria-hidden="true" /> ذخیره‌شده‌ها
-          </NavLink>
-          <NavLink
-            hash="#/requests"
-            active={route.name === "requests" || route.name === "request"}
-          >
-            <GitMerge className="size-4" aria-hidden="true" /> درخواست‌های ادغام
-          </NavLink>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button
+                type="button"
+                className={cn(
+                  "flex shrink-0 items-center gap-1.5 whitespace-nowrap border-2 px-3 text-sm font-bold transition-colors duration-150 md:h-9",
+                  SECONDARY_ROUTES.has(route.name)
+                    ? "border-edge bg-foreground text-background"
+                    : "border-transparent text-muted-foreground hover:border-border hover:text-foreground"
+                )}
+              >
+                بیشتر <ChevronDown className="size-4" aria-hidden="true" />
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-56 border-2 border-edge">
+              <DropdownMenuItem asChild className="h-11 cursor-pointer gap-2 font-bold">
+                <a href="#/lessons">
+                  <BookOpenCheck className="size-4" aria-hidden="true" /> درس تعاملی
+                </a>
+              </DropdownMenuItem>
+              <DropdownMenuItem asChild className="h-11 cursor-pointer gap-2 font-bold">
+                <a href="#/library">
+                  <BookMarked className="size-4" aria-hidden="true" /> کتابخانه
+                </a>
+              </DropdownMenuItem>
+              <DropdownMenuItem asChild className="h-11 cursor-pointer gap-2 font-bold">
+                <a href="#/saved">
+                  <Bookmark className="size-4" aria-hidden="true" /> ذخیره‌شده‌ها
+                </a>
+              </DropdownMenuItem>
+              <DropdownMenuItem asChild className="h-11 cursor-pointer gap-2 font-bold">
+                <a href="#/requests">
+                  <GitMerge className="size-4" aria-hidden="true" /> درخواست‌های ادغام
+                </a>
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </nav>
 
         <div className="flex-1 md:hidden" />
@@ -221,7 +251,7 @@ export function Navbar() {
         <div className="flex shrink-0 items-center gap-2">
           <Button
             onClick={goToCreate}
-            className="h-11 border-2 border-edge font-black md:h-10 min-w-[140px]"
+            className="h-11 shrink-0 whitespace-nowrap border-2 border-edge font-black md:h-10"
           >
             <Plus className="size-4" aria-hidden="true" />
             <span className="hidden sm:inline">بارگذاری جزوه</span>
@@ -231,7 +261,7 @@ export function Navbar() {
           {user ? (
             <DropdownMenu>
               <DropdownMenuTrigger
-                className="flex h-11 items-center gap-2 border-2 border-transparent px-1 outline-none transition-colors hover:border-border focus-visible:border-edge md:h-10 min-w-[140px]"
+                className="flex h-11 shrink-0 items-center gap-2 whitespace-nowrap border-2 border-transparent px-1 outline-none transition-colors hover:border-border focus-visible:border-edge md:h-10"
                 aria-label="حساب کاربری"
               >
                 <InitialsAvatar
