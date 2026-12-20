@@ -1,4 +1,4 @@
-// P8 — home: render, search, filters, pagination (4 scenarios).
+// P8 — home: render, search, filters, pagination, upload-CTA hover (5 scenarios).
 import { test, expect } from "@playwright/test";
 
 test("home renders with stats and pamphlet cards", async ({ page }) => {
@@ -60,17 +60,25 @@ test("pagination navigates pages", async ({ page }) => {
 
 test("upload CTA presses on hover and releases on mouse-out", async ({ page }) => {
   await page.goto("/");
-  const cta = page.locator("button.oeg-hard-shadow").filter({ hasText: "بارگذاری جزوه" }).first();
+  const cta = page.locator("button.oeg-hard-shadow").filter({ hasText: "بارگذاری جزوه" });
   await cta.scrollIntoViewIfNeeded();
 
   const style = () =>
-    cta.evaluate((el) => ({
-      translate: getComputedStyle(el).translate,
-      shadow: getComputedStyle(el).boxShadow,
-    }));
+    cta.evaluate((el) => {
+      const cs = getComputedStyle(el);
+      return {
+        translate: cs.translate,
+        shadow: cs.boxShadow,
+        transitionProperty: cs.transitionProperty,
+        transitionDuration: cs.transitionDuration,
+      };
+    });
   const idle = await style();
   expect(idle.translate).toBe("none");
   expect(idle.shadow).toContain("6px 6px");
+  // the same transition drives the reverse animation on mouse-out
+  expect(idle.transitionProperty).toContain("all");
+  expect(idle.transitionDuration).toBe("0.15s");
 
   await cta.hover();
   await expect.poll(async () => (await style()).translate).toBe("4px 4px");
