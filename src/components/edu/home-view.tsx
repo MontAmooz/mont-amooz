@@ -360,7 +360,7 @@ export function HomeView({ params }: { params: HomeParams }) {
       <HomeLibraryStrip />
 
       {/* ---------- stats strip ---------- */}
-      <section className="border-b-2 border-edge bg-foreground text-background" aria-label="آمار پلتفرم">
+      <section className="border-b-2 border-edge bg-[#111827] text-white" aria-label="آمار پلتفرم">
         <div className="mx-auto grid max-w-7xl grid-cols-2 md:grid-cols-4">
           {statsCells.map((cell, i) => (
             <div
@@ -374,7 +374,7 @@ export function HomeView({ params }: { params: HomeParams }) {
             >
               <cell.icon className="mx-auto size-6 text-gold" aria-hidden="true" />
               <p className="oeg-mono mt-2 text-2xl font-bold md:text-3xl">{cell.value}</p>
-              <p className="mt-1 text-xs text-background/60">{cell.label}</p>
+              <p className="mt-1 text-xs text-white/60">{cell.label}</p>
             </div>
           ))}
         </div>
