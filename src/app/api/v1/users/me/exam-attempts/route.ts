@@ -9,7 +9,7 @@ export async function GET() {
 
   const rows = await db.examAttempt.findMany({
     where: { studentId: user.id },
-    include: { exam: { select: { id: true, title: true, grade: true, subject: true } } },
+    include: { exam: { select: { id: true, title: true, grade: true, stage: true, subject: true } } },
     orderBy: { submittedAt: "desc" },
   });
 
@@ -19,6 +19,7 @@ export async function GET() {
       id: a.exam.id,
       title: a.exam.title,
       grade: a.exam.grade,
+      stage: a.exam.stage,
       subject: a.exam.subject,
     },
     status: a.status as MyExamAttemptSummary["status"],

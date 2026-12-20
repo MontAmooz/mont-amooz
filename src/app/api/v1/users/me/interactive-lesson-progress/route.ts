@@ -11,7 +11,7 @@ export async function GET() {
   const rows = await db.interactiveLessonProgress.findMany({
     where: { userId: user.id },
     include: {
-      lesson: { select: { id: true, title: true, grade: true, subject: true, _count: { select: { steps: true } } } },
+      lesson: { select: { id: true, title: true, grade: true, stage: true, subject: true, _count: { select: { steps: true } } } },
     },
     orderBy: { updatedAt: "desc" },
   });
@@ -21,6 +21,7 @@ export async function GET() {
       id: p.lesson.id,
       title: p.lesson.title,
       grade: p.lesson.grade,
+      stage: p.lesson.stage,
       subject: p.lesson.subject,
     },
     currentStep: p.currentStep,

@@ -105,7 +105,7 @@ erDiagram
     User ||--o{ Report : "P20 files"
 
     User { string id  string email  string passwordHash  string role }
-    Pamphlet { string title  string grade  string subject  string method  string forkedFromId }
+    Pamphlet { string title  string stage  string grade  string subject  string method  string forkedFromId }
     PamphletVersion { int versionNumber  string content }
     Review { int rating  string comment }
     Wallet { int balance }
@@ -118,7 +118,7 @@ erDiagram
     Report { string targetType  string targetId  string status }
     Notification { string type  datetime readAt }
     PasswordResetToken { string token  datetime expiresAt }
-    Exam { string grade  string subject  int durationMinutes }
+    Exam { string stage  string grade  string subject  int durationMinutes }
     ExamQuestion { string type  int points }
     ExamAttempt { string status  int score }
 ```
@@ -133,6 +133,8 @@ erDiagram
 - صفحه‌بندی: `page` + `pageSize` (پیش‌فرض ۱۲، حداکثر ۴۸)
 - سلامت (بدون احراز هویت): `GET /api/v1/health` → `{ ok, db, version, uptimeSec }` با ۲۰۰؛ در صورت خطای دیتابیس ۵۰۳ و `{ ok: false, db: "down" }`
 - قرارداد کامل v1/v2: [docs/archive/2026-10-pre-reconciliation/worklog-legacy.md](archive/2026-10-pre-reconciliation/worklog-legacy.md)
+
+مقطع تحصیلی (`stage`: ابتدایی/متوسطه/دانشگاهی) روی محتوای پایه‌دار ذخیره می‌شود و از `grade` هم استخراج می‌شود (ADR-0021).
 
 ## 6. جریان احراز هویت
 

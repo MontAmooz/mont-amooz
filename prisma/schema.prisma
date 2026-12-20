@@ -86,6 +86,7 @@ model Pamphlet {
   description    String?
   authorId       String
   grade          String // پایه تحصیلی
+  stage          String @default("متوسطه") // مقطع تحصیلی (ADR-0021)
   subject        String // درس
   chapter        String? // فصل
   teachingMethod String // روش تدریس
@@ -347,6 +348,7 @@ model VideoCourse {
   title       String
   description String?
   grade       String
+  stage       String   @default("متوسطه") // مقطع تحصیلی (ADR-0021)
   subject     String
   level       String? // سطح دشواری (DIFFICULTIES) — optional
   price       Int      @default(0) // Toman; 0 = رایگان
@@ -486,6 +488,7 @@ model Exam {
   title           String
   description     String?
   grade           String
+  stage           String    @default("متوسطه") // مقطع تحصیلی (ADR-0021)
   subject         String
   published       Boolean   @default(false)
   durationMinutes Int? // P14 — null = no timer; 1..240 enforced at API level
@@ -559,6 +562,7 @@ model InteractiveLesson {
   title            String
   description      String?
   grade            String
+  stage            String   @default("متوسطه") // مقطع تحصیلی (ADR-0021)
   subject          String
   published        Boolean  @default(false)
   estimatedMinutes Int? // rough estimate, shown to student

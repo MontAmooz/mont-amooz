@@ -60,12 +60,15 @@ import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { api } from "@/lib/client";
 import {
+  ALL_GRADES,
   DIFFICULTIES,
-  GRADES,
   SLOT_DURATIONS,
+  STAGES,
   SLOT_MAX_PRICE,
   SLOT_MIN_PRICE,
   SUBJECTS,
+  gradesForStage,
+  isValidStageGrade,
 } from "@/lib/constants";
 import {
   faDateTime,
@@ -700,6 +703,7 @@ function CreateCourseDialog({
   const [step, setStep] = useState(0);
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
+  const [stage, setStage] = useState("");
   const [grade, setGrade] = useState("");
   const [subject, setSubject] = useState("");
   const [level, setLevel] = useState("");
@@ -714,6 +718,7 @@ function CreateCourseDialog({
     setStep(0);
     setTitle("");
     setDescription("");
+    setStage("");
     setGrade("");
     setSubject("");
     setLevel("");
@@ -772,6 +777,7 @@ function CreateCourseDialog({
           title: title.trim(),
           description: description.trim() || undefined,
           grade,
+          stage: stage || undefined,
           subject,
           level: level || undefined,
           price: priceNumber,
@@ -846,7 +852,27 @@ function CreateCourseDialog({
                 className="min-h-20 border-2 bg-white leading-7"
               />
             </div>
-            <div className="grid gap-4 sm:grid-cols-3">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-1.5">
+                <Label className="text-xs font-black text-gray-500">مقطع</Label>
+                <Select
+                  value={stage}
+                  onValueChange={(v) => {
+                    setStage(v);
+                    if (grade && !isValidStageGrade(v, grade)) setGrade("");
+                    setError(null);
+                  }}
+                >
+                  <SelectTrigger className={selectTrigger} aria-label="مقطع تحصیلی">
+                    <SelectValue placeholder="انتخاب کنید" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {STAGES.map((st) => (
+                      <SelectItem key={st} value={st}>{st}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
               <div className="space-y-1.5">
                 <Label className="text-xs font-black text-gray-500">پایه <span className="text-danger">*</span></Label>
                 <Select value={grade} onValueChange={(v) => { setGrade(v); setError(null); }}>
@@ -854,7 +880,7 @@ function CreateCourseDialog({
                     <SelectValue placeholder="انتخاب کنید" />
                   </SelectTrigger>
                   <SelectContent>
-                    {GRADES.map((g) => (
+                    {(stage ? gradesForStage(stage as (typeof STAGES)[number]) : ALL_GRADES).map((g) => (
                       <SelectItem key={g} value={g}>{g}</SelectItem>
                     ))}
                   </SelectContent>

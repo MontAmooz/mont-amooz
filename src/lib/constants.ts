@@ -1,13 +1,62 @@
 // مُنت‌آموز — shared constants (Persian educational taxonomy)
 
-export const GRADES = [
-  "هفتم",
-  "هشتم",
-  "نهم",
-  "دهم",
-  "یازدهم",
-  "دوازدهم",
-] as const;
+/** ADR-0021 — مقاطع تحصیلی. */
+export const STAGES = ["ابتدایی", "متوسطه", "دانشگاهی"] as const;
+export type Stage = (typeof STAGES)[number];
+
+/** مقطع پیش‌فرض رکوردهای قدیمی (ستون stage در دیتابیس). */
+export const DEFAULT_STAGE: Stage = "متوسطه";
+
+/** ADR-0021 — پایه‌های مجاز هر مقطع. */
+export const GRADES_BY_STAGE: Record<Stage, readonly string[]> = {
+  ابتدایی: ["اول", "دوم", "سوم", "چهارم", "پنجم", "ششم"],
+  متوسطه: ["هفتم", "هشتم", "نهم", "دهم", "یازدهم", "دوازدهم"],
+  دانشگاهی: ["کارشناسی", "کارشناسی ارشد", "دکتری"],
+};
+
+/** همهٔ پایه‌های مجاز در هر سه مقطع. */
+export const ALL_GRADES: readonly string[] = STAGES.flatMap(
+  (stage) => GRADES_BY_STAGE[stage]
+);
+
+/** @deprecated نام قدیمی — همان ALL_GRADES (سازگاری با مصرف‌کننده‌های قبلی). */
+export const GRADES = ALL_GRADES;
+
+export function isStage(value: unknown): value is Stage {
+  return typeof value === "string" && (STAGES as readonly string[]).includes(value);
+}
+
+/** مقطع یک پایه؛ پایهٔ ناشناخته null. */
+export function stageForGrade(grade: string): Stage | null {
+  for (const stage of STAGES) {
+    if (GRADES_BY_STAGE[stage].includes(grade)) return stage;
+  }
+  return null;
+}
+
+/** پایه‌های یک مقطع (کپی read-only؛ مقدار نامعتبر خالی است). */
+export function gradesForStage(stage: Stage): readonly string[] {
+  return GRADES_BY_STAGE[stage] ? [...GRADES_BY_STAGE[stage]] : [];
+}
+
+/** آیا پایه برای این مقطع مجاز است. */
+export function isValidStageGrade(stage: string, grade: string): boolean {
+  return isStage(stage) && GRADES_BY_STAGE[stage].includes(grade);
+}
+
+/**
+ * ADR-0021 — تعیین مقطع از ورودی اختیاری + پایهٔ اعتبارسنجی‌شده.
+ * خروجی: مقطع نهایی یا پیام خطای فارسی.
+ * «stage» خالی/غایب از خود پایه استخراج می‌شود (سازگاری با API قدیمی).
+ */
+export function resolveStageForGrade(grade: string, stageInput: unknown): Stage | string {
+  const derived = stageForGrade(grade);
+  if (!derived) return "پایهٔ تحصیلی انتخاب‌شده معتبر نیست";
+  if (stageInput === undefined || stageInput === null || stageInput === "") return derived;
+  if (!isStage(stageInput)) return "مقطع تحصیلی انتخاب‌شده معتبر نیست";
+  if (stageInput !== derived) return "مقطع تحصیلی با پایهٔ تحصیلی هم‌خوانی ندارد";
+  return derived;
+}
 
 export const SUBJECTS = [
   "ریاضی",

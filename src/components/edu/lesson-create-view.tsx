@@ -21,7 +21,13 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { api } from "@/lib/client";
-import { GRADES, SUBJECTS } from "@/lib/constants";
+import {
+  ALL_GRADES,
+  STAGES,
+  SUBJECTS,
+  gradesForStage,
+  isValidStageGrade,
+} from "@/lib/constants";
 import { faNumber } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { ErrorBox, PageSkeleton, Spinner } from "./bits";
@@ -189,6 +195,7 @@ export function LessonCreateView({ editId }: { editId?: string }) {
   const [step, setStep] = useState(0);
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
+  const [stage, setStage] = useState("");
   const [grade, setGrade] = useState("");
   const [subject, setSubject] = useState("");
   const [estimatedMinutes, setEstimatedMinutes] = useState<string>("");
@@ -210,6 +217,7 @@ export function LessonCreateView({ editId }: { editId?: string }) {
           title: string;
           description: string | null;
           grade: string;
+          stage: string;
           subject: string;
           published: boolean;
           estimatedMinutes: number | null;
@@ -239,6 +247,7 @@ export function LessonCreateView({ editId }: { editId?: string }) {
         }
         setTitle(lesson.title);
         setDescription(lesson.description ?? "");
+        setStage(lesson.stage ?? "");
         setGrade(lesson.grade);
         setSubject(lesson.subject);
         setPublished(lesson.published);
@@ -487,6 +496,7 @@ export function LessonCreateView({ editId }: { editId?: string }) {
         title: title.trim(),
         description: description.trim() || undefined,
         grade,
+        stage: stage || undefined,
         subject,
         published,
         estimatedMinutes: estimatedMinutes ? Number(estimatedMinutes) : undefined,
@@ -579,13 +589,32 @@ export function LessonCreateView({ editId }: { editId?: string }) {
             </div>
             <div className="grid gap-5 sm:grid-cols-2">
               <div className="space-y-1.5">
+                <Label className="text-sm font-black">مقطع تحصیلی</Label>
+                <Select
+                  value={stage}
+                  onValueChange={(v) => {
+                    setStage(v);
+                    if (grade && !isValidStageGrade(v, grade)) setGrade("");
+                  }}
+                >
+                  <SelectTrigger className="h-11 w-full border-2 bg-white font-medium md:h-10" aria-label="مقطع">
+                    <SelectValue placeholder="انتخاب کنید" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {STAGES.map((st) => (
+                      <SelectItem key={st} value={st}>{st}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-1.5">
                 <Label className="text-sm font-black">پایهٔ تحصیلی <span className="text-danger">*</span></Label>
                 <Select value={grade} onValueChange={setGrade}>
                   <SelectTrigger className="h-11 w-full border-2 bg-white font-medium md:h-10" aria-label="پایه">
                     <SelectValue placeholder="انتخاب کنید" />
                   </SelectTrigger>
                   <SelectContent>
-                    {GRADES.map((g) => (
+                    {(stage ? gradesForStage(stage as (typeof STAGES)[number]) : ALL_GRADES).map((g) => (
                       <SelectItem key={g} value={g}>{g}</SelectItem>
                     ))}
                   </SelectContent>

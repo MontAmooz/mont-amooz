@@ -71,7 +71,7 @@ function LibraryRow({ item, onChanged }: { item: LibraryItem; onChanged: () => v
         </a>
         <MetaLine>
           <span>
-            {item.grade} · {item.subject}
+            {item.stage} · {item.grade} · {item.subject}
           </span>
           <span>{item.authorName}</span>
           <VersionBadge version={item.versionNumber} unseen={item.unseen} />
@@ -131,7 +131,7 @@ function BookmarkRow({ item, onChanged }: { item: BookmarkItem; onChanged: () =>
         </a>
         <MetaLine>
           <span>
-            {item.grade} · {item.subject}
+            {item.stage} · {item.grade} · {item.subject}
           </span>
           <VersionBadge version={item.versionNumber} />
           <span>بوکمارک {faRelative(item.createdAt)}</span>

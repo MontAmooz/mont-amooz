@@ -15,7 +15,16 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import type { HomeParams } from "./router";
-import { GRADES, SORT_OPTIONS, SUBJECTS, TEACHING_METHODS, DIFFICULTIES } from "@/lib/constants";
+import {
+  ALL_GRADES,
+  DIFFICULTIES,
+  SORT_OPTIONS,
+  STAGES,
+  SUBJECTS,
+  TEACHING_METHODS,
+  gradesForStage,
+  isStage,
+} from "@/lib/constants";
 import { faNumber } from "@/lib/format";
 import {
   gradeCascadeNote,
@@ -125,6 +134,7 @@ export function FiltersPanel({
   params,
   onSet,
   onGrade,
+  onStage,
   onClear,
   total,
 }: {
@@ -132,6 +142,8 @@ export function FiltersPanel({
   onSet: (key: keyof HomeParams, value: string | undefined) => void;
   /** grade changes in one navigation, dropping an incompatible subject */
   onGrade: (grade: string | undefined) => void;
+  /** stage changes in one navigation, dropping an incompatible grade */
+  onStage: (stage: string | undefined) => void;
   onClear: () => void;
   /** undefined while the first list request is in flight */
   total?: number;
@@ -171,7 +183,9 @@ export function FiltersPanel({
     }
   };
 
-  const gradeOptions = GRADES.map((g) => ({ value: g, label: g }));
+  const gradeOptions = (
+    params.stage && isStage(params.stage) ? gradesForStage(params.stage) : ALL_GRADES
+  ).map((g) => ({ value: g, label: g }));
   const subjectOptions: Option[] = SUBJECTS.map((s) => {
     const allowed = isSubjectAllowedForGrade(s, params.grade);
     return {
@@ -187,6 +201,7 @@ export function FiltersPanel({
   // active summary sentence, e.g. «پایه دهم · ریاضی · مفهومی»
   const summaryParts: string[] = [];
   if (params.q) summaryParts.push(`جستجو: «${params.q}»`);
+  if (params.stage) summaryParts.push(`مقطع ${params.stage}`);
   if (params.grade) summaryParts.push(`پایه ${params.grade}`);
   if (effectiveSubject) summaryParts.push(effectiveSubject);
   if (params.method) summaryParts.push(params.method);
@@ -214,7 +229,15 @@ export function FiltersPanel({
         </p>
       ) : null}
 
-      {/* grade — upstream filter */}
+      {/* stage — top-level filter, narrows the grade options */}
+      <FilterGroup
+        label="مقطع تحصیلی"
+        value={params.stage}
+        options={STAGES.map((st) => ({ value: st, label: st }))}
+        onPick={(v) => onStage(v === params.stage ? undefined : v)}
+      />
+
+      {/* grade — downstream of stage */}
       <FilterGroup
         label="پایهٔ تحصیلی"
         value={params.grade}

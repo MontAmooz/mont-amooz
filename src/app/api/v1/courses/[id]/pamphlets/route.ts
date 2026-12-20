@@ -15,7 +15,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   const links = await db.coursePamphlet.findMany({
     where: { courseId: id },
     orderBy: { addedAt: "asc" },
-    select: { pamphlet: { select: { id: true, title: true, grade: true, subject: true } } },
+    select: { pamphlet: { select: { id: true, title: true, grade: true, stage: true, subject: true } } },
   });
   return ok({ items: links.map((link) => link.pamphlet) });
 }

@@ -586,7 +586,7 @@ export function PamphletView({ id }: { id: string }) {
           <History className="size-3.5" aria-hidden="true" />
           نسخهٔ {faNumber(sortedVersions[0]?.versionNumber ?? 1)}
         </span>
-        <Badge variant="outline" className="border-2 border-edge px-2 font-bold">پایهٔ {p.grade}</Badge>
+        <Badge variant="outline" className="border-2 border-edge px-2 font-bold">{p.stage} · پایهٔ {p.grade}</Badge>
         <Badge variant="outline" className="border-2 border-edge px-2 font-bold">{p.subject}</Badge>
         {p.chapter && (
           <Badge variant="outline" className="border-2 border-edge px-2 font-bold">فصل: {p.chapter}</Badge>

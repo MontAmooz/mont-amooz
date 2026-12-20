@@ -29,6 +29,7 @@ export async function GET() {
     title: p.title,
     subject: p.subject,
     grade: p.grade,
+    stage: p.stage,
     viewCount: p.viewCount,
     versionCount: p._count.versions,
     reviewCount: p._count.reviews,

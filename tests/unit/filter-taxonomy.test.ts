@@ -9,7 +9,7 @@ import {
   gradeCascadeNote,
 } from "@/components/edu/filter-taxonomy";
 
-// literal on purpose: GRADES becomes ALL_GRADES when the education-stages branch lands
+// the six متوسطه grades; GRADES itself is ALL_GRADES (ADR-0021)
 const CURRENT_GRADES = ["هفتم", "هشتم", "نهم", "دهم", "یازدهم", "دوازدهم"] as const;
 const MIDDLE_SCHOOL_SUBJECTS = [
   "ریاضی",
@@ -23,11 +23,19 @@ const MIDDLE_SCHOOL_SUBJECTS = [
 ];
 
 describe("filter-taxonomy stage mapping", () => {
-  test("the six app grades are متوسطه; unknown grades have no stage", () => {
+  test("grades map to their stage; unknown grades have no stage", () => {
     expect(CURRENT_GRADES.every((g) => stageForGrade(g) === "متوسطه")).toBe(true);
+    expect(stageForGrade("دوم")).toBe("ابتدایی");
+    expect(stageForGrade("کارشناسی")).toBe("دانشگاهی");
     expect(STAGES).toEqual(["ابتدایی", "متوسطه", "دانشگاهی"]);
     expect(stageForGrade(undefined)).toBeUndefined();
     expect(stageForGrade("پیش‌دانشگاهی")).toBeUndefined();
+  });
+
+  test("elementary grades get the basic subject set", () => {
+    expect(subjectsForGrade("دوم")).toEqual(["ریاضی", "علوم", "ادبیات فارسی", "دینی", "زبان انگلیسی"]);
+    expect(isSubjectAllowedForGrade("حسابان", "دوم")).toBe(false);
+    expect(isSubjectAllowedForGrade("ریاضی", "دوم")).toBe(true);
   });
 
   test("every subject is reachable for at least one current grade", () => {

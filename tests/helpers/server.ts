@@ -331,6 +331,7 @@ export async function createPamphlet(
     title: string;
     description: string;
     grade: string;
+    stage: string;
     subject: string;
     chapter: string;
     teachingMethod: string;
@@ -345,6 +346,7 @@ export async function createPamphlet(
       title: overrides.title ?? `جزوهٔ تست ${Date.now()}-${Math.random().toString(36).slice(2)}`,
       description: overrides.description,
       grade: overrides.grade ?? "دهم",
+      stage: overrides.stage,
       subject: overrides.subject ?? "ریاضی",
       chapter: overrides.chapter,
       teachingMethod: overrides.teachingMethod ?? "مفهومی",

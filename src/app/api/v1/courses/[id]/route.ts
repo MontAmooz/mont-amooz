@@ -1,6 +1,6 @@
 // /api/v1/courses/[id] — GET (detail, viewer-locked lessons) + PATCH (owner edit)
 import { db } from "@/lib/db";
-import { DIFFICULTIES, GRADES, SUBJECTS } from "@/lib/constants";
+import { DIFFICULTIES, GRADES, resolveStageForGrade, SUBJECTS, isStage } from "@/lib/constants";
 import {
   asString,
   fail,
@@ -104,7 +104,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
 
   const course = await db.videoCourse.findUnique({
     where: { id },
-    select: { id: true, teacherId: true },
+    select: { id: true, teacherId: true, grade: true, stage: true },
   });
   if (!course) return fail("دوره پیدا نشد", 404);
   if (course.teacherId !== user.id) {
@@ -128,10 +128,17 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     if (description.length > 2000) return fail("توضیحات دوره حداکثر ۲۰۰۰ نویسه است");
     data.description = description || null;
   }
-  if (body.grade !== undefined) {
-    const grade = oneOf(body.grade, GRADES);
-    if (!grade) return fail("پایه تحصیلی انتخاب‌شده معتبر نیست");
-    data.grade = grade;
+  if (body.grade !== undefined || body.stage !== undefined) {
+    let grade = course.grade;
+    if (body.grade !== undefined) {
+      const parsed = oneOf(body.grade, GRADES);
+      if (!parsed) return fail("پایه تحصیلی انتخاب‌شده معتبر نیست");
+      grade = parsed;
+      data.grade = grade;
+    }
+    const stage = resolveStageForGrade(grade, body.stage);
+    if (!isStage(stage)) return fail(stage);
+    data.stage = stage;
   }
   if (body.subject !== undefined) {
     const subject = oneOf(body.subject, SUBJECTS);

@@ -1,7 +1,7 @@
 // /api/v1/interactive-lessons — GET (list, published by default; mine=true for
 // the owner) + POST (teacher creates with TEXT/MC/NUMERIC steps) (P15).
 import { db } from "@/lib/db";
-import { GRADES, SUBJECTS } from "@/lib/constants";
+import { GRADES, resolveStageForGrade, SUBJECTS, isStage } from "@/lib/constants";
 import { normalizePersian } from "@/lib/format";
 import { asString, fail, ok, oneOf, readJson, requireUser, unauthorized } from "@/lib/server/http";
 import { parseInteractiveSteps } from "@/lib/server/serializers";
@@ -12,6 +12,7 @@ export async function GET(req: Request) {
   const url = new URL(req.url);
   const query = (url.searchParams.get("query") ?? "").trim();
   const grade = url.searchParams.get("grade") ?? "";
+  const stage = url.searchParams.get("stage") ?? "";
   const subject = url.searchParams.get("subject") ?? "";
   const mine = url.searchParams.get("mine") === "true";
   const page = Math.max(1, parseInt(url.searchParams.get("page") ?? "1", 10) || 1);
@@ -28,6 +29,7 @@ export async function GET(req: Request) {
     where: {
       ...(mine && viewer ? { teacherId: viewer.id } : { published: true }),
       ...(grade ? { grade } : {}),
+      ...(stage ? { stage } : {}),
       ...(subject ? { subject } : {}),
     },
     include: {
@@ -63,6 +65,7 @@ export async function GET(req: Request) {
       title: l.title,
       description: l.description,
       grade: l.grade,
+      stage: l.stage,
       subject: l.subject,
       published: l.published,
       estimatedMinutes: l.estimatedMinutes,
@@ -103,6 +106,8 @@ export async function POST(req: Request) {
   if (description.length > 2000) return fail("توضیحات درس حداکثر ۲۰۰۰ نویسه است");
   const grade = oneOf(body.grade, GRADES);
   if (!grade) return fail("پایه نامعتبر است");
+  const stage = resolveStageForGrade(grade, body.stage);
+  if (!isStage(stage)) return fail(stage);
   const subject = oneOf(body.subject, SUBJECTS);
   if (!subject) return fail("درس نامعتبر است");
   const published = body.published === true;
@@ -130,6 +135,7 @@ export async function POST(req: Request) {
       title,
       description: description || null,
       grade,
+      stage,
       subject,
       published,
       estimatedMinutes,

@@ -14,7 +14,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { GRADES, SUBJECTS } from "@/lib/constants";
+import { ALL_GRADES, STAGES, SUBJECTS, gradesForStage, isValidStageGrade } from "@/lib/constants";
 import { faNumber } from "@/lib/format";
 import type { ExamSummary } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -26,6 +26,7 @@ import { useEduStore } from "./store";
 export function ExamsView({ mine }: { mine?: boolean }) {
   const { user, sessionLoaded } = useEduStore();
   const [query, setQuery] = useState("");
+  const [stage, setStage] = useState("");
   const [grade, setGrade] = useState("");
   const [subject, setSubject] = useState("");
   const [page, setPage] = useState(1);
@@ -35,6 +36,7 @@ export function ExamsView({ mine }: { mine?: boolean }) {
     pageSize: "12",
     ...(mine ? { mine: "true" } : {}),
     ...(query.trim() ? { query: query.trim() } : {}),
+    ...(stage ? { stage } : {}),
     ...(grade ? { grade } : {}),
     ...(subject ? { subject } : {}),
   });
@@ -84,6 +86,25 @@ export function ExamsView({ mine }: { mine?: boolean }) {
           className="h-11 w-full max-w-xs border-2 border-gray-200 bg-white px-3 text-sm font-medium outline-none transition-colors placeholder:text-gray-400 focus:border-ink md:h-10"
         />
         <Select
+          value={stage || "all"}
+          onValueChange={(v) => {
+            const next = v === "all" ? "" : v;
+            setStage(next);
+            if (next && grade && !isValidStageGrade(next, grade)) setGrade("");
+            setPage(1);
+          }}
+        >
+          <SelectTrigger className="h-11 w-40 border-2 border-gray-200 bg-white font-medium hover:border-ink md:h-10" aria-label="مقطع">
+            <SelectValue placeholder="همهٔ مقاطع" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">همهٔ مقاطع</SelectItem>
+            {STAGES.map((st) => (
+              <SelectItem key={st} value={st}>{st}</SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <Select
           value={grade || "all"}
           onValueChange={(v) => {
             setGrade(v === "all" ? "" : v);
@@ -95,7 +116,7 @@ export function ExamsView({ mine }: { mine?: boolean }) {
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="all">همهٔ پایه‌ها</SelectItem>
-            {GRADES.map((g) => (
+            {(stage ? gradesForStage(stage as (typeof STAGES)[number]) : ALL_GRADES).map((g) => (
               <SelectItem key={g} value={g}>{g}</SelectItem>
             ))}
           </SelectContent>
@@ -146,7 +167,7 @@ export function ExamsView({ mine }: { mine?: boolean }) {
                   )}
                   <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-500">
                     <span className="font-bold text-primary">{e.teacher.fullName}</span>
-                    <span>{e.grade}</span>
+                    <span>{e.stage} · {e.grade}</span>
                     <span>{e.subject}</span>
                   </div>
                   <div className="mt-3 flex flex-wrap items-center gap-3 border-t-2 border-gray-100 pt-3 text-xs">

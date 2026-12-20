@@ -46,6 +46,7 @@ import { EmptyBox, ErrorBox, InitialsAvatar, SkeletonCards } from "./bits";
 import { useDebounced, useFetch } from "./hooks";
 import { PamphletCard } from "./pamphlet-card";
 import { FiltersPanel } from "./pamphlet-filters";
+import { isValidStageGrade } from "@/lib/constants";
 import { isSubjectAllowedForGrade } from "./filter-taxonomy";
 import { homeHash, navigate, type HomeParams } from "./router";
 import { useEduStore } from "./store";
@@ -211,10 +212,21 @@ export function HomeView({ params }: { params: HomeParams }) {
     navigate(homeHash(next));
   }
 
+  // one navigation for a stage change: an incompatible grade and subject are dropped
+  function setStage(stage: string | undefined) {
+    const next: HomeParams = { ...params, stage: stage || undefined, page: 1 };
+    if (stage && params.grade && !isValidStageGrade(stage, params.grade)) {
+      next.grade = undefined;
+      next.subject = undefined;
+    }
+    navigate(homeHash(next));
+  }
+
   // pamphlet list (URL-state driven)
   const listQuery = useMemo(() => {
     const query = new URLSearchParams();
     if (params.q) query.set("query", params.q);
+    if (params.stage) query.set("stage", params.stage);
     if (params.grade) query.set("grade", params.grade);
     if (params.subject) query.set("subject", params.subject);
     if (params.method) query.set("method", params.method);
@@ -223,7 +235,7 @@ export function HomeView({ params }: { params: HomeParams }) {
     query.set("page", String(params.page ?? 1));
     query.set("pageSize", String(PAGE_SIZE));
     return query.toString();
-  }, [params.q, params.grade, params.subject, params.method, params.difficulty, params.sort, params.page]);
+  }, [params.q, params.stage, params.grade, params.subject, params.method, params.difficulty, params.sort, params.page]);
 
   const list = useFetch<PamphletListResponse>(
     () => api<PamphletListResponse>(`/pamphlets?${listQuery}`),
@@ -247,6 +259,7 @@ export function HomeView({ params }: { params: HomeParams }) {
   const activeFilters = useMemo(() => {
     const chips: Array<{ key: keyof HomeParams; label: string }> = [];
     if (params.q) chips.push({ key: "q", label: `جستجو: ${params.q}` });
+    if (params.stage) chips.push({ key: "stage", label: `مقطع: ${params.stage}` });
     if (params.grade) chips.push({ key: "grade", label: `پایه: ${params.grade}` });
     if (params.subject) chips.push({ key: "subject", label: `درس: ${params.subject}` });
     if (params.method) chips.push({ key: "method", label: `روش: ${params.method}` });
@@ -430,6 +443,7 @@ export function HomeView({ params }: { params: HomeParams }) {
                 params={params}
                 onSet={setFilter}
                 onGrade={setGrade}
+                onStage={setStage}
                 onClear={() => navigate(homeHash({ q: params.q }))}
                 total={list.loading && !list.data ? undefined : total}
               />
@@ -620,6 +634,7 @@ export function HomeView({ params }: { params: HomeParams }) {
               params={params}
               onSet={setFilter}
               onGrade={setGrade}
+              onStage={setStage}
               onClear={() => navigate(homeHash({ q: params.q }))}
               total={list.loading && !list.data ? undefined : total}
             />
@@ -678,7 +693,7 @@ function LessonsBand() {
               <h3 className="line-clamp-2 min-h-11 font-black leading-6">{l.title}</h3>
               <p className="mt-1 text-xs font-bold text-primary">{l.teacher.fullName}</p>
               <div className="mt-3 flex flex-wrap gap-1 text-[11px] font-bold text-muted-foreground">
-                <span className="border-2 border-border px-1.5 py-0.5">{l.grade}</span>
+                <span className="border-2 border-border px-1.5 py-0.5">{l.stage} · {l.grade}</span>
                 <span className="border-2 border-border px-1.5 py-0.5">{l.subject}</span>
                 {l.estimatedMinutes && (
                   <span className="border-2 border-border px-1.5 py-0.5">~{faNumber(l.estimatedMinutes)} دقیقه</span>
