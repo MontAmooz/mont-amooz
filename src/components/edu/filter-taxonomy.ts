@@ -1,10 +1,11 @@
-// P78 — grade/stage ↔ subject compatibility for the landing filters.
-// Aligned with the ADR-0021 stage model (ابتدایی/متوسطه/دانشگاهی): the six
-// grades in this app are متوسطه. Within متوسطه, علوم covers physics/chemistry/
-// biology in the first cycle (هفتم–نهم) and splits into separate subjects in
-// the second cycle (دهم–دوازدهم) — matching the seeded content.
-// The stage structure is exported so the education-stages branch can add a
-// «مقطع» group above grade without rewriting the mapping.
+// P78 — grade ↔ subject compatibility for the landing filters.
+// The six grades in this app are متوسطه. In the first cycle (هفتم–نهم) the
+// split sciences are taught under علوم, so that is the only science subject
+// offered; the second cycle keeps every subject because رشته is not modelled
+// yet (so حسابان/هندسه/آمار stay enabled for all of دهم–دوازدهم).
+// The stage structure is exported so a «مقطع» group can be added above grade.
+// Short-lived shim: when the education-stages branch lands (STAGES/GRADES_BY_STAGE
+// in lib/constants), replace the stage helpers here with the shared ones.
 
 import { SUBJECTS } from "@/lib/constants";
 

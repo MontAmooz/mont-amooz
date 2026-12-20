@@ -8,7 +8,7 @@
 |---|---|---|---|
 | Unit | `tests/unit/` | 37 files | `vitest.config.ts` |
 | Integration (API, ephemeral dev server + throwaway SQLite) | `tests/integration/` | 41 files | `vitest.config.ts`, helpers in `tests/helpers/server.ts` |
-| E2E (Playwright, Chromium) | `tests/e2e/` | 34 specs | `playwright.config.ts`, infra in `tests/e2e/infra.ts`, `tests/e2e/server-main.ts` |
+| E2E (Playwright, Chromium) | `tests/e2e/` | 36 specs | `playwright.config.ts`, infra in `tests/e2e/infra.ts`, `tests/e2e/server-main.ts` |
 
 Latest recorded full-run results at stage `P21` acceptance (2026-11-28, `.diag/73-p21-verify.txt`): **vitest 500 tests passed**, **e2e 79 scenarios** (CI required checks `scan`,`quality`,`test`,`e2e` green).
 
@@ -56,7 +56,7 @@ Latest recorded full-run results at stage `P21` acceptance (2026-11-28, `.diag/7
 
 `P72` added `tests/unit/reader-tools.test.ts` (3 tests): registration order and context passing, duplicate-id rejection, and the no-op example rendering nothing. The reader mount point renders nothing while no tool is registered.
 
-`P78` added `tests/unit/filter-taxonomy.test.ts` (4 tests: grade→stage mapping, every existing subject reachable for at least one grade, grade-narrowed subject options) and `tests/e2e/filters-ux.spec.ts` (6 Playwright cases: grade pill narrows subject options, incompatible subject reset on grade change, active summary + toolbar chips, clear via active chip, mobile sheet cascade, no horizontal overflow at 1280/1440); the home.spec grade test was moved from the combobox to the new grade pill.
+`P78` added `tests/unit/filter-taxonomy.test.ts` (4 tests: the six current grades map to متوسطه, every existing subject reachable for at least one grade, the exact علوم set for هفتم–نهم versus every subject for دهم–دوازدهم, cascade-note text) and `tests/e2e/filters-ux.spec.ts` (6 Playwright cases: grade pill narrows subject options, incompatible subject reset with the persisted notice, active summary with a real result count + toolbar chips, clearing via the toolbar chip, mobile sheet cascade with the footer inside the viewport, no horizontal overflow and a bounded scrollable sidebar at 1280/1440×900); the home.spec grade test was moved from the combobox to the new grade pill.
 
 `P79` added `tests/e2e/home-card-hover.spec.ts` (3 Playwright cases): at 1280px and 1440px, for «درس‌های تعاملی» and «معلم‌های برتر», hovering the first/middle/last card leaves the lifted card, its shadow extent and the 3px focus-ring room inside the scroll container's visible box and asserts the hover translate is actually applied; at 390px the page has no page-level horizontal overflow. Fails on `main` (`card.top 353 < scroller.top 357`) and passes with the padding + `scroll-px-4` fix; `RelatedPamphlets` shares the same fix.
 

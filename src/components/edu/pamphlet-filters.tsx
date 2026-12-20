@@ -3,7 +3,7 @@
 // P78 — landing filter panel (desktop sidebar + mobile sheet share this).
 // Compact grouped pills/chips; grade → subject cascade (filter-taxonomy).
 
-import { useEffect } from "react";
+import { useEffect, useId, useState } from "react";
 import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -39,17 +39,22 @@ interface FilterGroupProps {
 }
 
 function FilterGroup({ label, value, options, onPick, helper }: FilterGroupProps) {
+  const labelId = useId();
+  const helperId = useId();
   return (
-    <div className="space-y-2">
+    <div className="space-y-2" role="group" aria-labelledby={labelId}>
       <div className="flex items-center justify-between gap-2">
-        <span className="oeg-mono text-xs font-bold text-muted-foreground">{label}</span>
+        <span id={labelId} className="oeg-mono text-xs font-bold text-muted-foreground">
+          {label}
+        </span>
         {value && (
           <button
             type="button"
             onClick={() => onPick(undefined)}
-            className="min-h-11 text-xs font-bold text-muted-foreground transition-colors hover:text-danger"
+            aria-label={`پاک کردن فیلتر ${label}`}
+            className="min-h-11 px-2 text-xs font-bold text-muted-foreground transition-colors hover:text-danger"
           >
-            خالی
+            پاک کردن
           </button>
         )}
       </div>
@@ -63,11 +68,12 @@ function FilterGroup({ label, value, options, onPick, helper }: FilterGroupProps
               aria-pressed={active}
               disabled={o.disabled}
               title={o.title}
+              aria-describedby={o.disabled && helper ? helperId : undefined}
               onClick={() => onPick(o.value)}
               className={cn(
                 "min-h-11 border-2 px-3 py-1 text-sm font-bold transition-colors",
                 active
-                  ? "border-edge bg-gold text-white max-lg:text-[#0B0B0B]"
+                  ? "border-edge bg-gold text-[#0B0B0B]"
                   : "border-border bg-card text-muted-foreground hover:border-edge hover:bg-muted",
                 o.disabled && "cursor-not-allowed opacity-40"
               )}
@@ -77,7 +83,11 @@ function FilterGroup({ label, value, options, onPick, helper }: FilterGroupProps
           );
         })}
       </div>
-      {helper ? <p className="text-xs leading-5 text-muted-foreground">{helper}</p> : null}
+      {helper ? (
+        <p id={helperId} className="text-xs leading-5 text-muted-foreground">
+          {helper}
+        </p>
+      ) : null}
     </div>
   );
 }
@@ -87,7 +97,7 @@ function SortControl({
   onChange,
 }: {
   value?: string;
-  onChange: (value: string | undefined) => void;
+  onChange: (value: string) => void;
 }) {
   return (
     <div className="space-y-2">
@@ -114,25 +124,27 @@ function SortControl({
 export function FiltersPanel({
   params,
   onSet,
+  onGrade,
   onClear,
   total,
 }: {
   params: HomeParams;
   onSet: (key: keyof HomeParams, value: string | undefined) => void;
+  /** grade changes in one navigation, dropping an incompatible subject */
+  onGrade: (grade: string | undefined) => void;
   onClear: () => void;
-  total: number;
+  /** undefined while the first list request is in flight */
+  total?: number;
 }) {
-  // grade → subject cascade: a subject that the current grade does not allow
-  // is dropped (the effect below navigates without it).
+  // persists after the cascade reset navigates, until the next interaction
+  const [cascadeNotice, setCascadeNotice] = useState<string | null>(null);
+
   const effectiveSubject =
     params.subject && isSubjectAllowedForGrade(params.subject, params.grade)
       ? params.subject
       : undefined;
-  const incompatibleSubject =
-    params.subject && params.grade && !isSubjectAllowedForGrade(params.subject, params.grade)
-      ? params.subject
-      : undefined;
 
+  // deep links can carry an incompatible grade+subject pair; clean it silently
   useEffect(() => {
     if (params.subject && params.grade && !isSubjectAllowedForGrade(params.subject, params.grade)) {
       onSet("subject", undefined);
@@ -140,6 +152,15 @@ export function FiltersPanel({
   }, [params.grade, params.subject, onSet]);
 
   const pick = (key: keyof HomeParams, value: string | undefined) => {
+    setCascadeNotice(null);
+    if (key === "grade") {
+      const next = value === params.grade ? undefined : value;
+      if (next && params.subject && !isSubjectAllowedForGrade(params.subject, next)) {
+        setCascadeNotice(`درس «${params.subject}» با پایهٔ «${next}» سازگار نیست و حذف شد.`);
+      }
+      onGrade(next);
+      return;
+    }
     if (value === undefined || value === params[key]) {
       onSet(key, undefined);
     } else {
@@ -162,9 +183,11 @@ export function FiltersPanel({
 
   // active summary sentence, e.g. «پایه دهم · ریاضی · مفهومی»
   const summaryParts: string[] = [];
+  if (params.q) summaryParts.push(`جستجو: «${params.q}»`);
   if (params.grade) summaryParts.push(`پایه ${params.grade}`);
   if (effectiveSubject) summaryParts.push(effectiveSubject);
   if (params.method) summaryParts.push(params.method);
+  if (params.difficulty) summaryParts.push(params.difficulty);
   const summary = summaryParts.join(" · ");
 
   return (
@@ -172,12 +195,21 @@ export function FiltersPanel({
       {/* active summary: current choices + result count */}
       <div className="border-2 border-border bg-card p-3">
         <p className="text-sm font-black" aria-live="polite">
-          {summary || "همهٔ فیلترها خالی"}
+          {summary || "هیچ فیلتری انتخاب نشده"}
         </p>
         <p className="mt-1 text-xs text-muted-foreground">
-          نتایج: {faNumber(total)} جزوه
+          نتایج: {total === undefined ? "…" : faNumber(total)} جزوه
         </p>
       </div>
+
+      {cascadeNotice ? (
+        <p
+          role="status"
+          className="border-2 border-danger/40 bg-danger/5 p-2 text-xs font-bold text-danger"
+        >
+          {cascadeNotice}
+        </p>
+      ) : null}
 
       {/* grade — upstream filter */}
       <FilterGroup
@@ -196,16 +228,10 @@ export function FiltersPanel({
         onPick={(v) => pick("subject", v)}
         helper={
           params.grade
-            ? `درس‌های سازگار با پایه ${params.grade}: ${subjectsForGrade(params.grade).length} از ${SUBJECTS.length}`
+            ? `درس‌های سازگار با پایه ${params.grade}: ${faNumber(subjectsForGrade(params.grade).length)} از ${faNumber(SUBJECTS.length)}`
             : undefined
         }
       />
-
-      {incompatibleSubject ? (
-        <p className="border-2 border-danger/40 bg-danger/5 p-2 text-xs font-bold text-danger">
-          انتخاب درس {incompatibleSubject} با پایه {params.grade} سازگار نیست؛ حذف شد.
-        </p>
-      ) : null}
 
       {/* method + difficulty — independent compact pill groups */}
       <FilterGroup
@@ -222,12 +248,15 @@ export function FiltersPanel({
       />
 
       {/* sort — compact control */}
-      <SortControl value={params.sort} onChange={(v) => pick("sort", v)} />
+      <SortControl value={params.sort} onChange={(v) => onSet("sort", v)} />
 
       <Button
         variant="outline"
         className="h-11 w-full border-2 border-edge font-bold hover:bg-muted md:h-10"
-        onClick={onClear}
+        onClick={() => {
+          setCascadeNotice(null);
+          onClear();
+        }}
       >
         <X className="size-4" aria-hidden="true" /> حذف فیلترها
       </Button>

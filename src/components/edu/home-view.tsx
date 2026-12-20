@@ -46,6 +46,7 @@ import { EmptyBox, ErrorBox, InitialsAvatar, SkeletonCards } from "./bits";
 import { useDebounced, useFetch } from "./hooks";
 import { PamphletCard } from "./pamphlet-card";
 import { FiltersPanel } from "./pamphlet-filters";
+import { isSubjectAllowedForGrade } from "./filter-taxonomy";
 import { homeHash, navigate, type HomeParams } from "./router";
 import { useEduStore } from "./store";
 
@@ -199,6 +200,15 @@ export function HomeView({ params }: { params: HomeParams }) {
 
   function setFilter(key: keyof HomeParams, value: string | undefined) {
     navigate(homeHash({ ...params, [key]: value || undefined, page: 1 }));
+  }
+
+  // one navigation for a grade change: an incompatible subject is dropped with it
+  function setGrade(grade: string | undefined) {
+    const next: HomeParams = { ...params, grade: grade || undefined, page: 1 };
+    if (grade && params.subject && !isSubjectAllowedForGrade(params.subject, grade)) {
+      next.subject = undefined;
+    }
+    navigate(homeHash(next));
   }
 
   // pamphlet list (URL-state driven)
@@ -407,7 +417,7 @@ export function HomeView({ params }: { params: HomeParams }) {
         <div className="mt-8 grid gap-6 lg:grid-cols-[260px,1fr]">
           {/* desktop filters */}
           <aside className="hidden lg:block" aria-label="فیلترهای جستجو">
-            <div className="sticky top-24 border-2 border-edge bg-card p-4">
+            <div className="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto overscroll-contain border-2 border-edge bg-card p-4">
               <h3 className="mb-4 flex items-center gap-2 font-black">
                 <Filter className="size-4 text-primary" aria-hidden="true" /> فیلترها
                 {activeFilters.length > 0 && (
@@ -419,8 +429,9 @@ export function HomeView({ params }: { params: HomeParams }) {
               <FiltersPanel
                 params={params}
                 onSet={setFilter}
+                onGrade={setGrade}
                 onClear={() => navigate(homeHash({ q: params.q }))}
-                total={total}
+                total={list.loading && !list.data ? undefined : total}
               />
             </div>
           </aside>
@@ -595,7 +606,7 @@ export function HomeView({ params }: { params: HomeParams }) {
 
       {/* mobile filters sheet */}
       <Sheet open={filtersOpen} onOpenChange={setFiltersOpen}>
-        <SheetContent side="right" className="w-[300px] gap-0 overflow-y-auto p-0 sm:w-[320px]">
+        <SheetContent side="right" className="flex w-[300px] flex-col gap-0 overflow-hidden p-0 sm:w-[320px]">
           <SheetHeader className="border-b-2 border-edge">
             <SheetTitle className="flex items-center gap-2 font-black">
               <Filter className="size-5 text-primary" aria-hidden="true" /> فیلترها
@@ -604,15 +615,16 @@ export function HomeView({ params }: { params: HomeParams }) {
               فیلتر جزوه‌ها بر اساس پایه، درس، روش تدریس و سطح
             </SheetDescription>
           </SheetHeader>
-          <div className="p-4">
+          <div className="flex-1 overflow-y-auto p-4">
             <FiltersPanel
               params={params}
               onSet={setFilter}
+              onGrade={setGrade}
               onClear={() => navigate(homeHash({ q: params.q }))}
-              total={total}
+              total={list.loading && !list.data ? undefined : total}
             />
           </div>
-          <SheetFooter className="border-t-2 border-border">
+          <SheetFooter className="border-t-2 border-border bg-card">
             <Button
               className="h-11 w-full border-2 border-edge font-black"
               onClick={() => setFiltersOpen(false)}
