@@ -24,15 +24,6 @@ import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { HomeLibraryStrip } from "./library-views";
-import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { Separator } from "@/components/ui/separator";
 import {
   Sheet,
   SheetContent,
@@ -43,13 +34,6 @@ import {
 } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import { api } from "@/lib/client";
-import {
-  DIFFICULTIES,
-  GRADES,
-  SORT_OPTIONS,
-  SUBJECTS,
-  TEACHING_METHODS,
-} from "@/lib/constants";
 import { faNumber, faRating, toFaDigits } from "@/lib/format";
 import type {
   LessonSummary,
@@ -61,6 +45,8 @@ import { cn } from "@/lib/utils";
 import { EmptyBox, ErrorBox, InitialsAvatar, SkeletonCards } from "./bits";
 import { useDebounced, useFetch } from "./hooks";
 import { PamphletCard } from "./pamphlet-card";
+import { FiltersPanel } from "./pamphlet-filters";
+import { isSubjectAllowedForGrade } from "./filter-taxonomy";
 import { homeHash, navigate, type HomeParams } from "./router";
 import { useEduStore } from "./store";
 
@@ -73,11 +59,6 @@ interface PlatformStatsP2 extends PlatformStats {
   exams?: number;
   openSlots?: number;
 }
-
-const GRADE_OPTIONS = GRADES.map((g) => ({ value: g, label: g }));
-const SUBJECT_OPTIONS = SUBJECTS.map((s) => ({ value: s, label: s }));
-const METHOD_OPTIONS = TEACHING_METHODS.map((m) => ({ value: m, label: m }));
-const DIFFICULTY_OPTIONS = DIFFICULTIES.map((d) => ({ value: d, label: d }));
 
 function SectionHead({
   overline,
@@ -93,100 +74,6 @@ function SectionHead({
       <p className="oeg-mono text-xs font-bold text-gold">{overline}</p>
       <h2 className="mt-2 text-2xl font-black md:text-3xl">{title}</h2>
       {desc && <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">{desc}</p>}
-    </div>
-  );
-}
-
-function FilterSelect({
-  label,
-  value,
-  options,
-  placeholder,
-  onChange,
-}: {
-  label: string;
-  value?: string;
-  options: Array<{ value: string; label: string }>;
-  placeholder: string;
-  onChange: (value: string | undefined) => void;
-}) {
-  return (
-    <div className="space-y-1.5">
-      <Label className="text-xs font-black text-muted-foreground">{label}</Label>
-      <Select
-        value={value ?? "all"}
-        onValueChange={(v) => onChange(v === "all" ? undefined : v)}
-      >
-        <SelectTrigger className="h-11 w-full border-2 border-border bg-card font-medium hover:border-edge md:h-10" aria-label={label}>
-          <SelectValue placeholder={placeholder} />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="all">{placeholder}</SelectItem>
-          {options.map((option) => (
-            <SelectItem key={option.value} value={option.value}>
-              {option.label}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
-    </div>
-  );
-}
-
-function FiltersPanel({
-  params,
-  onSet,
-  onClear,
-}: {
-  params: HomeParams;
-  onSet: (key: keyof HomeParams, value: string | undefined) => void;
-  onClear: () => void;
-}) {
-  return (
-    <div className="space-y-4">
-      <FilterSelect
-        label="پایهٔ تحصیلی"
-        value={params.grade}
-        options={GRADE_OPTIONS}
-        placeholder="همهٔ پایه‌ها"
-        onChange={(v) => onSet("grade", v)}
-      />
-      <FilterSelect
-        label="درس"
-        value={params.subject}
-        options={SUBJECT_OPTIONS}
-        placeholder="همهٔ درس‌ها"
-        onChange={(v) => onSet("subject", v)}
-      />
-      <FilterSelect
-        label="روش تدریس"
-        value={params.method}
-        options={METHOD_OPTIONS}
-        placeholder="همهٔ روش‌ها"
-        onChange={(v) => onSet("method", v)}
-      />
-      <FilterSelect
-        label="سطح جزوه"
-        value={params.difficulty}
-        options={DIFFICULTY_OPTIONS}
-        placeholder="همهٔ سطوح"
-        onChange={(v) => onSet("difficulty", v)}
-      />
-      <Separator />
-      <FilterSelect
-        label="مرتب‌سازی"
-        value={params.sort ?? "newest"}
-        options={[...SORT_OPTIONS]}
-        placeholder="جدیدترین"
-        onChange={(v) => onSet("sort", v ?? "newest")}
-      />
-      <Button
-        variant="outline"
-        className="h-11 w-full border-2 border-edge font-bold hover:bg-muted md:h-10"
-        onClick={onClear}
-      >
-        <X className="size-4" aria-hidden="true" /> حذف فیلترها
-      </Button>
     </div>
   );
 }
@@ -313,6 +200,15 @@ export function HomeView({ params }: { params: HomeParams }) {
 
   function setFilter(key: keyof HomeParams, value: string | undefined) {
     navigate(homeHash({ ...params, [key]: value || undefined, page: 1 }));
+  }
+
+  // one navigation for a grade change: an incompatible subject is dropped with it
+  function setGrade(grade: string | undefined) {
+    const next: HomeParams = { ...params, grade: grade || undefined, page: 1 };
+    if (grade && params.subject && !isSubjectAllowedForGrade(params.subject, grade)) {
+      next.subject = undefined;
+    }
+    navigate(homeHash(next));
   }
 
   // pamphlet list (URL-state driven)
@@ -521,7 +417,7 @@ export function HomeView({ params }: { params: HomeParams }) {
         <div className="mt-8 grid gap-6 lg:grid-cols-[260px,1fr]">
           {/* desktop filters */}
           <aside className="hidden lg:block" aria-label="فیلترهای جستجو">
-            <div className="sticky top-24 border-2 border-edge bg-card p-4">
+            <div className="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto overscroll-contain border-2 border-edge bg-card p-4">
               <h3 className="mb-4 flex items-center gap-2 font-black">
                 <Filter className="size-4 text-primary" aria-hidden="true" /> فیلترها
                 {activeFilters.length > 0 && (
@@ -533,7 +429,9 @@ export function HomeView({ params }: { params: HomeParams }) {
               <FiltersPanel
                 params={params}
                 onSet={setFilter}
+                onGrade={setGrade}
                 onClear={() => navigate(homeHash({ q: params.q }))}
+                total={list.loading && !list.data ? undefined : total}
               />
             </div>
           </aside>
@@ -708,7 +606,7 @@ export function HomeView({ params }: { params: HomeParams }) {
 
       {/* mobile filters sheet */}
       <Sheet open={filtersOpen} onOpenChange={setFiltersOpen}>
-        <SheetContent side="right" className="w-[300px] gap-0 overflow-y-auto p-0 sm:w-[320px]">
+        <SheetContent side="right" className="flex w-[300px] flex-col gap-0 overflow-hidden p-0 sm:w-[320px]">
           <SheetHeader className="border-b-2 border-edge">
             <SheetTitle className="flex items-center gap-2 font-black">
               <Filter className="size-5 text-primary" aria-hidden="true" /> فیلترها
@@ -717,19 +615,21 @@ export function HomeView({ params }: { params: HomeParams }) {
               فیلتر جزوه‌ها بر اساس پایه، درس، روش تدریس و سطح
             </SheetDescription>
           </SheetHeader>
-          <div className="p-4">
+          <div className="flex-1 overflow-y-auto p-4">
             <FiltersPanel
               params={params}
               onSet={setFilter}
+              onGrade={setGrade}
               onClear={() => navigate(homeHash({ q: params.q }))}
+              total={list.loading && !list.data ? undefined : total}
             />
           </div>
-          <SheetFooter className="border-t-2 border-border">
+          <SheetFooter className="border-t-2 border-border bg-card">
             <Button
               className="h-11 w-full border-2 border-edge font-black"
               onClick={() => setFiltersOpen(false)}
             >
-              مشاهدهٔ نتایج ({faNumber(total)})
+              مشاهدهٔ نتایج ({list.loading && !list.data ? "…" : faNumber(total)})
             </Button>
           </SheetFooter>
         </SheetContent>
