@@ -58,12 +58,15 @@ Product intent approved by the product owner, separate from technical ADRs. Exec
 | PD-0001 | کتابخانهٔ شخصی و جزوه‌های زنده (Personal Library & Live Notes) | APPROVED by the product owner, 2026-12-14 | [product/pd-0001-personal-library-live-notes.md](product/pd-0001-personal-library-live-notes.md) |
 | PD-0002 | موتور Typst در کنار LaTeX و مهاجرت تدریجی جزوه‌ها (Typst alongside LaTeX, gradual migration) | APPROVED by the product owner, 2026-12-21 | [product/pd-0002-typst-migration.md](product/pd-0002-typst-migration.md) |
 | PD-0003 | زیرنویس دوره‌های ویدیویی: دستی و خودکار + تنظیمات نمایش (Course video subtitles) | APPROVED by the product owner, 2026-12-21 | [product/pd-0003-course-subtitles.md](product/pd-0003-course-subtitles.md) |
+| PD-0004 | زبان بصری جزوه‌نویسی: تفکیک انواع محتوا (Pamphlet authoring visual language) | APPROVED by the product owner, 2026-12-21 | [product/pd-0004-pamphlet-authoring-visual-language.md](product/pd-0004-pamphlet-authoring-visual-language.md) |
 
 Short summary: every user gets an account-synced personal library of pamphlets they use or can access; reading happens inside the platform and always shows the latest **approved** version, while downloaded PDFs stay independent and offline-usable. The mobile experience (Android native app + iOS web app) is part of the decision. The epic plan (`EPIC-PL`), versioning invariants, architecture-impact analysis, pending visual references and open questions are all in the PD document.
 
 Short summary (PD-0002): a Typst typesetting/rendering engine is added alongside the existing LaTeX path (LaTeX is not removed); pamphlets are rewritten to Typst gradually, and the contributor community moves in that direction. Storage format, conversion path and acceptance criteria stay **OPEN** and need an ADR before any code.
 
 Short summary (PD-0003): the course video player gets subtitles, produced either manually (the uploader supplies a caption file) or automatically (AI turns the instructor's speech into text), with basic display settings for subtitle font, size and color. Storage, ASR engine, review workflow, languages and accessibility bounds stay **OPEN** and need an ADR before any code.
+
+Short summary (PD-0004): pamphlet authoring is designed for pamphlet writers and aspiring ones; each content type (question, exercise, solution, …) gets a distinct visual code, and differentiation is required both between types and inside similarly shaped boxes, because identical boxes do not focus the writer's mind. The content taxonomy, palette, editor model, storage mapping and accessibility bounds stay **OPEN** and need design references plus an ADR before code.
 
 ## 3. Explicit Non-Goals (current)
 
