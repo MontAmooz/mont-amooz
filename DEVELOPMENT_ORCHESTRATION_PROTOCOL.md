@@ -60,10 +60,10 @@ Acceptance of a task with stale documentation is **invalid** (§8). The Document
 
 ## 5. Contributor Identity Rule
 
-- **The only permitted contributor identity for new commits is the canonical maintainer identity:** `Mohammadreza Montajebi <mohammad.montajebii@gmail.com>` (decided 2026-11-28, ADR-0013 — resolves the former pending string `docs/ROADMAP_RECOVERY.md §9.6-1`). The script's allowlist additionally covers the GitHub web-flow pair (`M0nt`, `GitHub`) and the accepted historical `zwork <zwork@local>` (display unified via `.mailmap`; no history rewriting).
+- **Human contributor identities are accepted** for new commits, including contributions from forks (ADR-0022 supersedes ADR-0013, decided 2026-12-21). The maintainer's own commits use the canonical identity `Mohammadreza Montajebi <mohammad.montajebii@gmail.com>`.
 - **No agent, harness, automation-tool, or other foreign identity may be recorded** as author, committer, or `Co-Authored-by` trailer, nor credited in documents. Commits speak with a human voice (policy rationale: `docs/GIT-STRATEGY.md §3`).
 - Tooling that *enforces* this (blocklists naming the banned tools) is exempt — naming the banned thing is the control's function.
-- Every commit must be made with the approved identity configured locally (`git config user.name / user.email`).
+- The maintainer's commits use the canonical identity configured locally (`git config user.name / user.email`); contributors commit under their own human identity.
 
 ## 6. Standard Agent Prompt Template
 

@@ -1,17 +1,10 @@
 #!/usr/bin/env bash
-# Contributor Hygiene Test (spec: docs/TESTING.md §4.1; policy: ADR-0013)
-# Fails if any commit author/committer identity in the full Git history is not
-# in the allowlist below. Report-only: this script never rewrites history.
+# Contributor Hygiene Test (spec: docs/TESTING.md §4.1; policy: ADR-0022)
+# Fails only if a commit author/committer identity names an AI agent, model or
+# bot. Human identities are accepted. Report-only: never rewrites history.
 #
-# Allowlist rationale (decisions recorded 2026-11-28, docs/adr/0013-*):
-#   1. Canonical maintainer identity — matches `git config` and the 44 non-merge
-#      author/committer slots in history.
-#   2. Web-flow pair — standard GitHub squash-merge artifacts on the 22 PR-merge
-#      commits (author = the maintainer's GitHub web identity, committer = the
-#      GitHub web-flow account).
-#   3. zwork <zwork@local> — accepted as historical (commit f8cea70, 2026-11-03,
-#      landed via PR #9; +1 Co-authored-by trailer in 2502332); display unified
-#      via .mailmap. No history rewriting — dates and SHAs stay untouched.
+# Run `bash scripts/check-contributors.sh --self-test` to check the heuristic
+# against sample human and AI identities.
 set -euo pipefail
 
 if ! git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
@@ -19,26 +12,55 @@ if ! git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
   exit 2
 fi
 
-ALLOWED=(
-  "Mohammadreza Montajebi <mohammad.montajebii@gmail.com>"
-  "M0nt <67793307+montajebii@users.noreply.github.com>"
-  "GitHub <noreply@github.com>"
-  "zwork <zwork@local>"
-)
+# Case-insensitive denylist. Token boundaries keep human names such as
+# "Botan", "Aidin" or "Zainab" out; vendor/tool names match as substrings.
+AI_IDENTITY_PATTERN='\[bot\]|(^|[^[:alnum:]])bot([^[:alnum:]]|$)|(^|[^[:alnum:]])ai([^[:alnum:]]|$)|(^|[^[:alnum:]])agent([^[:alnum:]]|$)|(^|[^[:alnum:]])assistant([^[:alnum:]]|$)|(^|[^[:alnum:]])gpt|chatgpt|openai|anthropic|claude|codex|copilot|cursor([^[:alnum:]]|$)|gemini|llama|qwen|deepseek|mistral|mixtral|(^|[^[:alnum:]])grok|(^|[^[:alnum:]])devin([^[:alnum:]]|$)|aider|openhands|(^|[^[:alnum:]])sweep([^[:alnum:]]|$)|tabnine|perplexity|windsurf|(^|[^[:alnum:]])replit|z\.ai|(^|[^[:alnum:]])zai([^[:alnum:]]|$)|(^|[^[:alnum:]])subq|ollama|huggingface|midjourney|stability[.-]?ai'
 
-# Exact whole-line fixed-string matching: an identity only passes if name AND
-# email both match an allowlist entry verbatim.
-pattern_args=()
-for identity in "${ALLOWED[@]}"; do
-  pattern_args+=( -e "$identity" )
-done
+is_ai_identity() {
+  printf '%s\n' "$1" | grep -qiE "$AI_IDENTITY_PATTERN"
+}
 
-BAD=$(git log --all --format='%an <%ae>%n%cn <%ce>' | sort -u | grep -v -x -F "${pattern_args[@]}" || true)
+if [ "${1:-}" = "--self-test" ]; then
+  status=0
+  for human in \
+    "Mohammadreza Montajebi <mohammad.montajebii@gmail.com>" \
+    "M0nt <67793307+montajebii@users.noreply.github.com>" \
+    "GitHub <noreply@github.com>" \
+    "Ali Rezaei <ali@example.com>" \
+    "Botan Karimi <botan@example.com>" \
+    "Zainab Ahmadi <zainab@example.com>"; do
+    if is_ai_identity "$human"; then
+      echo "FAIL (human flagged): $human"
+      status=1
+    fi
+  done
+  for ai in \
+    "Claude <noreply@anthropic.com>" \
+    "OpenAI <noreply@openai.com>" \
+    "dependabot[bot] <49699333+dependabot[bot]@users.noreply.github.com>" \
+    "GitHub Copilot <copilot@github.com>" \
+    "Cursor Agent <agent@cursor.com>" \
+    "Devin <devin@cognition.ai>" \
+    "AI Assistant <assistant@example.com>"; do
+    if ! is_ai_identity "$ai"; then
+      echo "FAIL (AI not flagged): $ai"
+      status=1
+    fi
+  done
+  if [ "$status" -eq 0 ]; then
+    echo "Self-test: OK"
+  fi
+  exit "$status"
+fi
+
+IDENTITIES=$(git log --all --format='%an <%ae>%n%cn <%ce>' | sort -u)
+BAD=$(printf '%s\n' "$IDENTITIES" | grep -iE "$AI_IDENTITY_PATTERN" || true)
+
 if [ -n "$BAD" ]; then
-  echo "Unauthorized contributor(s) found:"
-  echo "$BAD"
-  echo "Allowlist policy: docs/adr/0013-contributor-identity-and-web-flow-policy.md (new identities require an ADR amendment; no history rewriting)."
+  echo "AI/bot contributor identity found:"
+  printf '%s\n' "$BAD" | sed 's/^/  /'
+  echo "Policy: docs/adr/0022-contributor-identity-ai-only-denylist.md (human identities are accepted; AI/agent/bot identities are not)."
   exit 1
 fi
 
-echo "Contributor hygiene: OK (every author/committer identity is allowlisted per ADR-0013)."
+echo "Contributor hygiene: OK (no AI/bot identities in the Git history)."

@@ -117,24 +117,22 @@ Dev/build/DB scripts (`bun run dev`, `bun run build`, `bun run db:push`, `bun pr
 
 ### 4.1 Contributor Hygiene Test
 
-Script: [`scripts/check-contributors.sh`](../scripts/check-contributors.sh) — scans every author/committer identity in the full Git history (`git log --all`) and fails on any identity not in the allowlist. Matching is exact whole-line fixed-string, so both the name and the email must match verbatim.
+Script: [`scripts/check-contributors.sh`](../scripts/check-contributors.sh) — scans every author/committer identity in the full Git history (`git log --all`) and fails only when an identity names an AI agent, model or bot. Human identities are accepted, so a contributor from a fork is not blocked by an allowlist.
 
 ```bash
 bash scripts/check-contributors.sh
+bash scripts/check-contributors.sh --self-test   # heuristic sanity check
 ```
 
-- Allowlist (decisions recorded 2026-11-28, policy: [`docs/adr/0013-contributor-identity-and-web-flow-policy.md`](adr/0013-contributor-identity-and-web-flow-policy.md)):
-  1. `Mohammadreza Montajebi <mohammad.montajebii@gmail.com>` — canonical maintainer identity (matches `git config`; all future local commits use it).
-  2. `M0nt <67793307+montajebii@users.noreply.github.com>` — GitHub web identity of the same maintainer (squash-merge author).
-  3. `GitHub <noreply@github.com>` — GitHub web-flow committer on squash-merges.
-  4. `zwork <zwork@local>` — accepted as historical (commit `f8cea70`, 2026-11-03, via PR `#9`); `.mailmap` unifies its display to the canonical identity. No history rewriting.
-- **Current output (since 2026-11-28, task `P22`):**
+- Detection (policy: [`docs/adr/0022-contributor-identity-ai-only-denylist.md`](adr/0022-contributor-identity-ai-only-denylist.md), supersedes ADR-0013) is a case-insensitive denylist in `AI_IDENTITY_PATTERN`: `[bot]`, standalone `bot`/`AI`, `agent`/`assistant`, and known vendor/tool names (OpenAI, Anthropic, Claude, Copilot, Cursor, Gemini, Llama, Qwen, DeepSeek, Mistral, Grok, Devin, Aider, OpenHands and similar). Token boundaries keep human names like «Botan»، «Aidin» و «Zainab» out.
+- The maintainer's own commits use the canonical identity `Mohammadreza Montajebi <mohammad.montajebii@gmail.com>`; contributors commit under their own human identity.
+- **Current output (policy 2026-12-21, task `P85`):**
 
 ```
-Contributor hygiene: OK (every author/committer identity is allowlisted per ADR-0013).
+Contributor hygiene: OK (no AI/bot identities in the Git history).
 ```
 
-(Historical pre-`P22` failure output — the four classes flagged before the decisions above: `docs/ROADMAP_RECOVERY.md §9.4`. The audit tables remain in `docs/ROADMAP_RECOVERY.md §9`.)
+(Historical: ADR-0013's exact allowlist and the pre-`P22` failure classes are recorded in `docs/ROADMAP_RECOVERY.md §9`. No history rewriting was performed for either policy.)
 
 ### 4.2 Text Hygiene Test (no AI-tool names in commit messages / docs)
 
@@ -149,7 +147,7 @@ Manual scan of the tracked working tree (useful before pushing doc changes):
 git ls-files -z | xargs -0 grep -inE 'claude|chatgpt|gpt-[0-9]|openai|anthropic|copilot|cursor[- ]ai|gemini|codex|aider|windsurf|devin|z-ai'
 ```
 
-Known documented self-matches (not violations): the blocklists themselves (`.githooks/commit-msg`, `.github/workflows/commit-lint.yml`, `docs/GIT-STRATEGY.md §3` — naming the banned tools is the control's function), the archived agent-instruction files under `docs/archive/` (root copy retired 2026-11-28 to `docs/archive/2026-11-post-recovery/`; `AGENTS.md` is the single agent-instructions file — `docs/ROADMAP_RECOVERY.md §9.6-4` resolved), and the unused dependency `z-ai-web-dev-sdk` in `package.json` (removal is a code change, pending decision). Full findings table: `docs/ROADMAP_RECOVERY.md §9.2`.
+Known documented self-matches (not violations): the blocklists themselves (`.githooks/commit-msg`, `.github/workflows/commit-lint.yml`, `scripts/check-contributors.sh`, `docs/adr/0022-contributor-identity-ai-only-denylist.md`, `docs/GIT-STRATEGY.md §3` — naming the banned tools is the control's function), the archived agent-instruction files under `docs/archive/` (root copy retired 2026-11-28 to `docs/archive/2026-11-post-recovery/`; `AGENTS.md` is the single agent-instructions file — `docs/ROADMAP_RECOVERY.md §9.6-4` resolved), and the unused dependency `z-ai-web-dev-sdk` in `package.json` (removal is a code change, pending decision). Full findings table: `docs/ROADMAP_RECOVERY.md §9.2`.
 
 ### 4.3 Registration Status
 
