@@ -61,7 +61,7 @@ Acceptance of a task with stale documentation is **invalid** (§8). The Document
 ## 5. Contributor Identity Rule
 
 - **Human contributor identities are accepted** for new commits, including contributions from forks (ADR-0022 supersedes ADR-0013, decided 2026-12-21). The maintainer's own commits use the canonical identity `Mohammadreza Montajebi <mohammad.montajebii@gmail.com>`.
-- **No agent, harness, automation-tool, or other foreign identity may be recorded** as author, committer, or `Co-Authored-by` trailer, nor credited in documents. Commits speak with a human voice (policy rationale: `docs/GIT-STRATEGY.md §3`).
+- **No AI agent, model or harness identity may be recorded** as author, committer, or `Co-Authored-by` trailer, nor credited in documents. Non-AI automation identities (dependabot، renovate، github-actions، GitHub web-flow) are allowed. Commits speak with a human voice (policy rationale: `docs/GIT-STRATEGY.md §3`).
 - Tooling that *enforces* this (blocklists naming the banned tools) is exempt — naming the banned thing is the control's function.
 - The maintainer's commits use the canonical identity configured locally (`git config user.name / user.email`); contributors commit under their own human identity.
 

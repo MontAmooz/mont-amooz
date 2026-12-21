@@ -124,12 +124,12 @@ bash scripts/check-contributors.sh
 bash scripts/check-contributors.sh --self-test   # heuristic sanity check
 ```
 
-- Detection (policy: [`docs/adr/0022-contributor-identity-ai-only-denylist.md`](adr/0022-contributor-identity-ai-only-denylist.md), supersedes ADR-0013) is a case-insensitive denylist in `AI_IDENTITY_PATTERN`: `[bot]`, standalone `bot`/`AI`, `agent`/`assistant`, and known vendor/tool names (OpenAI, Anthropic, Claude, Copilot, Cursor, Gemini, Llama, Qwen, DeepSeek, Mistral, Grok, Devin, Aider, OpenHands and similar). Token boundaries keep human names like «Botan»، «Aidin» و «Zainab» out.
+- Detection (policy: [`docs/adr/0022-contributor-identity-ai-only-denylist.md`](adr/0022-contributor-identity-ai-only-denylist.md), supersedes ADR-0013) is a case-insensitive denylist in `AI_IDENTITY_PATTERN`: standalone `AI`, `agent`/`assistant`, and known vendor/tool names (OpenAI, Anthropic, Claude, Copilot, Cursor, Gemini, Llama, Qwen, DeepSeek, Mistral, Grok, Devin, Aider, OpenHands and similar). Token boundaries keep human names like «Botan»، «Aidin» و «Zainab» out, and non-AI automation identities (`dependabot[bot]`, `renovate[bot]`, `github-actions[bot]`, GitHub web-flow) pass.
 - The maintainer's own commits use the canonical identity `Mohammadreza Montajebi <mohammad.montajebii@gmail.com>`; contributors commit under their own human identity.
 - **Current output (policy 2026-12-21, task `P85`):**
 
 ```
-Contributor hygiene: OK (no AI/bot identities in the Git history).
+Contributor hygiene: OK (no AI identities in the Git history).
 ```
 
 (Historical: ADR-0013's exact allowlist and the pre-`P22` failure classes are recorded in `docs/ROADMAP_RECOVERY.md §9`. No history rewriting was performed for either policy.)
