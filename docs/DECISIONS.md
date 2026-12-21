@@ -22,7 +22,7 @@
 | 0010 | CI: node_modules به‌صورت release artifact (تحریم خروجی رانرها) | ✅ ACCEPTED — بازگشت پس از ۷ اجرای پایدار | [adr/0010-ci-install-reliability.md](adr/0010-ci-install-reliability.md) |
 | 0011 | تغییر نام پروژه به «مُنت‌آموز / MontAmooz» | ✅ ACCEPTED | [adr/0011-project-rename-to-montamooz.md](adr/0011-project-rename-to-montamooz.md) |
 | 0012 | پیوست‌های PDF/Word برای جزوه‌ها (supersedes ADR-0007) | ✅ ACCEPTED | [adr/0012-pamphlet-attachments.md](adr/0012-pamphlet-attachments.md) |
-| 0013 | سیاست هویت Contributor و web-flow (هویت مرجع + allowlist + mailmap) | ✅ ACCEPTED | [adr/0013-contributor-identity-and-web-flow-policy.md](adr/0013-contributor-identity-and-web-flow-policy.md) |
+| 0013 | سیاست هویت Contributor و web-flow (هویت مرجع + allowlist + mailmap) | ⛔ SUPERSEDED by 0022 | [adr/0013-contributor-identity-and-web-flow-policy.md](adr/0013-contributor-identity-and-web-flow-policy.md) |
 | 0014 | قرارداد شماره‌گذاری مراحل (ادامهٔ ترتیبی سری Pn؛ ثبت واگرایی planned-vs-executed) | ✅ ACCEPTED | [adr/0014-stage-numbering-convention.md](adr/0014-stage-numbering-convention.md) |
 | 0015 | ترتیب پایگاه‌دادهٔ پروداکشن: SQLite در اولین استقرار، اجرای PostgreSQL پیش از پرداخت واقعی | ✅ ACCEPTED | [adr/0015-production-database-sequencing.md](adr/0015-production-database-sequencing.md) |
 | 0016 | OCR ناهمگام: worker اختصاصی (SQLite مشترک، lease token) + اعمال پیش‌نویس فقط با تأیید انسان | ✅ ACCEPTED | [adr/0016-ocr-async-worker-and-draft-apply.md](adr/0016-ocr-async-worker-and-draft-apply.md) |
@@ -31,6 +31,7 @@
 | 0019 | کتابخانهٔ شخصی: مدل `LibraryEntry` با حذف سخت + helper دسترسی مشترک (PL-02) | ✅ ACCEPTED — پیاده‌سازی: PL-05 | [adr/0019-library-model-and-access.md](adr/0019-library-model-and-access.md) |
 | 0020 | راهبرد موبایل: PWA برای iOS/دسکتاپ، اپ Android به‌صورت TWA روی همان PWA | ✅ ACCEPTED — اسکلت: PL-15 | [adr/0020-mobile-strategy.md](adr/0020-mobile-strategy.md) |
 | 0021 | مقاطع تحصیلی: ابتدایی، متوسطه، دانشگاهی + نگاشت پایه به مقطع | ✅ ACCEPTED — پیاده‌سازی: P77 | [adr/0021-education-stages.md](adr/0021-education-stages.md) |
+| 0022 | سیاست هویت Contributor: denylist فقط برای هویت‌های هوش مصنوعی (supersedes 0013) | ✅ ACCEPTED — پیاده‌سازی: P85 | [adr/0022-contributor-identity-ai-only-denylist.md](adr/0022-contributor-identity-ai-only-denylist.md) |
 
 ---
 

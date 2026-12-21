@@ -1,6 +1,6 @@
 # ADR-0013 — سیاست هویت Contributor و web-flow
 
-- Status: ACCEPTED
+- Status: SUPERSEDED by ADR-0022 (2026-12-21)
 - Date: 2026-11-28
 - نتیجهٔ: بندهای ۱، ۲، ۳ و ۵ از «اقدامات پیشنهادی» `docs/ROADMAP_RECOVERY.md §9.6`
 

@@ -23,9 +23,9 @@ Read `docs/DECISIONS.md` and `docs/adr/` **before proposing any technical change
 - **Test commands:** `bun run lint`, `bun run test`, `bunx playwright test` — full matrix + hygiene tests in `docs/TESTING.md`. Check `df -h /tmp` around long test runs.
 - **Hygiene Gate:** run `bash scripts/check-contributors.sh` before any commit; it must pass or a recorded human decision must exist (`docs/ROADMAP_RECOVERY.md §9.6`).
 
-## Contributor Identity Rule (added 2026-11-28)
+## Contributor Identity Rule (updated 2026-12-21)
 
-- **The only permitted contributor identity for new commits is the canonical maintainer identity: `Mohammadreza Montajebi <mohammad.montajebii@gmail.com>`** (decided 2026-11-28: `docs/adr/0013-contributor-identity-and-web-flow-policy.md`; the allowlist in `scripts/check-contributors.sh` additionally covers the GitHub web-flow pair and the accepted historical `zwork <zwork@local>`, unified via `.mailmap`).
-- No agent, harness, automation-tool, or other foreign identity may appear as author, committer, or `Co-Authored-by` trailer, or be credited in any document. Commits speak with a human voice (rationale and enforcement: `docs/GIT-STRATEGY.md §3`, `.githooks/commit-msg`, `.github/workflows/commit-lint.yml`).
+- **Human contributor identities are accepted** as author/committer, including contributions from forks (`docs/adr/0022-contributor-identity-ai-only-denylist.md` supersedes ADR-0013). The maintainer's own commits use the canonical identity `Mohammadreza Montajebi <mohammad.montajebii@gmail.com>`.
+- **AI, agent and model identities are not accepted** as author, committer, or `Co-Authored-by` trailer, and must not be credited in any document. Non-AI automation identities (dependabot، renovate، github-actions، GitHub web-flow) are allowed. `scripts/check-contributors.sh` flags the AI ones with a heuristic denylist (`--self-test` checks it). Commits speak with a human voice (rationale and enforcement: `docs/GIT-STRATEGY.md §3`, `.githooks/commit-msg`, `.github/workflows/commit-lint.yml`).
 - No Git history rewriting (no `filter-repo`/`reset --hard` on shared branches/force-push) without explicit human approval.
 - No secrets, tokens, or `.env` content in code, docs, or commit messages.
