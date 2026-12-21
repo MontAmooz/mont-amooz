@@ -56,8 +56,11 @@ Product intent approved by the product owner, separate from technical ADRs. Exec
 | ID | Decision | Status | Document |
 |---|---|---|---|
 | PD-0001 | کتابخانهٔ شخصی و جزوه‌های زنده (Personal Library & Live Notes) | APPROVED by the product owner, 2026-12-14 | [product/pd-0001-personal-library-live-notes.md](product/pd-0001-personal-library-live-notes.md) |
+| PD-0002 | موتور Typst در کنار LaTeX و مهاجرت تدریجی جزوه‌ها (Typst alongside LaTeX, gradual migration) | APPROVED by the product owner, 2026-12-21 | [product/pd-0002-typst-migration.md](product/pd-0002-typst-migration.md) |
 
 Short summary: every user gets an account-synced personal library of pamphlets they use or can access; reading happens inside the platform and always shows the latest **approved** version, while downloaded PDFs stay independent and offline-usable. The mobile experience (Android native app + iOS web app) is part of the decision. The epic plan (`EPIC-PL`), versioning invariants, architecture-impact analysis, pending visual references and open questions are all in the PD document.
+
+Short summary (PD-0002): a Typst typesetting/rendering engine is added alongside the existing LaTeX path (LaTeX is not removed); pamphlets are rewritten to Typst gradually, and the contributor community moves in that direction. Storage format, conversion path and acceptance criteria stay **OPEN** and need an ADR before any code.
 
 ## 3. Explicit Non-Goals (current)
 
