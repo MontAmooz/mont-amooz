@@ -12,31 +12,37 @@ import sharp from "sharp";
 const root = path.resolve(import.meta.dirname, "..");
 const outDir = path.join(root, "public", "icons");
 const logoSvg = fs.readFileSync(path.join(root, "public", "logo.svg"));
-const BG = "#2d2d2d"; // the logo's own square color
+const BG = "#f3f4f6"; // the brand's light background for app icons
 
 fs.mkdirSync(outDir, { recursive: true });
 
+/** The transparent mark rendered at `size * scale`, centered on the brand background. */
+async function onBackground(size: number, scale = 1): Promise<Buffer> {
+  const inner = await sharp(logoSvg, { density: 300 }).resize(Math.round(size * scale)).png().toBuffer();
+  return sharp({ create: { width: size, height: size, channels: 4, background: BG } })
+    .composite([{ input: inner, gravity: "centre" }])
+    .png()
+    .toBuffer();
+}
+
 async function plain(size: number): Promise<void> {
-  await sharp(logoSvg, { density: 300 }).resize(size, size).png().toFile(path.join(outDir, `icon-${size}.png`));
+  fs.writeFileSync(path.join(outDir, `icon-${size}.png`), await onBackground(size));
 }
 
 /** Maskable icons keep the mark inside the safe zone (~80% of the canvas). */
 async function maskable(size: number): Promise<void> {
-  const inner = await sharp(logoSvg, { density: 300 }).resize(Math.round(size * 0.8)).png().toBuffer();
-  await sharp({ create: { width: size, height: size, channels: 4, background: BG } })
-    .composite([{ input: inner, gravity: "centre" }])
-    .png()
-    .toFile(path.join(outDir, `icon-${size}-maskable.png`));
+  fs.writeFileSync(path.join(outDir, `icon-${size}-maskable.png`), await onBackground(size, 0.8));
 }
 
 await plain(192);
 await plain(512);
 await maskable(512);
-const appleIcon = await sharp(logoSvg, { density: 300 }).resize(180, 180).png().toBuffer();
+const appleIcon = await onBackground(180);
 fs.writeFileSync(path.join(outDir, "apple-touch-icon.png"), appleIcon);
 fs.writeFileSync(path.join(root, "src", "app", "apple-icon.png"), appleIcon);
 
-// Browser-tab favicon: the Next app-router convention file (metadata adds the link).
+// Browser-tab favicon: the bare mark on a transparent background
+// (the Next app-router convention file; metadata adds the link).
 await sharp(logoSvg, { density: 300 })
   .resize(48, 48)
   .png()

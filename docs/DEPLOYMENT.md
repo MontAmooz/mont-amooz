@@ -54,11 +54,11 @@
 - **اتصال به موتور محلی:** سرویس OCR روی ماشین GPU نگه‌دارنده اجرا می‌شود (لوکال حالا، VPS بعداً؛ هیچ API ابری انتخاب نشده). در `.env`:
   ```bash
   OCR_ENGINE=http
-  OCR_ENGINE_URL=http://host.docker.internal:8000   # موتور روی خودِ هاست داکر
+  OCR_ENGINE_URL=http://host.docker.internal:8123   # موتور روی خودِ هاست داکر (Surya 2.5 روی llama.cpp CUDA)
   ```
-  سرویس `ocr-worker` در Compose مقدار `extra_hosts: ["host.docker.internal:host-gateway"]` دارد، بنابراین این نام روی Linux هم بدون تنظیم اضافه resolve می‌شود. اگر موتور داخل همین استک/شبکه باشد از نام سرویسش استفاده کنید (مثلاً `http://ocr-engine:8000`)، و اگر روی هاست دیگری است آدرس واقعی آن را بگذارید. بدون `OCR_ENGINE_URL`، worker در پروداکشن عمداً fail می‌شود (fail closed) و ری‌استارت می‌خورد.
+  سرویس `ocr-worker` در Compose مقدار `extra_hosts: ["host.docker.internal:host-gateway"]` دارد، بنابراین این نام روی Linux هم بدون تنظیم اضافه resolve می‌شود. اگر موتور داخل همین استک/شبکه باشد از نام سرویسش استفاده کنید (مثلاً `http://ocr-engine:8123`)، و اگر روی هاست دیگری است آدرس واقعی آن را بگذارید. بدون `OCR_ENGINE_URL`، worker در پروداکشن عمداً fail می‌شود (fail closed) و ری‌استارت می‌خورد.
 - **بررسی سلامت:** `docker compose ps ocr-worker` (healthcheck روی `:3004/health` داخل کانتینر با timeout ۱۵ ثانیه: DB تا ۵ ثانیه + probe موتور حداکثر ۵ ثانیه) و برای موتور `curl -fsS "$OCR_ENGINE_URL/health"` از جایی که به موتور دسترسی دارد. لاگ‌ها: `docker compose logs -f ocr-worker` (رویدادهای ساخت‌یافته `ocr.worker.*` / `ocr.job.*`).
-- **ارزیابی (eval):** هارنس ارزیابی `scripts/ocr-eval.ts` است (P31.9؛ راهنما و آستانه‌ها: `docs/research/ocr-eval-baseline.md`). همان `OCR_ENGINE_URL` را می‌گیرد و دستی روی مجموعهٔ fixture (یا یک مجموعهٔ طلایی از جزوه‌ها) اجرا می‌شود؛ در CI اجرا نمی‌شود (خروجی OCR ذاتی flaky است). نمونه: `OCR_ENGINE_URL=http://host.docker.internal:8000 bun scripts/ocr-eval.ts --engine http`.
+- **ارزیابی (eval):** هارنس ارزیابی `scripts/ocr-eval.ts` است (P31.9؛ راهنما و آستانه‌ها: `docs/research/ocr-eval-baseline.md`). همان `OCR_ENGINE_URL` را می‌گیرد و دستی روی مجموعهٔ fixture (یا یک مجموعهٔ طلایی از جزوه‌ها) اجرا می‌شود؛ در CI اجرا نمی‌شود (خروجی OCR ذاتی flaky است). نمونه: `OCR_ENGINE_URL=http://host.docker.internal:8123 bun scripts/ocr-eval.ts --engine http`.
 - **منابع:** رندر PDF با poppler در ۳۰۰ DPI و نرمال‌سازی با sharp حافظه‌بر است؛ worker تک‌کاره است (یک job در هر لحظه) و یک اتصال SQLite دارد. آن را روی همان هاست دیتابیس/موتور و به‌صورت **یک replica** اجرا کنید (SQLite تک‌هاست است؛ claim اتمیک چند worker را امن می‌کند ولی باندل یک worker کافی است). `/tmp` کانتینر برای فایل‌های موقت رندر باید جا داشته باشد.
 
 ## 5. بکاپ و بازیابی
@@ -149,7 +149,7 @@ cp .env.example .env        # اگر هنوز موجود نیست (تسک P25)،
 #   AUTH_SECRET=$(openssl rand -hex 32)
 # اختیاری: APP_DOMAIN=example.com   → HTTPS خودکار
 # اختیاری: SEED_DEMO=true          → فقط برای اولین بوت روی volume خالی (هرگز در پروداکشن)
-# اختیاری: OCR_ENGINE_URL=http://host.docker.internal:8000 → worker OCR (بدون آن در پروداکشن fail می‌شود)
+# اختیاری: OCR_ENGINE_URL=http://host.docker.internal:8123 → worker OCR (بدون آن در پروداکشن fail می‌شود)
 
 bun scripts/deploy-preflight.ts   # env/compose/Caddyfile/disk را قبل از بالا آوردن چک می‌کند (بدون تغییر چیزی)
 docker compose up -d --build

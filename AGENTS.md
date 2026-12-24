@@ -29,3 +29,11 @@ Read `docs/DECISIONS.md` and `docs/adr/` **before proposing any technical change
 - **AI, agent and model identities are not accepted** as author, committer, or `Co-Authored-by` trailer, and must not be credited in any document. Non-AI automation identities (dependabot، renovate، github-actions، GitHub web-flow) are allowed. `scripts/check-contributors.sh` flags the AI ones with a heuristic denylist (`--self-test` checks it). Commits speak with a human voice (rationale and enforcement: `docs/GIT-STRATEGY.md §3`, `.githooks/commit-msg`, `.github/workflows/commit-lint.yml`).
 - No Git history rewriting (no `filter-repo`/`reset --hard` on shared branches/force-push) without explicit human approval.
 - No secrets, tokens, or `.env` content in code, docs, or commit messages.
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

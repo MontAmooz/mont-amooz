@@ -28,7 +28,7 @@ The harness talks to the same `OcrEngine` boundary as the worker, so any service
 that satisfies the HTTP contract in `src/lib/ocr/engines/http.ts` works:
 
 ```bash
-export OCR_ENGINE_URL=http://127.0.0.1:8000   # self-hosted model service (or a hosted API)
+export OCR_ENGINE_URL=http://127.0.0.1:8123   # Surya 2.5 on llama.cpp CUDA (local GPU machine)
 export OCR_ENGINE_API_KEY=…                   # only if the service requires it
 bun scripts/ocr-eval.ts --engine http --fixtures tests/ocr-eval/fixtures --json /tmp/ocr-eval.json
 ```

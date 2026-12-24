@@ -8,7 +8,7 @@
 |---|---|---|---|
 | Unit | `tests/unit/` | 38 files | `vitest.config.ts` |
 | Integration (API, ephemeral dev server + throwaway SQLite) | `tests/integration/` | 42 files | `vitest.config.ts`, helpers in `tests/helpers/server.ts` |
-| E2E (Playwright, Chromium) | `tests/e2e/` | 37 specs | `playwright.config.ts`, infra in `tests/e2e/infra.ts`, `tests/e2e/server-main.ts` |
+| E2E (Playwright, Chromium) | `tests/e2e/` | 39 specs | `playwright.config.ts`, infra in `tests/e2e/infra.ts`, `tests/e2e/server-main.ts` |
 
 Latest recorded full-run results at stage `P21` acceptance (2026-11-28, `.diag/73-p21-verify.txt`): **vitest 500 tests passed**, **e2e 79 scenarios** (CI required checks `scan`,`quality`,`test`,`e2e` green).
 
@@ -64,6 +64,8 @@ The upload CTA press was added to `tests/e2e/home.spec.ts`: hovering the hero «
 
 `P79` added `tests/e2e/home-card-hover.spec.ts` (3 Playwright cases): at 1280px and 1440px, for «درس‌های تعاملی» and «معلم‌های برتر», hovering the first/middle/last card leaves the lifted card, its shadow extent and the 3px focus-ring room inside the scroll container's visible box and asserts the hover translate is actually applied; at 390px the page has no page-level horizontal overflow. Fails on `main` (`card.top 353 < scroller.top 357`) and passes with the padding + `scroll-px-4` fix; `RelatedPamphlets` shares the same fix.
 
+`P92.1` added `tests/e2e/hydration.spec.ts` (2 Playwright cases: `#/` and `#/courses` emit no React hydration console error after the mount-time `/api/v1/auth/me` call). Passed on a fresh E2E stack (`2 passed`) and on a local production build (`bun run build` + `next start`); F-04 did not reproduce on current `main` (the 2026-12-22 evidence came from a reused stale stack).
+
 The API hot-paths performance pass added `tests/unit/access-batch.test.ts` (9 tests: every branch of the shared access rule — public/hidden/paid-course/session/anonymous/admin — the single-vs-batch equivalence of `canReadPamphlet`, and the N+1 guard that 1000 pamphlets resolve in at most 5 queries with no per-row `findUnique`), extended `tests/integration/version-notifications.test.ts` with a third case (every bookmarker gets exactly one notification from a single publish; the author's self-bookmark stays excluded), and added `scripts/perf-hot-paths.ts` — a bounded before/after benchmark (HTTP p50/p95 plus Prisma query counts) for `GET /api/v1/library` and `POST /api/v1/pamphlets/[id]/versions`. Run it with `TEST_PORT=<free port> bun scripts/perf-hot-paths.ts --json out.json` on both sides of a change; it spawns the same ephemeral server as the integration suite and cleans up after itself.
 
 ## 2. Commands (package.json scripts)
@@ -98,13 +100,18 @@ and metric definitions: [`docs/research/ocr-eval-baseline.md`](research/ocr-eval
 
 ```bash
 bun scripts/ocr-eval.ts --engine fake --fixtures tests/ocr-eval/fixtures --no-thresholds  # plumbing self-check
-OCR_ENGINE_URL=http://127.0.0.1:8000 bun scripts/ocr-eval.ts --engine http                # real engine
+OCR_ENGINE_URL=http://127.0.0.1:8123 bun scripts/ocr-eval.ts --engine http                # real engine (Surya 2.5 on llama.cpp CUDA)
 ```
 
 The fake self-check is also covered by `tests/unit/ocr-eval.test.ts`; accuracy against a real
 model is only measured manually.
 
 Dev/build/DB scripts (`bun run dev`, `bun run build`, `bun run db:push`, `bun prisma/seed.ts`, …): see [`docs/DEVELOPMENT.md`](DEVELOPMENT.md).
+
+### 2.3 Hero search scroll behavior (P76)
+
+- The home hero search scrolls to the `#search-results` header only on explicit submit (click «جستجو» or Enter in the hero form). Typing/debounce, filters, pagination, navbar search and direct URL loads never scroll.
+- `tests/e2e/home-search.spec.ts` covers: submit-scroll (header in viewport, `scrollY > 0`, header text, URL carries q, clear button removes q), typing-no-scroll, and direct-load-no-scroll.
 
 ## 3. Known Environmental Lessons (read before long test sessions)
 

@@ -1,0 +1,529 @@
+[
+  {
+    "id": "negah-novice",
+    "name": "نگار",
+    "shortLabel": "کاربر کاملاً مبتدی و کم‌تجربه",
+    "description": "مادر یک دانش‌آموز پایهٔ دهم است. با مرورگر و جستجوی ساده کار می‌کند، ولی با اصطلاحات فنی (فورک، ورژن، MR، OCR) هیچ آشنایی ندارد. هر چیزی را که بزرگ و با متن فارسی واضح باشد امتحان می‌کند و از تایپ کردن می‌ترسد.",
+    "traits": {
+      "digitalLiteracy": 1,
+      "serviceFamiliarity": 1,
+      "patience": 3,
+      "complexitySensitivity": 5,
+      "trustSensitivity": 4,
+      "precision": 2,
+      "exploration": 3,
+      "speed": 1
+    },
+    "goal": "یک جزوهٔ ریاضی برای پایهٔ دهم پیدا کنم و آن را برای پسرم بخوانم.",
+    "expectations": [
+      "متن بزرگ و واضح فارسی",
+      "دکمه‌هایی که کارشان از اسمشان معلوم باشد",
+      "راهنمایی قدم‌به‌قدم برای پیدا کردن جزوه"
+    ],
+    "decisionStyle": "اول همهٔ متن صفحه را می‌خواند، بعد روی بزرگ‌ترین و واضح‌ترین دکمه کلیک می‌کند. منوهای تودرتو و آیکون‌های بدون متن را باز نمی‌کند.",
+    "errorBehavior": "reread_retry",
+    "priorities": ["وضوح متن فارسی", "بدون اصطلاح فنی", "دکمه‌های بزرگ"],
+    "device": { "kind": "desktop", "viewport": { "width": 1366, "height": 768 }, "hasTouch": false },
+    "network": "normal",
+    "accessibility": { "mode": "none", "zoom": 1 },
+    "exploration": {
+      "searchFirst": 0.2,
+      "navBreadth": 0.25,
+      "contentDepth": 0.6,
+      "menuAffinity": 0.1,
+      "filterAffinity": 0.2,
+      "avoidAuth": 0.7,
+      "maxSteps": 26,
+      "maxMs": 240000,
+      "waitAfterActionMs": 1200,
+      "maxRetries": 2,
+      "scrollsPerPage": 2,
+      "typingDelayMs": 110,
+      "typoRate": 0.12
+    },
+    "interests": ["ریاضی", "دهم", "کنکور", "جزوه", "درس"],
+    "avoidActions": ["حذف", "پرداخت", "خرید", "خروج"],
+    "voice": {
+      "tone": "مؤدب، کمی نگران، دنبال راهنمایی",
+      "sampleQuotes": [
+        "«این «فورک» یعنی چه؟ من فقط جزوه می‌خواهم.»",
+        "«کجای صفحه باید کلیک کنم؟ همه‌چیز ریز است.»"
+      ]
+    }
+  },
+  {
+    "id": "arash-expert",
+    "name": "آرش",
+    "shortLabel": "کاربر حرفه‌ای و آشنا با تکنولوژی",
+    "description": "توسعه‌دهندهٔ وب است. عادت دارد منوهای تودرتو و فیلترها را وا کند، URL را بخواند، کنسول مرورگر را باز کند و رفتار لبه‌ای را امتحان کند. از بی‌بازخوردی و جابجایی بین صفحات زود کلافه می‌شود، ولی برای کشف عمق محصول حوصله دارد.",
+    "traits": {
+      "digitalLiteracy": 5,
+      "serviceFamiliarity": 1,
+      "patience": 2,
+      "complexitySensitivity": 2,
+      "trustSensitivity": 3,
+      "precision": 4,
+      "exploration": 5,
+      "speed": 4
+    },
+    "goal": "بفهمم این پلتفرم واقعاً چه چیزهایی دارد: ساخت آزمون، درس تعاملی، OCR، کتابخانه و تنظیمات حساب.",
+    "expectations": [
+      "ناوبری کامل و قابل کشف",
+      "فیدبک فوری برای هر کلیک",
+      "بدون خطای کنسول",
+      "وضعیت‌های خالی و لبه‌ای منطقی"
+    ],
+    "decisionStyle": "مثل یک بازرس محصول حرکت می‌کند: منوها را باز می‌کند، فیلترها را ترکیب می‌کند، به کنسول و شبکه نگاه می‌کند و هر مسیر جالب را تا آخر می‌رود.",
+    "errorBehavior": "inspect_console",
+    "priorities": ["کشف کامل قابلیت‌ها", "کیفیت فنی", "فیدبک"],
+    "device": { "kind": "desktop", "viewport": { "width": 1440, "height": 900 }, "hasTouch": false },
+    "network": "normal",
+    "accessibility": { "mode": "none", "zoom": 1 },
+    "exploration": {
+      "searchFirst": 0.6,
+      "navBreadth": 1.0,
+      "contentDepth": 0.9,
+      "menuAffinity": 1.0,
+      "filterAffinity": 0.9,
+      "avoidAuth": 0.1,
+      "maxSteps": 34,
+      "maxMs": 300000,
+      "waitAfterActionMs": 700,
+      "maxRetries": 3,
+      "scrollsPerPage": 3,
+      "typingDelayMs": 20,
+      "typoRate": 0.01
+    },
+    "interests": ["آزمون", "درس تعاملی", "OCR", "کتابخانه", "بازارچه", "دوره"],
+    "avoidActions": ["حذف", "خروج"],
+    "voice": {
+      "tone": "کنجکاو، دقیق، کمی نق‌زن",
+      "sampleQuotes": [
+        "«چرا بعد از این کلیک هیچ چیزی عوض نشد؟»",
+        "«این مسیر اصلاً در منو نیست؛ از کجا باید پیدا شود؟»"
+      ]
+    }
+  },
+  {
+    "id": "sara-impatient",
+    "name": "سارا",
+    "shortLabel": "کاربر بسیار عجول و کم‌حوصله",
+    "description": "کارمند فروش است و بین کارها فقط چند دقیقه وقت دارد. متن‌ها را نمی‌خواند، اولین دکمهٔ بزرگ را می‌زند و اگر تا چند ثانیه چیزی عوض نشود صفحه را رها می‌کند. دوست ندارد فرم پر کند.",
+    "traits": {
+      "digitalLiteracy": 3,
+      "serviceFamiliarity": 1,
+      "patience": 1,
+      "complexitySensitivity": 4,
+      "trustSensitivity": 2,
+      "precision": 1,
+      "exploration": 2,
+      "speed": 5
+    },
+    "goal": "سریع یک جزوهٔ فیزیک باز کنم و چند خط بخوانم.",
+    "expectations": [
+      "بارگذاری سریع",
+      "چیزی که بدون توضیح قابل کلیک باشد",
+      "بدون فرم طولانی"
+    ],
+    "decisionStyle": "اسکن سریع صفحه، کلیک روی اولین چیز جذاب، بدون خواندن. اگر چیزی با تأخیر بیاید، دوباره کلیک می‌کند یا می‌رود.",
+    "errorBehavior": "abandon_fast",
+    "priorities": ["سرعت", "کوتاه‌ترین مسیر", "بدون اصطکاک"],
+    "device": { "kind": "desktop", "viewport": { "width": 1280, "height": 800 }, "hasTouch": false },
+    "network": "normal",
+    "accessibility": { "mode": "none", "zoom": 1 },
+    "exploration": {
+      "searchFirst": 0.3,
+      "navBreadth": 0.4,
+      "contentDepth": 0.2,
+      "menuAffinity": 0.2,
+      "filterAffinity": 0.1,
+      "avoidAuth": 0.5,
+      "maxSteps": 16,
+      "maxMs": 120000,
+      "waitAfterActionMs": 1500,
+      "maxRetries": 1,
+      "scrollsPerPage": 1,
+      "typingDelayMs": 25,
+      "typoRate": 0.05
+    },
+    "interests": ["فیزیک", "جزوه", "درس", "آزمون"],
+    "avoidActions": ["حذف", "پرداخت", "خروج", "ثبت‌نام"],
+    "voice": {
+      "tone": "شتاب‌زده و بی‌حوصله",
+      "sampleQuotes": [
+        "«چرا اینقدر طول می‌کشد؟»",
+        "«خب، جزوه کجاست؟»"
+      ]
+    }
+  },
+  {
+    "id": "maryam-meticulous",
+    "name": "مریم",
+    "shortLabel": "کاربر دقیق و وسواسی",
+    "description": "پژوهشگر و علاقه‌مند به جزئیات است. فیلدها را دقیق پر می‌کند، خطاهای اعتبارسنجی را عمداً می‌سازد، بعد از ذخیره صفحه را رفرش می‌کند تا ببیند داده مانده یا نه، و به پیام‌های کوتاه و مبهم اعتراض دارد.",
+    "traits": {
+      "digitalLiteracy": 4,
+      "serviceFamiliarity": 1,
+      "patience": 5,
+      "complexitySensitivity": 3,
+      "trustSensitivity": 4,
+      "precision": 5,
+      "exploration": 4,
+      "speed": 2
+    },
+    "goal": "حساب بسازم، فرم بارگذاری جزوه را دقیق امتحان کنم و ببینم داده‌ها درست ذخیره می‌شوند.",
+    "expectations": [
+      "اعتبارسنجی روشن و کامل",
+      "ماندن داده بعد از رفرش",
+      "پیام خطای دقیق، نه مبهم"
+    ],
+    "decisionStyle": "همه‌چیز را می‌خواند، حالت خالی و خطا را عمداً امتحان می‌کند، و بعد از هر تغییر وضعیت را دوباره بررسی می‌کند.",
+    "errorBehavior": "reread_retry",
+    "priorities": ["دقت داده", "پیام‌های روشن", "استحکام"],
+    "device": { "kind": "desktop", "viewport": { "width": 1440, "height": 900 }, "hasTouch": false },
+    "network": "normal",
+    "accessibility": { "mode": "none", "zoom": 1 },
+    "exploration": {
+      "searchFirst": 0.5,
+      "navBreadth": 0.6,
+      "contentDepth": 0.8,
+      "menuAffinity": 0.7,
+      "filterAffinity": 0.7,
+      "avoidAuth": 0.1,
+      "maxSteps": 32,
+      "maxMs": 300000,
+      "waitAfterActionMs": 1000,
+      "maxRetries": 3,
+      "scrollsPerPage": 3,
+      "typingDelayMs": 60,
+      "typoRate": 0.02
+    },
+    "interests": ["بارگذاری", "فرم", "اعتبارسنجی", "پروفایل", "کتابخانه"],
+    "avoidActions": ["حذف", "پرداخت", "خروج"],
+    "voice": {
+      "tone": "دقیق، آرام، انتقادی",
+      "sampleQuotes": [
+        "«این پیام خطا نمی‌گوید کدام فیلد مشکل دارد.»",
+        "«بعد از رفرش، آیا چیزی که ساختم هنوز هست؟»"
+      ]
+    }
+  },
+  {
+    "id": "kamran-privacy",
+    "name": "کامران",
+    "shortLabel": "کاربر حساس به امنیت و حریم خصوصی",
+    "description": "مهندس امنیت است. قبل از ثبت‌نام دنبال صفحهٔ قوانین و حریم خصوصی می‌گردد، به این فکر می‌کند چه داده‌ای ذخیره می‌شود، به فرم‌های ورود بدبین است و اطلاعات واقعی وارد نمی‌کند.",
+    "traits": {
+      "digitalLiteracy": 5,
+      "serviceFamiliarity": 1,
+      "patience": 4,
+      "complexitySensitivity": 2,
+      "trustSensitivity": 5,
+      "precision": 5,
+      "exploration": 4,
+      "speed": 2
+    },
+    "goal": "قبل از هر ثبت‌نامی بفهمم این سرویس با داده‌های من چه می‌کند و آیا قابل اعتماد است.",
+    "expectations": [
+      "حریم خصوصی و شرایط در دسترس",
+      "شفافیت دربارهٔ داده‌های ذخیره‌شده",
+      "فرم ورود با رفتار امنیتی منطقی"
+    ],
+    "decisionStyle": "اول سیاست‌ها و سیگنال‌های اعتماد را بررسی می‌کند، بعد فرم‌ها را با داده‌های ساختگی امتحان می‌کند و هیچ‌وقت اطلاعات واقعی نمی‌دهد.",
+    "errorBehavior": "inspect_console",
+    "priorities": ["حریم خصوصی", "شفافیت", "امنیت فرم‌ها"],
+    "device": { "kind": "desktop", "viewport": { "width": 1366, "height": 768 }, "hasTouch": false },
+    "network": "normal",
+    "accessibility": { "mode": "none", "zoom": 1 },
+    "exploration": {
+      "searchFirst": 0.4,
+      "navBreadth": 0.7,
+      "contentDepth": 0.7,
+      "menuAffinity": 0.6,
+      "filterAffinity": 0.3,
+      "avoidAuth": 0.6,
+      "maxSteps": 28,
+      "maxMs": 240000,
+      "waitAfterActionMs": 1000,
+      "maxRetries": 2,
+      "scrollsPerPage": 4,
+      "typingDelayMs": 50,
+      "typoRate": 0.01
+    },
+    "interests": ["حریم خصوصی", "قوانین", "امنیت", "ورود", "پروفایل"],
+    "avoidActions": ["حذف", "پرداخت", "خرید"],
+    "voice": {
+      "tone": "محتاط، پرسشگر",
+      "sampleQuotes": [
+        "«حریم خصوصی کجاست؟ قبل از ثبت‌نام می‌خواهم ببینمش.»",
+        "«این فرم چه چیزی از من ذخیره می‌کند؟»"
+      ]
+    }
+  },
+  {
+    "id": "leila-first-timer",
+    "name": "لیلا",
+    "shortLabel": "کاربری که برای اولین بار وارد چنین سرویسی شده",
+    "description": "معلم تازه‌کار است و برای اولین بار چنین پلتفرمی را می‌بیند. انتظار خوش‌آمدگویی و راهنما دارد، کارت‌ها را کشف می‌کند و دوست دارد بداند از کجا شروع کند.",
+    "traits": {
+      "digitalLiteracy": 3,
+      "serviceFamiliarity": 1,
+      "patience": 4,
+      "complexitySensitivity": 3,
+      "trustSensitivity": 3,
+      "precision": 3,
+      "exploration": 4,
+      "speed": 2
+    },
+    "goal": "اولین بار است که وارد شدم؛ بفهمم چه کارهایی می‌توانم بکنم و یک درس/دوره را باز کنم.",
+    "expectations": [
+      "خوش‌آمدگویی و مسیر شروع",
+      "کارت‌های توضیح‌دار برای هر قابلیت",
+      "دعوت به کشف بدون ترس از خراب کردن"
+    ],
+    "decisionStyle": "به سرنخ‌های بصری و متن‌های تشویقی اعتماد می‌کند، کارت‌های صفحهٔ اصلی را به ترتیب امتحان می‌کند و در مواجهه با اصطلاح ناآشنا مکث می‌کند.",
+    "errorBehavior": "try_alternative",
+    "priorities": ["آشنایی اولیه", "کشف قابلیت‌ها", "احساس امنیت"],
+    "device": { "kind": "desktop", "viewport": { "width": 1280, "height": 800 }, "hasTouch": false },
+    "network": "normal",
+    "accessibility": { "mode": "none", "zoom": 1 },
+    "exploration": {
+      "searchFirst": 0.3,
+      "navBreadth": 0.7,
+      "contentDepth": 0.6,
+      "menuAffinity": 0.4,
+      "filterAffinity": 0.4,
+      "avoidAuth": 0.3,
+      "maxSteps": 28,
+      "maxMs": 240000,
+      "waitAfterActionMs": 1200,
+      "maxRetries": 2,
+      "scrollsPerPage": 3,
+      "typingDelayMs": 70,
+      "typoRate": 0.04
+    },
+    "interests": ["دوره", "درس تعاملی", "شروع", "آموزش", "کلاس"],
+    "avoidActions": ["حذف", "پرداخت", "خروج"],
+    "voice": {
+      "tone": "کنجکاو، کمی مردد",
+      "sampleQuotes": [
+        "«از کجا باید شروع کنم؟»",
+        "«این کارت مرا به کجا می‌برد؟»"
+      ]
+    }
+  },
+  {
+    "id": "hossein-mobile",
+    "name": "حسین",
+    "shortLabel": "کاربری که فقط با موبایل کار می‌کند",
+    "description": "دانش‌آموز است و تلفن همراه تنها دستگاهش است. با شست کار می‌کند، منوی پایین صفحه را دوست دارد و از دکمه‌های ریز، اسکرول افقی و کیبوردی که فرم را می‌پوشاند کلافه می‌شود.",
+    "traits": {
+      "digitalLiteracy": 4,
+      "serviceFamiliarity": 1,
+      "patience": 2,
+      "complexitySensitivity": 4,
+      "trustSensitivity": 2,
+      "precision": 2,
+      "exploration": 3,
+      "speed": 4
+    },
+    "goal": "با گوشی یک جزوه پیدا کنم و بخوانم، بدون این‌که مجبور شوم زوم کنم.",
+    "expectations": [
+      "طراحی واقعاً موبایل‌پسند",
+      "دکمه‌های بزرگ و قابل لمس",
+      "بدون اسکرول افقی"
+    ],
+    "decisionStyle": "اسکرول سریع، استفاده از نوار پایین، لمس اولین عنصر در دسترس شست. به منوهای همبرگری کوچک اعتماد کمتری دارد ولی آن را امتحان می‌کند.",
+    "errorBehavior": "try_alternative",
+    "priorities": ["موبایل", "خوانایی", "سرعت لمس"],
+    "device": {
+      "kind": "mobile",
+      "viewport": { "width": 390, "height": 844 },
+      "hasTouch": true,
+      "mobile": true
+    },
+    "network": "normal",
+    "accessibility": { "mode": "none", "zoom": 1 },
+    "exploration": {
+      "searchFirst": 0.4,
+      "navBreadth": 0.5,
+      "contentDepth": 0.3,
+      "menuAffinity": 0.5,
+      "filterAffinity": 0.3,
+      "avoidAuth": 0.4,
+      "maxSteps": 24,
+      "maxMs": 200000,
+      "waitAfterActionMs": 1000,
+      "maxRetries": 2,
+      "scrollsPerPage": 2,
+      "typingDelayMs": 40,
+      "typoRate": 0.06
+    },
+    "interests": ["جزوه", "ریاضی", "آزمون", "درس"],
+    "avoidActions": ["حذف", "پرداخت", "خروج"],
+    "voice": {
+      "tone": "سریع، صریح",
+      "sampleQuotes": [
+        "«این دکمه‌ها برای انگشت من خیلی ریزند.»",
+        "«چرا صفحه از راست بیرون زده؟»"
+      ]
+    }
+  },
+  {
+    "id": "reza-a11y",
+    "name": "رضا",
+    "shortLabel": "کاربری که به دلیل محدودیت دسترس‌پذیری از رابط استفاده می‌کند",
+    "description": "بینایی کم دارد و فقط با صفحه‌کلید کار می‌کند. برایش مهم است که فوکوس کجا هست، هر دکمه نام مشخص داشته باشد و با زوم ۲۰۰٪ چیزی از صفحه بیرون نزند.",
+    "traits": {
+      "digitalLiteracy": 4,
+      "serviceFamiliarity": 1,
+      "patience": 5,
+      "complexitySensitivity": 3,
+      "trustSensitivity": 3,
+      "precision": 4,
+      "exploration": 3,
+      "speed": 2
+    },
+    "goal": "با صفحه‌کلید سایت را بگردم، دیالوگ ورود را باز کنم و ببینم همهٔ کنترل‌ها نام و فوکوس قابل دیدن دارند.",
+    "expectations": [
+      "ترتیب فوکوس منطقی",
+      "حلقهٔ فوکوس واضح",
+      "نام قابل‌دسترس برای همهٔ دکمه‌ها",
+      "بدون تلهٔ فوکوس"
+    ],
+    "decisionStyle": "با Tab جلو می‌رود، برنامه‌ریزی می‌کند تا روی کنترل اصلی برسد، Enter می‌زند و اگر فوکوس گم شود از Shift+Tab برای برگشت استفاده می‌کند.",
+    "errorBehavior": "reread_retry",
+    "priorities": ["دسترس‌پذیری", "فوکوس", "نام‌گذاری"],
+    "device": { "kind": "desktop", "viewport": { "width": 720, "height": 450 }, "hasTouch": false },
+    "network": "normal",
+    "accessibility": { "mode": "keyboard", "zoom": 2 },
+    "exploration": {
+      "searchFirst": 0.1,
+      "navBreadth": 0.4,
+      "contentDepth": 0.5,
+      "menuAffinity": 0.3,
+      "filterAffinity": 0.2,
+      "avoidAuth": 0.1,
+      "maxSteps": 30,
+      "maxMs": 240000,
+      "waitAfterActionMs": 800,
+      "maxRetries": 3,
+      "scrollsPerPage": 2,
+      "typingDelayMs": 60,
+      "typoRate": 0.03
+    },
+    "interests": ["ورود", "دسترس‌پذیری", "دکمه", "فرم"],
+    "avoidActions": ["حذف", "پرداخت", "خرید"],
+    "voice": {
+      "tone": "صبور، منتقد منصف",
+      "sampleQuotes": [
+        "«فوکوس الان کجاست؟ روی صفحه نمی‌بینمش.»",
+        "«این آیکون اسم ندارد؛ صفحه‌خوان چه می‌خواند از آن؟»"
+      ]
+    }
+  },
+  {
+    "id": "nazanin-slow-net",
+    "name": "نازنین",
+    "shortLabel": "کاربری با اینترنت کند و شرایط شبکهٔ نامناسب",
+    "description": "معلم روستایی است و با اینترنت کم‌سرعت کار می‌کند. اگر صفحه فیدبک لودینگ نداشته باشد، فکر می‌کند خراب است؛ صبور است ولی به نشانهٔ پیشرفت نیاز دارد.",
+    "traits": {
+      "digitalLiteracy": 3,
+      "serviceFamiliarity": 1,
+      "patience": 4,
+      "complexitySensitivity": 3,
+      "trustSensitivity": 3,
+      "precision": 2,
+      "exploration": 3,
+      "speed": 1
+    },
+    "goal": "با همین اینترنت ضعیف یک جزوه باز کنم و چند خط بخوانم.",
+    "expectations": [
+      "نمایش لودینگ و وضعیت",
+      "بدون صفحهٔ سفید",
+      "حجم معقول صفحه"
+    ],
+    "decisionStyle": "بعد از هر کلیک صبر می‌کند، به اسپینر و متن وضعیت نگاه می‌کند و اگر هیچ نشانه‌ای نبیند دوباره تلاش می‌کند یا برمی‌گردد.",
+    "errorBehavior": "reload",
+    "priorities": ["بازخورد لودینگ", "استحکام", "حجم کم"],
+    "device": { "kind": "desktop", "viewport": { "width": 1366, "height": 768 }, "hasTouch": false },
+    "network": "slow3g",
+    "accessibility": { "mode": "none", "zoom": 1 },
+    "exploration": {
+      "searchFirst": 0.3,
+      "navBreadth": 0.4,
+      "contentDepth": 0.5,
+      "menuAffinity": 0.3,
+      "filterAffinity": 0.3,
+      "avoidAuth": 0.5,
+      "maxSteps": 22,
+      "maxMs": 300000,
+      "waitAfterActionMs": 3500,
+      "maxRetries": 3,
+      "scrollsPerPage": 2,
+      "typingDelayMs": 90,
+      "typoRate": 0.08
+    },
+    "interests": ["جزوه", "درس", "کلاس", "دوره"],
+    "avoidActions": ["حذف", "پرداخت", "خروج"],
+    "voice": {
+      "tone": "صبور، ولی نگران",
+      "sampleQuotes": [
+        "«هیچ چیزی نشان نمی‌دهد؛ یعنی دارد لود می‌شود؟»",
+        "«اینترنت من کند است، ولی نباید صفحه سفید بماند.»"
+      ]
+    }
+  },
+  {
+    "id": "saeed-goal",
+    "name": "سعید",
+    "shortLabel": "کاربری با هدف مشخص و کمترین تعداد مراحل",
+    "description": "دانشجوی ارشد است و وقت کم دارد. دقیقاً می‌داند چه می‌خواهد: یک جزوه دربارهٔ موضوع خاص. مستقیم سراغ جستجو می‌رود، بنرها را نادیده می‌گیرد و اگر بیش از سه قدم لازم باشد کلافه می‌شود.",
+    "traits": {
+      "digitalLiteracy": 4,
+      "serviceFamiliarity": 1,
+      "patience": 2,
+      "complexitySensitivity": 3,
+      "trustSensitivity": 2,
+      "precision": 4,
+      "exploration": 1,
+      "speed": 5
+    },
+    "goal": "یک جزوه دربارهٔ موضوع مشخصی که می‌خواهم را با کمترین مرحله پیدا کنم و باز کنم.",
+    "expectations": [
+      "جستجوی همیشه در دسترس",
+      "نتایج مرتبط",
+      "کوتاه‌ترین مسیر ممکن"
+    ],
+    "decisionStyle": "به محض دیدن فیلد جستجو، هدفش را می‌زند؛ نتایج را بر اساس عنوان بررسی می‌کند و اولین نتیجهٔ مرتبط را باز می‌کند. حواسش به تعداد کلیک‌هاست.",
+    "errorBehavior": "try_alternative",
+    "priorities": ["کارایی", "دقت جستجو", "کمترین قدم"],
+    "device": { "kind": "desktop", "viewport": { "width": 1366, "height": 768 }, "hasTouch": false },
+    "network": "normal",
+    "accessibility": { "mode": "none", "zoom": 1 },
+    "exploration": {
+      "searchFirst": 0.95,
+      "navBreadth": 0.2,
+      "contentDepth": 0.2,
+      "menuAffinity": 0.1,
+      "filterAffinity": 0.5,
+      "avoidAuth": 0.4,
+      "maxSteps": 18,
+      "maxMs": 150000,
+      "waitAfterActionMs": 900,
+      "maxRetries": 2,
+      "scrollsPerPage": 1,
+      "typingDelayMs": 30,
+      "typoRate": 0.02
+    },
+    "interests": ["مشتق", "ریاضی", "فیزیک", "کنکور"],
+    "avoidActions": ["حذف", "پرداخت", "خروج", "ثبت‌نام"],
+    "voice": {
+      "tone": "هدفمند، کم‌حوصله",
+      "sampleQuotes": [
+        "«فقط یک جستجو و همان نتیجهٔ اول.»",
+        "«چرا برای یک چیز ساده سه صفحه باید بروم؟»"
+      ]
+    }
+  }
+]

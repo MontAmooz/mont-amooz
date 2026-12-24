@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>بازطراحی صفحه اصلی و کتابخانه — سه جهت</title>
+  <link rel="stylesheet" href="styles/prototype.css">
+  <style>
+    .index-wrap { max-width: 1000px; margin: 0 auto; padding: 48px 24px 80px; }
+    .index-head { border-bottom: 2px solid var(--shell-ink); padding-bottom: 24px; }
+    .index-head h1 { font-size: 32px; line-height: 1.4; font-weight: 700; }
+    .index-head p { max-width: 68ch; margin-top: 8px; font-size: 15px; line-height: 1.9; color: var(--shell-muted); }
+    .index-note { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+    .index-grid { display: grid; gap: 0; margin-top: 8px; }
+    .dir { display: grid; grid-template-columns: 64px 1fr; gap: 16px; padding: 28px 0; border-bottom: 1px solid var(--shell-line); }
+    .dir-num { font-family: var(--mono); font-size: 28px; line-height: 1; color: var(--shell-gold); }
+    .dir h2 { font-size: 22px; font-weight: 700; }
+    .dir h2 a { border-bottom: 2px solid transparent; }
+    .dir h2 a:hover { border-color: var(--shell-ink); }
+    .dir p { max-width: 62ch; margin-top: 6px; font-size: 14px; line-height: 1.9; color: var(--shell-muted); }
+    .dir-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+    .dir-tags span { padding: 3px 8px; border: 1px solid var(--shell-line); background: var(--shell-surface); font-size: 11px; }
+    .dir-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin-top: 14px; font-size: 12px; }
+    .dir-foot a { font-weight: 600; color: var(--shell-ink); border-bottom: 1px solid var(--shell-ink); padding-bottom: 1px; }
+    .dir-foot span { color: var(--shell-muted); }
+    .index-foot { margin-top: 32px; font-size: 13px; line-height: 1.9; color: var(--shell-muted); }
+    .index-foot code { font-family: var(--mono); font-size: 12px; background: var(--shell-surface); border: 1px solid var(--shell-line); padding: 1px 5px; }
+    .index-foot a { color: var(--shell-ink); font-weight: 600; border-bottom: 1px solid var(--shell-ink); }
+    @media (max-width: 560px) { .dir { grid-template-columns: 40px 1fr; } .dir-num { font-size: 21px; } }
+  </style>
+</head>
+<body>
+  <div class="index-wrap">
+    <header class="index-head">
+      <p class="overline">MONT EDU · اکسپلور طراحی · صفحه اصلی + کتابخانهٔ جزوه‌های زنده</p>
+      <h1>سه جهت، یک هویت</h1>
+      <p>هر سه نمونه با زبان طراحی موبایل مُنت‌آموز (DD-0001) ساخته شده‌اند: تیره‌اول، Vazirmatn، گوشه‌های نرم، دکمه‌های قرصی، RTL. تفاوت در ساختار و اولویت است، نه در رنگ و فونت. هر نمونه صفحه اصلی، کتابخانه و خواننده را دارد و قابل کلیک است.</p>
+      <div class="index-note">
+        <span class="fact">کد اصلی پروژه تغییر نکرده</span>
+        <span class="fact">Mobbin در این نشست در دسترس نبود</span>
+        <span class="fact">تصمیم‌ها در README.md مستند شده</span>
+      </div>
+    </header>
+
+    <main class="index-grid">
+      <article class="dir">
+        <div class="dir-num">۰۱</div>
+        <div>
+          <h2><a href="01-reading-desk.html">میز مطالعه</a></h2>
+          <p>خانه میز مطالعه‌ی دانش‌آموز است: یک کارت «ادامه» با پیش‌نمایش برگهٔ واقعی جزوه و روبان نسخه، سپس فهرست آرام تازه‌ها. کتابخانه فهرست شخصی با نسخهٔ زنده است. آرام‌ترین و نزدیک‌ترین جهت به DD-0001.</p>
+          <div class="dir-tags"><span>خواندن‌اول</span><span>کارت برگه</span><span>فضای زیاد</span><span>کم‌باری اطلاعات</span></div>
+          <div class="dir-foot">
+            <a href="01-reading-desk.html">دیدن نمونه ←</a>
+            <span>برای وقتی که هدف «برگرداندن دانش‌آموز به خواندن» است.</span>
+          </div>
+        </div>
+      </article>
+
+      <article class="dir">
+        <div class="dir-num">۰۲</div>
+        <div>
+          <h2><a href="02-contribution-desk.html">دفتر مشارکت</a></h2>
+          <p>کتابخانهٔ زنده به‌عنوان دفتر کار مشترک: نوار نسخه‌ها روی هر جزوه، جریان ادغام و فورک، و درخواست‌های بازبینی. اطلاعات متراکم‌تر و مونو، برای شفافیت مشارکت و جامعهٔ معلم‌ها.</p>
+          <div class="dir-tags"><span>گیت‌محور</span><span>نوار commit</span><span>متراکم</span><span>شفافیت نسخه</span></div>
+          <div class="dir-foot">
+            <a href="02-contribution-desk.html">دیدن نمونه ←</a>
+            <span>برای وقتی که هدف «دیده‌شدن مشارکت و تاریخچه» است.</span>
+          </div>
+        </div>
+      </article>
+
+      <article class="dir">
+        <div class="dir-num">۰۳</div>
+        <div>
+          <h2><a href="03-study-path.html">مسیر درس</a></h2>
+          <p>کتابخانه حول پایه و درس دانش‌آموز می‌چرخد: حلقهٔ پیشرفت، مسیر این هفته، و گروه‌بندی جزوه‌ها بر اساس درس با عطف دفتر. برای دانش‌آموزی که «درس بعدی» را می‌خواهد، نه «همهٔ جزوه‌ها» را.</p>
+          <div class="dir-tags"><span>دانش‌آموز‌محور</span><span>حلقهٔ پیشرفت</span><span>گروه‌بندی درس</span><span>تایپ بزرگ‌تر</span></div>
+          <div class="dir-foot">
+            <a href="03-study-path.html">دیدن نمونه ←</a>
+            <span>برای وقتی که هدف «ادامه‌دادن مسیر یادگیری» است.</span>
+          </div>
+        </div>
+      </article>
+    </main>
+
+    <p class="index-foot">
+      راهنمای کامل بررسی، نیاز کاربران، ارزیابی کد فعلی، الگوها، دسترس‌پذیری و سؤال‌های باز در <code>README.md</code> است. نسخهٔ نهایی ترکیبی (Phase 3.3) در <a href="final-hybrid/index.html">final-hybrid</a> آمده است. برای انتخاب نهایی، یکی از جهت‌ها را بگویید تا فقط همان را در <code>src/</code> پیاده کنم.
+    </p>
+  </div>
+</body>
+</html>

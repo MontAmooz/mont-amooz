@@ -1,0 +1,65 @@
+{
+  "evaluator": "independent evaluator pass over recorded evidence",
+  "trust": {
+    "value": 65,
+    "confidence": "medium",
+    "method": "evaluator-judgment",
+    "anchors": "100 = full transparency of data/licensing and flawless signals; 50 = partial signals; 0 = no transparency",
+    "positive": [
+      "صفحه‌های قوانین و حریم خصوصی وجود دارند و از فوتر قابل دسترسی‌اند",
+      "درگاه پرداخت صریحاً «شبیه‌سازی‌شده» نامیده شده و هیچ کارت واقعی رد و بدل نمی‌شود",
+      "پیام‌های خطای فرم فارسی و مشخص‌اند",
+      "الگوهای فریبندهٔ خرید (dark pattern) مشاهده نشد"
+    ],
+    "negative": [
+      "اطلاعات ورود حساب نمونه روی خود دیالوگ ورود نمایش داده می‌شود",
+      "برچسب‌های انگلیسی (Close) در رابط فارسی",
+      "نویز کنسول: ۴۰۱ نشست ناشناس، ۴۰۴ کتابخانه و ناسازگاری هیدریشن",
+      "لینک‌های فوتر در موبایل به‌سختی قابل دسترس‌اند",
+      "هیچ نشانهٔ کوکی/نشست در بار اول دیده نشد (هرچند صفحهٔ حریم خصوصی هست)"
+    ]
+  },
+  "overallWithTrust": 79,
+  "reviews": {
+    "clarity": { "formula": 60, "independentEstimate": 70, "note": "چند یافتهٔ «بدون بازخورد» مثبت کاذب سنجه است؛ عدد فرمول را سخت‌گیرانه می‌دانم." },
+    "resilience": { "formula": 100, "note": "خوش‌بینانه: فقط ۲ اجرای شبکهٔ کند و هیچ تزریق خطای شبکه‌ای انجام نشد." }
+  },
+  "findings": {
+    "F-01": { "class": "real-ux", "note": "کشف‌پذیری آزمون روی موبایل؛ موتور شبیه‌سازی هم محدودیت دارد، پس اثبات کامل نیست." },
+    "F-02": { "class": "real-ux", "note": "امکانات پنهان در منو؛ یافتهٔ اصلی همین است." },
+    "F-03": { "class": "engine-limit", "note": "پس گرفته شد: اسکرین‌شات R41/step-00 نشان می‌دهد دکمهٔ «افزایش موجودی» واضح بود؛ موتور هیچ‌وقت رویش کلیک نکرد. جریان پرداخت هنوز آزموده نشده." },
+    "F-04": { "class": "real-defect", "note": "هیدریشن mismatch؛ ۲۷ رخداد/۱۰ شخصیت." },
+    "F-05": { "class": "dev-artifact", "note": "کامپایل تنبل Next در dev؛ در Production بازآزمایی شود." },
+    "F-06": { "class": "dev-artifact", "note": "overlay توسعه در کلیک کارت دوره؛ اطمینان کم." },
+    "F-07": { "class": "needs-review", "note": "ارزیاب مستقل با اسکرین‌شات رد کرد؛ سنجهٔ تغییر فقط route/h1/طول متن را می‌سنجد." },
+    "F-08": { "class": "expected-good", "note": "دیوار ورود با توضیح باز می‌شود؛ رفتار درست است. بازگشت پس از ورود بهتر شود." },
+    "F-09": { "class": "real-defect", "note": "همراه F-10؛ ۴۰۴ منبع نامشخص." },
+    "F-10": { "class": "real-defect", "note": "GET /library/:id → 404 در مسیر مشاهدهٔ جزوه." },
+    "F-11": { "class": "needs-review", "note": "مثبت کاذب محتمل؛ کلیک روی لینک صفحهٔ جاری." },
+    "F-12": { "class": "needs-review", "note": "مثبت کاذب محتمل؛ CTA بارگذاری وقتی صفحه هست." },
+    "F-13": { "class": "expected-good", "note": "مثل F-08." },
+    "F-14": { "class": "suggestion", "note": "تکرار CTA بارگذاری." },
+    "F-15": { "class": "dev-artifact", "note": "مثل F-05." },
+    "F-16": { "class": "validation-path", "note": "۴۰۰ اعتبارسنجی فرم؛ انتظار می‌رود." },
+    "F-17": { "class": "validation-path", "note": "مثل F-16." },
+    "F-18": { "class": "observation", "note": "تک‌شخصیتی؛ محتمل قفل گام درس." },
+    "F-19": { "class": "needs-review", "note": "تک‌شخصیتی؛ ارزیاب مستقل رد کرد." },
+    "F-20": { "class": "observation", "note": "تک‌شخصیتی." },
+    "F-21": { "class": "observation", "note": "تک‌شخصیتی." },
+    "F-22": { "class": "observation", "note": "انتشار جزوه؛ فرم انتشار بعداً موفق شد." },
+    "F-23": { "class": "observation", "note": "مرحلهٔ بعد بدون بازخورد؛ فرم بعداً موفق شد." },
+    "F-24": { "class": "engine-limit", "note": "آرش در کشف خانه در جزوه‌ها گم شد؛ نه اثبات باگ محصول." },
+    "F-25": { "class": "expected-noise", "note": "۴۰۱ نشست ناشناس؛ کاربر نمی‌بیند." },
+    "F-26": { "class": "expected-noise", "note": "همان F-25." },
+    "F-27": { "class": "dev-artifact", "note": "کلیک CTA در اولین اقدام؛ force انجام شد." },
+    "F-28": { "class": "dev-artifact", "note": "همان." },
+    "F-29": { "class": "expected-noise", "note": "۴۰۱ ورود اشتباه در سناریوی منفی - درست است." },
+    "F-30": { "class": "dev-artifact", "note": "دکمهٔ منو؛ متناوب." },
+    "F-31": { "class": "dev-artifact", "note": "همان." },
+    "F-32": { "class": "real-defect", "note": "۷ کنترل زیر ۴۴px در welcome موبایل." },
+    "F-33": { "class": "dev-artifact", "note": "کلاس‌ها؛ متناوب." },
+    "F-34": { "class": "real-defect", "note": "۱۳ کنترل زیر ۴۴px در sessions موبایل." },
+    "F-35": { "class": "dev-artifact", "note": "منو." },
+    "F-36": { "class": "real-ux", "note": "اعلان‌ها با Escape بسته نشد." }
+  }
+}
