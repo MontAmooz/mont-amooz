@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>جهت ۳ · مسیر درس — بازطراحی MONT EDU</title>
+  <link rel="stylesheet" href="styles/prototype.css">
+  <link rel="stylesheet" href="styles/c-study-path.css">
+</head>
+<body>
+  <header class="explorer">
+    <p class="overline">MONT EDU · بازطراحی صفحه اصلی و کتابخانه · جهت ۳ از ۳</p>
+    <h1>مسیر درس</h1>
+    <p class="lede">کتابخانه را دور پایه و درس دانش‌آموز می‌چیند: مسیر این هفته، پیشرفت هر درس، و گروه‌بندی جزوه‌ها بر اساس درس. برای دانش‌آموزی که به‌جای «همهٔ جزوه‌ها» دنبال «درس بعدی» است.</p>
+    <div class="facts">
+      <span class="fact"><b>شخصیت:</b> همراه، منظم، مدرسه‌ای</span>
+      <span class="fact"><b>جهان:</b> دفتر و ستون‌های رنگی درس</span>
+      <span class="fact"><b>امضا:</b> عطف دفتر روی هر گروه درس</span>
+      <span class="fact"><b>تم:</b> تیره‌اول، تایپ بزرگ‌تر</span>
+    </div>
+    <nav class="switcher" aria-label="انتخاب جهت طراحی">
+      <a href="01-reading-desk.html">۱ · میز مطالعه</a>
+      <a href="02-contribution-desk.html">۲ · دفتر مشارکت</a>
+      <a href="03-study-path.html" aria-current="page">۳ · مسیر درس</a>
+    </nav>
+  </header>
+
+  <main class="stage">
+    <div class="phone">
+      <div class="app" data-direction="c">
+        <div class="statusbar">
+          <span>۹:۴۱</span>
+          <span class="glyphs">
+            <svg aria-hidden="true"><use href="#i-wifi"/></svg>
+            <svg aria-hidden="true"><use href="#i-battery"/></svg>
+          </span>
+        </div>
+
+        <!-- ================= HOME ================= -->
+        <section class="screen" data-screen="home">
+          <header class="topbar">
+            <button class="iconbtn" aria-label="باز کردن منو">
+              <svg class="i-lg" aria-hidden="true"><use href="#i-menu"/></svg>
+            </button>
+            <span class="spacer"></span>
+            <button class="iconbtn" aria-label="جستجو در جزوه‌ها">
+              <svg class="i-lg" aria-hidden="true"><use href="#i-search"/></svg>
+            </button>
+            <button class="iconbtn" aria-label="اعلان‌ها">
+              <svg class="i-lg" aria-hidden="true"><use href="#i-bell"/></svg>
+            </button>
+          </header>
+
+          <div class="content c-content">
+            <p class="c-greeting">سلام، مریم</p>
+            <h1 class="c-display" data-screen-title>مسیر این هفته</h1>
+            <p class="c-sub">۴ جزوه در حال خواندن، ۲ آزمون نزدیک. از همان‌جا که رها کردی ادامه بده.</p>
+
+            <button class="c-year">
+              <span>پایهٔ</span> دهم
+              <svg aria-hidden="true"><use href="#i-chevron-left"/></svg>
+            </button>
+
+            <a class="c-continue" href="#" data-open-reader
+               data-title="مشتق و کاربردهایش در حرکت‌شناسی"
+               data-version="نسخهٔ ۳ · آخرین تأییدشده"
+               data-byline="مریم منتظری · ۳ روز پیش"
+               data-subject="ریاضی · پایهٔ دوازدهم"
+               data-progress="62"
+               aria-label="ادامهٔ خواندن: مشتق و کاربردهایش در حرکت‌شناسی">
+              <span class="c-continue-top">
+                <span class="c-ring" role="img" aria-label="۶۲ درصد خوانده‌شده">
+                  <svg viewBox="0 0 56 56" aria-hidden="true">
+                    <circle class="track" cx="28" cy="28" r="23"/>
+                    <circle class="value" cx="28" cy="28" r="23"/>
+                  </svg>
+                  <span>۶۲٪</span>
+                </span>
+                <span class="c-continue-body">
+                  <h2>مشتق و کاربردهایش در حرکت‌شناسی</h2>
+                  <p>ریاضی · دوازدهم · فصل ۲</p>
+                </span>
+              </span>
+              <span class="c-continue-foot">
+                <span class="caption">
+                  <svg aria-hidden="true"><use href="#i-clock"/></svg>
+                  ادامه از «شتاب لحظه‌ای» · ۸ دقیقه
+                </span>
+                <span class="btn btn-primary btn-sm">ادامه</span>
+              </span>
+            </a>
+
+            <div class="section-head">
+              <h2>درس‌ها</h2>
+              <button class="textlink" data-nav="library">کتابخانه</button>
+            </div>
+            <div class="c-subjects" role="group" aria-label="درس‌ها">
+              <button class="c-subject spine-1" data-nav="library">
+                <b>ریاضی</b><span>۳ جزوه</span>
+              </button>
+              <button class="c-subject spine-2" data-nav="library">
+                <b>فیزیک</b><span>۲ جزوه</span>
+              </button>
+              <button class="c-subject spine-3" data-nav="library">
+                <b>شیمی</b><span>۲ جزوه</span>
+              </button>
+              <button class="c-subject spine-4" data-nav="library">
+                <b>زیست</b><span>۱ جزوه</span>
+              </button>
+              <button class="c-subject spine-1" data-nav="library">
+                <b>فارسی</b><span>۲ جزوه</span>
+              </button>
+              <button class="c-subject spine-2" data-nav="library">
+                <b>عربی</b><span>۲ جزوه</span>
+              </button>
+            </div>
+
+            <div class="section-head">
+              <h2>برای امروز</h2>
+              <span class="mono caption muted">۲ مورد</span>
+            </div>
+            <div class="c-today">
+              <a class="c-today-row" href="#" data-nav="sessions">
+                <span class="c-today-ic"><svg class="i" aria-hidden="true"><use href="#i-calendar"/></svg></span>
+                <span class="c-today-body">
+                  <span class="c-today-title">کلاس هندسهٔ تحلیلی</span>
+                  <span class="c-today-meta">سارا محمدی · کلاس زندهٔ تخته سفید</span>
+                </span>
+                <span class="mono">۱۸:۳۰</span>
+              </a>
+              <a class="c-today-row" href="#" data-nav="exams">
+                <span class="c-today-ic gold"><svg class="i" aria-hidden="true"><use href="#i-file"/></svg></span>
+                <span class="c-today-body">
+                  <span class="c-today-title">آزمون فیزیک ۱ · فصل ۳</span>
+                  <span class="c-today-meta">۲۰ سؤال · تصحیح خودکار</span>
+                </span>
+                <span class="mono">۲ روز</span>
+              </a>
+            </div>
+
+            <p class="caption muted mt-16">هر جزوه‌ای که باز می‌کنی، آخرین نسخهٔ تأییدشده را نشان می‌دهد.</p>
+          </div>
+        </section>
+
+        <!-- ================= LIBRARY ================= -->
+        <section class="screen" data-screen="library" hidden>
+          <header class="topbar">
+            <button class="iconbtn" aria-label="باز کردن منو">
+              <svg class="i-lg" aria-hidden="true"><use href="#i-menu"/></svg>
+            </button>
+            <span class="spacer"></span>
+            <button class="iconbtn" aria-label="جستجو در کتابخانه">
+              <svg class="i-lg" aria-hidden="true"><use href="#i-search"/></svg>
+            </button>
+            <button class="iconbtn" aria-label="اعلان‌ها">
+              <svg class="i-lg" aria-hidden="true"><use href="#i-bell"/></svg>
+            </button>
+          </header>
+
+          <div class="content c-content">
+            <div class="c-lib-head">
+              <h1 data-screen-title>کتابخانه</h1>
+              <span class="mono">۱۲ جزوه</span>
+            </div>
+            <p class="c-lib-sub">گروه‌بندی‌شده بر اساس درس · آخرین نسخهٔ تأییدشده</p>
+
+            <div class="c-groups">
+              <details class="c-group spine-1" open>
+                <summary>
+                  <span class="c-spine"></span>
+                  <span class="c-group-title"><b>ریاضی</b><span>۳ جزوه · ۲ در حال خواندن</span></span>
+                  <span class="mono">۶۲٪</span>
+                  <svg aria-hidden="true"><use href="#i-chevron-left"/></svg>
+                </summary>
+                <div class="c-group-rows">
+                  <div class="c-item">
+                    <a class="c-item-open" href="#" data-open-reader
+                       data-title="مشتق و کاربردهایش در حرکت‌شناسی"
+                       data-version="نسخهٔ ۳ · آخرین تأییدشده"
+                       data-byline="مریم منتظری · ۳ روز پیش"
+                       data-subject="ریاضی · پایهٔ دوازدهم"
+                       data-progress="62">
+                      <span class="c-item-title">مشتق و کاربردهایش در حرکت‌شناسی</span>
+                      <span class="c-item-meta"><span class="badge accent">v۳</span><span class="mono">۶۲٪</span><span>·</span><span>دوازدهم</span></span>
+                    </a>
+                    <button class="c-save" data-save aria-pressed="true" aria-label="حذف از کتابخانه">
+                      <svg aria-hidden="true"><use href="#i-bookmark"/></svg>
+                    </button>
+                  </div>
+                  <div class="c-item">
+                    <a class="c-item-open" href="#" data-open-reader
+                       data-title="حسابان: حد و پیوستگی"
+                       data-version="نسخهٔ ۲ · آخرین تأییدشده"
+                       data-byline="علی رضایی · ۱ هفته پیش"
+                       data-subject="ریاضی · پایهٔ یازدهم"
+                       data-progress="28">
+                      <span class="c-item-title">حسابان: حد و پیوستگی</span>
+                      <span class="c-item-meta"><span class="badge">v۲</span><span class="mono">۲۸٪</span><span>·</span><span>یازدهم</span></span>
+                    </a>
+                    <button class="c-save" data-save aria-pressed="true" aria-label="حذف از کتابخانه">
+                      <svg aria-hidden="true"><use href="#i-bookmark"/></svg>
+                    </button>
+                  </div>
+                </div>
+              </details>
+
+              <details class="c-group spine-2">
+                <summary>
+                  <span class="c-spine"></span>
+                  <span class="c-group-title"><b>فیزیک</b><span>۲ جزوه · ۱ در حال خواندن</span></span>
+                  <span class="mono">۲۸٪</span>
+                  <svg aria-hidden="true"><use href="#i-chevron-left"/></svg>
+                </summary>
+                <div class="c-group-rows">
+                  <div class="c-item">
+                    <a class="c-item-open" href="#" data-open-reader
+                       data-title="فیزیک ۱: حرکت با شتاب ثابت"
+                       data-version="نسخهٔ ۲ · آخرین تأییدشده"
+                       data-byline="مهدی کریمی · ۱ هفته پیش"
+                       data-subject="فیزیک · پایهٔ دهم"
+                       data-progress="28">
+                      <span class="c-item-title">فیزیک ۱: حرکت با شتاب ثابت</span>
+                      <span class="c-item-meta"><span class="badge">v۲</span><span class="mono">۲۸٪</span><span>·</span><span>دهم</span></span>
+                    </a>
+                    <button class="c-save" data-save aria-pressed="true" aria-label="حذف از کتابخانه">
+                      <svg aria-hidden="true"><use href="#i-bookmark"/></svg>
+                    </button>
+                  </div>
+                </div>
+              </details>
+
+              <details class="c-group spine-3">
+                <summary>
+                  <span class="c-spine"></span>
+                  <span class="c-group-title"><b>شیمی</b><span>۲ جزوه · ذخیره‌شده</span></span>
+                  <span class="mono">۰٪</span>
+                  <svg aria-hidden="true"><use href="#i-chevron-left"/></svg>
+                </summary>
+                <div class="c-group-rows">
+                  <div class="c-item">
+                    <a class="c-item-open" href="#" data-open-reader
+                       data-title="جمع‌بندی شیمی ۲: پیوند و ساختار"
+                       data-version="نسخهٔ ۴ · آخرین تأییدشده"
+                       data-byline="علی رضایی · ۲ روز پیش"
+                       data-subject="شیمی · پایهٔ یازدهم"
+                       data-progress="0">
+                      <span class="c-item-title">جمع‌بندی شیمی ۲: پیوند و ساختار</span>
+                      <span class="c-item-meta"><span class="badge">v۴</span><span class="mono">شروع نکرده</span><span>·</span><span>یازدهم</span></span>
+                    </a>
+                    <button class="c-save" data-save aria-pressed="true" aria-label="حذف از کتابخانه">
+                      <svg aria-hidden="true"><use href="#i-bookmark"/></svg>
+                    </button>
+                  </div>
+                </div>
+              </details>
+
+              <details class="c-group spine-4">
+                <summary>
+                  <span class="c-spine"></span>
+                  <span class="c-group-title"><b>زیست‌شناسی</b><span>۱ جزوه · ذخیره‌شده</span></span>
+                  <span class="mono">۰٪</span>
+                  <svg aria-hidden="true"><use href="#i-chevron-left"/></svg>
+                </summary>
+                <div class="c-group-rows">
+                  <div class="c-item">
+                    <a class="c-item-open" href="#" data-open-reader
+                       data-title="زیست‌شناسی ۲: گردش مواد"
+                       data-version="نسخهٔ ۱ · آخرین تأییدشده"
+                       data-byline="مریم منتظری · ۲ هفته پیش"
+                       data-subject="زیست‌شناسی · پایهٔ یازدهم"
+                       data-progress="0">
+                      <span class="c-item-title">زیست‌شناسی ۲: گردش مواد</span>
+                      <span class="c-item-meta"><span class="badge">v۱</span><span class="mono">شروع نکرده</span><span>·</span><span>یازدهم</span></span>
+                    </a>
+                    <button class="c-save" data-save aria-pressed="true" aria-label="حذف از کتابخانه">
+                      <svg aria-hidden="true"><use href="#i-bookmark"/></svg>
+                    </button>
+                  </div>
+                </div>
+              </details>
+            </div>
+
+            <a class="c-discover" href="#" data-nav="home">
+              <span>کشف جزوه‌های تازه</span>
+              <span>همهٔ درس‌ها <svg class="i" aria-hidden="true"><use href="#i-chevron-left"/></svg></span>
+            </a>
+          </div>
+        </section>
+
+        <!-- ================= READER ================= -->
+        <section class="screen" data-screen="reader" hidden>
+          <header class="c-reader-bar">
+            <button class="iconbtn" data-reader-back aria-label="بازگشت">
+              <svg aria-hidden="true"><use href="#i-chevron-right"/></svg>
+            </button>
+            <span class="c-reader-mini" aria-hidden="true">۶۲</span>
+            <div class="c-reader-title">
+              <strong id="reader-title">مشتق و کاربردهایش در حرکت‌شناسی</strong>
+            </div>
+            <button class="iconbtn" aria-label="گزینه‌های بیشتر">
+              <svg aria-hidden="true"><use href="#i-dots"/></svg>
+            </button>
+          </header>
+
+          <div class="content c-reader-body">
+            <span class="c-section-chip">بخش ۲ از ۵ · شتاب لحظه‌ای</span>
+            <h1>شتاب لحظه‌ای</h1>
+            <div class="c-byline">
+              <span class="avatar">م م</span>
+              <span id="reader-byline">مریم منتظری · نسخهٔ ۳</span>
+              <span class="badge accent">زنده</span>
+            </div>
+
+            <p>وقتی سرعت تابع زمان است، شتاب لحظه‌ای مشتق آن نسبت به زمان می‌شود. علامت این مشتق جهت شتاب را نشان می‌دهد، نه فقط بزرگی آن را.</p>
+            <div class="c-formula" dir="ltr">a(t) = dv/dt = d²x/dt²</div>
+            <p>برای شتاب ثابت، همین رابطه به معادلهٔ آشنای مکان–زمان می‌رسد:</p>
+            <div class="c-formula" dir="ltr">x(t) = x₀ + v₀t + ½at²</div>
+            <div class="c-callout"><b>یادآوری:</b> شیب خط مماس در نمودار مکان–زمان همان سرعت لحظه‌ای است. شیب مثبت یعنی حرکت در جهت مثبت محور.</div>
+
+            <h2>یک تمرین کوتاه</h2>
+            <p>جسمی با سرعت اولیهٔ ۴ متر بر ثانیه و شتاب ثابت ۲ متر بر مجذور ثانیه حرکت می‌کند. سرعت در لحظهٔ ۳ ثانیه چند است؟</p>
+            <div class="c-formula" dir="ltr">v = v₀ + at = 4 + (2)(3) = 10 m/s</div>
+
+            <button class="c-next">
+              بخش بعدی: جمع‌بندی
+              <svg class="i" aria-hidden="true"><use href="#i-chevron-left"/></svg>
+            </button>
+          </div>
+
+          <div class="c-reader-foot">
+            <span>نسخهٔ ۳ · آخرین تأییدشده</span>
+            <span class="c-dots" aria-hidden="true"><i></i><i class="on"></i><i></i><i></i><i></i></span>
+            <span>۲ از ۵</span>
+          </div>
+        </section>
+
+        <nav class="tabbar" aria-label="ناوبری اصلی">
+          <button class="tab" data-nav="home" aria-current="page">
+            <span class="tab-ic"><svg aria-hidden="true"><use href="#i-home"/></svg></span>
+            خانه
+          </button>
+          <button class="tab" data-nav="library">
+            <span class="tab-ic"><svg aria-hidden="true"><use href="#i-book"/></svg></span>
+            کتابخانه
+          </button>
+          <button class="tab" data-nav="courses">
+            <span class="tab-ic"><svg aria-hidden="true"><use href="#i-cap"/></svg></span>
+            دوره‌ها
+          </button>
+          <button class="tab" data-nav="sessions">
+            <span class="tab-ic"><svg aria-hidden="true"><use href="#i-calendar"/></svg></span>
+            کلاس‌ها
+          </button>
+        </nav>
+      </div>
+    </div>
+  </main>
+
+  <script src="styles/prototype.js"></script>
+</body>
+</html>

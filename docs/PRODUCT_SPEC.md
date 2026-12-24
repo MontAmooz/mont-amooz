@@ -60,6 +60,7 @@ Product intent approved by the product owner, separate from technical ADRs. Exec
 | PD-0003 | زیرنویس دوره‌های ویدیویی: دستی و خودکار + تنظیمات نمایش (Course video subtitles) | APPROVED by the product owner, 2026-12-21 | [product/pd-0003-course-subtitles.md](product/pd-0003-course-subtitles.md) |
 | PD-0004 | زبان بصری جزوه‌نویسی: تفکیک انواع محتوا (Pamphlet authoring visual language) | APPROVED by the product owner, 2026-12-21 | [product/pd-0004-pamphlet-authoring-visual-language.md](product/pd-0004-pamphlet-authoring-visual-language.md) |
 | PD-0005 | دسترس‌پذیری: پوشش کامل ناتوانی‌ها و کم‌توانی‌ها (Accessibility coverage) | APPROVED by the product owner, 2026-12-21 | [product/pd-0005-accessibility-coverage.md](product/pd-0005-accessibility-coverage.md) |
+| PD-0006 | بازبینی دامنهٔ پلتفرم: ۲۴۱ مورد (۲۳۹ تأیید، ۲ رد، ۱۴ یادداشت) — کمیسیون ۹۰/۱۰، اعلان ایمیلی، پنهان‌سازی آزمون/درس تعاملی در پروداکشن اولیه، بدون seed دمو در پروداکشن | APPROVED directions, 2026-12-21; some details OPEN | [product/pd-0006-platform-scope-review-2026-12-21.md](product/pd-0006-platform-scope-review-2026-12-21.md) |
 
 Short summary: every user gets an account-synced personal library of pamphlets they use or can access; reading happens inside the platform and always shows the latest **approved** version, while downloaded PDFs stay independent and offline-usable. The mobile experience (Android native app + iOS web app) is part of the decision. The epic plan (`EPIC-PL`), versioning invariants, architecture-impact analysis, pending visual references and open questions are all in the PD document.
 
@@ -71,8 +72,10 @@ Short summary (PD-0004): pamphlet authoring is designed for pamphlet writers and
 
 Short summary (PD-0005): the platform targets full coverage for people with disabilities and low ability, including low vision and people who cannot use a digital screen for long; subtitles (PD-0003) are one part, and printing a pamphlet plus how printed copies get updates are explicitly raised. The conformance level, screen-reader support, print format, update path, motor/cognitive coverage and acceptance testing stay **OPEN** and need ADRs before code.
 
+Short summary (PD-0006): the owner reviewed the full 241-item capability inventory (239 confirmed, 2 rejected, 14 notes). The recorded directions: platform commission changes to 10% (teacher 90%); email is added for important in-app events (event list OPEN); exams and interactive lessons stay implemented but are hidden from the initial production release for a few months; production must show no demo seed data, only an admin account (an admin-bootstrap path is still missing); and no AI surface is exposed to users. The account-deletion/data-export item was rejected and its exact interpretation is OPEN. Details and open questions are in the PD document.
+
 ## 3. Explicit Non-Goals (current)
 
-From `docs/ARCHITECTURE.md §10` (note: "no admin panel" listed there is **stale** — item 16 above shipped): no AI features (Phase 4), no mobile app, no email notifications, no dedicated FTS engine (until after PostgreSQL). Additionally: no history rewriting of the public repository (project policy, `docs/ROADMAP_RECOVERY.md §9.6`).
+From `docs/ARCHITECTURE.md §10` (note: "no admin panel" listed there is **stale** — item 16 above shipped): no AI features (Phase 4), no mobile app, no dedicated FTS engine (until after PostgreSQL). Additionally: no history rewriting of the public repository (project policy, `docs/ROADMAP_RECOVERY.md §9.6`). Email notifications are no longer a non-goal: PD-0006 (2026-12-21) opened email for important events while keeping in-app notifications.
 
 > **Note (2026-12-14):** the "no mobile app" non-goal is superseded at the *product* level by PD-0001 (mobile reading experience is approved). The technical approach (PWA / Android native) is still open and needs an ADR before any architecture change; until then the as-built architecture is unchanged.

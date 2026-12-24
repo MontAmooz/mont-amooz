@@ -2,7 +2,7 @@
 
 // مُنت‌آموز — sticky bottom footer (root wrapper is min-h-screen flex flex-col; this gets mt-auto).
 
-import { LogoMark } from "./bits";
+import { Logo } from "./bits";
 
 const QUICK_LINKS = [
   { label: "جستجوی جزوه‌ها", hash: "#/" },
@@ -17,12 +17,7 @@ export function SiteFooter() {
     <footer className="mt-auto border-t-2 border-edge bg-ink pb-[env(safe-area-inset-bottom)] text-white">
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-10 md:grid-cols-3 md:py-12">
         <div>
-          <div className="flex items-center gap-2">
-            <LogoMark className="size-8 text-white" />
-            <span className="text-lg font-black">
-              مُنت <span className="text-gold">آموز</span>
-            </span>
-          </div>
+          <Logo className="h-7 w-auto" />
           <p className="mt-4 text-sm leading-7 text-white/60">
             کتابخانهٔ زندهٔ جزوه‌های درسی ایران؛ معلم‌ها جزوه می‌گذارند، جامعه بهترش می‌کند — و حالا کلاس خصوصی رزرو می‌کن و دوره می‌خر.
           </p>

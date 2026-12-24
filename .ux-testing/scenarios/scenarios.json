@@ -1,0 +1,161 @@
+[
+  {
+    "id": "home-discovery",
+    "title": "کشف اولیهٔ صفحهٔ اصلی و خواندن یک جزوه",
+    "goal": "بدون هدف خاصی وارد شدم؛ ببینم این سایت چیست، یک جزوه را باز کنم و چند خط بخوانم.",
+    "type": "discovery",
+    "startHash": "#/",
+    "success": { "hashPrefix": "#/pamphlet/", "minTextLength": 300 },
+    "notes": "اولین برخورد با سرویس. هیچ دانسته‌ای از مسیر موفقیت داده نمی‌شود."
+  },
+  {
+    "id": "find-math-pamphlet",
+    "title": "پیدا کردن یک جزوهٔ ریاضی",
+    "goal": "یک جزوهٔ ریاضی پیدا کنم و بازش کنم.",
+    "type": "task",
+    "startHash": "#/",
+    "query": "ریاضی",
+    "success": { "hashPrefix": "#/pamphlet/", "minTextLength": 300 },
+    "notes": "کاربر فقط می‌داند موضوع ریاضی می‌خواهد؛ مسیر جستجو یا فیلتر را خودش باید کشف کند."
+  },
+  {
+    "id": "search-specific",
+    "title": "جستجوی جزوهٔ «مشتق»",
+    "goal": "جزوه‌ای دربارهٔ مشتق پیدا کنم.",
+    "type": "task",
+    "startHash": "#/",
+    "query": "مشتق",
+    "success": { "hashPrefix": "#/pamphlet/", "minTextLength": 300 },
+    "notes": "فقط عنوان موضوع را می‌داند؛ باید فیلد جستجو یا فیلتر را پیدا کند."
+  },
+  {
+    "id": "read-pamphlet",
+    "title": "خواندن دقیق یک جزوه",
+    "goal": "یک جزوه را باز کنم و آن را دقیق بخوانم.",
+    "type": "reading",
+    "startHash": "#/",
+    "success": { "hashPrefix": "#/pamphlet/", "minTextLength": 300, "scrollProgressMin": 0.4 },
+    "notes": "موفقیت یعنی واقعاً داخل متن جزوه اسکرول/خوانده شود، نه فقط باز شدن مسیر."
+  },
+  {
+    "id": "login-demo",
+    "title": "ورود به حساب با اطلاعات میزبان‌شده",
+    "goal": "با حساب معلم نمونه وارد شوم.",
+    "type": "auth",
+    "startHash": "#/",
+    "credentials": { "email": "ali.rezaei@montamooz.ir", "password": "123456" },
+    "success": { "selector": "[aria-label=\"حساب کاربری\"]" },
+    "sensitive": true,
+    "notes": "مسیر اصلی؛ سه بار اجرا. اطلاعات حساب فقط برای محیط آزمایشی است."
+  },
+  {
+    "id": "register-new",
+    "title": "ساخت حساب کاربری جدید",
+    "goal": "حساب کاربری جدید برای خودم بسازم.",
+    "type": "auth",
+    "startHash": "#/",
+    "formData": {
+      "fullName": "کاربر آزمایشی {{ts}}",
+      "email": "ux-{{ts}}@example.com",
+      "password": "test-pass-1234"
+    },
+    "success": { "selector": "[aria-label=\"حساب کاربری\"]" },
+    "sensitive": true,
+    "notes": "مسیر اصلی؛ سه بار اجرا. ایمیل example.com واقعی نیست."
+  },
+  {
+    "id": "login-errors",
+    "title": "برخورد با خطاهای ورود و ثبت‌نام",
+    "goal": "بدون اطلاعات درست وارد شوم، ببینم چه خطایی می‌دهد، و بعد با اطلاعات درست امتحان کنم.",
+    "type": "negative",
+    "startHash": "#/",
+    "credentials": { "email": "ali.rezaei@montamooz.ir", "password": "123456" },
+    "success": { "errorsSeen": 2 },
+    "notes": "خطاهای عمدی: فرم خالی، رمز اشتباه، رمز کوتاه در ثبت‌نام. هیچ حسابی ساخته نمی‌شود."
+  },
+  {
+    "id": "upload-pamphlet",
+    "title": "بارگذاری جزوهٔ جدید",
+    "goal": "یک جزوهٔ جدید بارگذاری کنم.",
+    "type": "form",
+    "startHash": "#/",
+    "preAuth": { "email": "ali.rezaei@montamooz.ir", "password": "123456" },
+    "formData": {
+      "title": "جزوهٔ آزمایشی UX {{ts}}",
+      "description": "جزوهٔ ساختگی برای آزمایش تجربهٔ کاربری؛ محتوای واقعی ندارد.",
+      "subject": "ریاضی",
+      "grade": "دهم",
+      "content": "# عنوان آزمایشی\n\nاین متن فقط برای آزمون تجربهٔ کاربری نوشته شده است و بیش از سی نویسه دارد."
+    },
+    "success": { "hashPrefix": "#/pamphlet/", "textAny": ["{{title}}"] },
+    "sensitive": true,
+    "notes": "فعالیت اصلی معلم؛ سه بار اجرا. داده در دیتابیس throwaway ساخته می‌شود."
+  },
+  {
+    "id": "take-exam",
+    "title": "شرکت در یک آزمون",
+    "goal": "در یک آزمون شرکت کنم و پاسخ‌هایم را ثبت کنم.",
+    "type": "task",
+    "startHash": "#/",
+    "preAuth": { "email": "hossein@montamooz.ir", "password": "123456" },
+    "autoEngage": true,
+    "success": { "textAny": ["پاسخ‌های شما ثبت شد", "نتیجهٔ آزمون"] },
+    "sensitive": true,
+    "notes": "فعالیت اصلی دانش‌آموز؛ سه بار اجرا."
+  },
+  {
+    "id": "discover-features",
+    "title": "کشف قابلیت‌های پنهان",
+    "goal": "امکانات سرویس را کشف کنم؛ مخصوصاً چیزهایی که در منو پنهان‌اند.",
+    "type": "discovery",
+    "startHash": "#/",
+    "preAuth": { "email": "ali.rezaei@montamooz.ir", "password": "123456" },
+    "featureRoutes": ["#/library", "#/saved", "#/updates", "#/my-learning", "#/ocr", "#/teach/analytics", "#/lessons", "#/requests"],
+    "success": {
+      "routesVisited": {
+        "from": ["#/library", "#/saved", "#/updates", "#/my-learning", "#/ocr", "#/teach/analytics", "#/lessons", "#/requests"],
+        "min": 3
+      }
+    },
+    "notes": "هدف: آیا قابلیت‌ها از رابط پیدا می‌شوند؟"
+  },
+  {
+    "id": "mobile-navigate",
+    "title": "مسیر موبایل: از نوار پایین به بازارچه",
+    "goal": "از منوی پایین گوشی به بازارچهٔ تدریس بروم و یک کلاس را باز کنم.",
+    "type": "mobile",
+    "startHash": "#/",
+    "success": { "hashIn": ["#/market", "#/book/"] },
+    "notes": "فقط با viewport موبایل اجرا می‌شود؛ نوار پایین و ناحیهٔ شست."
+  },
+  {
+    "id": "a11y-keyboard",
+    "title": "پیمایش فقط با صفحه‌کلید و باز کردن فرم ورود",
+    "goal": "فقط با صفحه‌کلید سایت را بگردم و فرم ورود را باز کنم.",
+    "type": "a11y",
+    "startHash": "#/",
+    "success": { "dialogOpened": "ورود / ثبت‌نام" },
+    "notes": "viewport کوچک‌تر به‌عنوان پروکسی زوم ۲۰۰٪؛ تعامل فقط با Tab/Enter/Escape."
+  },
+  {
+    "id": "slow-network-read",
+    "title": "خواندن جزوه با اینترنت ضعیف",
+    "goal": "با اینترنت ضعیف یک جزوه را باز کنم و بخوانم.",
+    "type": "performance",
+    "startHash": "#/",
+    "networkOverride": "slow3g",
+    "success": { "hashPrefix": "#/pamphlet/", "minTextLength": 300 },
+    "notes": "شبکه با CDP throttle می‌شود؛ موفقیت یعنی محتوا در بودجهٔ زمانی شخصیت دیده شود."
+  },
+  {
+    "id": "payment-sandbox",
+    "title": "شارژ کیف پول با درگاه شبیه‌سازی‌شده",
+    "goal": "کیف پولم را در محیط آزمایشی شارژ کنم.",
+    "type": "payment",
+    "startHash": "#/wallet",
+    "preAuth": { "email": "ali.rezaei@montamooz.ir", "password": "123456" },
+    "formData": { "amount": "50000" },
+    "success": { "textAny": ["پرداخت با موفقیت انجام شد", "موجودی جدید"] },
+    "notes": "فقط درگاه mock داخل برنامه؛ هیچ پرداخت واقعی یا شماره کارت واقعی استفاده نمی‌شود."
+  }
+]

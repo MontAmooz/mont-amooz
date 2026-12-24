@@ -40,31 +40,16 @@ export function InitialsAvatar({
   );
 }
 
-/** Git-branch style logo mark — brand/gold nodes on an ink branch. */
-export function LogoMark({ className }: { className?: string }) {
+/** Brand wordmark (the blocky «مُنت‌آموز» lettering) from public/logo-wordmark.svg. */
+export function Logo({ className }: { className?: string }) {
   return (
-    <svg
-      viewBox="0 0 24 24"
-      className={cn("size-8", className)}
-      aria-hidden="true"
-      fill="none"
-    >
-      <path
-        d="M7 8.5v8"
-        stroke="currentColor"
-        strokeWidth="2.5"
-        strokeLinecap="square"
-      />
-      <path
-        d="M7 12c0-3.2 11.5-2.4 11.5 4"
-        stroke="currentColor"
-        strokeWidth="2.5"
-        strokeLinecap="square"
-      />
-      <circle cx="7" cy="5.75" r="2.6" fill="#DD614C" stroke="currentColor" strokeWidth="1.6" />
-      <circle cx="7" cy="18.5" r="2.6" fill="#DD614C" stroke="currentColor" strokeWidth="1.6" />
-      <circle cx="18.5" cy="18.5" r="2.6" fill="#DAA144" stroke="currentColor" strokeWidth="1.6" />
-    </svg>
+    <img
+      src="/logo-wordmark.svg"
+      alt="مُنت‌آموز"
+      width={942}
+      height={192}
+      className={cn("h-7 w-auto", className)}
+    />
   );
 }
 

@@ -1,0 +1,2703 @@
+{
+  "meta": {
+    "generatedAt": "2026-12-22T13:08:22.324Z",
+    "evidenceDir": "/home/mompateji/GitM0nt/open-edu-git",
+    "runs": 42,
+    "scenarios": 14,
+    "personas": 10,
+    "environment": {
+      "baseUrl": "http://localhost:3100",
+      "viewport": "1366x768",
+      "network": "normal",
+      "accessibility": "none",
+      "preAuthed": false,
+      "browser": "chromium (Playwright)"
+    },
+    "manifest": null
+  },
+  "rubric": {
+    "taskSuccess": {
+      "value": 79,
+      "method": "100 × (موفق=۱ + نیمه‌موفق=۰٫۵) / اجراهای معتبر",
+      "runs": 42
+    },
+    "discoverability": {
+      "value": 73,
+      "method": "نرخ موفقیت سناریوهای کشف/جستجو",
+      "runs": 15
+    },
+    "efficiency": {
+      "value": 97,
+      "method": "برای اجراهای موفق: ۱۰۰ − ۴×(قدم‌های اضافه بر بهترین اجرای همان سناریو)، کف ۲۰",
+      "runs": 33
+    },
+    "clarity": {
+      "value": 60,
+      "method": "۱۰۰ − ۴×(فقدان بازخورد) − ۳×(بار اصطلاحات) − ۵×(خطای مبهم فرم)",
+      "runs": 42
+    },
+    "accessibility": {
+      "value": 96,
+      "method": "۱۰۰ − ۶×(کنترل بدون نام) − ۵×(مشکل فوکوس) − ۲×(هدف کوچک)",
+      "runs": 7
+    },
+    "mobile": {
+      "value": 88,
+      "method": "۱۰۰ − ۱۵×(صفحهٔ دارای اسکرول افقی) − ۶×(صفحهٔ دارای هدف کوچک)",
+      "runs": 5
+    },
+    "resilience": {
+      "value": 100,
+      "method": "۴۰ + سهم اجرای دسترس‌پذیری + سهم اجرای شبکهٔ کند − جریمهٔ خطاها",
+      "runs": 4
+    },
+    "trust": {
+      "value": 55,
+      "method": "داوری ارزیاب با شواهد؛ لنگرها: ۱۰۰=شفافیت کامل داده و مجوزها، ۵۰=سیگنال‌های ناقص، ۰=نبود شفافیت",
+      "runs": 42
+    },
+    "overall": {
+      "value": 79,
+      "method": "میانگین وزنی: موفقیت ۳۵٪، کشف ۱۵٪، وضوح ۱۵٪، دسترس‌پذیری ۱۰٪، کارایی ۱۰٪، موبایل ۵٪، تاب‌آوری ۵٪، اعتماد ۵٪ (اعتماد موقتاً ۵۰ تا داوری)",
+      "runs": 42
+    }
+  },
+  "coverage": {
+    "home-discovery": {
+      "runs": 4,
+      "success": 3,
+      "rate": 75
+    },
+    "find-math-pamphlet": {
+      "runs": 4,
+      "success": 4,
+      "rate": 100
+    },
+    "search-specific": {
+      "runs": 4,
+      "success": 4,
+      "rate": 100
+    },
+    "read-pamphlet": {
+      "runs": 4,
+      "success": 4,
+      "rate": 100
+    },
+    "login-demo": {
+      "runs": 3,
+      "success": 3,
+      "rate": 100
+    },
+    "register-new": {
+      "runs": 3,
+      "success": 3,
+      "rate": 100
+    },
+    "login-errors": {
+      "runs": 3,
+      "success": 3,
+      "rate": 100
+    },
+    "upload-pamphlet": {
+      "runs": 3,
+      "success": 3,
+      "rate": 100
+    },
+    "take-exam": {
+      "runs": 3,
+      "success": 0,
+      "rate": 0
+    },
+    "discover-features": {
+      "runs": 3,
+      "success": 0,
+      "rate": 0
+    },
+    "mobile-navigate": {
+      "runs": 2,
+      "success": 2,
+      "rate": 100
+    },
+    "a11y-keyboard": {
+      "runs": 2,
+      "success": 2,
+      "rate": 100
+    },
+    "slow-network-read": {
+      "runs": 2,
+      "success": 2,
+      "rate": 100
+    },
+    "payment-sandbox": {
+      "runs": 2,
+      "success": 0,
+      "rate": 0
+    }
+  },
+  "personaRates": {
+    "negah-novice": {
+      "runs": 7,
+      "success": 6,
+      "rate": 86
+    },
+    "leila-first-timer": {
+      "runs": 5,
+      "success": 4,
+      "rate": 80
+    },
+    "arash-expert": {
+      "runs": 5,
+      "success": 3,
+      "rate": 60
+    },
+    "saeed-goal": {
+      "runs": 4,
+      "success": 3,
+      "rate": 75
+    },
+    "maryam-meticulous": {
+      "runs": 7,
+      "success": 6,
+      "rate": 86
+    },
+    "kamran-privacy": {
+      "runs": 3,
+      "success": 2,
+      "rate": 67
+    },
+    "sara-impatient": {
+      "runs": 2,
+      "success": 2,
+      "rate": 100
+    },
+    "hossein-mobile": {
+      "runs": 5,
+      "success": 3,
+      "rate": 60
+    },
+    "reza-a11y": {
+      "runs": 2,
+      "success": 2,
+      "rate": 100
+    },
+    "nazanin-slow-net": {
+      "runs": 2,
+      "success": 2,
+      "rate": 100
+    }
+  },
+  "outcomeCounts": {
+    "success": 33,
+    "abandoned": 9
+  },
+  "findings": [
+    {
+      "id": "F-01",
+      "kind": "task_failure",
+      "title": "هدف سناریو «شرکت در یک آزمون» تکمیل نشد (3 از 3 اجرا)",
+      "description": "نتیجه‌ها: حسین=abandoned، سعید=abandoned، حسین=abandoned. دلایل: max_steps",
+      "route": "#/",
+      "severity": "high",
+      "confidence": "high",
+      "personas": [
+        "hossein-mobile",
+        "saeed-goal"
+      ],
+      "runs": [
+        "R29-take-exam-hossein-mobile-r1",
+        "R30-take-exam-saeed-goal-r1",
+        "R31-take-exam-hossein-mobile-r2"
+      ],
+      "count": 3,
+      "evidence": [
+        {
+          "runId": "R29-take-exam-hossein-mobile-r1",
+          "step": 23,
+          "route": "#/?page=2",
+          "action": "",
+          "detail": "abandoned: max_steps",
+          "screenshot": "R29-take-exam-hossein-mobile-r1/step-17-route--page-3.png"
+        },
+        {
+          "runId": "R30-take-exam-saeed-goal-r1",
+          "step": 17,
+          "route": "#/exam/cmxyna7r200hmoa5plpck72jp",
+          "action": "",
+          "detail": "abandoned: max_steps",
+          "screenshot": "R30-take-exam-saeed-goal-r1/step-17-no-change.png"
+        },
+        {
+          "runId": "R31-take-exam-hossein-mobile-r2",
+          "step": 23,
+          "route": "#/?page=2",
+          "action": "",
+          "detail": "abandoned: max_steps",
+          "screenshot": "R31-take-exam-hossein-mobile-r2/step-16-route--.png"
+        }
+      ],
+      "recommendation": "موانع این سناریو را برطرف کنید؛ جزئیات قدم‌به‌قدم در فایل run همان اجرا ثبت شده است."
+    },
+    {
+      "id": "F-02",
+      "kind": "task_failure",
+      "title": "هدف سناریو «کشف قابلیت‌های پنهان» تکمیل نشد (3 از 3 اجرا)",
+      "description": "نتیجه‌ها: آرش=abandoned، نگار=abandoned، لیلا=abandoned. دلایل: max_steps",
+      "route": "#/",
+      "severity": "high",
+      "confidence": "high",
+      "personas": [
+        "arash-expert",
+        "negah-novice",
+        "leila-first-timer"
+      ],
+      "runs": [
+        "R32-discover-features-arash-expert-r1",
+        "R33-discover-features-negah-novice-r1",
+        "R34-discover-features-leila-first-timer-r1"
+      ],
+      "count": 3,
+      "evidence": [
+        {
+          "runId": "R32-discover-features-arash-expert-r1",
+          "step": 33,
+          "route": "#/exams?mine=true",
+          "action": "",
+          "detail": "abandoned: max_steps",
+          "screenshot": "R32-discover-features-arash-expert-r1/step-22-route--courses.png"
+        },
+        {
+          "runId": "R33-discover-features-negah-novice-r1",
+          "step": 25,
+          "route": "#/exams",
+          "action": "",
+          "detail": "abandoned: max_steps",
+          "screenshot": "R33-discover-features-negah-novice-r1/step-13-no-change.png"
+        },
+        {
+          "runId": "R34-discover-features-leila-first-timer-r1",
+          "step": 27,
+          "route": "#/create",
+          "action": "",
+          "detail": "abandoned: max_steps",
+          "screenshot": "R34-discover-features-leila-first-timer-r1/step-27-route--create.png"
+        }
+      ],
+      "recommendation": "موانع این سناریو را برطرف کنید؛ جزئیات قدم‌به‌قدم در فایل run همان اجرا ثبت شده است."
+    },
+    {
+      "id": "F-03",
+      "kind": "task_failure",
+      "title": "هدف سناریو «شارژ کیف پول با درگاه شبیه‌سازی‌شده» تکمیل نشد (2 از 2 اجرا)",
+      "description": "نتیجه‌ها: مریم=abandoned، کامران=abandoned. دلایل: max_steps",
+      "route": "#/",
+      "severity": "high",
+      "confidence": "medium",
+      "personas": [
+        "maryam-meticulous",
+        "kamran-privacy"
+      ],
+      "runs": [
+        "R41-payment-sandbox-maryam-meticulous-r1",
+        "R42-payment-sandbox-kamran-privacy-r1"
+      ],
+      "count": 2,
+      "evidence": [
+        {
+          "runId": "R41-payment-sandbox-maryam-meticulous-r1",
+          "step": 31,
+          "route": "#/lessons",
+          "action": "",
+          "detail": "abandoned: max_steps",
+          "screenshot": "R41-payment-sandbox-maryam-meticulous-r1/step-28-route--lessons.png"
+        },
+        {
+          "runId": "R42-payment-sandbox-kamran-privacy-r1",
+          "step": 27,
+          "route": "#/courses?stage=%D9%85%D8%AA%D9%88%D8%B3%D8%B7%D9%87&grade=%D8%AF%D9%87%D9%85&subject=%D8%B1%DB%8C%D8%A7%D8%B6%DB%8C",
+          "action": "",
+          "detail": "abandoned: max_steps",
+          "screenshot": "R42-payment-sandbox-kamran-privacy-r1/step-20-route--courses-stage-D9-85-D8-AA-D9-.png"
+        }
+      ],
+      "recommendation": "موانع این سناریو را برطرف کنید؛ جزئیات قدم‌به‌قدم در فایل run همان اجرا ثبت شده است."
+    },
+    {
+      "id": "F-04",
+      "kind": "console_error",
+      "title": "خطای کنسول: A tree hydrated but some attributes of the server rendered HTML didn't match the",
+      "description": "در 27 مشاهده با شدت «medium» ثبت شد. نمونه: A tree hydrated but some attributes of the server rendered HTML didn't match the client properties. This won't be patched up. This can happen if a SSR-ed Client Component used:\n\n- A server/client branch `if (typeof window !== 'undefined')`.",
+      "route": "#/ (خانه)",
+      "severity": "medium",
+      "confidence": "high",
+      "personas": [
+        "negah-novice",
+        "leila-first-timer",
+        "arash-expert",
+        "saeed-goal",
+        "maryam-meticulous",
+        "kamran-privacy",
+        "sara-impatient",
+        "hossein-mobile",
+        "reza-a11y",
+        "nazanin-slow-net"
+      ],
+      "runs": [
+        "R01-home-discovery-negah-novice-r1",
+        "R02-home-discovery-leila-first-timer-r1",
+        "R03-home-discovery-arash-expert-r1",
+        "R04-home-discovery-negah-novice-r2",
+        "R05-find-math-pamphlet-negah-novice-r1",
+        "R06-find-math-pamphlet-saeed-goal-r1",
+        "R07-find-math-pamphlet-leila-first-timer-r1",
+        "R08-find-math-pamphlet-negah-novice-r2",
+        "R09-search-specific-saeed-goal-r1",
+        "R10-search-specific-arash-expert-r1",
+        "R11-search-specific-maryam-meticulous-r1",
+        "R12-search-specific-saeed-goal-r2",
+        "R13-read-pamphlet-maryam-meticulous-r1",
+        "R14-read-pamphlet-kamran-privacy-r1",
+        "R15-read-pamphlet-maryam-meticulous-r2",
+        "R16-read-pamphlet-kamran-privacy-r2",
+        "R18-login-demo-sara-impatient-r1",
+        "R19-login-demo-leila-first-timer-r1",
+        "R22-register-new-hossein-mobile-r1",
+        "R23-login-errors-sara-impatient-r1",
+        "R24-login-errors-negah-novice-r1",
+        "R25-login-errors-maryam-meticulous-r1",
+        "R35-mobile-navigate-hossein-mobile-r1",
+        "R36-mobile-navigate-hossein-mobile-r2",
+        "R37-a11y-keyboard-reza-a11y-r1",
+        "R39-slow-network-read-nazanin-slow-net-r1",
+        "R40-slow-network-read-nazanin-slow-net-r2"
+      ],
+      "count": 27,
+      "evidence": [
+        {
+          "runId": "R01-home-discovery-negah-novice-r1",
+          "step": 0,
+          "route": "#/",
+          "action": "{\"kind\":\"click\",\"probe\":\"p3\",\"label\":\"جزوه‌ها\",\"why\":\"این گزینه در منوی اصلی است و واضح به نظر می‌رسد.\"}",
+          "detail": "A tree hydrated but some attributes of the server rendered HTML didn't match the client properties. This won't be patched up. This can happen if a SSR-ed Client Component used:\n\n- A server/client branch `if (typeof window !== 'undefined')`.\n- Variable input su"
+        },
+        {
+          "runId": "R02-home-discovery-leila-first-timer-r1",
+          "step": 0,
+          "route": "#/",
+          "action": "{\"kind\":\"click\",\"probe\":\"p8\",\"label\":\"بارگذاری جزوه\",\"why\":\"این گزینه در منوی اصلی است و واضح به نظر می‌رسد.\"}",
+          "detail": "A tree hydrated but some attributes of the server rendered HTML didn't match the client properties. This won't be patched up. This can happen if a SSR-ed Client Component used:\n\n- A server/client branch `if (typeof window !== 'undefined')`.\n- Variable input su"
+        },
+        {
+          "runId": "R03-home-discovery-arash-expert-r1",
+          "step": 0,
+          "route": "#/courses",
+          "action": "{\"kind\":\"click\",\"probe\":\"p16\",\"label\":\"دوره‌های ویدیویی\\nدوره‌های ساختارمند معلم‌ها؛ درس‌به‌درس تماشا کن، پیشرفتت ثبت می‌شود.\",\"why\":\"کنجکاوم؛ این گزینه را امتحان می‌کنم.\"}",
+          "detail": "A tree hydrated but some attributes of the server rendered HTML didn't match the client properties. This won't be patched up. This can happen if a SSR-ed Client Component used:\n\n- A server/client branch `if (typeof window !== 'undefined')`.\n- Variable input su"
+        },
+        {
+          "runId": "R04-home-discovery-negah-novice-r2",
+          "step": 0,
+          "route": "#/",
+          "action": "{\"kind\":\"click\",\"probe\":\"p3\",\"label\":\"جزوه‌ها\",\"why\":\"این گزینه در منوی اصلی است و واضح به نظر می‌رسد.\"}",
+          "detail": "A tree hydrated but some attributes of the server rendered HTML didn't match the client properties. This won't be patched up. This can happen if a SSR-ed Client Component used:\n\n- A server/client branch `if (typeof window !== 'undefined')`.\n- Variable input su"
+        },
+        {
+          "runId": "R05-find-math-pamphlet-negah-novice-r1",
+          "step": 0,
+          "route": "#/?subject=%D8%B1%DB%8C%D8%A7%D8%B6%DB%8C",
+          "action": "{\"kind\":\"click\",\"probe\":\"p35\",\"label\":\"ریاضی\",\"why\":\"«ریاضی» به هدفم نزدیک به نظر می‌رسد.\"}",
+          "detail": "A tree hydrated but some attributes of the server rendered HTML didn't match the client properties. This won't be patched up. This can happen if a SSR-ed Client Component used:\n\n- A server/client branch `if (typeof window !== 'undefined')`.\n- Variable input su"
+        },
+        {
+          "runId": "R06-find-math-pamphlet-saeed-goal-r1",
+          "step": 0,
+          "route": "#/",
+          "action": "{\"kind\":\"fill\",\"probe\":\"p2\",\"value\":\"ریاضی\",\"label\":\"جستجو در جزوه‌ها\",\"fieldType\":\"search\",\"why\":\"برای رسیدن به هدفم دنبال موضوع می‌گردم؛ جستجو سریع‌ترین راه است.\"}",
+          "detail": "A tree hydrated but some attributes of the server rendered HTML didn't match the client properties. This won't be patched up. This can happen if a SSR-ed Client Component used:\n\n- A server/client branch `if (typeof window !== 'undefined')`.\n- Variable input su"
+        },
+        {
+          "runId": "R07-find-math-pamphlet-leila-first-timer-r1",
+          "step": 0,
+          "route": "#/",
+          "action": "{\"kind\":\"fill\",\"probe\":\"p2\",\"value\":\"ریاضی\",\"label\":\"جستجو در جزوه‌ها\",\"fieldType\":\"search\",\"why\":\"برای رسیدن به هدفم دنبال موضوع می‌گردم؛ جستجو سریع‌ترین راه است.\"}",
+          "detail": "A tree hydrated but some attributes of the server rendered HTML didn't match the client properties. This won't be patched up. This can happen if a SSR-ed Client Component used:\n\n- A server/client branch `if (typeof window !== 'undefined')`.\n- Variable input su"
+        },
+        {
+          "runId": "R08-find-math-pamphlet-negah-novice-r2",
+          "step": 0,
+          "route": "#/?subject=%D8%B1%DB%8C%D8%A7%D8%B6%DB%8C",
+          "action": "{\"kind\":\"click\",\"probe\":\"p35\",\"label\":\"ریاضی\",\"why\":\"«ریاضی» به هدفم نزدیک به نظر می‌رسد.\"}",
+          "detail": "A tree hydrated but some attributes of the server rendered HTML didn't match the client properties. This won't be patched up. This can happen if a SSR-ed Client Component used:\n\n- A server/client branch `if (typeof window !== 'undefined')`.\n- Variable input su"
+        }
+      ],
+      "recommendation": "خطای کنسول را ریشه‌یابی و رفع کنید؛ خطاهای زمان اجرا اعتماد و پایداری را کم می‌کنند."
+    },
+    {
+      "id": "F-05",
+      "kind": "slow_content",
+      "title": "بارگذاری کند محتوا: بارگذاری اولیه",
+      "description": "در 13 مشاهده با شدت «medium» ثبت شد. نمونه: محتوای اولیه بعد از 5651ms آمد",
+      "route": "#/ (خانه)",
+      "severity": "medium",
+      "confidence": "high",
+      "personas": [
+        "arash-expert",
+        "maryam-meticulous",
+        "hossein-mobile",
+        "saeed-goal",
+        "negah-novice",
+        "leila-first-timer",
+        "nazanin-slow-net"
+      ],
+      "runs": [
+        "R03-home-discovery-arash-expert-r1",
+        "R26-upload-pamphlet-arash-expert-r1",
+        "R27-upload-pamphlet-maryam-meticulous-r1",
+        "R28-upload-pamphlet-arash-expert-r2",
+        "R29-take-exam-hossein-mobile-r1",
+        "R30-take-exam-saeed-goal-r1",
+        "R31-take-exam-hossein-mobile-r2",
+        "R32-discover-features-arash-expert-r1",
+        "R33-discover-features-negah-novice-r1",
+        "R34-discover-features-leila-first-timer-r1",
+        "R35-mobile-navigate-hossein-mobile-r1",
+        "R39-slow-network-read-nazanin-slow-net-r1",
+        "R40-slow-network-read-nazanin-slow-net-r2"
+      ],
+      "count": 13,
+      "evidence": [
+        {
+          "runId": "R03-home-discovery-arash-expert-r1",
+          "step": 0,
+          "route": "#/",
+          "action": "{\"kind\":\"click\",\"probe\":\"p16\",\"label\":\"دوره‌های ویدیویی\\nدوره‌های ساختارمند معلم‌ها؛ درس‌به‌درس تماشا کن، پیشرفتت ثبت می‌شود.\",\"why\":\"کنجکاوم؛ این گزینه را امتحان می‌کنم.\"}",
+          "detail": "محتوای اولیه بعد از 5651ms آمد"
+        },
+        {
+          "runId": "R26-upload-pamphlet-arash-expert-r1",
+          "step": 0,
+          "route": "#/",
+          "action": "{\"kind\":\"click\",\"probe\":\"p13\",\"label\":\"بارگذاری جزوه\",\"why\":\"فرم را پر کردم؛ حالا آن را ثبت می‌کنم.\"}",
+          "detail": "محتوای اولیه بعد از 7697ms آمد"
+        },
+        {
+          "runId": "R27-upload-pamphlet-maryam-meticulous-r1",
+          "step": 0,
+          "route": "#/",
+          "action": "{\"kind\":\"click\",\"probe\":\"p13\",\"label\":\"بارگذاری جزوه\",\"why\":\"فرم را پر کردم؛ حالا آن را ثبت می‌کنم.\"}",
+          "detail": "محتوای اولیه بعد از 6101ms آمد"
+        },
+        {
+          "runId": "R28-upload-pamphlet-arash-expert-r2",
+          "step": 0,
+          "route": "#/",
+          "action": "{\"kind\":\"click\",\"probe\":\"p13\",\"label\":\"بارگذاری جزوه\",\"why\":\"فرم را پر کردم؛ حالا آن را ثبت می‌کنم.\"}",
+          "detail": "محتوای اولیه بعد از 6415ms آمد"
+        },
+        {
+          "runId": "R29-take-exam-hossein-mobile-r1",
+          "step": 0,
+          "route": "#/",
+          "action": "{\"kind\":\"click\",\"probe\":\"p58\",\"label\":\"دوره‌ها\",\"why\":\"از نوار پایین صفحه استفاده می‌کنم.\"}",
+          "detail": "محتوای اولیه بعد از 6345ms آمد"
+        },
+        {
+          "runId": "R30-take-exam-saeed-goal-r1",
+          "step": 0,
+          "route": "#/",
+          "action": "{\"kind\":\"click\",\"probe\":\"p3\",\"label\":\"جزوه‌ها\",\"why\":\"این گزینه در منوی اصلی است و واضح به نظر می‌رسد.\"}",
+          "detail": "محتوای اولیه بعد از 6593ms آمد"
+        },
+        {
+          "runId": "R31-take-exam-hossein-mobile-r2",
+          "step": 0,
+          "route": "#/",
+          "action": "{\"kind\":\"click\",\"probe\":\"p58\",\"label\":\"دوره‌ها\",\"why\":\"از نوار پایین صفحه استفاده می‌کنم.\"}",
+          "detail": "محتوای اولیه بعد از 6156ms آمد"
+        },
+        {
+          "runId": "R32-discover-features-arash-expert-r1",
+          "step": 0,
+          "route": "#/",
+          "action": "{\"kind\":\"click\",\"probe\":\"p18\",\"label\":\"دوره‌های ویدیویی\\nدوره‌های ساختارمند معلم‌ها؛ درس‌به‌درس تماشا کن، پیشرفتت ثبت می‌شود.\",\"why\":\"کنجکاوم؛ این گزینه را امتحان می‌کنم.\"}",
+          "detail": "محتوای اولیه بعد از 6519ms آمد"
+        }
+      ],
+      "recommendation": "برای محتوای کند، اسکلتون/لودینگ و بازخورد پیشرفت نشان دهید."
+    },
+    {
+      "id": "F-06",
+      "kind": "click_blocked",
+      "title": "click_blocked: دوره‌های ویدیویی\nدوره‌های ساختارمند معلم‌ها؛ درس‌به‌درس تماش",
+      "description": "در 11 مشاهده با شدت «medium» ثبت شد. نمونه: کلیک ممکن نشد: click: Timeout 2000ms exceeded. Call log: \u001b[2m  - waiting for locator('[data-uxprobe=\"p16\"]').first()\u001b[22m ",
+      "route": "#/courses",
+      "severity": "medium",
+      "confidence": "high",
+      "personas": [
+        "arash-expert",
+        "kamran-privacy",
+        "hossein-mobile"
+      ],
+      "runs": [
+        "R03-home-discovery-arash-expert-r1",
+        "R10-search-specific-arash-expert-r1",
+        "R14-read-pamphlet-kamran-privacy-r1",
+        "R29-take-exam-hossein-mobile-r1",
+        "R31-take-exam-hossein-mobile-r2"
+      ],
+      "count": 11,
+      "evidence": [
+        {
+          "runId": "R03-home-discovery-arash-expert-r1",
+          "step": 0,
+          "route": "#/courses",
+          "action": "{\"kind\":\"click\",\"probe\":\"p16\",\"label\":\"دوره‌های ویدیویی\\nدوره‌های ساختارمند معلم‌ها؛ درس‌به‌درس تماشا کن، پیشرفتت ثبت می‌شود.\",\"why\":\"کنجکاوم؛ این گزینه را امتحان می‌کنم.\"}",
+          "detail": "کلیک ممکن نشد: click: Timeout 2000ms exceeded. Call log: \u001b[2m  - waiting for locator('[data-uxprobe=\"p16\"]').first()\u001b[22m "
+        },
+        {
+          "runId": "R10-search-specific-arash-expert-r1",
+          "step": 0,
+          "route": "#/courses",
+          "action": "{\"kind\":\"click\",\"probe\":\"p16\",\"label\":\"دوره‌های ویدیویی\\nدوره‌های ساختارمند معلم‌ها؛ درس‌به‌درس تماشا کن، پیشرفتت ثبت می‌شود.\",\"why\":\"کنجکاوم؛ این گزینه را امتحان می‌کنم.\"}",
+          "detail": "کلیک ممکن نشد: click: Timeout 2000ms exceeded. Call log: \u001b[2m  - waiting for locator('[data-uxprobe=\"p16\"]').first()\u001b[22m "
+        },
+        {
+          "runId": "R14-read-pamphlet-kamran-privacy-r1",
+          "step": 0,
+          "route": "#/courses",
+          "action": "{\"kind\":\"click\",\"probe\":\"p16\",\"label\":\"دوره‌های ویدیویی\\nدوره‌های ساختارمند معلم‌ها؛ درس‌به‌درس تماشا کن، پیشرفتت ثبت می‌شود.\",\"why\":\"این گزینه را امتحان می‌کنم.\"}",
+          "detail": "کلیک ممکن نشد: click: Timeout 2000ms exceeded. Call log: \u001b[2m  - waiting for locator('[data-uxprobe=\"p16\"]').first()\u001b[22m "
+        },
+        {
+          "runId": "R29-take-exam-hossein-mobile-r1",
+          "step": 0,
+          "route": "#/courses",
+          "action": "{\"kind\":\"click\",\"probe\":\"p58\",\"label\":\"دوره‌ها\",\"why\":\"از نوار پایین صفحه استفاده می‌کنم.\"}",
+          "detail": "کلیک عادی مسدود شد؛ با force اجرا شد: click: Timeout 2500ms exceeded. Call log: \u001b[2m  - waiting for locator('[data-uxprobe=\"p58\"]').first()\u001b[22m \u001b[2m    - locator resolved to <a href=\"#/courses\" dat"
+        },
+        {
+          "runId": "R29-take-exam-hossein-mobile-r1",
+          "step": 1,
+          "route": "#/courses?page=2",
+          "action": "{\"kind\":\"click\",\"probe\":\"p25\",\"label\":\"صفحهٔ بعد\",\"why\":\"از نوار پایین صفحه استفاده می‌کنم.\"}",
+          "detail": "کلیک عادی مسدود شد؛ با force اجرا شد: click: Timeout 2500ms exceeded. Call log: \u001b[2m  - waiting for locator('[data-uxprobe=\"p25\"]').first()\u001b[22m \u001b[2m    - locator resolved to <button data-slot=\"butt"
+        },
+        {
+          "runId": "R29-take-exam-hossein-mobile-r1",
+          "step": 2,
+          "route": "#/courses?page=2",
+          "action": "{\"kind\":\"click\",\"probe\":\"p1\",\"label\":\"باز کردن منو\",\"why\":\"این گزینه در منوی اصلی است و واضح به نظر می‌رسد.\"}",
+          "detail": "کلیک عادی مسدود شد؛ با force اجرا شد: click: Timeout 2500ms exceeded. Call log: \u001b[2m  - waiting for locator('[data-uxprobe=\"p1\"]').first()\u001b[22m \u001b[2m    - locator resolved to <button data-uxprobe=\"p1"
+        },
+        {
+          "runId": "R29-take-exam-hossein-mobile-r1",
+          "step": 5,
+          "route": "#/courses?page=2",
+          "action": "{\"kind\":\"click\",\"probe\":\"p24\",\"label\":\"۲\",\"why\":\"از نوار پایین صفحه استفاده می‌کنم.\"}",
+          "detail": "کلیک عادی مسدود شد؛ با force اجرا شد: click: Timeout 2500ms exceeded. Call log: \u001b[2m  - waiting for locator('[data-uxprobe=\"p24\"]').first()\u001b[22m \u001b[2m    - locator resolved to <button data-slot=\"butt"
+        },
+        {
+          "runId": "R31-take-exam-hossein-mobile-r2",
+          "step": 0,
+          "route": "#/courses",
+          "action": "{\"kind\":\"click\",\"probe\":\"p58\",\"label\":\"دوره‌ها\",\"why\":\"از نوار پایین صفحه استفاده می‌کنم.\"}",
+          "detail": "کلیک عادی مسدود شد؛ با force اجرا شد: click: Timeout 2500ms exceeded. Call log: \u001b[2m  - waiting for locator('[data-uxprobe=\"p58\"]').first()\u001b[22m \u001b[2m    - locator resolved to <a href=\"#/courses\" dat"
+        }
+      ],
+      "recommendation": "بررسی و رفع شود."
+    },
+    {
+      "id": "F-07",
+      "kind": "no_change_click",
+      "title": "کلیک بدون هیچ بازخوردی: ثبت‌نام",
+      "description": "در 6 مشاهده با شدت «medium» ثبت شد. نمونه: کلیک/فشار انجام شد ولی هیچ تغییری در صفحه دیده نشد",
+      "route": "#/ (خانه)",
+      "severity": "medium",
+      "confidence": "high",
+      "personas": [
+        "maryam-meticulous",
+        "kamran-privacy",
+        "leila-first-timer",
+        "hossein-mobile"
+      ],
+      "runs": [
+        "R13-read-pamphlet-maryam-meticulous-r1",
+        "R15-read-pamphlet-maryam-meticulous-r2",
+        "R16-read-pamphlet-kamran-privacy-r2",
+        "R20-register-new-leila-first-timer-r1",
+        "R21-register-new-maryam-meticulous-r1",
+        "R22-register-new-hossein-mobile-r1"
+      ],
+      "count": 6,
+      "evidence": [
+        {
+          "runId": "R13-read-pamphlet-maryam-meticulous-r1",
+          "step": 1,
+          "route": "#/",
+          "action": "{\"kind\":\"click\",\"probe\":\"p101\",\"label\":\"ثبت‌نام\",\"why\":\"فرم ورود باز شد؛ تب ثبت‌نام را هم نگاه می‌کنم.\"}",
+          "detail": "کلیک/فشار انجام شد ولی هیچ تغییری در صفحه دیده نشد"
+        },
+        {
+          "runId": "R15-read-pamphlet-maryam-meticulous-r2",
+          "step": 1,
+          "route": "#/",
+          "action": "{\"kind\":\"click\",\"probe\":\"p101\",\"label\":\"ثبت‌نام\",\"why\":\"فرم ورود باز شد؛ تب ثبت‌نام را هم نگاه می‌کنم.\"}",
+          "detail": "کلیک/فشار انجام شد ولی هیچ تغییری در صفحه دیده نشد"
+        },
+        {
+          "runId": "R16-read-pamphlet-kamran-privacy-r2",
+          "step": 1,
+          "route": "#/",
+          "action": "{\"kind\":\"click\",\"probe\":\"p101\",\"label\":\"ثبت‌نام\",\"why\":\"فرم ورود باز شد؛ تب ثبت‌نام را هم نگاه می‌کنم.\"}",
+          "detail": "کلیک/فشار انجام شد ولی هیچ تغییری در صفحه دیده نشد"
+        },
+        {
+          "runId": "R20-register-new-leila-first-timer-r1",
+          "step": 1,
+          "route": "#/",
+          "action": "{\"kind\":\"click\",\"probe\":\"p101\",\"label\":\"ثبت‌نام\",\"why\":\"برای ساختن حساب، تب ثبت‌نام را انتخاب می‌کنم.\"}",
+          "detail": "کلیک/فشار انجام شد ولی هیچ تغییری در صفحه دیده نشد"
+        },
+        {
+          "runId": "R21-register-new-maryam-meticulous-r1",
+          "step": 1,
+          "route": "#/",
+          "action": "{\"kind\":\"click\",\"probe\":\"p101\",\"label\":\"ثبت‌نام\",\"why\":\"برای ساختن حساب، تب ثبت‌نام را انتخاب می‌کنم.\"}",
+          "detail": "کلیک/فشار انجام شد ولی هیچ تغییری در صفحه دیده نشد"
+        },
+        {
+          "runId": "R22-register-new-hossein-mobile-r1",
+          "step": 1,
+          "route": "#/",
+          "action": "{\"kind\":\"click\",\"probe\":\"p58\",\"label\":\"ثبت‌نام\",\"why\":\"برای ساختن حساب، تب ثبت‌نام را انتخاب می‌کنم.\"}",
+          "detail": "کلیک/فشار انجام شد ولی هیچ تغییری در صفحه دیده نشد"
+        }
+      ],
+      "recommendation": "بعد از هر کلیک بازخورد فوری بدهید (تغییر وضعیت، اسپینر، پیام) یا عنصر غیرفعال را واضح غیرفعال نشان دهید."
+    },
+    {
+      "id": "F-08",
+      "kind": "auth_wall",
+      "title": "دیوارِ ورود وسط کار: بارگذاری جزوه",
+      "description": "در 5 مشاهده با شدت «medium» ثبت شد. نمونه: برای ادامه، ورود به حساب لازم شد",
+      "route": "#/ (خانه)",
+      "severity": "medium",
+      "confidence": "high",
+      "personas": [
+        "maryam-meticulous",
+        "kamran-privacy",
+        "reza-a11y"
+      ],
+      "runs": [
+        "R13-read-pamphlet-maryam-meticulous-r1",
+        "R15-read-pamphlet-maryam-meticulous-r2",
+        "R16-read-pamphlet-kamran-privacy-r2",
+        "R37-a11y-keyboard-reza-a11y-r1",
+        "R38-a11y-keyboard-reza-a11y-r2"
+      ],
+      "count": 5,
+      "evidence": [
+        {
+          "runId": "R13-read-pamphlet-maryam-meticulous-r1",
+          "step": 0,
+          "route": "#/",
+          "action": "{\"kind\":\"click\",\"probe\":\"p8\",\"label\":\"بارگذاری جزوه\",\"why\":\"این گزینه در منوی اصلی است و واضح به نظر می‌رسد.\"}",
+          "detail": "برای ادامه، ورود به حساب لازم شد"
+        },
+        {
+          "runId": "R15-read-pamphlet-maryam-meticulous-r2",
+          "step": 0,
+          "route": "#/",
+          "action": "{\"kind\":\"click\",\"probe\":\"p12\",\"label\":\"بارگذاری جزوه\",\"why\":\"کنجکاوم؛ این گزینه را امتحان می‌کنم.\"}",
+          "detail": "برای ادامه، ورود به حساب لازم شد"
+        },
+        {
+          "runId": "R16-read-pamphlet-kamran-privacy-r2",
+          "step": 0,
+          "route": "#/",
+          "action": "{\"kind\":\"click\",\"probe\":\"p9\",\"label\":\"ورود | ثبت‌نام\",\"why\":\"این گزینه در منوی اصلی است و واضح به نظر می‌رسد.\"}",
+          "detail": "برای ادامه، ورود به حساب لازم شد"
+        },
+        {
+          "runId": "R37-a11y-keyboard-reza-a11y-r1",
+          "step": 13,
+          "route": "#/",
+          "action": "{\"kind\":\"enter\",\"why\":\"فوکوس روی «ورود/ثبت‌نام» است؛ Enter می‌زنم.\"}",
+          "detail": "برای ادامه، ورود به حساب لازم شد"
+        },
+        {
+          "runId": "R38-a11y-keyboard-reza-a11y-r2",
+          "step": 13,
+          "route": "#/",
+          "action": "{\"kind\":\"enter\",\"why\":\"فوکوس روی «ورود/ثبت‌نام» است؛ Enter می‌زنم.\"}",
+          "detail": "برای ادامه، ورود به حساب لازم شد"
+        }
+      ],
+      "recommendation": "پیش از باز کردن فرم ورود، دلیل نیاز به حساب را همان‌جا بگویید و بعد از ورود کاربر را به همان کار برگردانید."
+    },
+    {
+      "id": "F-09",
+      "kind": "console_error",
+      "title": "خطای کنسول: Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "description": "در 5 مشاهده با شدت «medium» ثبت شد. نمونه: Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "route": "#/pamphlet",
+      "severity": "medium",
+      "confidence": "high",
+      "personas": [
+        "maryam-meticulous",
+        "arash-expert",
+        "negah-novice"
+      ],
+      "runs": [
+        "R27-upload-pamphlet-maryam-meticulous-r1",
+        "R28-upload-pamphlet-arash-expert-r2",
+        "R33-discover-features-negah-novice-r1"
+      ],
+      "count": 5,
+      "evidence": [
+        {
+          "runId": "R27-upload-pamphlet-maryam-meticulous-r1",
+          "step": 16,
+          "route": "#/pamphlet/cmxypte790048oa8hxnlybv7g",
+          "action": "{\"kind\":\"click\",\"probe\":\"p12\",\"label\":\"انتشار جزوه\",\"why\":\"فرم را پر کردم؛ حالا آن را ثبت می‌کنم.\"}",
+          "detail": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+        },
+        {
+          "runId": "R28-upload-pamphlet-arash-expert-r2",
+          "step": 16,
+          "route": "#/pamphlet/cmxyptmj5004foa8hqsgertx1",
+          "action": "{\"kind\":\"click\",\"probe\":\"p12\",\"label\":\"انتشار جزوه\",\"why\":\"فرم را پر کردم؛ حالا آن را ثبت می‌کنم.\"}",
+          "detail": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+        },
+        {
+          "runId": "R33-discover-features-negah-novice-r1",
+          "step": 14,
+          "route": "#/pamphlet/cmxyna7k700e8oa5pctmjzy3x",
+          "action": "{\"kind\":\"click\",\"probe\":\"p70\",\"label\":\"جمع‌بندی\\nمقدماتی\\nمثلثات دهم: روابط پایه و حل مثلث قائمه\\n\\nسینوس، کسینوس، تانژانت را با یک م\",\"why\":\"این گزینه را امتحان می‌کنم.\"}",
+          "detail": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+        },
+        {
+          "runId": "R33-discover-features-negah-novice-r1",
+          "step": 16,
+          "route": "#/pamphlet/cmxyna6qs001goa5prw0ye1ar",
+          "action": "{\"kind\":\"click\",\"probe\":\"p24\",\"label\":\"توابع نمایی و لگاریتم — جزوهٔ کنکوری نهایی\\nعلی رضایی\\nمتوسطه · دوازدهم\\nریاضی\\n۳۰۶ بازدید\\n★ ۵\",\"why\":\"این گزینه را امتحان می‌کنم.\"}",
+          "detail": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+        },
+        {
+          "runId": "R33-discover-features-negah-novice-r1",
+          "step": 19,
+          "route": "#/courses",
+          "action": "{\"kind\":\"click\",\"probe\":\"p4\",\"label\":\"دوره‌ها\",\"why\":\"این گزینه در منوی اصلی است و واضح به نظر می‌رسد.\"}",
+          "detail": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+        }
+      ],
+      "recommendation": "خطای کنسول را ریشه‌یابی و رفع کنید؛ خطاهای زمان اجرا اعتماد و پایداری را کم می‌کنند."
+    },
+    {
+      "id": "F-10",
+      "kind": "network_failure",
+      "title": "درخواست ناموفق شبکه: /api/v1/library/cmxypte790048oa8hxnlybv7g HTTP 404",
+      "description": "در 5 مشاهده با شدت «medium» ثبت شد. نمونه: HTTP 404",
+      "route": "#/pamphlet",
+      "severity": "medium",
+      "confidence": "high",
+      "personas": [
+        "maryam-meticulous",
+        "arash-expert",
+        "negah-novice"
+      ],
+      "runs": [
+        "R27-upload-pamphlet-maryam-meticulous-r1",
+        "R28-upload-pamphlet-arash-expert-r2",
+        "R33-discover-features-negah-novice-r1"
+      ],
+      "count": 5,
+      "evidence": [
+        {
+          "runId": "R27-upload-pamphlet-maryam-meticulous-r1",
+          "step": 16,
+          "route": "#/pamphlet/cmxypte790048oa8hxnlybv7g",
+          "action": "{\"kind\":\"click\",\"probe\":\"p12\",\"label\":\"انتشار جزوه\",\"why\":\"فرم را پر کردم؛ حالا آن را ثبت می‌کنم.\"}",
+          "detail": "HTTP 404"
+        },
+        {
+          "runId": "R28-upload-pamphlet-arash-expert-r2",
+          "step": 16,
+          "route": "#/pamphlet/cmxyptmj5004foa8hqsgertx1",
+          "action": "{\"kind\":\"click\",\"probe\":\"p12\",\"label\":\"انتشار جزوه\",\"why\":\"فرم را پر کردم؛ حالا آن را ثبت می‌کنم.\"}",
+          "detail": "HTTP 404"
+        },
+        {
+          "runId": "R33-discover-features-negah-novice-r1",
+          "step": 14,
+          "route": "#/pamphlet/cmxyna7k700e8oa5pctmjzy3x",
+          "action": "{\"kind\":\"click\",\"probe\":\"p70\",\"label\":\"جمع‌بندی\\nمقدماتی\\nمثلثات دهم: روابط پایه و حل مثلث قائمه\\n\\nسینوس، کسینوس، تانژانت را با یک م\",\"why\":\"این گزینه را امتحان می‌کنم.\"}",
+          "detail": "HTTP 404"
+        },
+        {
+          "runId": "R33-discover-features-negah-novice-r1",
+          "step": 16,
+          "route": "#/pamphlet/cmxyna6qs001goa5prw0ye1ar",
+          "action": "{\"kind\":\"click\",\"probe\":\"p24\",\"label\":\"توابع نمایی و لگاریتم — جزوهٔ کنکوری نهایی\\nعلی رضایی\\nمتوسطه · دوازدهم\\nریاضی\\n۳۰۶ بازدید\\n★ ۵\",\"why\":\"این گزینه را امتحان می‌کنم.\"}",
+          "detail": "HTTP 404"
+        },
+        {
+          "runId": "R33-discover-features-negah-novice-r1",
+          "step": 19,
+          "route": "#/courses",
+          "action": "{\"kind\":\"click\",\"probe\":\"p4\",\"label\":\"دوره‌ها\",\"why\":\"این گزینه در منوی اصلی است و واضح به نظر می‌رسد.\"}",
+          "detail": "HTTP 404"
+        }
+      ],
+      "recommendation": "پاسخ ناموفق API را بررسی کنید؛ در صورت خطای سرور، پیام قابل‌فهم و مسیر بازیابی نشان دهید."
+    },
+    {
+      "id": "F-11",
+      "kind": "no_change_click",
+      "title": "کلیک بدون هیچ بازخوردی: جزوه‌ها",
+      "description": "در 4 مشاهده با شدت «medium» ثبت شد. نمونه: کلیک/فشار انجام شد ولی هیچ تغییری در صفحه دیده نشد",
+      "route": "#/ (خانه)",
+      "severity": "medium",
+      "confidence": "high",
+      "personas": [
+        "saeed-goal",
+        "negah-novice",
+        "nazanin-slow-net"
+      ],
+      "runs": [
+        "R30-take-exam-saeed-goal-r1",
+        "R33-discover-features-negah-novice-r1",
+        "R39-slow-network-read-nazanin-slow-net-r1",
+        "R40-slow-network-read-nazanin-slow-net-r2"
+      ],
+      "count": 4,
+      "evidence": [
+        {
+          "runId": "R30-take-exam-saeed-goal-r1",
+          "step": 0,
+          "route": "#/",
+          "action": "{\"kind\":\"click\",\"probe\":\"p3\",\"label\":\"جزوه‌ها\",\"why\":\"این گزینه در منوی اصلی است و واضح به نظر می‌رسد.\"}",
+          "detail": "کلیک/فشار انجام شد ولی هیچ تغییری در صفحه دیده نشد"
+        },
+        {
+          "runId": "R33-discover-features-negah-novice-r1",
+          "step": 13,
+          "route": "#/",
+          "action": "{\"kind\":\"click\",\"probe\":\"p3\",\"label\":\"جزوه‌ها\",\"why\":\"این گزینه در منوی اصلی است و واضح به نظر می‌رسد.\"}",
+          "detail": "کلیک/فشار انجام شد ولی هیچ تغییری در صفحه دیده نشد"
+        },
+        {
+          "runId": "R39-slow-network-read-nazanin-slow-net-r1",
+          "step": 1,
+          "route": "#/",
+          "action": "{\"kind\":\"click\",\"probe\":\"p3\",\"label\":\"جزوه‌ها\",\"why\":\"این گزینه در منوی اصلی است و واضح به نظر می‌رسد.\"}",
+          "detail": "کلیک/فشار انجام شد ولی هیچ تغییری در صفحه دیده نشد"
+        },
+        {
+          "runId": "R40-slow-network-read-nazanin-slow-net-r2",
+          "step": 3,
+          "route": "#/",
+          "action": "{\"kind\":\"click\",\"probe\":\"p3\",\"label\":\"جزوه‌ها\",\"why\":\"این گزینه در منوی اصلی است و واضح به نظر می‌رسد.\"}",
+          "detail": "کلیک/فشار انجام شد ولی هیچ تغییری در صفحه دیده نشد"
+        }
+      ],
+      "recommendation": "بعد از هر کلیک بازخورد فوری بدهید (تغییر وضعیت، اسپینر، پیام) یا عنصر غیرفعال را واضح غیرفعال نشان دهید."
+    },
+    {
+      "id": "F-12",
+      "kind": "no_change_click",
+      "title": "کلیک بدون هیچ بازخوردی: بارگذاری جزوه",
+      "description": "در 3 مشاهده با شدت «medium» ثبت شد. نمونه: کلیک/فشار انجام شد ولی هیچ تغییری در صفحه دیده نشد",
+      "route": "#/create",
+      "severity": "medium",
+      "confidence": "high",
+      "personas": [
+        "saeed-goal",
+        "negah-novice",
+        "maryam-meticulous"
+      ],
+      "runs": [
+        "R30-take-exam-saeed-goal-r1",
+        "R33-discover-features-negah-novice-r1",
+        "R41-payment-sandbox-maryam-meticulous-r1"
+      ],
+      "count": 3,
+      "evidence": [
+        {
+          "runId": "R30-take-exam-saeed-goal-r1",
+          "step": 2,
+          "route": "#/create",
+          "action": "{\"kind\":\"click\",\"probe\":\"p8\",\"label\":\"بارگذاری جزوه\",\"why\":\"این گزینه در منوی اصلی است و واضح به نظر می‌رسد.\"}",
+          "detail": "کلیک/فشار انجام شد ولی هیچ تغییری در صفحه دیده نشد"
+        },
+        {
+          "runId": "R33-discover-features-negah-novice-r1",
+          "step": 8,
+          "route": "#/create",
+          "action": "{\"kind\":\"click\",\"probe\":\"p8\",\"label\":\"بارگذاری جزوه\",\"why\":\"این گزینه در منوی اصلی است و واضح به نظر می‌رسد.\"}",
+          "detail": "کلیک/فشار انجام شد ولی هیچ تغییری در صفحه دیده نشد"
+        },
+        {
+          "runId": "R41-payment-sandbox-maryam-meticulous-r1",
+          "step": 26,
+          "route": "#/create",
+          "action": "{\"kind\":\"click\",\"probe\":\"p8\",\"label\":\"بارگذاری جزوه\",\"why\":\"این گزینه در منوی اصلی است و واضح به نظر می‌رسد.\"}",
+          "detail": "کلیک/فشار انجام شد ولی هیچ تغییری در صفحه دیده نشد"
+        }
+      ],
+      "recommendation": "بعد از هر کلیک بازخورد فوری بدهید (تغییر وضعیت، اسپینر، پیام) یا عنصر غیرفعال را واضح غیرفعال نشان دهید."
+    },
+    {
+      "id": "F-13",
+      "kind": "auth_wall",
+      "title": "دیوارِ ورود وسط کار: ورود | ثبت‌نام",
+      "description": "در 2 مشاهده با شدت «medium» ثبت شد. نمونه: برای ادامه، ورود به حساب لازم شد",
+      "route": "#/courses",
+      "severity": "medium",
+      "confidence": "low",
+      "personas": [
+        "kamran-privacy"
+      ],
+      "runs": [
+        "R14-read-pamphlet-kamran-privacy-r1"
+      ],
+      "count": 2,
+      "evidence": [
+        {
+          "runId": "R14-read-pamphlet-kamran-privacy-r1",
+          "step": 1,
+          "route": "#/courses",
+          "action": "{\"kind\":\"click\",\"probe\":\"p9\",\"label\":\"ورود | ثبت‌نام\",\"why\":\"این گزینه در منوی اصلی است و واضح به نظر می‌رسد.\"}",
+          "detail": "برای ادامه، ورود به حساب لازم شد"
+        },
+        {
+          "runId": "R14-read-pamphlet-kamran-privacy-r1",
+          "step": 4,
+          "route": "#/courses",
+          "action": "{\"kind\":\"click\",\"probe\":\"p8\",\"label\":\"بارگذاری جزوه\",\"why\":\"این گزینه در منوی اصلی است و واضح به نظر می‌رسد.\"}",
+          "detail": "برای ادامه، ورود به حساب لازم شد"
+        }
+      ],
+      "recommendation": "پیش از باز کردن فرم ورود، دلیل نیاز به حساب را همان‌جا بگویید و بعد از ورود کاربر را به همان کار برگردانید."
+    },
+    {
+      "id": "F-14",
+      "kind": "no_change_click",
+      "title": "کلیک بدون هیچ بازخوردی: بارگذاری جزوه",
+      "description": "در 2 مشاهده با شدت «medium» ثبت شد. نمونه: کلیک/فشار انجام شد ولی هیچ تغییری در صفحه دیده نشد",
+      "route": "#/ (خانه)",
+      "severity": "medium",
+      "confidence": "medium",
+      "personas": [
+        "nazanin-slow-net"
+      ],
+      "runs": [
+        "R39-slow-network-read-nazanin-slow-net-r1",
+        "R40-slow-network-read-nazanin-slow-net-r2"
+      ],
+      "count": 2,
+      "evidence": [
+        {
+          "runId": "R39-slow-network-read-nazanin-slow-net-r1",
+          "step": 0,
+          "route": "#/",
+          "action": "{\"kind\":\"click\",\"probe\":\"p8\",\"label\":\"بارگذاری جزوه\",\"why\":\"این گزینه در منوی اصلی است و واضح به نظر می‌رسد.\"}",
+          "detail": "کلیک/فشار انجام شد ولی هیچ تغییری در صفحه دیده نشد"
+        },
+        {
+          "runId": "R40-slow-network-read-nazanin-slow-net-r2",
+          "step": 0,
+          "route": "#/",
+          "action": "{\"kind\":\"click\",\"probe\":\"p8\",\"label\":\"بارگذاری جزوه\",\"why\":\"این گزینه در منوی اصلی است و واضح به نظر می‌رسد.\"}",
+          "detail": "کلیک/فشار انجام شد ولی هیچ تغییری در صفحه دیده نشد"
+        }
+      ],
+      "recommendation": "بعد از هر کلیک بازخورد فوری بدهید (تغییر وضعیت، اسپینر، پیام) یا عنصر غیرفعال را واضح غیرفعال نشان دهید."
+    },
+    {
+      "id": "F-15",
+      "kind": "slow_content",
+      "title": "بارگذاری کند محتوا: بارگذاری اولیه",
+      "description": "در 2 مشاهده با شدت «medium» ثبت شد. نمونه: محتوای اولیه بعد از 5285ms آمد",
+      "route": "#/wallet",
+      "severity": "medium",
+      "confidence": "high",
+      "personas": [
+        "maryam-meticulous",
+        "kamran-privacy"
+      ],
+      "runs": [
+        "R41-payment-sandbox-maryam-meticulous-r1",
+        "R42-payment-sandbox-kamran-privacy-r1"
+      ],
+      "count": 2,
+      "evidence": [
+        {
+          "runId": "R41-payment-sandbox-maryam-meticulous-r1",
+          "step": 0,
+          "route": "#/wallet",
+          "action": "{\"kind\":\"click\",\"probe\":\"p9\",\"label\":\"حساب کاربری\",\"why\":\"این گزینه در منوی اصلی است و واضح به نظر می‌رسد.\"}",
+          "detail": "محتوای اولیه بعد از 5285ms آمد"
+        },
+        {
+          "runId": "R42-payment-sandbox-kamran-privacy-r1",
+          "step": 0,
+          "route": "#/wallet",
+          "action": "{\"kind\":\"click\",\"probe\":\"p9\",\"label\":\"حساب کاربری\",\"why\":\"این گزینه در منوی اصلی است و واضح به نظر می‌رسد.\"}",
+          "detail": "محتوای اولیه بعد از 5319ms آمد"
+        }
+      ],
+      "recommendation": "برای محتوای کند، اسکلتون/لودینگ و بازخورد پیشرفت نشان دهید."
+    },
+    {
+      "id": "F-16",
+      "kind": "console_error",
+      "title": "خطای کنسول: Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "description": "در 2 مشاهده با شدت «medium» ثبت شد. نمونه: Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "route": "#/create",
+      "severity": "medium",
+      "confidence": "low",
+      "personas": [
+        "maryam-meticulous"
+      ],
+      "runs": [
+        "R41-payment-sandbox-maryam-meticulous-r1"
+      ],
+      "count": 2,
+      "evidence": [
+        {
+          "runId": "R41-payment-sandbox-maryam-meticulous-r1",
+          "step": 18,
+          "route": "#/create",
+          "action": "{\"kind\":\"click\",\"probe\":\"p12\",\"label\":\"انتشار جزوه\",\"why\":\"فرم را پر کردم؛ حالا آن را ثبت می‌کنم.\"}",
+          "detail": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+        },
+        {
+          "runId": "R41-payment-sandbox-maryam-meticulous-r1",
+          "step": 19,
+          "route": "#/create",
+          "action": "{\"kind\":\"click\",\"probe\":\"p12\",\"label\":\"انتشار جزوه\",\"why\":\"فرم را پر کردم؛ حالا آن را ثبت می‌کنم.\"}",
+          "detail": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+        }
+      ],
+      "recommendation": "خطای کنسول را ریشه‌یابی و رفع کنید؛ خطاهای زمان اجرا اعتماد و پایداری را کم می‌کنند."
+    },
+    {
+      "id": "F-17",
+      "kind": "network_failure",
+      "title": "درخواست ناموفق شبکه: /api/v1/pamphlets HTTP 400",
+      "description": "در 2 مشاهده با شدت «medium» ثبت شد. نمونه: HTTP 400",
+      "route": "#/create",
+      "severity": "medium",
+      "confidence": "low",
+      "personas": [
+        "maryam-meticulous"
+      ],
+      "runs": [
+        "R41-payment-sandbox-maryam-meticulous-r1"
+      ],
+      "count": 2,
+      "evidence": [
+        {
+          "runId": "R41-payment-sandbox-maryam-meticulous-r1",
+          "step": 18,
+          "route": "#/create",
+          "action": "{\"kind\":\"click\",\"probe\":\"p12\",\"label\":\"انتشار جزوه\",\"why\":\"فرم را پر کردم؛ حالا آن را ثبت می‌کنم.\"}",
+          "detail": "HTTP 400"
+        },
+        {
+          "runId": "R41-payment-sandbox-maryam-meticulous-r1",
+          "step": 19,
+          "route": "#/create",
+          "action": "{\"kind\":\"click\",\"probe\":\"p12\",\"label\":\"انتشار جزوه\",\"why\":\"فرم را پر کردم؛ حالا آن را ثبت می‌کنم.\"}",
+          "detail": "HTTP 400"
+        }
+      ],
+      "recommendation": "پاسخ ناموفق API را بررسی کنید؛ در صورت خطای سرور، پیام قابل‌فهم و مسیر بازیابی نشان دهید."
+    },
+    {
+      "id": "F-18",
+      "kind": "no_change_click",
+      "title": "کلیک بدون هیچ بازخوردی: درس جملهٔ فعلیه و ترتیب فارسی — قفل",
+      "description": "در 1 مشاهده با شدت «medium» ثبت شد. نمونه: کلیک/فشار انجام شد ولی هیچ تغییری در صفحه دیده نشد",
+      "route": "#/course",
+      "severity": "medium",
+      "confidence": "low",
+      "personas": [
+        "arash-expert"
+      ],
+      "runs": [
+        "R03-home-discovery-arash-expert-r1"
+      ],
+      "count": 1,
+      "evidence": [
+        {
+          "runId": "R03-home-discovery-arash-expert-r1",
+          "step": 24,
+          "route": "#/course/cmxyna8cy00qgoa5polmr45j0",
+          "action": "{\"kind\":\"click\",\"probe\":\"p13\",\"label\":\"درس جملهٔ فعلیه و ترتیب فارسی — قفل\",\"why\":\"کنجکاوم؛ این گزینه را امتحان می‌کنم.\"}",
+          "detail": "کلیک/فشار انجام شد ولی هیچ تغییری در صفحه دیده نشد"
+        }
+      ],
+      "recommendation": "بعد از هر کلیک بازخورد فوری بدهید (تغییر وضعیت، اسپینر، پیام) یا عنصر غیرفعال را واضح غیرفعال نشان دهید."
+    },
+    {
+      "id": "F-19",
+      "kind": "no_change_click",
+      "title": "کلیک بدون هیچ بازخوردی: CO₂",
+      "description": "در 1 مشاهده با شدت «medium» ثبت شد. نمونه: کلیک/فشار انجام شد ولی هیچ تغییری در صفحه دیده نشد",
+      "route": "#/exam",
+      "severity": "medium",
+      "confidence": "low",
+      "personas": [
+        "saeed-goal"
+      ],
+      "runs": [
+        "R30-take-exam-saeed-goal-r1"
+      ],
+      "count": 1,
+      "evidence": [
+        {
+          "runId": "R30-take-exam-saeed-goal-r1",
+          "step": 17,
+          "route": "#/exam/cmxyna7r200hmoa5plpck72jp",
+          "action": "{\"kind\":\"click\",\"probe\":\"p13\",\"label\":\"CO₂\",\"why\":\"به سؤال پاسخ می‌دهم؛ اولین گزینه را انتخاب می‌کنم.\"}",
+          "detail": "کلیک/فشار انجام شد ولی هیچ تغییری در صفحه دیده نشد"
+        }
+      ],
+      "recommendation": "بعد از هر کلیک بازخورد فوری بدهید (تغییر وضعیت، اسپینر، پیام) یا عنصر غیرفعال را واضح غیرفعال نشان دهید."
+    },
+    {
+      "id": "F-20",
+      "kind": "no_change_click",
+      "title": "کلیک بدون هیچ بازخوردی: دوره‌های ویدیویی",
+      "description": "در 1 مشاهده با شدت «medium» ثبت شد. نمونه: کلیک/فشار انجام شد ولی هیچ تغییری در صفحه دیده نشد",
+      "route": "#/courses",
+      "severity": "medium",
+      "confidence": "low",
+      "personas": [
+        "leila-first-timer"
+      ],
+      "runs": [
+        "R34-discover-features-leila-first-timer-r1"
+      ],
+      "count": 1,
+      "evidence": [
+        {
+          "runId": "R34-discover-features-leila-first-timer-r1",
+          "step": 1,
+          "route": "#/courses",
+          "action": "{\"kind\":\"click\",\"probe\":\"p35\",\"label\":\"دوره‌های ویدیویی\",\"why\":\"این گزینه را امتحان می‌کنم.\"}",
+          "detail": "کلیک/فشار انجام شد ولی هیچ تغییری در صفحه دیده نشد"
+        }
+      ],
+      "recommendation": "بعد از هر کلیک بازخورد فوری بدهید (تغییر وضعیت، اسپینر، پیام) یا عنصر غیرفعال را واضح غیرفعال نشان دهید."
+    },
+    {
+      "id": "F-21",
+      "kind": "no_change_click",
+      "title": "کلیک بدون هیچ بازخوردی: بازارچهٔ تدریس\nاز همان معلمی که جزوه‌اش را خواندی، کلاس خصوص",
+      "description": "در 1 مشاهده با شدت «medium» ثبت شد. نمونه: کلیک/فشار انجام شد ولی هیچ تغییری در صفحه دیده نشد",
+      "route": "#/market",
+      "severity": "medium",
+      "confidence": "low",
+      "personas": [
+        "nazanin-slow-net"
+      ],
+      "runs": [
+        "R39-slow-network-read-nazanin-slow-net-r1"
+      ],
+      "count": 1,
+      "evidence": [
+        {
+          "runId": "R39-slow-network-read-nazanin-slow-net-r1",
+          "step": 3,
+          "route": "#/market",
+          "action": "{\"kind\":\"click\",\"probe\":\"p15\",\"label\":\"بازارچهٔ تدریس\\nاز همان معلمی که جزوه‌اش را خواندی، کلاس خصوصی رزرو کن — با تختهٔ سفید زنده\",\"why\":\"این گزینه را امتحان می‌کنم.\"}",
+          "detail": "کلیک/فشار انجام شد ولی هیچ تغییری در صفحه دیده نشد"
+        }
+      ],
+      "recommendation": "بعد از هر کلیک بازخورد فوری بدهید (تغییر وضعیت، اسپینر، پیام) یا عنصر غیرفعال را واضح غیرفعال نشان دهید."
+    },
+    {
+      "id": "F-22",
+      "kind": "no_change_click",
+      "title": "کلیک بدون هیچ بازخوردی: انتشار جزوه",
+      "description": "در 1 مشاهده با شدت «medium» ثبت شد. نمونه: کلیک/فشار انجام شد ولی هیچ تغییری در صفحه دیده نشد",
+      "route": "#/create",
+      "severity": "medium",
+      "confidence": "low",
+      "personas": [
+        "maryam-meticulous"
+      ],
+      "runs": [
+        "R41-payment-sandbox-maryam-meticulous-r1"
+      ],
+      "count": 1,
+      "evidence": [
+        {
+          "runId": "R41-payment-sandbox-maryam-meticulous-r1",
+          "step": 19,
+          "route": "#/create",
+          "action": "{\"kind\":\"click\",\"probe\":\"p12\",\"label\":\"انتشار جزوه\",\"why\":\"فرم را پر کردم؛ حالا آن را ثبت می‌کنم.\"}",
+          "detail": "کلیک/فشار انجام شد ولی هیچ تغییری در صفحه دیده نشد"
+        }
+      ],
+      "recommendation": "بعد از هر کلیک بازخورد فوری بدهید (تغییر وضعیت، اسپینر، پیام) یا عنصر غیرفعال را واضح غیرفعال نشان دهید."
+    },
+    {
+      "id": "F-23",
+      "kind": "no_change_click",
+      "title": "کلیک بدون هیچ بازخوردی: مرحلهٔ بعد",
+      "description": "در 1 مشاهده با شدت «medium» ثبت شد. نمونه: کلیک/فشار انجام شد ولی هیچ تغییری در صفحه دیده نشد",
+      "route": "#/create",
+      "severity": "medium",
+      "confidence": "low",
+      "personas": [
+        "maryam-meticulous"
+      ],
+      "runs": [
+        "R41-payment-sandbox-maryam-meticulous-r1"
+      ],
+      "count": 1,
+      "evidence": [
+        {
+          "runId": "R41-payment-sandbox-maryam-meticulous-r1",
+          "step": 25,
+          "route": "#/create",
+          "action": "{\"kind\":\"click\",\"probe\":\"p19\",\"label\":\"مرحلهٔ بعد\",\"why\":\"فرم را پر کردم؛ حالا آن را ثبت می‌کنم.\"}",
+          "detail": "کلیک/فشار انجام شد ولی هیچ تغییری در صفحه دیده نشد"
+        }
+      ],
+      "recommendation": "بعد از هر کلیک بازخورد فوری بدهید (تغییر وضعیت، اسپینر، پیام) یا عنصر غیرفعال را واضح غیرفعال نشان دهید."
+    },
+    {
+      "id": "F-24",
+      "kind": "task_failure",
+      "title": "هدف سناریو «کشف اولیهٔ صفحهٔ اصلی و خواندن یک جزوه» تکمیل نشد (1 از 4 اجرا)",
+      "description": "نتیجه‌ها: نگار=success، لیلا=success، آرش=abandoned، نگار=success. دلایل: max_steps",
+      "route": "#/",
+      "severity": "medium",
+      "confidence": "high",
+      "personas": [
+        "arash-expert"
+      ],
+      "runs": [
+        "R03-home-discovery-arash-expert-r1"
+      ],
+      "count": 1,
+      "evidence": [
+        {
+          "runId": "R03-home-discovery-arash-expert-r1",
+          "step": 33,
+          "route": "#/course/cmxyna8at00pcoa5poyeno96x",
+          "action": "",
+          "detail": "abandoned: max_steps",
+          "screenshot": "R03-home-discovery-arash-expert-r1/step-22-route--course-cmxyna8cy00qgoa5polmr4.png"
+        }
+      ],
+      "recommendation": "موانع این سناریو را برطرف کنید؛ جزئیات قدم‌به‌قدم در فایل run همان اجرا ثبت شده است."
+    },
+    {
+      "id": "F-25",
+      "kind": "console_error",
+      "title": "خطای کنسول: Failed to load resource: the server responded with a status of 401 (Unauthorized",
+      "description": "در 30 مشاهده با شدت «low» ثبت شد. نمونه: Failed to load resource: the server responded with a status of 401 (Unauthorized) (401؛ کاوش نشست ناشناس)",
+      "route": "#/ (خانه)",
+      "severity": "low",
+      "confidence": "high",
+      "personas": [
+        "negah-novice",
+        "leila-first-timer",
+        "arash-expert",
+        "saeed-goal",
+        "maryam-meticulous",
+        "kamran-privacy",
+        "sara-impatient",
+        "hossein-mobile",
+        "reza-a11y",
+        "nazanin-slow-net"
+      ],
+      "runs": [
+        "R01-home-discovery-negah-novice-r1",
+        "R02-home-discovery-leila-first-timer-r1",
+        "R03-home-discovery-arash-expert-r1",
+        "R04-home-discovery-negah-novice-r2",
+        "R05-find-math-pamphlet-negah-novice-r1",
+        "R06-find-math-pamphlet-saeed-goal-r1",
+        "R07-find-math-pamphlet-leila-first-timer-r1",
+        "R08-find-math-pamphlet-negah-novice-r2",
+        "R09-search-specific-saeed-goal-r1",
+        "R10-search-specific-arash-expert-r1",
+        "R11-search-specific-maryam-meticulous-r1",
+        "R12-search-specific-saeed-goal-r2",
+        "R13-read-pamphlet-maryam-meticulous-r1",
+        "R14-read-pamphlet-kamran-privacy-r1",
+        "R15-read-pamphlet-maryam-meticulous-r2",
+        "R16-read-pamphlet-kamran-privacy-r2",
+        "R18-login-demo-sara-impatient-r1",
+        "R19-login-demo-leila-first-timer-r1",
+        "R22-register-new-hossein-mobile-r1",
+        "R23-login-errors-sara-impatient-r1",
+        "R24-login-errors-negah-novice-r1",
+        "R25-login-errors-maryam-meticulous-r1",
+        "R35-mobile-navigate-hossein-mobile-r1",
+        "R36-mobile-navigate-hossein-mobile-r2",
+        "R37-a11y-keyboard-reza-a11y-r1",
+        "R39-slow-network-read-nazanin-slow-net-r1",
+        "R40-slow-network-read-nazanin-slow-net-r2"
+      ],
+      "count": 30,
+      "evidence": [
+        {
+          "runId": "R01-home-discovery-negah-novice-r1",
+          "step": 0,
+          "route": "#/",
+          "action": "{\"kind\":\"click\",\"probe\":\"p3\",\"label\":\"جزوه‌ها\",\"why\":\"این گزینه در منوی اصلی است و واضح به نظر می‌رسد.\"}",
+          "detail": "Failed to load resource: the server responded with a status of 401 (Unauthorized) (401؛ کاوش نشست ناشناس)"
+        },
+        {
+          "runId": "R02-home-discovery-leila-first-timer-r1",
+          "step": 0,
+          "route": "#/",
+          "action": "{\"kind\":\"click\",\"probe\":\"p8\",\"label\":\"بارگذاری جزوه\",\"why\":\"این گزینه در منوی اصلی است و واضح به نظر می‌رسد.\"}",
+          "detail": "Failed to load resource: the server responded with a status of 401 (Unauthorized) (401؛ کاوش نشست ناشناس)"
+        },
+        {
+          "runId": "R03-home-discovery-arash-expert-r1",
+          "step": 0,
+          "route": "#/courses",
+          "action": "{\"kind\":\"click\",\"probe\":\"p16\",\"label\":\"دوره‌های ویدیویی\\nدوره‌های ساختارمند معلم‌ها؛ درس‌به‌درس تماشا کن، پیشرفتت ثبت می‌شود.\",\"why\":\"کنجکاوم؛ این گزینه را امتحان می‌کنم.\"}",
+          "detail": "Failed to load resource: the server responded with a status of 401 (Unauthorized) (401؛ کاوش نشست ناشناس)"
+        },
+        {
+          "runId": "R04-home-discovery-negah-novice-r2",
+          "step": 0,
+          "route": "#/",
+          "action": "{\"kind\":\"click\",\"probe\":\"p3\",\"label\":\"جزوه‌ها\",\"why\":\"این گزینه در منوی اصلی است و واضح به نظر می‌رسد.\"}",
+          "detail": "Failed to load resource: the server responded with a status of 401 (Unauthorized) (401؛ کاوش نشست ناشناس)"
+        },
+        {
+          "runId": "R05-find-math-pamphlet-negah-novice-r1",
+          "step": 0,
+          "route": "#/?subject=%D8%B1%DB%8C%D8%A7%D8%B6%DB%8C",
+          "action": "{\"kind\":\"click\",\"probe\":\"p35\",\"label\":\"ریاضی\",\"why\":\"«ریاضی» به هدفم نزدیک به نظر می‌رسد.\"}",
+          "detail": "Failed to load resource: the server responded with a status of 401 (Unauthorized) (401؛ کاوش نشست ناشناس)"
+        },
+        {
+          "runId": "R06-find-math-pamphlet-saeed-goal-r1",
+          "step": 0,
+          "route": "#/",
+          "action": "{\"kind\":\"fill\",\"probe\":\"p2\",\"value\":\"ریاضی\",\"label\":\"جستجو در جزوه‌ها\",\"fieldType\":\"search\",\"why\":\"برای رسیدن به هدفم دنبال موضوع می‌گردم؛ جستجو سریع‌ترین راه است.\"}",
+          "detail": "Failed to load resource: the server responded with a status of 401 (Unauthorized) (401؛ کاوش نشست ناشناس)"
+        },
+        {
+          "runId": "R07-find-math-pamphlet-leila-first-timer-r1",
+          "step": 0,
+          "route": "#/",
+          "action": "{\"kind\":\"fill\",\"probe\":\"p2\",\"value\":\"ریاضی\",\"label\":\"جستجو در جزوه‌ها\",\"fieldType\":\"search\",\"why\":\"برای رسیدن به هدفم دنبال موضوع می‌گردم؛ جستجو سریع‌ترین راه است.\"}",
+          "detail": "Failed to load resource: the server responded with a status of 401 (Unauthorized) (401؛ کاوش نشست ناشناس)"
+        },
+        {
+          "runId": "R08-find-math-pamphlet-negah-novice-r2",
+          "step": 0,
+          "route": "#/?subject=%D8%B1%DB%8C%D8%A7%D8%B6%DB%8C",
+          "action": "{\"kind\":\"click\",\"probe\":\"p35\",\"label\":\"ریاضی\",\"why\":\"«ریاضی» به هدفم نزدیک به نظر می‌رسد.\"}",
+          "detail": "Failed to load resource: the server responded with a status of 401 (Unauthorized) (401؛ کاوش نشست ناشناس)"
+        }
+      ],
+      "recommendation": "خطای کنسول را ریشه‌یابی و رفع کنید؛ خطاهای زمان اجرا اعتماد و پایداری را کم می‌کنند."
+    },
+    {
+      "id": "F-26",
+      "kind": "network_failure",
+      "title": "درخواست ناموفق شبکه: /api/v1/auth/me HTTP 401",
+      "description": "در 27 مشاهده با شدت «low» ثبت شد. نمونه: HTTP 401",
+      "route": "#/ (خانه)",
+      "severity": "low",
+      "confidence": "high",
+      "personas": [
+        "negah-novice",
+        "leila-first-timer",
+        "arash-expert",
+        "saeed-goal",
+        "maryam-meticulous",
+        "kamran-privacy",
+        "sara-impatient",
+        "hossein-mobile",
+        "reza-a11y",
+        "nazanin-slow-net"
+      ],
+      "runs": [
+        "R01-home-discovery-negah-novice-r1",
+        "R02-home-discovery-leila-first-timer-r1",
+        "R03-home-discovery-arash-expert-r1",
+        "R04-home-discovery-negah-novice-r2",
+        "R05-find-math-pamphlet-negah-novice-r1",
+        "R06-find-math-pamphlet-saeed-goal-r1",
+        "R07-find-math-pamphlet-leila-first-timer-r1",
+        "R08-find-math-pamphlet-negah-novice-r2",
+        "R09-search-specific-saeed-goal-r1",
+        "R10-search-specific-arash-expert-r1",
+        "R11-search-specific-maryam-meticulous-r1",
+        "R12-search-specific-saeed-goal-r2",
+        "R13-read-pamphlet-maryam-meticulous-r1",
+        "R14-read-pamphlet-kamran-privacy-r1",
+        "R15-read-pamphlet-maryam-meticulous-r2",
+        "R16-read-pamphlet-kamran-privacy-r2",
+        "R18-login-demo-sara-impatient-r1",
+        "R19-login-demo-leila-first-timer-r1",
+        "R22-register-new-hossein-mobile-r1",
+        "R23-login-errors-sara-impatient-r1",
+        "R24-login-errors-negah-novice-r1",
+        "R25-login-errors-maryam-meticulous-r1",
+        "R35-mobile-navigate-hossein-mobile-r1",
+        "R36-mobile-navigate-hossein-mobile-r2",
+        "R37-a11y-keyboard-reza-a11y-r1",
+        "R39-slow-network-read-nazanin-slow-net-r1",
+        "R40-slow-network-read-nazanin-slow-net-r2"
+      ],
+      "count": 27,
+      "evidence": [
+        {
+          "runId": "R01-home-discovery-negah-novice-r1",
+          "step": 0,
+          "route": "#/",
+          "action": "{\"kind\":\"click\",\"probe\":\"p3\",\"label\":\"جزوه‌ها\",\"why\":\"این گزینه در منوی اصلی است و واضح به نظر می‌رسد.\"}",
+          "detail": "HTTP 401"
+        },
+        {
+          "runId": "R02-home-discovery-leila-first-timer-r1",
+          "step": 0,
+          "route": "#/",
+          "action": "{\"kind\":\"click\",\"probe\":\"p8\",\"label\":\"بارگذاری جزوه\",\"why\":\"این گزینه در منوی اصلی است و واضح به نظر می‌رسد.\"}",
+          "detail": "HTTP 401"
+        },
+        {
+          "runId": "R03-home-discovery-arash-expert-r1",
+          "step": 0,
+          "route": "#/courses",
+          "action": "{\"kind\":\"click\",\"probe\":\"p16\",\"label\":\"دوره‌های ویدیویی\\nدوره‌های ساختارمند معلم‌ها؛ درس‌به‌درس تماشا کن، پیشرفتت ثبت می‌شود.\",\"why\":\"کنجکاوم؛ این گزینه را امتحان می‌کنم.\"}",
+          "detail": "HTTP 401"
+        },
+        {
+          "runId": "R04-home-discovery-negah-novice-r2",
+          "step": 0,
+          "route": "#/",
+          "action": "{\"kind\":\"click\",\"probe\":\"p3\",\"label\":\"جزوه‌ها\",\"why\":\"این گزینه در منوی اصلی است و واضح به نظر می‌رسد.\"}",
+          "detail": "HTTP 401"
+        },
+        {
+          "runId": "R05-find-math-pamphlet-negah-novice-r1",
+          "step": 0,
+          "route": "#/?subject=%D8%B1%DB%8C%D8%A7%D8%B6%DB%8C",
+          "action": "{\"kind\":\"click\",\"probe\":\"p35\",\"label\":\"ریاضی\",\"why\":\"«ریاضی» به هدفم نزدیک به نظر می‌رسد.\"}",
+          "detail": "HTTP 401"
+        },
+        {
+          "runId": "R06-find-math-pamphlet-saeed-goal-r1",
+          "step": 0,
+          "route": "#/",
+          "action": "{\"kind\":\"fill\",\"probe\":\"p2\",\"value\":\"ریاضی\",\"label\":\"جستجو در جزوه‌ها\",\"fieldType\":\"search\",\"why\":\"برای رسیدن به هدفم دنبال موضوع می‌گردم؛ جستجو سریع‌ترین راه است.\"}",
+          "detail": "HTTP 401"
+        },
+        {
+          "runId": "R07-find-math-pamphlet-leila-first-timer-r1",
+          "step": 0,
+          "route": "#/",
+          "action": "{\"kind\":\"fill\",\"probe\":\"p2\",\"value\":\"ریاضی\",\"label\":\"جستجو در جزوه‌ها\",\"fieldType\":\"search\",\"why\":\"برای رسیدن به هدفم دنبال موضوع می‌گردم؛ جستجو سریع‌ترین راه است.\"}",
+          "detail": "HTTP 401"
+        },
+        {
+          "runId": "R08-find-math-pamphlet-negah-novice-r2",
+          "step": 0,
+          "route": "#/?subject=%D8%B1%DB%8C%D8%A7%D8%B6%DB%8C",
+          "action": "{\"kind\":\"click\",\"probe\":\"p35\",\"label\":\"ریاضی\",\"why\":\"«ریاضی» به هدفم نزدیک به نظر می‌رسد.\"}",
+          "detail": "HTTP 401"
+        }
+      ],
+      "recommendation": "پاسخ ناموفق API را بررسی کنید؛ در صورت خطای سرور، پیام قابل‌فهم و مسیر بازیابی نشان دهید."
+    },
+    {
+      "id": "F-27",
+      "kind": "click_blocked",
+      "title": "click_blocked: بارگذاری جزوه",
+      "description": "در 16 مشاهده با شدت «low» ثبت شد. نمونه: کلیک عادی مسدود شد؛ با force اجرا شد: click: Timeout 2500ms exceeded. Call log: \u001b[2m  - waiting for locator('[data-uxprobe=\"p8\"]').first()\u001b[22m \u001b[2m    - locator resolved to <button data-uxprobe=\"p8",
+      "route": "#/ (خانه)",
+      "severity": "low",
+      "confidence": "high",
+      "personas": [
+        "leila-first-timer",
+        "sara-impatient",
+        "hossein-mobile"
+      ],
+      "runs": [
+        "R02-home-discovery-leila-first-timer-r1",
+        "R18-login-demo-sara-impatient-r1",
+        "R29-take-exam-hossein-mobile-r1",
+        "R31-take-exam-hossein-mobile-r2"
+      ],
+      "count": 16,
+      "evidence": [
+        {
+          "runId": "R02-home-discovery-leila-first-timer-r1",
+          "step": 0,
+          "route": "#/",
+          "action": "{\"kind\":\"click\",\"probe\":\"p8\",\"label\":\"بارگذاری جزوه\",\"why\":\"این گزینه در منوی اصلی است و واضح به نظر می‌رسد.\"}",
+          "detail": "کلیک عادی مسدود شد؛ با force اجرا شد: click: Timeout 2500ms exceeded. Call log: \u001b[2m  - waiting for locator('[data-uxprobe=\"p8\"]').first()\u001b[22m \u001b[2m    - locator resolved to <button data-uxprobe=\"p8"
+        },
+        {
+          "runId": "R18-login-demo-sara-impatient-r1",
+          "step": 0,
+          "route": "#/",
+          "action": "{\"kind\":\"click\",\"probe\":\"p9\",\"label\":\"ورود | ثبت‌نام\",\"why\":\"دنبال ورود/ثبت‌نام می‌گردم و این دکمه در بالای صفحه است.\"}",
+          "detail": "کلیک عادی مسدود شد؛ با force اجرا شد: click: Timeout 2500ms exceeded. Call log: \u001b[2m  - waiting for locator('[data-uxprobe=\"p9\"]').first()\u001b[22m \u001b[2m    - locator resolved to <button data-uxprobe=\"p9"
+        },
+        {
+          "runId": "R29-take-exam-hossein-mobile-r1",
+          "step": 16,
+          "route": "#/?page=2",
+          "action": "{\"kind\":\"click\",\"probe\":\"p30\",\"label\":\"۲\",\"why\":\"از نوار پایین صفحه استفاده می‌کنم.\"}",
+          "detail": "کلیک عادی مسدود شد؛ با force اجرا شد: click: Timeout 2500ms exceeded. Call log: \u001b[2m  - waiting for locator('[data-uxprobe=\"p30\"]').first()\u001b[22m \u001b[2m    - locator resolved to <button data-slot=\"butt"
+        },
+        {
+          "runId": "R29-take-exam-hossein-mobile-r1",
+          "step": 17,
+          "route": "#/?page=3",
+          "action": "{\"kind\":\"click\",\"probe\":\"p31\",\"label\":\"۳\",\"why\":\"از نوار پایین صفحه استفاده می‌کنم.\"}",
+          "detail": "کلیک عادی مسدود شد؛ با force اجرا شد: click: Timeout 2500ms exceeded. Call log: \u001b[2m  - waiting for locator('[data-uxprobe=\"p31\"]').first()\u001b[22m \u001b[2m    - locator resolved to <button data-slot=\"butt"
+        },
+        {
+          "runId": "R29-take-exam-hossein-mobile-r1",
+          "step": 18,
+          "route": "#/?page=3",
+          "action": "{\"kind\":\"click\",\"probe\":\"p1\",\"label\":\"باز کردن منو\",\"why\":\"این گزینه در منوی اصلی است و واضح به نظر می‌رسد.\"}",
+          "detail": "کلیک عادی مسدود شد؛ با force اجرا شد: click: Timeout 2500ms exceeded. Call log: \u001b[2m  - waiting for locator('[data-uxprobe=\"p1\"]').first()\u001b[22m \u001b[2m    - locator resolved to <button data-uxprobe=\"p1"
+        },
+        {
+          "runId": "R29-take-exam-hossein-mobile-r1",
+          "step": 20,
+          "route": "#/?page=4",
+          "action": "{\"kind\":\"click\",\"probe\":\"p32\",\"label\":\"۴\",\"why\":\"از نوار پایین صفحه استفاده می‌کنم.\"}",
+          "detail": "کلیک عادی مسدود شد؛ با force اجرا شد: click: Timeout 2500ms exceeded. Call log: \u001b[2m  - waiting for locator('[data-uxprobe=\"p32\"]').first()\u001b[22m \u001b[2m    - locator resolved to <button data-slot=\"butt"
+        },
+        {
+          "runId": "R29-take-exam-hossein-mobile-r1",
+          "step": 21,
+          "route": "#/?page=3",
+          "action": "{\"kind\":\"click\",\"probe\":\"p27\",\"label\":\"صفحهٔ قبل\",\"why\":\"از نوار پایین صفحه استفاده می‌کنم.\"}",
+          "detail": "کلیک عادی مسدود شد؛ با force اجرا شد: click: Timeout 2500ms exceeded. Call log: \u001b[2m  - waiting for locator('[data-uxprobe=\"p27\"]').first()\u001b[22m \u001b[2m    - locator resolved to <button data-slot=\"butt"
+        },
+        {
+          "runId": "R29-take-exam-hossein-mobile-r1",
+          "step": 22,
+          "route": "#/?page=2",
+          "action": "{\"kind\":\"click\",\"probe\":\"p28\",\"label\":\"صفحهٔ قبل\",\"why\":\"از نوار پایین صفحه استفاده می‌کنم.\"}",
+          "detail": "کلیک عادی مسدود شد؛ با force اجرا شد: click: Timeout 2500ms exceeded. Call log: \u001b[2m  - waiting for locator('[data-uxprobe=\"p28\"]').first()\u001b[22m \u001b[2m    - locator resolved to <button data-slot=\"butt"
+        }
+      ],
+      "recommendation": "بررسی و رفع شود."
+    },
+    {
+      "id": "F-28",
+      "kind": "click_blocked",
+      "title": "click_blocked: کتابخانه",
+      "description": "در 4 مشاهده با شدت «low» ثبت شد. نمونه: کلیک عادی مسدود شد؛ با force اجرا شد: click: Timeout 2500ms exceeded. Call log: \u001b[2m  - waiting for locator('[data-uxprobe=\"p45\"]').first()\u001b[22m \u001b[2m    - locator resolved to <a href=\"#/library\" dat",
+      "route": "#/library",
+      "severity": "low",
+      "confidence": "medium",
+      "personas": [
+        "hossein-mobile"
+      ],
+      "runs": [
+        "R29-take-exam-hossein-mobile-r1",
+        "R31-take-exam-hossein-mobile-r2"
+      ],
+      "count": 4,
+      "evidence": [
+        {
+          "runId": "R29-take-exam-hossein-mobile-r1",
+          "step": 7,
+          "route": "#/library",
+          "action": "{\"kind\":\"click\",\"probe\":\"p45\",\"label\":\"کتابخانه\",\"why\":\"از نوار پایین صفحه استفاده می‌کنم.\"}",
+          "detail": "کلیک عادی مسدود شد؛ با force اجرا شد: click: Timeout 2500ms exceeded. Call log: \u001b[2m  - waiting for locator('[data-uxprobe=\"p45\"]').first()\u001b[22m \u001b[2m    - locator resolved to <a href=\"#/library\" dat"
+        },
+        {
+          "runId": "R29-take-exam-hossein-mobile-r1",
+          "step": 8,
+          "route": "#/library",
+          "action": "{\"kind\":\"click\",\"probe\":\"p1\",\"label\":\"باز کردن منو\",\"why\":\"این گزینه در منوی اصلی است و واضح به نظر می‌رسد.\"}",
+          "detail": "کلیک عادی مسدود شد؛ با force اجرا شد: click: Timeout 2500ms exceeded. Call log: \u001b[2m  - waiting for locator('[data-uxprobe=\"p1\"]').first()\u001b[22m \u001b[2m    - locator resolved to <button data-uxprobe=\"p1"
+        },
+        {
+          "runId": "R31-take-exam-hossein-mobile-r2",
+          "step": 7,
+          "route": "#/library",
+          "action": "{\"kind\":\"click\",\"probe\":\"p27\",\"label\":\"کتابخانه\",\"why\":\"از نوار پایین صفحه استفاده می‌کنم.\"}",
+          "detail": "کلیک عادی مسدود شد؛ با force اجرا شد: click: Timeout 2500ms exceeded. Call log: \u001b[2m  - waiting for locator('[data-uxprobe=\"p27\"]').first()\u001b[22m \u001b[2m    - locator resolved to <a href=\"#/library\" dat"
+        },
+        {
+          "runId": "R31-take-exam-hossein-mobile-r2",
+          "step": 8,
+          "route": "#/library",
+          "action": "{\"kind\":\"click\",\"probe\":\"p1\",\"label\":\"باز کردن منو\",\"why\":\"این گزینه در منوی اصلی است و واضح به نظر می‌رسد.\"}",
+          "detail": "کلیک عادی مسدود شد؛ با force اجرا شد: click: Timeout 2500ms exceeded. Call log: \u001b[2m  - waiting for locator('[data-uxprobe=\"p1\"]').first()\u001b[22m \u001b[2m    - locator resolved to <button data-uxprobe=\"p1"
+        }
+      ],
+      "recommendation": "بررسی و رفع شود."
+    },
+    {
+      "id": "F-29",
+      "kind": "network_failure",
+      "title": "درخواست ناموفق شبکه: /api/v1/auth/login HTTP 401",
+      "description": "در 3 مشاهده با شدت «low» ثبت شد. نمونه: HTTP 401",
+      "route": "#/ (خانه)",
+      "severity": "low",
+      "confidence": "high",
+      "personas": [
+        "sara-impatient",
+        "negah-novice",
+        "maryam-meticulous"
+      ],
+      "runs": [
+        "R23-login-errors-sara-impatient-r1",
+        "R24-login-errors-negah-novice-r1",
+        "R25-login-errors-maryam-meticulous-r1"
+      ],
+      "count": 3,
+      "evidence": [
+        {
+          "runId": "R23-login-errors-sara-impatient-r1",
+          "step": 4,
+          "route": "#/",
+          "action": "{\"kind\":\"click\",\"probe\":\"p106\",\"label\":\"ورود به حساب\",\"why\":\"فرم را فرستادم/دوباره می‌فرستم.\"}",
+          "detail": "HTTP 401"
+        },
+        {
+          "runId": "R24-login-errors-negah-novice-r1",
+          "step": 4,
+          "route": "#/",
+          "action": "{\"kind\":\"click\",\"probe\":\"p106\",\"label\":\"ورود به حساب\",\"why\":\"فرم را فرستادم/دوباره می‌فرستم.\"}",
+          "detail": "HTTP 401"
+        },
+        {
+          "runId": "R25-login-errors-maryam-meticulous-r1",
+          "step": 4,
+          "route": "#/",
+          "action": "{\"kind\":\"click\",\"probe\":\"p106\",\"label\":\"ورود به حساب\",\"why\":\"فرم را فرستادم/دوباره می‌فرستم.\"}",
+          "detail": "HTTP 401"
+        }
+      ],
+      "recommendation": "پاسخ ناموفق API را بررسی کنید؛ در صورت خطای سرور، پیام قابل‌فهم و مسیر بازیابی نشان دهید."
+    },
+    {
+      "id": "F-30",
+      "kind": "click_blocked",
+      "title": "click_blocked: باز کردن منو",
+      "description": "در 2 مشاهده با شدت «low» ثبت شد. نمونه: کلیک عادی مسدود شد؛ با force اجرا شد: click: Timeout 2500ms exceeded. Call log: \u001b[2m  - waiting for locator('[data-uxprobe=\"p1\"]').first()\u001b[22m \u001b[2m    - locator resolved to <button data-uxprobe=\"p1",
+      "route": "#/exams",
+      "severity": "low",
+      "confidence": "medium",
+      "personas": [
+        "hossein-mobile"
+      ],
+      "runs": [
+        "R29-take-exam-hossein-mobile-r1",
+        "R31-take-exam-hossein-mobile-r2"
+      ],
+      "count": 2,
+      "evidence": [
+        {
+          "runId": "R29-take-exam-hossein-mobile-r1",
+          "step": 10,
+          "route": "#/exams",
+          "action": "{\"kind\":\"click\",\"probe\":\"p1\",\"label\":\"باز کردن منو\",\"why\":\"این گزینه در منوی اصلی است و واضح به نظر می‌رسد.\"}",
+          "detail": "کلیک عادی مسدود شد؛ با force اجرا شد: click: Timeout 2500ms exceeded. Call log: \u001b[2m  - waiting for locator('[data-uxprobe=\"p1\"]').first()\u001b[22m \u001b[2m    - locator resolved to <button data-uxprobe=\"p1"
+        },
+        {
+          "runId": "R31-take-exam-hossein-mobile-r2",
+          "step": 10,
+          "route": "#/exams",
+          "action": "{\"kind\":\"click\",\"probe\":\"p1\",\"label\":\"باز کردن منو\",\"why\":\"این گزینه در منوی اصلی است و واضح به نظر می‌رسد.\"}",
+          "detail": "کلیک عادی مسدود شد؛ با force اجرا شد: click: Timeout 2500ms exceeded. Call log: \u001b[2m  - waiting for locator('[data-uxprobe=\"p1\"]').first()\u001b[22m \u001b[2m    - locator resolved to <button data-uxprobe=\"p1"
+        }
+      ],
+      "recommendation": "بررسی و رفع شود."
+    },
+    {
+      "id": "F-31",
+      "kind": "click_blocked",
+      "title": "click_blocked: باز کردن منو",
+      "description": "در 2 مشاهده با شدت «low» ثبت شد. نمونه: کلیک عادی مسدود شد؛ با force اجرا شد: click: Timeout 2500ms exceeded. Call log: \u001b[2m  - waiting for locator('[data-uxprobe=\"p1\"]').first()\u001b[22m \u001b[2m    - locator resolved to <button data-uxprobe=\"p1",
+      "route": "#/exam",
+      "severity": "low",
+      "confidence": "medium",
+      "personas": [
+        "hossein-mobile"
+      ],
+      "runs": [
+        "R29-take-exam-hossein-mobile-r1",
+        "R31-take-exam-hossein-mobile-r2"
+      ],
+      "count": 2,
+      "evidence": [
+        {
+          "runId": "R29-take-exam-hossein-mobile-r1",
+          "step": 14,
+          "route": "#/exam/cmxyna7ol00geoa5plzr3xqic",
+          "action": "{\"kind\":\"click\",\"probe\":\"p1\",\"label\":\"باز کردن منو\",\"why\":\"این گزینه در منوی اصلی است و واضح به نظر می‌رسد.\"}",
+          "detail": "کلیک عادی مسدود شد؛ با force اجرا شد: click: Timeout 2500ms exceeded. Call log: \u001b[2m  - waiting for locator('[data-uxprobe=\"p1\"]').first()\u001b[22m \u001b[2m    - locator resolved to <button data-uxprobe=\"p1"
+        },
+        {
+          "runId": "R31-take-exam-hossein-mobile-r2",
+          "step": 15,
+          "route": "#/exam/cmxyna7ol00geoa5plzr3xqic",
+          "action": "{\"kind\":\"click\",\"probe\":\"p1\",\"label\":\"باز کردن منو\",\"why\":\"این گزینه در منوی اصلی است و واضح به نظر می‌رسد.\"}",
+          "detail": "کلیک عادی مسدود شد؛ با force اجرا شد: click: Timeout 2500ms exceeded. Call log: \u001b[2m  - waiting for locator('[data-uxprobe=\"p1\"]').first()\u001b[22m \u001b[2m    - locator resolved to <button data-uxprobe=\"p1"
+        }
+      ],
+      "recommendation": "بررسی و رفع شود."
+    },
+    {
+      "id": "F-32",
+      "kind": "tiny_target",
+      "title": "هدف‌های لمسی کوچک‌تر از ۴۴ پیکسل: به مُنت‌آموز خوش آمدید",
+      "description": "در 1 مشاهده با شدت «low» ثبت شد. نمونه: 7 کنترل کوچک‌تر از ۴۴px",
+      "route": "#/welcome",
+      "severity": "low",
+      "confidence": "low",
+      "personas": [
+        "hossein-mobile"
+      ],
+      "runs": [
+        "R22-register-new-hossein-mobile-r1"
+      ],
+      "count": 1,
+      "evidence": [
+        {
+          "runId": "R22-register-new-hossein-mobile-r1",
+          "step": 5,
+          "route": "#/welcome",
+          "action": "{\"kind\":\"click\",\"probe\":\"p64\",\"label\":\"ایجاد حساب کاربری\",\"why\":\"فرم را فرستادم/دوباره می‌فرستم.\"}",
+          "detail": "7 کنترل کوچک‌تر از ۴۴px"
+        }
+      ],
+      "recommendation": "هدف‌های لمسی را حداقل ۴۴×۴۴ پیکسل کنید (به‌ویژه آیکون‌ها و لینک‌های نوار پایین)."
+    },
+    {
+      "id": "F-33",
+      "kind": "click_blocked",
+      "title": "click_blocked: کلاس‌ها",
+      "description": "در 1 مشاهده با شدت «low» ثبت شد. نمونه: کلیک عادی مسدود شد؛ با force اجرا شد: click: Timeout 2500ms exceeded. Call log: \u001b[2m  - waiting for locator('[data-uxprobe=\"p29\"]').first()\u001b[22m \u001b[2m    - locator resolved to <a href=\"#/sessions\" da",
+      "route": "#/sessions",
+      "severity": "low",
+      "confidence": "low",
+      "personas": [
+        "hossein-mobile"
+      ],
+      "runs": [
+        "R29-take-exam-hossein-mobile-r1"
+      ],
+      "count": 1,
+      "evidence": [
+        {
+          "runId": "R29-take-exam-hossein-mobile-r1",
+          "step": 6,
+          "route": "#/sessions",
+          "action": "{\"kind\":\"click\",\"probe\":\"p29\",\"label\":\"کلاس‌ها\",\"why\":\"از نوار پایین صفحه استفاده می‌کنم.\"}",
+          "detail": "کلیک عادی مسدود شد؛ با force اجرا شد: click: Timeout 2500ms exceeded. Call log: \u001b[2m  - waiting for locator('[data-uxprobe=\"p29\"]').first()\u001b[22m \u001b[2m    - locator resolved to <a href=\"#/sessions\" da"
+        }
+      ],
+      "recommendation": "بررسی و رفع شود."
+    },
+    {
+      "id": "F-34",
+      "kind": "tiny_target",
+      "title": "هدف‌های لمسی کوچک‌تر از ۴۴ پیکسل: کلاس‌های من",
+      "description": "در 1 مشاهده با شدت «low» ثبت شد. نمونه: 13 کنترل کوچک‌تر از ۴۴px",
+      "route": "#/sessions",
+      "severity": "low",
+      "confidence": "low",
+      "personas": [
+        "hossein-mobile"
+      ],
+      "runs": [
+        "R29-take-exam-hossein-mobile-r1"
+      ],
+      "count": 1,
+      "evidence": [
+        {
+          "runId": "R29-take-exam-hossein-mobile-r1",
+          "step": 6,
+          "route": "#/sessions",
+          "action": "{\"kind\":\"click\",\"probe\":\"p29\",\"label\":\"کلاس‌ها\",\"why\":\"از نوار پایین صفحه استفاده می‌کنم.\"}",
+          "detail": "13 کنترل کوچک‌تر از ۴۴px"
+        }
+      ],
+      "recommendation": "هدف‌های لمسی را حداقل ۴۴×۴۴ پیکسل کنید (به‌ویژه آیکون‌ها و لینک‌های نوار پایین)."
+    },
+    {
+      "id": "F-35",
+      "kind": "click_blocked",
+      "title": "click_blocked: باز کردن منو",
+      "description": "در 1 مشاهده با شدت «low» ثبت شد. نمونه: کلیک عادی مسدود شد؛ با force اجرا شد: click: Timeout 2500ms exceeded. Call log: \u001b[2m  - waiting for locator('[data-uxprobe=\"p1\"]').first()\u001b[22m \u001b[2m    - locator resolved to <button data-uxprobe=\"p1",
+      "route": "#/user",
+      "severity": "low",
+      "confidence": "low",
+      "personas": [
+        "hossein-mobile"
+      ],
+      "runs": [
+        "R31-take-exam-hossein-mobile-r2"
+      ],
+      "count": 1,
+      "evidence": [
+        {
+          "runId": "R31-take-exam-hossein-mobile-r2",
+          "step": 19,
+          "route": "#/user/cmxyna6k80002oa5phojijlgq",
+          "action": "{\"kind\":\"click\",\"probe\":\"p1\",\"label\":\"باز کردن منو\",\"why\":\"این گزینه در منوی اصلی است و واضح به نظر می‌رسد.\"}",
+          "detail": "کلیک عادی مسدود شد؛ با force اجرا شد: click: Timeout 2500ms exceeded. Call log: \u001b[2m  - waiting for locator('[data-uxprobe=\"p1\"]').first()\u001b[22m \u001b[2m    - locator resolved to <button data-uxprobe=\"p1"
+        }
+      ],
+      "recommendation": "بررسی و رفع شود."
+    },
+    {
+      "id": "F-36",
+      "kind": "click_blocked",
+      "title": "click_blocked: اعلان‌ها",
+      "description": "در 1 مشاهده با شدت «low» ثبت شد. نمونه: کلیک عادی مسدود شد؛ با force اجرا شد: click: Timeout 2500ms exceeded. Call log: \u001b[2m  - waiting for locator('[data-uxprobe=\"p10\"]').first()\u001b[22m \u001b[2m    - locator resolved to <button data-uxprobe=\"p",
+      "route": "#/course",
+      "severity": "low",
+      "confidence": "low",
+      "personas": [
+        "negah-novice"
+      ],
+      "runs": [
+        "R33-discover-features-negah-novice-r1"
+      ],
+      "count": 1,
+      "evidence": [
+        {
+          "runId": "R33-discover-features-negah-novice-r1",
+          "step": 24,
+          "route": "#/course/cmxyna78u0092oa5pwi2hkoez",
+          "action": "{\"kind\":\"click\",\"probe\":\"p10\",\"label\":\"اعلان‌ها\",\"why\":\"Escape این پنجره را نبست؛ از همان دکمهٔ بازکننده می‌بندمش.\"}",
+          "detail": "کلیک عادی مسدود شد؛ با force اجرا شد: click: Timeout 2500ms exceeded. Call log: \u001b[2m  - waiting for locator('[data-uxprobe=\"p10\"]').first()\u001b[22m \u001b[2m    - locator resolved to <button data-uxprobe=\"p"
+        }
+      ],
+      "recommendation": "بررسی و رفع شود."
+    }
+  ],
+  "runs": [
+    {
+      "runId": "R01-home-discovery-negah-novice-r1",
+      "persona": "negah-novice",
+      "personaName": "نگار",
+      "scenario": "home-discovery",
+      "outcome": "success",
+      "reason": "goal_reached",
+      "steps": 2,
+      "durationMs": 13544,
+      "consoleErrors": 2,
+      "networkFailures": 1,
+      "noOpClicks": 0,
+      "uniqueRoutes": 2,
+      "finalRoute": "#/pamphlet/cmxyna7k700e8oa5pctmjzy3x"
+    },
+    {
+      "runId": "R02-home-discovery-leila-first-timer-r1",
+      "persona": "leila-first-timer",
+      "personaName": "لیلا",
+      "scenario": "home-discovery",
+      "outcome": "success",
+      "reason": "goal_reached",
+      "steps": 2,
+      "durationMs": 15124,
+      "consoleErrors": 2,
+      "networkFailures": 1,
+      "noOpClicks": 0,
+      "uniqueRoutes": 2,
+      "finalRoute": "#/pamphlet/cmxyna7i600d8oa5p14a2xx9m"
+    },
+    {
+      "runId": "R03-home-discovery-arash-expert-r1",
+      "persona": "arash-expert",
+      "personaName": "آرش",
+      "scenario": "home-discovery",
+      "outcome": "abandoned",
+      "reason": "max_steps",
+      "steps": 34,
+      "durationMs": 90913,
+      "consoleErrors": 2,
+      "networkFailures": 1,
+      "noOpClicks": 1,
+      "uniqueRoutes": 13,
+      "finalRoute": "#/course/cmxyna8at00pcoa5poyeno96x"
+    },
+    {
+      "runId": "R04-home-discovery-negah-novice-r2",
+      "persona": "negah-novice",
+      "personaName": "نگار",
+      "scenario": "home-discovery",
+      "outcome": "success",
+      "reason": "goal_reached",
+      "steps": 2,
+      "durationMs": 14083,
+      "consoleErrors": 2,
+      "networkFailures": 1,
+      "noOpClicks": 0,
+      "uniqueRoutes": 2,
+      "finalRoute": "#/pamphlet/cmxyna6qs001goa5prw0ye1ar"
+    },
+    {
+      "runId": "R05-find-math-pamphlet-negah-novice-r1",
+      "persona": "negah-novice",
+      "personaName": "نگار",
+      "scenario": "find-math-pamphlet",
+      "outcome": "success",
+      "reason": "goal_reached",
+      "steps": 2,
+      "durationMs": 13028,
+      "consoleErrors": 2,
+      "networkFailures": 1,
+      "noOpClicks": 0,
+      "uniqueRoutes": 2,
+      "finalRoute": "#/pamphlet/cmxyna8q100uuoa5pt2u9drbo"
+    },
+    {
+      "runId": "R06-find-math-pamphlet-saeed-goal-r1",
+      "persona": "saeed-goal",
+      "personaName": "سعید",
+      "scenario": "find-math-pamphlet",
+      "outcome": "success",
+      "reason": "goal_reached",
+      "steps": 4,
+      "durationMs": 17584,
+      "consoleErrors": 2,
+      "networkFailures": 1,
+      "noOpClicks": 0,
+      "uniqueRoutes": 3,
+      "finalRoute": "#/pamphlet/cmxyna6qs001goa5prw0ye1ar"
+    },
+    {
+      "runId": "R07-find-math-pamphlet-leila-first-timer-r1",
+      "persona": "leila-first-timer",
+      "personaName": "لیلا",
+      "scenario": "find-math-pamphlet",
+      "outcome": "success",
+      "reason": "goal_reached",
+      "steps": 3,
+      "durationMs": 16425,
+      "consoleErrors": 2,
+      "networkFailures": 1,
+      "noOpClicks": 0,
+      "uniqueRoutes": 3,
+      "finalRoute": "#/pamphlet/cmxyna8q100uuoa5pt2u9drbo"
+    },
+    {
+      "runId": "R08-find-math-pamphlet-negah-novice-r2",
+      "persona": "negah-novice",
+      "personaName": "نگار",
+      "scenario": "find-math-pamphlet",
+      "outcome": "success",
+      "reason": "goal_reached",
+      "steps": 2,
+      "durationMs": 12916,
+      "consoleErrors": 2,
+      "networkFailures": 1,
+      "noOpClicks": 0,
+      "uniqueRoutes": 2,
+      "finalRoute": "#/pamphlet/cmxyna8q100uuoa5pt2u9drbo"
+    },
+    {
+      "runId": "R09-search-specific-saeed-goal-r1",
+      "persona": "saeed-goal",
+      "personaName": "سعید",
+      "scenario": "search-specific",
+      "outcome": "success",
+      "reason": "goal_reached",
+      "steps": 3,
+      "durationMs": 18030,
+      "consoleErrors": 2,
+      "networkFailures": 1,
+      "noOpClicks": 0,
+      "uniqueRoutes": 3,
+      "finalRoute": "#/pamphlet/cmxyna6mu0008oa5pobke4h3e"
+    },
+    {
+      "runId": "R10-search-specific-arash-expert-r1",
+      "persona": "arash-expert",
+      "personaName": "آرش",
+      "scenario": "search-specific",
+      "outcome": "success",
+      "reason": "goal_reached",
+      "steps": 4,
+      "durationMs": 23238,
+      "consoleErrors": 2,
+      "networkFailures": 1,
+      "noOpClicks": 0,
+      "uniqueRoutes": 4,
+      "finalRoute": "#/pamphlet/cmxyna6mu0008oa5pobke4h3e"
+    },
+    {
+      "runId": "R11-search-specific-maryam-meticulous-r1",
+      "persona": "maryam-meticulous",
+      "personaName": "مریم",
+      "scenario": "search-specific",
+      "outcome": "success",
+      "reason": "goal_reached",
+      "steps": 3,
+      "durationMs": 18459,
+      "consoleErrors": 2,
+      "networkFailures": 1,
+      "noOpClicks": 0,
+      "uniqueRoutes": 3,
+      "finalRoute": "#/pamphlet/cmxyna6mu0008oa5pobke4h3e"
+    },
+    {
+      "runId": "R12-search-specific-saeed-goal-r2",
+      "persona": "saeed-goal",
+      "personaName": "سعید",
+      "scenario": "search-specific",
+      "outcome": "success",
+      "reason": "goal_reached",
+      "steps": 2,
+      "durationMs": 14614,
+      "consoleErrors": 2,
+      "networkFailures": 1,
+      "noOpClicks": 0,
+      "uniqueRoutes": 2,
+      "finalRoute": "#/pamphlet/cmxyna6mu0008oa5pobke4h3e"
+    },
+    {
+      "runId": "R13-read-pamphlet-maryam-meticulous-r1",
+      "persona": "maryam-meticulous",
+      "personaName": "مریم",
+      "scenario": "read-pamphlet",
+      "outcome": "success",
+      "reason": "goal_reached",
+      "steps": 4,
+      "durationMs": 19964,
+      "consoleErrors": 2,
+      "networkFailures": 1,
+      "noOpClicks": 1,
+      "uniqueRoutes": 2,
+      "finalRoute": "#/pamphlet/cmxyna7jj00dwoa5pcvkxf4n5"
+    },
+    {
+      "runId": "R14-read-pamphlet-kamran-privacy-r1",
+      "persona": "kamran-privacy",
+      "personaName": "کامران",
+      "scenario": "read-pamphlet",
+      "outcome": "success",
+      "reason": "goal_reached",
+      "steps": 17,
+      "durationMs": 51214,
+      "consoleErrors": 2,
+      "networkFailures": 1,
+      "noOpClicks": 0,
+      "uniqueRoutes": 5,
+      "finalRoute": "#/pamphlet/cmxyna6mu0008oa5pobke4h3e"
+    },
+    {
+      "runId": "R15-read-pamphlet-maryam-meticulous-r2",
+      "persona": "maryam-meticulous",
+      "personaName": "مریم",
+      "scenario": "read-pamphlet",
+      "outcome": "success",
+      "reason": "goal_reached",
+      "steps": 4,
+      "durationMs": 18731,
+      "consoleErrors": 2,
+      "networkFailures": 1,
+      "noOpClicks": 1,
+      "uniqueRoutes": 2,
+      "finalRoute": "#/pamphlet/cmxyna6mu0008oa5pobke4h3e"
+    },
+    {
+      "runId": "R16-read-pamphlet-kamran-privacy-r2",
+      "persona": "kamran-privacy",
+      "personaName": "کامران",
+      "scenario": "read-pamphlet",
+      "outcome": "success",
+      "reason": "goal_reached",
+      "steps": 4,
+      "durationMs": 19011,
+      "consoleErrors": 2,
+      "networkFailures": 1,
+      "noOpClicks": 1,
+      "uniqueRoutes": 2,
+      "finalRoute": "#/pamphlet/cmxyna6qs001goa5prw0ye1ar"
+    },
+    {
+      "runId": "R17-login-demo-negah-novice-r1",
+      "persona": "negah-novice",
+      "personaName": "نگار",
+      "scenario": "login-demo",
+      "outcome": "success",
+      "reason": "goal_reached",
+      "steps": 4,
+      "durationMs": 23586,
+      "consoleErrors": 1,
+      "networkFailures": 1,
+      "noOpClicks": 0,
+      "uniqueRoutes": 2,
+      "finalRoute": "#/welcome"
+    },
+    {
+      "runId": "R18-login-demo-sara-impatient-r1",
+      "persona": "sara-impatient",
+      "personaName": "سارا",
+      "scenario": "login-demo",
+      "outcome": "success",
+      "reason": "goal_reached",
+      "steps": 5,
+      "durationMs": 25952,
+      "consoleErrors": 2,
+      "networkFailures": 1,
+      "noOpClicks": 0,
+      "uniqueRoutes": 2,
+      "finalRoute": "#/welcome"
+    },
+    {
+      "runId": "R19-login-demo-leila-first-timer-r1",
+      "persona": "leila-first-timer",
+      "personaName": "لیلا",
+      "scenario": "login-demo",
+      "outcome": "success",
+      "reason": "goal_reached",
+      "steps": 4,
+      "durationMs": 22584,
+      "consoleErrors": 2,
+      "networkFailures": 1,
+      "noOpClicks": 0,
+      "uniqueRoutes": 2,
+      "finalRoute": "#/welcome"
+    },
+    {
+      "runId": "R20-register-new-leila-first-timer-r1",
+      "persona": "leila-first-timer",
+      "personaName": "لیلا",
+      "scenario": "register-new",
+      "outcome": "success",
+      "reason": "goal_reached",
+      "steps": 6,
+      "durationMs": 33971,
+      "consoleErrors": 1,
+      "networkFailures": 1,
+      "noOpClicks": 1,
+      "uniqueRoutes": 2,
+      "finalRoute": "#/welcome"
+    },
+    {
+      "runId": "R21-register-new-maryam-meticulous-r1",
+      "persona": "maryam-meticulous",
+      "personaName": "مریم",
+      "scenario": "register-new",
+      "outcome": "success",
+      "reason": "goal_reached",
+      "steps": 6,
+      "durationMs": 31106,
+      "consoleErrors": 1,
+      "networkFailures": 1,
+      "noOpClicks": 1,
+      "uniqueRoutes": 2,
+      "finalRoute": "#/welcome"
+    },
+    {
+      "runId": "R22-register-new-hossein-mobile-r1",
+      "persona": "hossein-mobile",
+      "personaName": "حسین",
+      "scenario": "register-new",
+      "outcome": "success",
+      "reason": "goal_reached",
+      "steps": 6,
+      "durationMs": 29667,
+      "consoleErrors": 2,
+      "networkFailures": 1,
+      "noOpClicks": 1,
+      "uniqueRoutes": 2,
+      "finalRoute": "#/welcome"
+    },
+    {
+      "runId": "R23-login-errors-sara-impatient-r1",
+      "persona": "sara-impatient",
+      "personaName": "سارا",
+      "scenario": "login-errors",
+      "outcome": "success",
+      "reason": "goal_reached",
+      "steps": 5,
+      "durationMs": 23197,
+      "consoleErrors": 3,
+      "networkFailures": 2,
+      "noOpClicks": 0,
+      "uniqueRoutes": 1,
+      "finalRoute": "#/"
+    },
+    {
+      "runId": "R24-login-errors-negah-novice-r1",
+      "persona": "negah-novice",
+      "personaName": "نگار",
+      "scenario": "login-errors",
+      "outcome": "success",
+      "reason": "goal_reached",
+      "steps": 5,
+      "durationMs": 25390,
+      "consoleErrors": 3,
+      "networkFailures": 2,
+      "noOpClicks": 0,
+      "uniqueRoutes": 1,
+      "finalRoute": "#/"
+    },
+    {
+      "runId": "R25-login-errors-maryam-meticulous-r1",
+      "persona": "maryam-meticulous",
+      "personaName": "مریم",
+      "scenario": "login-errors",
+      "outcome": "success",
+      "reason": "goal_reached",
+      "steps": 5,
+      "durationMs": 21800,
+      "consoleErrors": 3,
+      "networkFailures": 2,
+      "noOpClicks": 0,
+      "uniqueRoutes": 1,
+      "finalRoute": "#/"
+    },
+    {
+      "runId": "R26-upload-pamphlet-arash-expert-r1",
+      "persona": "arash-expert",
+      "personaName": "آرش",
+      "scenario": "upload-pamphlet",
+      "outcome": "success",
+      "reason": "goal_reached",
+      "steps": 17,
+      "durationMs": 46068,
+      "consoleErrors": 1,
+      "networkFailures": 1,
+      "noOpClicks": 0,
+      "uniqueRoutes": 2,
+      "finalRoute": "#/pamphlet/cmxypt6ek0041oa8hf7cee36y"
+    },
+    {
+      "runId": "R27-upload-pamphlet-maryam-meticulous-r1",
+      "persona": "maryam-meticulous",
+      "personaName": "مریم",
+      "scenario": "upload-pamphlet",
+      "outcome": "success",
+      "reason": "goal_reached",
+      "steps": 17,
+      "durationMs": 50690,
+      "consoleErrors": 1,
+      "networkFailures": 1,
+      "noOpClicks": 0,
+      "uniqueRoutes": 2,
+      "finalRoute": "#/pamphlet/cmxypte790048oa8hxnlybv7g"
+    },
+    {
+      "runId": "R28-upload-pamphlet-arash-expert-r2",
+      "persona": "arash-expert",
+      "personaName": "آرش",
+      "scenario": "upload-pamphlet",
+      "outcome": "success",
+      "reason": "goal_reached",
+      "steps": 17,
+      "durationMs": 45499,
+      "consoleErrors": 1,
+      "networkFailures": 1,
+      "noOpClicks": 0,
+      "uniqueRoutes": 2,
+      "finalRoute": "#/pamphlet/cmxyptmj5004foa8hqsgertx1"
+    },
+    {
+      "runId": "R29-take-exam-hossein-mobile-r1",
+      "persona": "hossein-mobile",
+      "personaName": "حسین",
+      "scenario": "take-exam",
+      "outcome": "abandoned",
+      "reason": "max_steps",
+      "steps": 24,
+      "durationMs": 103397,
+      "consoleErrors": 0,
+      "networkFailures": 0,
+      "noOpClicks": 0,
+      "uniqueRoutes": 11,
+      "finalRoute": "#/?page=2"
+    },
+    {
+      "runId": "R30-take-exam-saeed-goal-r1",
+      "persona": "saeed-goal",
+      "personaName": "سعید",
+      "scenario": "take-exam",
+      "outcome": "abandoned",
+      "reason": "max_steps",
+      "steps": 18,
+      "durationMs": 48971,
+      "consoleErrors": 0,
+      "networkFailures": 0,
+      "noOpClicks": 3,
+      "uniqueRoutes": 8,
+      "finalRoute": "#/exam/cmxyna7r200hmoa5plpck72jp"
+    },
+    {
+      "runId": "R31-take-exam-hossein-mobile-r2",
+      "persona": "hossein-mobile",
+      "personaName": "حسین",
+      "scenario": "take-exam",
+      "outcome": "abandoned",
+      "reason": "max_steps",
+      "steps": 24,
+      "durationMs": 105095,
+      "consoleErrors": 0,
+      "networkFailures": 0,
+      "noOpClicks": 0,
+      "uniqueRoutes": 9,
+      "finalRoute": "#/?page=2"
+    },
+    {
+      "runId": "R32-discover-features-arash-expert-r1",
+      "persona": "arash-expert",
+      "personaName": "آرش",
+      "scenario": "discover-features",
+      "outcome": "abandoned",
+      "reason": "max_steps",
+      "steps": 34,
+      "durationMs": 77699,
+      "consoleErrors": 0,
+      "networkFailures": 0,
+      "noOpClicks": 0,
+      "uniqueRoutes": 8,
+      "finalRoute": "#/exams?mine=true"
+    },
+    {
+      "runId": "R33-discover-features-negah-novice-r1",
+      "persona": "negah-novice",
+      "personaName": "نگار",
+      "scenario": "discover-features",
+      "outcome": "abandoned",
+      "reason": "max_steps",
+      "steps": 26,
+      "durationMs": 73041,
+      "consoleErrors": 3,
+      "networkFailures": 3,
+      "noOpClicks": 2,
+      "uniqueRoutes": 13,
+      "finalRoute": "#/exams"
+    },
+    {
+      "runId": "R34-discover-features-leila-first-timer-r1",
+      "persona": "leila-first-timer",
+      "personaName": "لیلا",
+      "scenario": "discover-features",
+      "outcome": "abandoned",
+      "reason": "max_steps",
+      "steps": 28,
+      "durationMs": 75386,
+      "consoleErrors": 0,
+      "networkFailures": 0,
+      "noOpClicks": 1,
+      "uniqueRoutes": 8,
+      "finalRoute": "#/create"
+    },
+    {
+      "runId": "R35-mobile-navigate-hossein-mobile-r1",
+      "persona": "hossein-mobile",
+      "personaName": "حسین",
+      "scenario": "mobile-navigate",
+      "outcome": "success",
+      "reason": "goal_reached",
+      "steps": 1,
+      "durationMs": 9845,
+      "consoleErrors": 2,
+      "networkFailures": 1,
+      "noOpClicks": 0,
+      "uniqueRoutes": 1,
+      "finalRoute": "#/market"
+    },
+    {
+      "runId": "R36-mobile-navigate-hossein-mobile-r2",
+      "persona": "hossein-mobile",
+      "personaName": "حسین",
+      "scenario": "mobile-navigate",
+      "outcome": "success",
+      "reason": "goal_reached",
+      "steps": 1,
+      "durationMs": 8331,
+      "consoleErrors": 2,
+      "networkFailures": 1,
+      "noOpClicks": 0,
+      "uniqueRoutes": 1,
+      "finalRoute": "#/market"
+    },
+    {
+      "runId": "R37-a11y-keyboard-reza-a11y-r1",
+      "persona": "reza-a11y",
+      "personaName": "رضا",
+      "scenario": "a11y-keyboard",
+      "outcome": "success",
+      "reason": "goal_reached",
+      "steps": 14,
+      "durationMs": 22236,
+      "consoleErrors": 2,
+      "networkFailures": 1,
+      "noOpClicks": 0,
+      "uniqueRoutes": 1,
+      "finalRoute": "#/"
+    },
+    {
+      "runId": "R38-a11y-keyboard-reza-a11y-r2",
+      "persona": "reza-a11y",
+      "personaName": "رضا",
+      "scenario": "a11y-keyboard",
+      "outcome": "success",
+      "reason": "goal_reached",
+      "steps": 14,
+      "durationMs": 22432,
+      "consoleErrors": 1,
+      "networkFailures": 1,
+      "noOpClicks": 0,
+      "uniqueRoutes": 1,
+      "finalRoute": "#/"
+    },
+    {
+      "runId": "R39-slow-network-read-nazanin-slow-net-r1",
+      "persona": "nazanin-slow-net",
+      "personaName": "نازنین",
+      "scenario": "slow-network-read",
+      "outcome": "success",
+      "reason": "goal_reached",
+      "steps": 6,
+      "durationMs": 49725,
+      "consoleErrors": 2,
+      "networkFailures": 1,
+      "noOpClicks": 3,
+      "uniqueRoutes": 3,
+      "finalRoute": "#/pamphlet/cmxyna6qs001goa5prw0ye1ar"
+    },
+    {
+      "runId": "R40-slow-network-read-nazanin-slow-net-r2",
+      "persona": "nazanin-slow-net",
+      "personaName": "نازنین",
+      "scenario": "slow-network-read",
+      "outcome": "success",
+      "reason": "goal_reached",
+      "steps": 6,
+      "durationMs": 48953,
+      "consoleErrors": 2,
+      "networkFailures": 1,
+      "noOpClicks": 2,
+      "uniqueRoutes": 3,
+      "finalRoute": "#/pamphlet/cmxyna6qs001goa5prw0ye1ar"
+    },
+    {
+      "runId": "R41-payment-sandbox-maryam-meticulous-r1",
+      "persona": "maryam-meticulous",
+      "personaName": "مریم",
+      "scenario": "payment-sandbox",
+      "outcome": "abandoned",
+      "reason": "max_steps",
+      "steps": 32,
+      "durationMs": 80845,
+      "consoleErrors": 2,
+      "networkFailures": 2,
+      "noOpClicks": 3,
+      "uniqueRoutes": 4,
+      "finalRoute": "#/lessons"
+    },
+    {
+      "runId": "R42-payment-sandbox-kamran-privacy-r1",
+      "persona": "kamran-privacy",
+      "personaName": "کامران",
+      "scenario": "payment-sandbox",
+      "outcome": "abandoned",
+      "reason": "max_steps",
+      "steps": 28,
+      "durationMs": 65303,
+      "consoleErrors": 0,
+      "networkFailures": 0,
+      "noOpClicks": 0,
+      "uniqueRoutes": 6,
+      "finalRoute": "#/courses?stage=%D9%85%D8%AA%D9%88%D8%B3%D8%B7%D9%87&grade=%D8%AF%D9%87%D9%85&subject=%D8%B1%DB%8C%D8%A7%D8%B6%DB%8C"
+    }
+  ],
+  "evaluatorTriage": {
+    "evaluator": "independent evaluator pass over recorded evidence",
+    "trust": {
+      "value": 65,
+      "confidence": "medium",
+      "method": "evaluator-judgment",
+      "anchors": "100 = full transparency of data/licensing and flawless signals; 50 = partial signals; 0 = no transparency",
+      "positive": [
+        "صفحه‌های قوانین و حریم خصوصی وجود دارند و از فوتر قابل دسترسی‌اند",
+        "درگاه پرداخت صریحاً «شبیه‌سازی‌شده» نامیده شده و هیچ کارت واقعی رد و بدل نمی‌شود",
+        "پیام‌های خطای فرم فارسی و مشخص‌اند",
+        "الگوهای فریبندهٔ خرید (dark pattern) مشاهده نشد"
+      ],
+      "negative": [
+        "اطلاعات ورود حساب نمونه روی خود دیالوگ ورود نمایش داده می‌شود",
+        "برچسب‌های انگلیسی (Close) در رابط فارسی",
+        "نویز کنسول: ۴۰۱ نشست ناشناس، ۴۰۴ کتابخانه و ناسازگاری هیدریشن",
+        "لینک‌های فوتر در موبایل به‌سختی قابل دسترس‌اند",
+        "هیچ نشانهٔ کوکی/نشست در بار اول دیده نشد (هرچند صفحهٔ حریم خصوصی هست)"
+      ]
+    },
+    "overallWithTrust": 79,
+    "reviews": {
+      "clarity": {
+        "formula": 60,
+        "independentEstimate": 70,
+        "note": "چند یافتهٔ «بدون بازخورد» مثبت کاذب سنجه است؛ عدد فرمول را سخت‌گیرانه می‌دانم."
+      },
+      "resilience": {
+        "formula": 100,
+        "note": "خوش‌بینانه: فقط ۲ اجرای شبکهٔ کند و هیچ تزریق خطای شبکه‌ای انجام نشد."
+      }
+    },
+    "findings": {
+      "F-01": {
+        "class": "real-ux",
+        "note": "کشف‌پذیری آزمون روی موبایل؛ موتور شبیه‌سازی هم محدودیت دارد، پس اثبات کامل نیست."
+      },
+      "F-02": {
+        "class": "real-ux",
+        "note": "امکانات پنهان در منو؛ یافتهٔ اصلی همین است."
+      },
+      "F-03": {
+        "class": "engine-limit",
+        "note": "پس گرفته شد: اسکرین‌شات R41/step-00 نشان می‌دهد دکمهٔ «افزایش موجودی» واضح بود؛ موتور هیچ‌وقت رویش کلیک نکرد. جریان پرداخت هنوز آزموده نشده."
+      },
+      "F-04": {
+        "class": "real-defect",
+        "note": "هیدریشن mismatch؛ ۲۷ رخداد/۱۰ شخصیت."
+      },
+      "F-05": {
+        "class": "dev-artifact",
+        "note": "کامپایل تنبل Next در dev؛ در Production بازآزمایی شود."
+      },
+      "F-06": {
+        "class": "dev-artifact",
+        "note": "overlay توسعه در کلیک کارت دوره؛ اطمینان کم."
+      },
+      "F-07": {
+        "class": "needs-review",
+        "note": "ارزیاب مستقل با اسکرین‌شات رد کرد؛ سنجهٔ تغییر فقط route/h1/طول متن را می‌سنجد."
+      },
+      "F-08": {
+        "class": "expected-good",
+        "note": "دیوار ورود با توضیح باز می‌شود؛ رفتار درست است. بازگشت پس از ورود بهتر شود."
+      },
+      "F-09": {
+        "class": "real-defect",
+        "note": "همراه F-10؛ ۴۰۴ منبع نامشخص."
+      },
+      "F-10": {
+        "class": "real-defect",
+        "note": "GET /library/:id → 404 در مسیر مشاهدهٔ جزوه."
+      },
+      "F-11": {
+        "class": "needs-review",
+        "note": "مثبت کاذب محتمل؛ کلیک روی لینک صفحهٔ جاری."
+      },
+      "F-12": {
+        "class": "needs-review",
+        "note": "مثبت کاذب محتمل؛ CTA بارگذاری وقتی صفحه هست."
+      },
+      "F-13": {
+        "class": "expected-good",
+        "note": "مثل F-08."
+      },
+      "F-14": {
+        "class": "suggestion",
+        "note": "تکرار CTA بارگذاری."
+      },
+      "F-15": {
+        "class": "dev-artifact",
+        "note": "مثل F-05."
+      },
+      "F-16": {
+        "class": "validation-path",
+        "note": "۴۰۰ اعتبارسنجی فرم؛ انتظار می‌رود."
+      },
+      "F-17": {
+        "class": "validation-path",
+        "note": "مثل F-16."
+      },
+      "F-18": {
+        "class": "observation",
+        "note": "تک‌شخصیتی؛ محتمل قفل گام درس."
+      },
+      "F-19": {
+        "class": "needs-review",
+        "note": "تک‌شخصیتی؛ ارزیاب مستقل رد کرد."
+      },
+      "F-20": {
+        "class": "observation",
+        "note": "تک‌شخصیتی."
+      },
+      "F-21": {
+        "class": "observation",
+        "note": "تک‌شخصیتی."
+      },
+      "F-22": {
+        "class": "observation",
+        "note": "انتشار جزوه؛ فرم انتشار بعداً موفق شد."
+      },
+      "F-23": {
+        "class": "observation",
+        "note": "مرحلهٔ بعد بدون بازخورد؛ فرم بعداً موفق شد."
+      },
+      "F-24": {
+        "class": "engine-limit",
+        "note": "آرش در کشف خانه در جزوه‌ها گم شد؛ نه اثبات باگ محصول."
+      },
+      "F-25": {
+        "class": "expected-noise",
+        "note": "۴۰۱ نشست ناشناس؛ کاربر نمی‌بیند."
+      },
+      "F-26": {
+        "class": "expected-noise",
+        "note": "همان F-25."
+      },
+      "F-27": {
+        "class": "dev-artifact",
+        "note": "کلیک CTA در اولین اقدام؛ force انجام شد."
+      },
+      "F-28": {
+        "class": "dev-artifact",
+        "note": "همان."
+      },
+      "F-29": {
+        "class": "expected-noise",
+        "note": "۴۰۱ ورود اشتباه در سناریوی منفی - درست است."
+      },
+      "F-30": {
+        "class": "dev-artifact",
+        "note": "دکمهٔ منو؛ متناوب."
+      },
+      "F-31": {
+        "class": "dev-artifact",
+        "note": "همان."
+      },
+      "F-32": {
+        "class": "real-defect",
+        "note": "۷ کنترل زیر ۴۴px در welcome موبایل."
+      },
+      "F-33": {
+        "class": "dev-artifact",
+        "note": "کلاس‌ها؛ متناوب."
+      },
+      "F-34": {
+        "class": "real-defect",
+        "note": "۱۳ کنترل زیر ۴۴px در sessions موبایل."
+      },
+      "F-35": {
+        "class": "dev-artifact",
+        "note": "منو."
+      },
+      "F-36": {
+        "class": "real-ux",
+        "note": "اعلان‌ها با Escape بسته نشد."
+      }
+    }
+  }
+}

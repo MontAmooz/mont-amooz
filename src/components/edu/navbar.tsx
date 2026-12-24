@@ -47,7 +47,7 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { api } from "@/lib/client";
 import { cn } from "@/lib/utils";
-import { InitialsAvatar, LogoMark, Spinner } from "./bits";
+import { InitialsAvatar, Logo, Spinner } from "./bits";
 import { homeHash, navigate, useHashRoute } from "./router";
 import { useEduStore } from "./store";
 
@@ -161,10 +161,7 @@ export function Navbar() {
           className="flex shrink-0 items-center gap-2"
           aria-label="مُنت‌آموز — صفحهٔ اصلی"
         >
-          <LogoMark className="size-9 text-foreground" />
-          <span className="hidden text-lg font-black sm:inline">
-            مُنت <span className="text-primary">آموز</span>
-          </span>
+          <Logo className="h-8 w-auto" />
         </a>
 
         {/* desktop search */}
@@ -396,7 +393,7 @@ export function Navbar() {
         <SheetContent side="right" className="w-[300px] gap-0 overflow-y-auto p-0 sm:w-[320px]">
           <SheetHeader className="border-b-2 border-edge">
             <SheetTitle className="flex items-center gap-2 font-black">
-              <LogoMark className="size-7 text-foreground" /> مُنت‌آموز
+              <Logo className="h-6 w-auto" />
             </SheetTitle>
             <SheetDescription className="sr-only">
               منوی ناوبری و جستجوی مُنت‌آموز

@@ -1,0 +1,16 @@
+[
+  { "scenario": "home-discovery", "personas": ["negah-novice", "leila-first-timer", "arash-expert"], "runs": 4 },
+  { "scenario": "find-math-pamphlet", "personas": ["negah-novice", "saeed-goal", "leila-first-timer"], "runs": 4 },
+  { "scenario": "search-specific", "personas": ["saeed-goal", "arash-expert", "maryam-meticulous"], "runs": 4 },
+  { "scenario": "read-pamphlet", "personas": ["maryam-meticulous", "kamran-privacy"], "runs": 4 },
+  { "scenario": "login-demo", "personas": ["negah-novice", "sara-impatient", "leila-first-timer"], "runs": 3 },
+  { "scenario": "register-new", "personas": ["leila-first-timer", "maryam-meticulous", "hossein-mobile"], "runs": 3 },
+  { "scenario": "login-errors", "personas": ["sara-impatient", "negah-novice", "maryam-meticulous"], "runs": 3 },
+  { "scenario": "upload-pamphlet", "personas": ["arash-expert", "maryam-meticulous"], "runs": 3 },
+  { "scenario": "take-exam", "personas": ["hossein-mobile", "saeed-goal"], "runs": 3 },
+  { "scenario": "discover-features", "personas": ["arash-expert", "negah-novice", "leila-first-timer"], "runs": 3 },
+  { "scenario": "mobile-navigate", "personas": ["hossein-mobile"], "runs": 2 },
+  { "scenario": "a11y-keyboard", "personas": ["reza-a11y"], "runs": 2 },
+  { "scenario": "slow-network-read", "personas": ["nazanin-slow-net"], "runs": 2 },
+  { "scenario": "payment-sandbox", "personas": ["maryam-meticulous", "kamran-privacy"], "runs": 2 }
+]

@@ -15,6 +15,7 @@
 | [GIT-STRATEGY.md](GIT-STRATEGY.md) | برنامه‌نویس | شاخه‌ها، کامیت، انتشار |
 | [DEPLOYMENT.md](DEPLOYMENT.md) | DevOps | طرح استقرار پروداکشن (طرح، هنوز پیاده نشده) |
 | [plans/production-readiness.md](plans/production-readiness.md) | نگهدارنده، DevOps | برنامهٔ MVP → production-ready: دروازه‌ها G0–G3، workstreamها، موج‌ها و وابستگی‌های مالک |
+| [plans/ux-fixes.md](plans/ux-fixes.md) | طراح، توسعه‌دهنده | برنامهٔ واحد اصلاحات UX صفحه‌های سرویس: ادغام بازبینی ۲۰۲۶-۱۲-۲۲ (`P91.x`) با آزمون شخصیت‌ها (`P92.x`)، موج‌ها، تصمیم‌های باز و بازآزمایی |
 | [security/auth-review-2026-12.md](security/auth-review-2026-12.md) | نگهدارنده، امنیت | بازبینی امنیتی جریان‌های احراز هویت (P56): یافته‌ها، رفع‌شده‌ها و پیگیری‌ها |
 | [BRAND.md](BRAND.md) | طراح، همه | هویت بصری، پالت، لحن |
 | [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) | همه | کد رفتاری |
@@ -26,8 +27,8 @@
 | [../PROJECT_DOCUMENTATION_GUIDE.md](../PROJECT_DOCUMENTATION_GUIDE.md) | همه | مسئولیت هر سند و قواعد به‌روزرسانی |
 | [TESTING.md](TESTING.md) | برنامه‌نویس | فرمان‌های تست + Hygiene Tests |
 | [PRODUCT_SPEC.md](PRODUCT_SPEC.md) | همه | قابلیت‌های پیاده‌شده در برابر برنامه‌ریزی‌شده + فهرست تصمیم‌های محصولی (PD) |
-| [product/](product/) | همه | تصمیم‌های محصولی تأییدشده: [PD-0001 کتابخانهٔ شخصی و جزوه‌های زنده](product/pd-0001-personal-library-live-notes.md) + [PD-0002 موتور Typst و مهاجرت تدریجی](product/pd-0002-typst-migration.md) + [PD-0003 زیرنویس دوره‌های ویدیویی](product/pd-0003-course-subtitles.md) + [PD-0004 زبان بصری جزوه‌نویسی](product/pd-0004-pamphlet-authoring-visual-language.md) + [PD-0005 دسترس‌پذیری](product/pd-0005-accessibility-coverage.md) + اپیک `EPIC-PL` + [ماتریس پذیرش PL-17](product/pl-17-acceptance-matrix.md) |
-| [design/](design/) | طراح، توسعه‌دهنده | تصمیم‌های طراحی تأییدشده: [DD-0001 زبان بصری موبایل مینیمال تیره](design/dd-0001-minimal-dark-mobile-design-system.md) + [assets/mobile/](assets/mobile/) (مرجع تصویری موبایل — تحویل‌شده 2026-12-14) |
+| [product/](product/) | همه | تصمیم‌های محصولی تأییدشده: [PD-0001 کتابخانهٔ شخصی و جزوه‌های زنده](product/pd-0001-personal-library-live-notes.md) + [PD-0002 موتور Typst و مهاجرت تدریجی](product/pd-0002-typst-migration.md) + [PD-0003 زیرنویس دوره‌های ویدیویی](product/pd-0003-course-subtitles.md) + [PD-0004 زبان بصری جزوه‌نویسی](product/pd-0004-pamphlet-authoring-visual-language.md) + [PD-0005 دسترس‌پذیری](product/pd-0005-accessibility-coverage.md) + [PD-0006 بازبینی دامنهٔ پلتفرم](product/pd-0006-platform-scope-review-2026-12-21.md) + اپیک `EPIC-PL` + [ماتریس پذیرش PL-17](product/pl-17-acceptance-matrix.md) |
+| [design/](design/) | طراح، توسعه‌دهنده | تصمیم‌های طراحی تأییدشده: [DD-0001 زبان بصری موبایل مینیمال تیره](design/dd-0001-minimal-dark-mobile-design-system.md) + [assets/mobile/](assets/mobile/) (مرجع تصویری موبایل — تحویل‌شده 2026-12-14) + [بازبینی UX ۲۰۲۶-۱۲-۲۲](design/ux-review-2026-12-22.md) (بازخورد بازبین و تسک‌های `P91.x`؛ یافته‌های آزمون شخصیت‌ها و `P92.x` در [plans/ux-fixes.md](plans/ux-fixes.md)) |
 | [ROADMAP_RECOVERY.md](ROADMAP_RECOVERY.md) | نگهدارنده | بازیابی نقشهٔ راه تاریخی + گزارش Contributor Hygiene Audit |
 
 > **افزوده در 2026-11-28** (تسک مستندسازی/bootstrap): سه سند ریشهٔ `PROJECT_STATUS.md` / `DEVELOPMENT_ORCHESTRATION_PROTOCOL.md` / `PROJECT_DOCUMENTATION_GUIDE.md` مرجع وضعیت اجرایی و گردش‌کار هستند؛ `docs/ROADMAP_RECOVERY.md` شواهد بازیابی نقشهٔ راه و ممیزی هویت Contributorها را نگه می‌دارد.

@@ -13,6 +13,7 @@
 | Product requirements | `docs/PRODUCT_SPEC.md` | implemented vs planned capabilities, kept separate |
 | Product decisions (PD series) | `docs/product/pd-NNNN-*.md` | approved product intent + epic plans; technical decisions still go to ADRs; indexed from `docs/PRODUCT_SPEC.md §2.1` |
 | Design decisions (DD series) | `docs/design/dd-NNNN-*.md` | approved visual/UX design language (mobile first); technical decisions still go to ADRs; indexed from `docs/README.md` |
+| UX review feedback | `docs/design/ux-review-*.md` | dated reviewer feedback recorded verbatim, mapped to the current UI and split into small registry tasks (`Pn.a`); decisions still go to DD/PD/ADR |
 | Product-level roadmap (phases) | `docs/ROADMAP.md` | historical product plan (2026-10-30 snapshot); execution state always read from `PROJECT_STATUS.md` |
 | Architecture | `docs/ARCHITECTURE.md` | as-built (reconciled 2026-11-28, task `P23`) |
 | Historical decisions | `docs/DECISIONS.md` + `docs/adr/` | the task template's `docs/DECISIONS/` corresponds to these two (the repo's actual structure — 14 ADR files + index); no `docs/DECISIONS/` directory exists or is created |
@@ -20,6 +21,7 @@
 | Testing | `docs/TESTING.md` | only commands that actually exist |
 | Deployment | `docs/DEPLOYMENT.md` | design doc — nothing deployed yet |
 | Production-readiness plan | `docs/plans/production-readiness.md` | gates/workstreams and exit criteria; execution state stays in `PROJECT_STATUS.md` |
+| UX fixes plan | `docs/plans/ux-fixes.md` | consolidated plan for the UX review + persona-testing findings (triage, waves, open decisions, retest); tasks stay in `PROJECT_STATUS.md §F` |
 | Security reviews | `docs/security/` | dated review findings (fixed vs accepted) and follow-ups; policy stays in `SECURITY.md` |
 | Contributor hygiene | `docs/TESTING.md` (tests) + `AGENTS.md` (rule) + `PROJECT_STATUS.md §J` (status) + full audit in `docs/ROADMAP_RECOVERY.md §9` | four-part ownership, cross-linked |
 | Roadmap recovery evidence | `docs/ROADMAP_RECOVERY.md` | evidence appendix for §C/§D of `PROJECT_STATUS.md` |

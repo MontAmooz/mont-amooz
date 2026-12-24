@@ -175,6 +175,7 @@ The platform's design reflects its core values: transparency, community, and sim
 - **اسکرین‌شات‌ها:** به‌زودی در `docs/images/` (خانهٔ اصلی، صفحهٔ جزوه، بازارچه، کلاس زنده). تا آن زمان این سند مرجع متنی است.
 - قاعدهٔ تنظم استایل: توکن‌های CSS در `globals.css` مرجع نهایی‌اند؛ این سند با آن‌ها هم‌گام نگه داشته می‌شود.
 - **زبان بصری موبایل (Android Native + iOS Web App):** جهت تأییدشدهٔ Dark First با گوشه‌های نرم در [DD-0001](design/dd-0001-minimal-dark-mobile-design-system.md) ثبت شده است؛ پالت Seed موبایل در پیاده‌سازی با همین سند BRAND تطبیق داده می‌شود و BRAND مرجع نهایی است.
+- **لوگوی رسمی (2026-12-21):** نشانهٔ مربع در `public/logo.svg` (شفاف؛ منبع آیکون‌های PWA و اپل با `scripts/generate-icons.ts` که پس‌زمینهٔ `#F3F4F6` را اضافه می‌کند، و فاوآیکون شفاف `src/app/icon.png`) و نشان‌وارهٔ افقی در `public/logo-wordmark.svg` (ناوبری و فوتر)؛ رنگ نشانه همان Primary `#DD614C` است.
 
 ### 1. GitHub‑Inspired UI Paradigm
 

@@ -33,7 +33,7 @@ import type {
 } from "../types";
 
 export interface HttpOcrEngineOptions {
-  /** Origin of the OCR service, e.g. http://127.0.0.1:8000 (no trailing slash needed). */
+  /** Origin of the OCR service, e.g. http://127.0.0.1:8123 (no trailing slash needed). */
   baseUrl: string;
   /** Sent as `Authorization: Bearer <apiKey>` when set. */
   apiKey?: string;

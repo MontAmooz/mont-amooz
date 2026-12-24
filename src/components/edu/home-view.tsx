@@ -20,7 +20,7 @@ import {
   X,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { HomeLibraryStrip } from "./library-views";
@@ -172,6 +172,13 @@ const HOW_IT_WORKS: Array<{ icon: LucideIcon; title: string; desc: string }> = [
   },
 ];
 
+function scrollToSearchResults() {
+  const el = document.getElementById("search-results");
+  if (!el) return;
+  const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+  el.scrollIntoView({ behavior, block: "start" });
+}
+
 export function HomeView({ params }: { params: HomeParams }) {
   const { user, openAuth } = useEduStore();
 
@@ -191,11 +198,23 @@ export function HomeView({ params }: { params: HomeParams }) {
     }
   }
 
+  // pending scroll target for an explicit hero-search submit (fires when
+  // params.q reaches the target)
+  const pendingScrollQuery = useRef<string | null>(null);
+
   useEffect(() => {
     if (debouncedQ !== (params.q ?? "")) {
       navigate(homeHash({ ...params, q: debouncedQ || undefined, page: 1 }));
     }
   }, [debouncedQ]);
+
+  // scroll to the search-results header once a submitted query lands
+  useEffect(() => {
+    const target = pendingScrollQuery.current;
+    if (target === null || params.q !== target) return;
+    pendingScrollQuery.current = null;
+    scrollToSearchResults();
+  }, [params.q]);
 
   const [filtersOpen, setFiltersOpen] = useState(false);
 
@@ -300,8 +319,12 @@ export function HomeView({ params }: { params: HomeParams }) {
             onSubmit={(e) => {
               e.preventDefault();
               // the debounced effect pushes q to the URL; submit forces it immediately
-              if (q.trim() !== (params.q ?? "")) {
-                navigate(homeHash({ ...params, q: q.trim() || undefined, page: 1 }));
+              const trimmed = q.trim();
+              if (trimmed !== (params.q ?? "")) {
+                if (trimmed) pendingScrollQuery.current = trimmed;
+                navigate(homeHash({ ...params, q: trimmed || undefined, page: 1 }));
+              } else {
+                scrollToSearchResults();
               }
             }}
           >
@@ -426,6 +449,32 @@ export function HomeView({ params }: { params: HomeParams }) {
           title="جزوه‌های کتابخانه"
           desc="با فیلترهای پایه، درس، روش تدریس و سطح، دقیقاً همان جزوه‌ای را پیدا کنید که برای کلاس خودتان لازم دارید."
         />
+
+        {params.q ? (
+          <div id="search-results" className="scroll-mt-20">
+            <h2 className="mt-6 text-2xl font-black md:text-3xl">
+              نتایج جست‌وجو برای «{params.q}»
+            </h2>
+            <div className="mt-2" aria-live="polite">
+              {list.loading ? (
+                <Skeleton className="h-5 w-24" />
+              ) : total > 0 ? (
+                <>
+                  {faNumber(total)} <span className="text-muted-foreground">جزوه</span>
+                </>
+              ) : (
+                "هیچ نتیجه"
+              )}
+            </div>
+            <button
+              type="button"
+              aria-label="حذف جستجو"
+              onClick={() => setFilter("q", undefined)}
+            >
+              <X className="size-4" aria-hidden="true" />
+            </button>
+          </div>
+        ) : null}
 
         <div className="mt-8 grid gap-6 lg:grid-cols-[260px,1fr]">
           {/* desktop filters */}
