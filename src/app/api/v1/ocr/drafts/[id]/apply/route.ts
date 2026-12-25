@@ -2,6 +2,7 @@
 // that turns the reviewed draft into a new PamphletVersion. The base version
 // comes from the draft row, never from the client. P31.5.
 // Design: docs/research/p31-ocr-pipeline-design.md §5.6 and §6.1.
+import { PAMPHLET_CONTENT_MIN_LENGTH } from "@/lib/constants";
 import { db } from "@/lib/db";
 import { fail, ok, readJson, requireUser, unauthorized } from "@/lib/server/http";
 import {
@@ -47,7 +48,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   if (body.confirm !== true) return fail("تأیید صریح اعمال نسخه الزامی است");
   const changeSummary = typeof body.changeSummary === "string" ? body.changeSummary.trim() : "";
   if (changeSummary.length > 200) return fail("خلاصهٔ تغییرات حداکثر ۲۰۰ نویسه است");
-  if (draft.markdown.trim().length < 30) {
+  if (draft.markdown.trim().length < PAMPHLET_CONTENT_MIN_LENGTH) {
     return fail("محتوای پیش‌نویس باید حداقل ۳۰ نویسه باشد");
   }
   if (draft.warningCount > 0 && body.acknowledgedWarnings !== true) {

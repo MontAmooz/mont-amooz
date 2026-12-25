@@ -1,6 +1,6 @@
 // /api/v1/pamphlets — GET (list/search/sort/paginate) + POST (create)
 import { db } from "@/lib/db";
-import { DIFFICULTIES, GRADES, resolveStageForGrade, SUBJECTS, TEACHING_METHODS, isPamphletFormat, isStage } from "@/lib/constants";
+import { DIFFICULTIES, GRADES, PAMPHLET_CONTENT_MIN_LENGTH, resolveStageForGrade, SUBJECTS, TEACHING_METHODS, isPamphletFormat, isStage } from "@/lib/constants";
 import { countContentLines } from "@/lib/diff";
 import { normalizePersian } from "@/lib/format";
 import type { PamphletListResponse, PamphletSummary } from "@/lib/types";
@@ -126,7 +126,7 @@ export async function POST(req: Request) {
   if (disabled) return fail(disabled);
   // HTML content is sanitized before it is stored (ADR-0023 §4).
   if (format === "html") content = sanitizeHtmlContent(content);
-  if (content.trim().length < 30) {
+  if (content.trim().length < PAMPHLET_CONTENT_MIN_LENGTH) {
     return fail("محتوای جزوه باید حداقل ۳۰ نویسه باشد");
   }
   const contentError = validateContent(format, content);

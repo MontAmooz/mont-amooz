@@ -40,6 +40,17 @@ test("a triggered notification shows in the bell, opens its target and marks rea
   const dialog = founderPage.getByRole("dialog", { name: "اعلان‌های اخیر" });
   await expect(dialog).toBeVisible({ timeout: 10000 });
   await expect(dialog.getByText("بازخورد جدید")).toBeVisible();
+  await expect(bell).toHaveAttribute("aria-expanded", "true");
+
+  // P92.7 — the popover is not a Radix dialog: Escape must close it by hand
+  // and hand focus back to the bell (outside click is covered by the toggle)
+  await founderPage.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(bell).toHaveAttribute("aria-expanded", "false");
+  await expect(bell).toBeFocused();
+
+  await bell.click();
+  await expect(dialog).toBeVisible({ timeout: 10000 });
 
   // clicking the row marks it read and navigates to the pamphlet
   await dialog.getByText("بازخورد جدید").click();

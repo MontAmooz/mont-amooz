@@ -38,7 +38,12 @@ export function AuthDialog() {
 
   const [loginEmail, setLoginEmail] = useState("");
   const [loginPassword, setLoginPassword] = useState("");
-  const [rememberMe, setRememberMe] = useState(false);
+  // PD-0006 #1 — «مرا به خاطر بسپار» starts checked on phones. "Mobile" is the
+  // viewport width below lg, the same boundary the dark mobile shell uses; the
+  // checkbox only renders once the dialog opens, so this never touches SSR.
+  const [rememberMe, setRememberMe] = useState(
+    () => typeof window !== "undefined" && window.matchMedia("(max-width: 1023px)").matches
+  );
 
   const [regName, setRegName] = useState("");
   const [regEmail, setRegEmail] = useState("");

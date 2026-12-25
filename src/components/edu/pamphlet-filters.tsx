@@ -53,7 +53,7 @@ function FilterGroup({ label, value, options, onPick, helper }: FilterGroupProps
   return (
     <div className="space-y-2" role="group" aria-labelledby={labelId}>
       <div className="flex items-center justify-between gap-2">
-        <span id={labelId} className="oeg-mono text-xs font-bold text-muted-foreground">
+        <span id={labelId} className="text-xs font-bold text-muted-foreground">
           {label}
         </span>
         {value && (
@@ -110,7 +110,7 @@ function SortControl({
 }) {
   return (
     <div className="space-y-2">
-      <span className="oeg-mono text-xs font-bold text-muted-foreground">مرتب‌سازی</span>
+      <span className="text-xs font-bold text-muted-foreground">مرتب‌سازی</span>
       <Select value={value ?? "newest"} onValueChange={(v) => onChange(v)}>
         <SelectTrigger
           className="h-11 w-full border-2 border-border bg-card font-medium hover:border-edge"

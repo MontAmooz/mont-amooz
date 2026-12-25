@@ -72,7 +72,7 @@ function SectionHead({
 }) {
   return (
     <div>
-      <p className="oeg-mono text-xs font-bold text-gold">{overline}</p>
+      <p className="text-xs font-bold text-gold">{overline}</p>
       <h2 className="mt-2 text-2xl font-black md:text-3xl">{title}</h2>
       {desc && <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">{desc}</p>}
     </div>
@@ -302,7 +302,7 @@ export function HomeView({ params }: { params: HomeParams }) {
       {/* ---------- hero ---------- */}
       <section className="oeg-grid-bg border-b-2 border-edge bg-card">
         <div className="mx-auto max-w-7xl px-4 py-12 text-center md:py-16">
-          <p className="oeg-mono text-sm font-bold text-gold">⟨ پلتفرم آموزشی گیت‌محور ⟩</p>
+          <p className="text-sm font-bold text-gold">⟨ پلتفرم آموزشی گیت‌محور ⟩</p>
           <h1 className="mt-4 text-4xl font-black leading-[1.25] md:text-5xl lg:text-6xl">
             کتابخانهٔ زندهٔ
             <br />
@@ -406,7 +406,7 @@ export function HomeView({ params }: { params: HomeParams }) {
       {/* ---------- Phase 2 promo band ---------- */}
       <section className="border-b-2 border-edge bg-secondary" aria-label="تازه‌های مُنت‌آموز">
         <div className="mx-auto max-w-7xl px-4 py-8 md:py-10">
-          <p className="oeg-mono text-center text-xs font-bold text-[#8a6a24] max-lg:text-[#E8C97A]">
+          <p className="text-center text-xs font-bold text-[#8a6a24] max-lg:text-[#E8C97A]">
             جدید | فاز ۲
           </p>
           <div className="mt-4 grid gap-4 md:grid-cols-2">
@@ -476,7 +476,8 @@ export function HomeView({ params }: { params: HomeParams }) {
           </div>
         ) : null}
 
-        <div className="mt-8 grid gap-6 lg:grid-cols-[260px,1fr]">
+        {/* 260px filter rail + results; the underscore matters: a comma compiles to an empty rule */}
+        <div className="mt-8 grid gap-6 lg:grid-cols-[260px_1fr]">
           {/* desktop filters */}
           <aside className="hidden lg:block" aria-label="فیلترهای جستجو">
             <div className="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto overscroll-contain border-2 border-edge bg-card p-4">
@@ -718,7 +719,7 @@ function LessonsBand() {
       <div className="mx-auto max-w-7xl px-4 py-10 md:py-12">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <p className="oeg-mono text-sm font-bold text-primary">جدید | یادگیری گام‌به‌گام</p>
+            <p className="text-sm font-bold text-primary">جدید | یادگیری گام‌به‌گام</p>
             <h2 className="mt-2 text-2xl font-black md:text-3xl">درس‌های تعاملی</h2>
             <p className="mt-2 max-w-2xl text-sm leading-7 text-muted-foreground">
               بخوان، پاسخ بده، جلو برو — درس‌های کوتاهی که مثل تمرینِ حل‌مسئله پیش می‌روند.

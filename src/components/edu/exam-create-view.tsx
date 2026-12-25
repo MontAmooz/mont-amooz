@@ -571,10 +571,10 @@ export function ExamCreateView({ editId }: { editId?: string }) {
               ).map(([key, value], i) => (
                 <div
                   key={key}
-                  className={cn("grid grid-cols-[110px,1fr] gap-3 p-3 text-sm", i > 0 && "border-t-2 border-gray-100")}
+                  className={cn("grid grid-cols-[110px_1fr] gap-3 p-3 text-sm", i > 0 && "border-t-2 border-gray-100")}
                 >
                   <dt className="font-black text-gray-500">{key}</dt>
-                  <dd className="font-medium">{value}</dd>
+                  <dd className="min-w-0 break-words font-medium">{value}</dd>
                 </div>
               ))}
             </dl>

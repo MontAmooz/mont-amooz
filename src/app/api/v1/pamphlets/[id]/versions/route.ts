@@ -6,7 +6,7 @@ import { countContentLines, lineDiff } from "@/lib/diff";
 import { asString, fail, ok, readJson, requireUser, unauthorized } from "@/lib/server/http";
 import { approvalFor } from "@/lib/server/versions";
 import { extractPlainText, formatDisabledError, resolveFormatInput, sanitizeHtmlContent, validateContent } from "@/lib/server/pamphlet-engine";
-import { isPamphletFormat } from "@/lib/constants";
+import { PAMPHLET_CONTENT_MIN_LENGTH, isPamphletFormat } from "@/lib/constants";
 import { notifyBookmarkersOfApprovedVersion } from "@/lib/server/version-notify";
 
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -49,7 +49,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   if (disabled) return fail(disabled);
   // HTML content is sanitized before it is stored (ADR-0023 §4).
   if (format === "html") content = sanitizeHtmlContent(content);
-  if (content.trim().length < 30) {
+  if (content.trim().length < PAMPHLET_CONTENT_MIN_LENGTH) {
     return fail("محتوای نسخه باید حداقل ۳۰ نویسه باشد");
   }
   const contentError = validateContent(format, content);

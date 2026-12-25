@@ -218,12 +218,14 @@ The definitive colour palette is established and documented below. **All colours
 
 | Property           | Value                                                         |
 | ------------------ | ------------------------------------------------------------- |
-| **Primary Font**   | Darker Grotesque — for headings and body text                 |
-| **Display Font**   | Darker Grotesque — for expressive headlines                   |
-| **Mono Font**      | JetBrains Mono — for code, technical content, version history |
-| **Weights**        | 100, 200, 300, 400, 500, 600, 700, 800, 900                  |
+| **Primary Font**   | Vazirmatn — UI, headings and body text (Persian and Latin)    |
+| **Display Font**   | Darker Grotesque — expressive Latin headlines only; never for Persian text |
+| **Mono Font**      | JetBrains Mono — code, technical content, version history, numbers. It ships no Persian glyphs: Persian words must not be set in a mono class (both mono stacks fall back to Vazirmatn) |
+| **Weights**        | 300–900 as loaded in `src/app/layout.tsx`                      |
 | **Scale**          | Desktop‑first expressive scale                                |
 | **Design Intent**  | Headings carry the style personality; body text optimises scanability and contrast |
+
+> **Reconciled 2026-12-25** with §0, `src/app/layout.tsx` and [DD-0001 §2.2](design/dd-0001-minimal-dark-mobile-design-system.md): the earlier rows named Darker Grotesque as the primary font, which the code never used. **Still open:** DD-0001 caps mobile UI text at weight 600, while the dark mobile shell currently inherits the web's 700–900 weights; closing that gap (a weight pass on mobile or a DD amendment) is tracked in `PROJECT_STATUS.md §F` (`P94`).
 
 **Typography Rules:**
 
