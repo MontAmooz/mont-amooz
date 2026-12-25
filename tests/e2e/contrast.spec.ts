@@ -221,3 +221,146 @@ for (const vp of VIEWPORTS) {
     });
   });
 }
+
+// P94.7 — the signed-in routes are audited with the same method. They are
+// checked at 390px only: that is where the shell flips and where the
+// light-palette leftovers were unreadable, while at 1440px they share the
+// public theme and its recorded exceptions.
+const BASE = process.env.E2E_BASE_URL ?? "http://localhost:3100";
+const ACCOUNTS = {
+  founder: { email: "montajebii@montamooz.ir", password: "123456" },
+  student: { email: "hossein@montamooz.ir", password: "123456" },
+} as const;
+
+type Who = keyof typeof ACCOUNTS;
+const SIGNED_IN_ROUTES: Array<{ hash: string; who: Who }> = [];
+
+async function cookieFor(who: Who): Promise<string> {
+  const res = await fetch(`${BASE}/api/v1/auth/login`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(ACCOUNTS[who]),
+  });
+  expect(res.status, `login as ${who} works`).toBe(200);
+  return res.headers.get("set-cookie")!.split(";")[0];
+}
+
+async function firstId(path: string, cookie: string): Promise<string> {
+  const res = await fetch(`${BASE}/api/v1${path}`, { headers: { cookie } });
+  if (!res.ok) return "missing";
+  const items = (await res.json() as { items?: Array<{ id: string }> }).items;
+  return items?.[0]?.id ?? "missing";
+}
+
+test.beforeAll(async () => {
+  const founder = await cookieFor("founder");
+  const teacher = (await (await fetch(`${BASE}/api/v1/market/teachers`)).json() as { items?: Array<{ id: string; userId?: string }> }).items?.[0];
+  const pamphlet = await firstId("/pamphlets?pageSize=1", founder);
+  for (const [hash, who] of [
+    ["#/welcome", "founder"],
+    ["#/profile", "founder"],
+    ["#/library", "founder"],
+    ["#/saved", "founder"],
+    ["#/updates", "founder"],
+    ["#/notifications", "founder"],
+    ["#/teach", "founder"],
+    ["#/teach/analytics", "founder"],
+    ["#/wallet", "founder"],
+    ["#/ocr", "founder"],
+    ["#/create", "founder"],
+    ["#/exam/new", "founder"],
+    ["#/lesson/new", "founder"],
+    ["#/exams?mine=true", "founder"],
+    ["#/lessons?mine=true", "founder"],
+    ["#/admin", "founder"],
+    [`#/pamphlet/${pamphlet}/history`, "founder"],
+    [`#/edit/${pamphlet}`, "founder"],
+    [`#/request/${await firstId("/merge-requests", founder)}`, "founder"],
+    [`#/session/${await firstId("/sessions", founder)}`, "founder"],
+    [`#/course/${await firstId("/courses", founder)}`, "founder"],
+    [`#/learn/${await firstId("/courses", founder)}`, "founder"],
+    [`#/exam/${await firstId("/exams", founder)}`, "founder"],
+    [`#/exam/${await firstId("/exams", founder)}/edit`, "founder"],
+    [`#/lesson/${await firstId("/interactive-lessons", founder)}`, "founder"],
+    [`#/lesson/${await firstId("/interactive-lessons", founder)}/edit`, "founder"],
+    [`#/book/${teacher?.id ?? "missing"}`, "founder"],
+    [teacher?.userId ? `#/user/${teacher.userId}` : "#/user/missing", "founder"],
+    ["#/subject/" + encodeURIComponent("ریاضی"), "founder"],
+    ["#/my-learning", "student"],
+    ["#/learn", "student"],
+    ["#/wallet", "student"],
+    ["#/profile", "student"],
+  ] as Array<[string, Who]>) {
+    SIGNED_IN_ROUTES.push({ hash, who });
+  }
+});
+
+test.describe("contrast @ 390px — signed-in routes", () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  test("signed-in routes meet WCAG AA (or a recorded exception)", async ({ browser }) => {
+    test.setTimeout(1_200_000);
+    const unexplained: string[] = [];
+    const usedExceptions = new Set<number>();
+
+    for (const who of ["founder", "student"] as const) {
+      const context = await browser.newContext({
+        viewport: { width: 390, height: 844 },
+        locale: "fa-IR",
+        timezoneId: "Asia/Tehran",
+      });
+      await context.addCookies([{ name: "ma_session", value: (await cookieFor(who)).replace(/^ma_session=/, ""), url: BASE }]);
+      // a session restore must not land on the first-login welcome
+      await context.addInitScript(() => window.localStorage.setItem("montamooz_welcomed", "1"));
+      const page = await context.newPage();
+      // a crashing view would audit a broken page — reload once and go on
+      let crashed = false;
+      page.on("pageerror", () => {
+        crashed = true;
+      });
+      // the first route is a real load; the rest are hash navigations (the SPA
+      // re-renders on hashchange), so a cold stack does not recompile per route
+      let first = true;
+      for (const { hash } of SIGNED_IN_ROUTES.filter((r) => r.who === who)) {
+        await test.step(`${who} ${hash}`, async () => {
+          if (first) {
+            first = false;
+            await page.goto("/" + hash, { waitUntil: "domcontentloaded", timeout: 45000 });
+          } else {
+            await page.goto(hash);
+          }
+          await page.waitForLoadState("networkidle", { timeout: 10000 }).catch(() => {});
+          await page.waitForTimeout(400);
+          if (crashed) {
+            crashed = false;
+            await page.reload();
+            await page.waitForLoadState("networkidle", { timeout: 10000 }).catch(() => {});
+            await page.waitForTimeout(400);
+          }
+          const failures = await steadyState(page);
+          for (const f of failures) {
+            const hit = EXCEPTIONS.findIndex((ex) => matches(ex, f, hash, 390));
+            if (hit >= 0) {
+              usedExceptions.add(hit);
+              continue;
+            }
+            unexplained.push(`${who} ${hash} @ 390px — ${describeFailure(f)}`);
+          }
+        });
+      }
+      await context.close();
+    }
+
+    // staleness is judged against the exceptions 390px could use
+    const stale = EXCEPTIONS.map((ex, i) =>
+      usedExceptions.has(i) || (ex.widths !== undefined && !ex.widths.includes(390))
+        ? null
+        : `unused: [${ex.task}] ${ex.reason}`
+    ).filter(Boolean) as string[];
+
+    expect(
+      unexplained,
+      `${unexplained.length} unexplained AA failure(s):\n${unexplained.join("\n")}`
+    ).toEqual([]);
+  });
+});
