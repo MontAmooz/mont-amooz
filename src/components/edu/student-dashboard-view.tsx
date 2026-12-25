@@ -33,7 +33,7 @@ function ActivityIcon({ type }: { type: DashboardActivityType }) {
 function ActivityBar({ pct }: { pct: number }) {
   return (
     <div
-      className="h-2 w-20 border-2 border-ink bg-white"
+      className="h-2 w-20 border-2 border-edge bg-card"
       role="progressbar"
       aria-valuenow={pct}
       aria-valuemin={0}
@@ -72,14 +72,14 @@ export default function StudentDashboardView() {
           <h1 className="flex items-center gap-2 text-2xl font-black md:text-3xl">
             <TrendingUp className="size-7 text-primary" aria-hidden="true" /> پیشرفت من
           </h1>
-          <p className="mt-2 text-sm leading-7 text-gray-500">
+          <p className="mt-2 text-sm leading-7 text-muted-foreground">
             پیشرفت و فعالیت‌های شما در یک نگاه — درس‌های تعاملی، آزمون‌ها، دوره‌ها و کلاس‌ها.
           </p>
         </div>
         <Button
           variant="outline"
           onClick={() => navigate("#/learn")}
-          className="h-11 border-2 border-ink font-bold md:h-10"
+          className="h-11 border-2 border-edge font-bold md:h-10"
         >
           دوره‌های من
         </Button>
@@ -145,22 +145,22 @@ function DashboardBody({ data }: { data: StudentDashboard }) {
   return (
     <>
       {/* summary cards — same card grid as P17 teacher analytics */}
-      <div className="grid grid-cols-2 border-2 border-ink bg-white md:grid-cols-4">
+      <div className="grid grid-cols-2 border-2 border-edge bg-card md:grid-cols-4">
         {cards.map((card, i) => (
           <a
             key={card.label}
             href={card.link}
             className={cn(
-              "block p-4 text-center transition-colors hover:bg-gray-50 md:p-5",
-              i % 2 === 1 && "border-s-2 border-gray-100",
-              i >= 2 && "border-t-2 border-gray-100 md:border-t-0",
-              i >= 1 && "md:border-s-2 md:border-gray-100"
+              "block p-4 text-center transition-colors hover:bg-muted md:p-5",
+              i % 2 === 1 && "border-s-2 border-border",
+              i >= 2 && "border-t-2 border-border md:border-t-0",
+              i >= 1 && "md:border-s-2 md:border-border"
             )}
           >
             <card.icon className="mx-auto size-5 text-primary" aria-hidden="true" />
             <p className="oeg-mono mt-2 text-xl font-black md:text-2xl">{card.value}</p>
-            <p className="mt-1 text-xs text-gray-500">{card.label}</p>
-            <p className="mt-0.5 text-[11px] text-gray-400">{card.sub}</p>
+            <p className="mt-1 text-xs text-muted-foreground">{card.label}</p>
+            <p className="mt-0.5 text-[11px] text-muted-foreground">{card.sub}</p>
           </a>
         ))}
       </div>
@@ -173,30 +173,30 @@ function DashboardBody({ data }: { data: StudentDashboard }) {
             {upcoming.nextSession && (
               <a
                 href={`#/session/${upcoming.nextSession.id}`}
-                className="block border-2 border-ink bg-white p-4 transition-all duration-150 hover:-translate-y-1 hover:shadow-[4px_4px_0_0_#111827]"
+                className="block border-2 border-edge bg-card p-4 transition-all duration-150 hover:-translate-y-1 hover:shadow-[4px_4px_0_0_#111827]"
               >
-                <p className="flex items-center gap-2 text-xs font-bold text-gray-500">
+                <p className="flex items-center gap-2 text-xs font-bold text-muted-foreground">
                   <Calendar className="size-4 text-primary" aria-hidden="true" /> جلسهٔ بعدی
                 </p>
                 <p className="mt-2 font-black">{upcoming.nextSession.topic ?? "جلسهٔ تدریس"}</p>
-                <p className="mt-1 text-sm text-gray-600">
+                <p className="mt-1 text-sm text-muted-foreground">
                   {upcoming.nextSession.role === "student"
                     ? `با ${upcoming.nextSession.teacherName}`
                     : `دانش‌آموز: ${upcoming.nextSession.studentName}`}
                 </p>
-                <p className="mt-1 text-sm text-gray-500">{faRelative(upcoming.nextSession.startAt)}</p>
+                <p className="mt-1 text-sm text-muted-foreground">{faRelative(upcoming.nextSession.startAt)}</p>
               </a>
             )}
             {upcoming.nextLesson && (
               <a
                 href={`#/lesson/${upcoming.nextLesson.lessonId}`}
-                className="block border-2 border-ink bg-white p-4 transition-all duration-150 hover:-translate-y-1 hover:shadow-[4px_4px_0_0_#111827]"
+                className="block border-2 border-edge bg-card p-4 transition-all duration-150 hover:-translate-y-1 hover:shadow-[4px_4px_0_0_#111827]"
               >
-                <p className="flex items-center gap-2 text-xs font-bold text-gray-500">
+                <p className="flex items-center gap-2 text-xs font-bold text-muted-foreground">
                   <BookOpen className="size-4 text-primary" aria-hidden="true" /> ادامهٔ درس
                 </p>
                 <p className="mt-2 font-black">{upcoming.nextLesson.lessonTitle}</p>
-                <p className="mt-1 text-sm text-gray-600">
+                <p className="mt-1 text-sm text-muted-foreground">
                   گام {faNumber(upcoming.nextLesson.currentStep)} از {faNumber(upcoming.nextLesson.totalSteps)}
                 </p>
                 <div className="mt-3">
@@ -228,21 +228,21 @@ function DashboardBody({ data }: { data: StudentDashboard }) {
                 <div className="flex flex-wrap justify-center gap-3">
                   <Button
                     onClick={() => navigate("#/lessons")}
-                    className="h-11 border-2 border-ink font-black md:h-10"
+                    className="h-11 border-2 border-edge font-black md:h-10"
                   >
                     مشاهدهٔ درس‌ها
                   </Button>
                   <Button
                     variant="outline"
                     onClick={() => navigate("#/exams")}
-                    className="h-11 border-2 border-ink font-black md:h-10"
+                    className="h-11 border-2 border-edge font-black md:h-10"
                   >
                     شرکت در آزمون
                   </Button>
                   <Button
                     variant="outline"
                     onClick={() => navigate("#/courses")}
-                    className="h-11 border-2 border-ink font-black md:h-10"
+                    className="h-11 border-2 border-edge font-black md:h-10"
                   >
                     دوره‌ها
                   </Button>
@@ -250,25 +250,25 @@ function DashboardBody({ data }: { data: StudentDashboard }) {
               }
             />
           ) : (
-            <ul className="border-2 border-ink bg-white">
+            <ul className="border-2 border-edge bg-card">
               {recent.map((item) => (
-                <li key={`${item.type}-${item.id}`} className="border-b border-gray-100 last:border-b-0">
+                <li key={`${item.type}-${item.id}`} className="border-b border-border last:border-b-0">
                   <a
                     href={item.linkUrl}
-                    className="flex items-center gap-3 p-3 transition-colors hover:bg-gray-50 md:p-4"
+                    className="flex items-center gap-3 p-3 transition-colors hover:bg-muted md:p-4"
                   >
                     <ActivityIcon type={item.type} />
                     <div className="min-w-0 flex-1">
                       <p className="truncate font-black">{item.title}</p>
-                      <p className="mt-0.5 truncate text-xs text-gray-500">{item.subtitle}</p>
+                      <p className="mt-0.5 truncate text-xs text-muted-foreground">{item.subtitle}</p>
                     </div>
                     {item.progressPct !== undefined && <ActivityBar pct={item.progressPct} />}
                     {item.scorePct !== undefined && (
-                      <span className="oeg-mono shrink-0 text-sm font-bold text-gray-600">
+                      <span className="oeg-mono shrink-0 text-sm font-bold text-muted-foreground">
                         {faNumber(item.scorePct)}٪
                       </span>
                     )}
-                    <span className="shrink-0 text-xs text-gray-400">{faRelative(item.updatedAt)}</span>
+                    <span className="shrink-0 text-xs text-muted-foreground">{faRelative(item.updatedAt)}</span>
                   </a>
                 </li>
               ))}

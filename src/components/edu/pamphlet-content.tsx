@@ -93,7 +93,7 @@ function PdfPreview({ pamphletId, format }: { pamphletId: string; format: "latex
     <iframe
       src={state.url}
       title="پیش‌نمایش PDF جزوه"
-      className="h-[72vh] min-h-[480px] w-full border-0 bg-white"
+      className="h-[72vh] min-h-[480px] w-full border-0 bg-card"
     />
   );
 }
@@ -117,7 +117,7 @@ export function PamphletContent({
           srcDoc={renderedHtml}
           title="محتوای جزوه"
           referrerPolicy="no-referrer"
-          className="h-[72vh] min-h-[480px] w-full border-0 bg-white"
+          className="h-[72vh] min-h-[480px] w-full border-0 bg-card"
         />
       );
     }

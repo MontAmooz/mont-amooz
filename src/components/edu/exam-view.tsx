@@ -59,7 +59,7 @@ function OptionRow({
     <label
       className={cn(
         "flex cursor-pointer items-center gap-2 border-2 px-3 py-2 text-sm transition-colors",
-        selected ? "border-primary bg-primary/5 font-bold" : "border-gray-200 hover:border-gray-300"
+        selected ? "border-primary bg-primary/5 font-bold" : "border-border hover:border-border"
       )}
     >
       <input
@@ -164,7 +164,7 @@ export function ExamView({ id }: { id: string }) {
           <Button
             variant="outline"
             onClick={() => navigate(`#/exam/${exam.id}/edit`)}
-            className="h-11 border-2 border-ink font-black md:h-10"
+            className="h-11 border-2 border-edge font-black md:h-10"
           >
             <Pencil className="size-4" aria-hidden="true" /> ویرایش
           </Button>
@@ -174,7 +174,7 @@ export function ExamView({ id }: { id: string }) {
             disabled={busy}
             className={cn(
               "h-11 border-2 font-black md:h-10",
-              exam.published ? "border-gold text-[#8a6a24] hover:bg-gold/10" : "border-ink"
+              exam.published ? "border-gold text-[#8a6a24] max-lg:text-[#E8C97A] hover:bg-gold/10" : "border-edge"
             )}
           >
             {busy ? <Spinner /> : exam.published ? "لغو انتشار" : "انتشار آزمون"}
@@ -188,7 +188,7 @@ export function ExamView({ id }: { id: string }) {
           </Button>
         </div>
 
-        <div role="tablist" aria-label="بخش‌های آزمون" className="mt-8 flex gap-2 border-b-2 border-gray-200">
+        <div role="tablist" aria-label="بخش‌های آزمون" className="mt-8 flex gap-2 border-b-2 border-border">
           {(
             [
               ["questions", `سؤالات (${faNumber(exam.questions.length)})`],
@@ -202,7 +202,7 @@ export function ExamView({ id }: { id: string }) {
               onClick={() => setTab(value)}
               className={cn(
                 "-mb-0.5 border-b-2 px-4 py-3 text-sm font-bold transition-colors",
-                tab === value ? "border-primary text-primary" : "border-transparent text-gray-500 hover:text-ink"
+                tab === value ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:text-foreground"
               )}
             >
               {label}
@@ -213,9 +213,9 @@ export function ExamView({ id }: { id: string }) {
         {tab === "questions" ? (
           <ol className="mt-6 space-y-4">
             {exam.questions.map((q) => (
-              <li key={q.id} className="border-2 border-ink bg-white p-4 md:p-5">
+              <li key={q.id} className="border-2 border-edge bg-card p-4 md:p-5">
                 <div className="flex items-start gap-3">
-                  <span className="oeg-mono flex size-8 shrink-0 items-center justify-center border-2 border-ink bg-gray-50 text-xs font-black">
+                  <span className="oeg-mono flex size-8 shrink-0 items-center justify-center border-2 border-edge bg-muted text-xs font-black">
                     {faNumber(q.order)}
                   </span>
                   <div className="min-w-0 flex-1">
@@ -229,7 +229,7 @@ export function ExamView({ id }: { id: string }) {
                               "flex items-center gap-2 border px-3 py-1.5 text-sm",
                               o.id === q.correctOptionId
                                 ? "border-success bg-success/10 font-bold text-success"
-                                : "border-gray-200 text-gray-600"
+                                : "border-border text-muted-foreground"
                             )}
                           >
                             {o.text}
@@ -240,7 +240,7 @@ export function ExamView({ id }: { id: string }) {
                         ))}
                       </ul>
                     ) : (
-                      <p className="mt-2 border-2 border-dashed border-gray-200 bg-gray-50 px-3 py-2 text-xs text-gray-500">
+                      <p className="mt-2 border-2 border-dashed border-border bg-muted px-3 py-2 text-xs text-muted-foreground">
                         سؤال تشریحی — پاسخ‌ها توسط شما تصحیح می‌شوند (امتیاز: {faNumber(q.points)})
                       </p>
                     )}
@@ -254,7 +254,7 @@ export function ExamView({ id }: { id: string }) {
         )}
 
         <Dialog open={deleteOpen} onOpenChange={setDeleteOpen}>
-          <DialogContent className="border-2 border-ink sm:max-w-md">
+          <DialogContent className="border-2 border-edge sm:max-w-md">
             <DialogHeader>
               <DialogTitle className="text-xl font-black">حذف آزمون؟</DialogTitle>
               <DialogDescription>
@@ -262,13 +262,13 @@ export function ExamView({ id }: { id: string }) {
               </DialogDescription>
             </DialogHeader>
             <DialogFooter>
-              <Button variant="outline" onClick={() => setDeleteOpen(false)} className="h-11 border-2 border-ink font-bold">
+              <Button variant="outline" onClick={() => setDeleteOpen(false)} className="h-11 border-2 border-edge font-bold">
                 انصراف
               </Button>
               <Button
                 onClick={() => void remove()}
                 disabled={busy}
-                className="h-11 border-2 border-danger bg-danger font-black text-white hover:bg-danger/90"
+                className="h-11 border-2 border-danger bg-danger font-black text-white max-lg:text-[#0B0B0B] hover:bg-danger/90"
               >
                 {busy && <Spinner />} حذف آزمون
               </Button>
@@ -406,7 +406,7 @@ function StudentExamView({ exam, onRefresh }: { exam: Extract<ExamDetail, { isMi
           // IN_PROGRESS attempt exists (e.g., page reloaded mid-exam) — resume notice
           <div className="mt-8 border-2 border-gold bg-gold/10 p-6">
             <h2 className="text-lg font-black">شما یک آزمون نیمه‌تمام دارید</h2>
-            <p className="mt-2 text-sm leading-7 text-gray-600">
+            <p className="mt-2 text-sm leading-7 text-muted-foreground">
               تایمر از سمت سرور در حال شمارش است؛ پاسخ‌های قبلی ثبت نشده‌اند و باید آزمون را ارسال کنید.
             </p>
             <Button
@@ -418,36 +418,36 @@ function StudentExamView({ exam, onRefresh }: { exam: Extract<ExamDetail, { isMi
                 });
                 setPhase("taking");
               }}
-              className="mt-4 h-11 border-2 border-ink font-black"
+              className="mt-4 h-11 border-2 border-edge font-black"
             >
               ادامهٔ آزمون
             </Button>
           </div>
         ) : my && alreadyGraded(my) ? (
-          <div className="mt-8 border-2 border-ink bg-white p-6">
+          <div className="mt-8 border-2 border-edge bg-card p-6">
             <h2 className="text-lg font-black">شما در این آزمون شرکت کرده‌اید</h2>
-            <p className="mt-2 text-sm leading-7 text-gray-600">
+            <p className="mt-2 text-sm leading-7 text-muted-foreground">
               امتیاز شما: <b className="oeg-mono">{faNumber(my.score)}</b> از{" "}
               <b className="oeg-mono">{faNumber(my.maxScore)}</b>
               {my.status === "SUBMITTED" && (
                 <span className="ms-2 text-gold">(در انتظار تصحیح معلم)</span>
               )}
             </p>
-            <p className="mt-1 text-xs text-gray-400">
+            <p className="mt-1 text-xs text-muted-foreground">
               هر آزمون فقط یک‌بار قابل شرکت است.
             </p>
             <Button
               onClick={() => navigate(`#/exam/${exam.id}/result/${my.id}`)}
-              className="mt-4 h-11 border-2 border-ink font-black md:h-10"
+              className="mt-4 h-11 border-2 border-edge font-black md:h-10"
             >
               مشاهدهٔ پاسخ‌نامه
             </Button>
           </div>
         ) : exam.published ? (
-          <div className="mt-8 border-2 border-ink bg-white p-6">
+          <div className="mt-8 border-2 border-edge bg-card p-6">
             <h2 className="text-lg font-black">آمادهٔ شرکت در آزمون</h2>
-            <p className="mt-2 text-sm leading-7 text-gray-600">{timerNotice}</p>
-            <ul className="mt-3 list-inside list-disc text-sm text-gray-500">
+            <p className="mt-2 text-sm leading-7 text-muted-foreground">{timerNotice}</p>
+            <ul className="mt-3 list-inside list-disc text-sm text-muted-foreground">
               {exam.questions.some((q) => q.type === "ESSAY") && (
                 <li>این آزمون سؤال تشریحی دارد؛ پاسخ‌ها پس از ارسال، توسط معلم تصحیح می‌شوند.</li>
               )}
@@ -456,7 +456,7 @@ function StudentExamView({ exam, onRefresh }: { exam: Extract<ExamDetail, { isMi
             <Button
               onClick={() => void startExam()}
               disabled={starting}
-              className="oeg-hard-shadow mt-5 h-12 border-2 border-ink px-8 text-base font-black transition-all duration-150 active:translate-x-1 active:translate-y-1 active:shadow-none"
+              className="oeg-hard-shadow mt-5 h-12 border-2 border-edge px-8 text-base font-black transition-all duration-150 active:translate-x-1 active:translate-y-1 active:shadow-none"
             >
               {starting && <Spinner />} شروع آزمون
             </Button>
@@ -483,7 +483,7 @@ function StudentExamView({ exam, onRefresh }: { exam: Extract<ExamDetail, { isMi
         <div
           className={cn(
             "oeg-mono mt-4 flex items-center justify-center border-2 px-4 py-3 text-lg font-black",
-            timeCritical ? "border-danger bg-danger/10 text-danger" : "border-ink bg-white text-ink"
+            timeCritical ? "border-danger bg-danger/10 text-danger" : "border-edge bg-card text-foreground"
           )}
           role="timer"
           aria-label={`زمان باقی‌مانده: ${mm} دقیقه و ${ss} ثانیه`}
@@ -501,16 +501,16 @@ function StudentExamView({ exam, onRefresh }: { exam: Extract<ExamDetail, { isMi
       >
         <ol className="space-y-5">
           {exam.questions.map((q) => (
-            <li key={q.id} className="border-2 border-ink bg-white p-4 md:p-5">
+            <li key={q.id} className="border-2 border-edge bg-card p-4 md:p-5">
               <div className="flex items-start gap-3">
-                <span className="oeg-mono flex size-8 shrink-0 items-center justify-center border-2 border-ink bg-gray-50 text-xs font-black">
+                <span className="oeg-mono flex size-8 shrink-0 items-center justify-center border-2 border-edge bg-muted text-xs font-black">
                   {faNumber(q.order)}
                 </span>
                 <div className="min-w-0 flex-1">
                   <fieldset>
                     <legend className="text-sm font-bold leading-7">
                       {q.text}
-                      <span className="ms-2 text-xs text-gray-400">
+                      <span className="ms-2 text-xs text-muted-foreground">
                         ({q.type === "ESSAY" ? "تشریحی" : "چهارگزینه‌ای"} · {faNumber(q.points)} امتیاز)
                       </span>
                     </legend>
@@ -532,7 +532,7 @@ function StudentExamView({ exam, onRefresh }: { exam: Extract<ExamDetail, { isMi
                         maxLength={5000}
                         placeholder="پاسخ تشریحی خود را اینجا بنویسید… (حداکثر ۵۰۰۰ نویسه)"
                         aria-label={`پاسخ تشریحی سؤال ${q.order}`}
-                        className="mt-2 min-h-32 border-2 bg-white leading-7"
+                        className="mt-2 min-h-32 border-2 bg-card leading-7"
                       />
                     )}
                   </fieldset>
@@ -544,11 +544,11 @@ function StudentExamView({ exam, onRefresh }: { exam: Extract<ExamDetail, { isMi
         <Button
           type="submit"
           disabled={submitting}
-          className="oeg-hard-shadow mt-6 h-12 w-full border-2 border-ink text-base font-black transition-all duration-150 active:translate-x-1 active:translate-y-1 active:shadow-none"
+          className="oeg-hard-shadow mt-6 h-12 w-full border-2 border-edge text-base font-black transition-all duration-150 active:translate-x-1 active:translate-y-1 active:shadow-none"
         >
           {submitting && <Spinner />} ارسال پاسخ‌ها
         </Button>
-        <p className="mt-2 text-center text-xs text-gray-400">
+        <p className="mt-2 text-center text-xs text-muted-foreground">
           هر آزمون فقط یک‌بار قابل شرکت است — قبل از ارسال، پاسخ‌هایتان را مرور کنید.
         </p>
       </form>
@@ -563,32 +563,32 @@ function alreadyGraded(my: { status: string; submittedAt: string | null } | null
 function ExamHeader({ exam }: { exam: ExamDetail }) {
   return (
     <div>
-      <a href="#/exams" className="text-sm font-bold text-gray-500 hover:text-primary">
+      <a href="#/exams" className="text-sm font-bold text-muted-foreground hover:text-primary">
         ← بازگشت به آزمون‌ها
       </a>
       <h1 className="mt-3 text-2xl font-black leading-snug md:text-3xl">{exam.title}</h1>
-      {exam.description && <p className="mt-2 text-sm leading-7 text-gray-600">{exam.description}</p>}
+      {exam.description && <p className="mt-2 text-sm leading-7 text-muted-foreground">{exam.description}</p>}
       <div className="mt-4 flex flex-wrap items-center gap-2">
-        <Badge variant="outline" className="border-2 border-ink px-2 font-bold">{exam.stage} · پایهٔ {exam.grade}</Badge>
-        <Badge variant="outline" className="border-2 border-ink px-2 font-bold">{exam.subject}</Badge>
+        <Badge variant="outline" className="border-2 border-edge px-2 font-bold">{exam.stage} · پایهٔ {exam.grade}</Badge>
+        <Badge variant="outline" className="border-2 border-edge px-2 font-bold">{exam.subject}</Badge>
         {!exam.published && (
-          <Badge variant="outline" className="border-2 border-gold px-2 font-bold text-[#8a6a24]">پیش‌نویس</Badge>
+          <Badge variant="outline" className="border-2 border-gold px-2 font-bold text-[#8a6a24] max-lg:text-[#E8C97A]">پیش‌نویس</Badge>
         )}
         {exam.durationMinutes && (
           <Badge variant="outline" className="border-2 border-primary px-2 font-bold text-primary">
             ⏱ {faNumber(exam.durationMinutes)} دقیقه
           </Badge>
         )}
-        <span className="oeg-mono flex items-center gap-1 text-xs text-gray-500">
+        <span className="oeg-mono flex items-center gap-1 text-xs text-muted-foreground">
           <ClipboardList className="size-3.5" aria-hidden="true" /> {faNumber(exam.questionCount)} سؤال
         </span>
-        <span className="oeg-mono flex items-center gap-1 text-xs text-gray-500">
+        <span className="oeg-mono flex items-center gap-1 text-xs text-muted-foreground">
           <Users className="size-3.5" aria-hidden="true" /> {faNumber(exam.attemptCount)} شرکت‌کننده
         </span>
         {exam.avgScore !== null && (
-          <span className="oeg-mono text-xs font-black text-gray-600">میانگین {faNumber(Math.round(exam.avgScore))}٪</span>
+          <span className="oeg-mono text-xs font-black text-muted-foreground">میانگین {faNumber(Math.round(exam.avgScore))}٪</span>
         )}
-        <span className="text-xs text-gray-500">دبیر: {exam.teacher.fullName}</span>
+        <span className="text-xs text-muted-foreground">دبیر: {exam.teacher.fullName}</span>
       </div>
     </div>
   );
@@ -604,7 +604,7 @@ function AttemptsTable({
 }) {
   if (attempts.loading && !attempts.data) {
     return (
-      <div className="mt-6 flex items-center gap-2 text-sm text-gray-500" aria-busy="true">
+      <div className="mt-6 flex items-center gap-2 text-sm text-muted-foreground" aria-busy="true">
         <Spinner /> در حال بارگذاری نتایج…
       </div>
     );
@@ -626,10 +626,10 @@ function AttemptsTable({
     GRADED: "تصحیح‌شده",
   };
   return (
-    <div className="oeg-scroll mt-6 overflow-x-auto border-2 border-ink bg-white">
+    <div className="oeg-scroll mt-6 overflow-x-auto border-2 border-edge bg-card">
       <table className="w-full min-w-[640px] text-sm">
         <thead>
-          <tr className="border-b-2 border-ink bg-gray-50 text-xs text-gray-500">
+          <tr className="border-b-2 border-edge bg-muted text-xs text-muted-foreground">
             <th className="p-3 text-start font-black">دانش‌آموز</th>
             <th className="p-3 text-start font-black">وضعیت</th>
             <th className="p-3 text-start font-black">امتیاز</th>
@@ -641,17 +641,17 @@ function AttemptsTable({
           {items.map((a) => {
             const pct = a.maxScore > 0 ? Math.round((a.totalScore / a.maxScore) * 100) : 0;
             return (
-              <tr key={a.id} className="border-b border-gray-100 last:border-b-0">
+              <tr key={a.id} className="border-b border-border last:border-b-0">
                 <td className="p-3 font-bold">{a.student.fullName}</td>
                 <td className="p-3 text-xs">
                   <span
                     className={cn(
                       "border px-2 py-0.5 font-bold",
                       a.status === "SUBMITTED"
-                        ? "border-gold bg-gold/10 text-[#8a6a24]"
+                        ? "border-gold bg-gold/10 text-[#8a6a24] max-lg:text-[#E8C97A]"
                         : a.status === "GRADED"
                           ? "border-success bg-success/10 text-success"
-                          : "border-gray-200 text-gray-500"
+                          : "border-border text-muted-foreground"
                     )}
                   >
                     {STATUS_LABEL[a.status] ?? a.status}
@@ -663,7 +663,7 @@ function AttemptsTable({
                   </b>{" "}
                   از {faNumber(a.maxScore)}
                 </td>
-                <td className="p-3 text-xs text-gray-400">
+                <td className="p-3 text-xs text-muted-foreground">
                   {a.submittedAt ? faRelative(a.submittedAt) : "—"}
                 </td>
                 <td className="p-3">
@@ -677,7 +677,7 @@ function AttemptsTable({
                           : `#/exam/${examId}/result/${a.id}`
                       )
                     }
-                    className="h-8 border-2 border-ink font-bold"
+                    className="h-8 border-2 border-edge font-bold"
                   >
                     {a.status === "SUBMITTED" ? "تصحیح" : "مشاهده"}
                   </Button>

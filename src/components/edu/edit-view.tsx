@@ -125,36 +125,36 @@ export function EditView({ id }: { id: string }) {
     <div className="mx-auto max-w-3xl px-4 py-10">
       <a
         href={`#/pamphlet/${id}`}
-        className="inline-flex h-9 items-center gap-1 text-sm font-bold text-gray-500 transition-colors hover:text-primary"
+        className="inline-flex h-9 items-center gap-1 text-sm font-bold text-muted-foreground transition-colors hover:text-primary"
       >
         <ArrowRight className="size-4" aria-hidden="true" /> بازگشت به جزوه
       </a>
 
       <div className="mt-4 flex flex-wrap items-center gap-3">
         <h1 className="text-2xl font-black md:text-3xl">ویرایش: {p.title}</h1>
-        <Badge variant="outline" className="border-2 border-ink px-2 font-bold">
+        <Badge variant="outline" className="border-2 border-edge px-2 font-bold">
           نسخهٔ فعلی: v{toFaDigits(p.latestVersionNumber)}
         </Badge>
-        <Badge variant="outline" className="border-2 border-ink px-2 font-bold">
+        <Badge variant="outline" className="border-2 border-edge px-2 font-bold">
           قالب: {PAMPHLET_FORMAT_LABELS[p.format ?? "markdown"]}
         </Badge>
       </div>
-      <p className="mt-2 text-sm leading-7 text-gray-500">
+      <p className="mt-2 text-sm leading-7 text-muted-foreground">
         محتوای جدید به‌عنوان نسخهٔ بعدی ثبت می‌شود؛ تاریخچهٔ نسخه‌های قبلی و قالب هر نسخه محفوظ می‌ماند.
       </p>
       <a
         href="#/ocr"
-        className="mt-3 inline-flex h-9 items-center gap-1 border-2 border-ink bg-white px-3 text-sm font-bold transition-colors hover:bg-gray-50"
+        className="mt-3 inline-flex h-9 items-center gap-1 border-2 border-edge bg-card px-3 text-sm font-bold transition-colors hover:bg-muted"
       >
         <FileScan className="size-4" aria-hidden="true" /> پیش‌نویس‌های OCR من
       </a>
 
-      <div className="mt-8 space-y-6 border-2 border-ink bg-white p-4 md:p-8">
+      <div className="mt-8 space-y-6 border-2 border-edge bg-card p-4 md:p-8">
         <div className="space-y-1.5">
           <Label className="text-sm font-black">قالب محتوای این نسخه</Label>
           <Select value={format} onValueChange={(v) => setFormat(v as PamphletFormat)}>
             <SelectTrigger
-              className="h-11 w-full border-2 bg-white font-medium md:h-10"
+              className="h-11 w-full border-2 bg-card font-medium md:h-10"
               aria-label="قالب محتوای این نسخه"
             >
               <SelectValue placeholder="انتخاب کنید" />
@@ -167,7 +167,7 @@ export function EditView({ id }: { id: string }) {
               ))}
             </SelectContent>
           </Select>
-          <p className="text-xs text-gray-400">
+          <p className="text-xs text-muted-foreground">
             تغییر قالب فقط بر همین نسخهٔ جدید اثر می‌گذارد؛ نسخه‌های قبلی قالب خودشان را نگه می‌دارند.
           </p>
         </div>
@@ -183,9 +183,9 @@ export function EditView({ id }: { id: string }) {
             value={summary}
             onChange={(e) => setSummary(e.target.value)}
             placeholder="مثلاً: افزودن تمرین‌های فصل ۲ و اصلاح دو اشتباه تایپی"
-            className="h-11 border-2 bg-white md:h-10"
+            className="h-11 border-2 bg-card md:h-10"
           />
-          <p className="text-xs text-gray-400">
+          <p className="text-xs text-muted-foreground">
             این خلاصه در تاریخچهٔ نسخه‌ها نمایش داده می‌شود — مثل پیام کامیت در گیت.
           </p>
         </div>
@@ -195,14 +195,14 @@ export function EditView({ id }: { id: string }) {
         <Button
           variant="outline"
           onClick={() => navigate(`#/pamphlet/${id}`)}
-          className="h-11 border-2 border-ink font-bold hover:bg-gray-50 md:h-10"
+          className="h-11 border-2 border-edge font-bold hover:bg-muted md:h-10"
         >
           انصراف
         </Button>
         <Button
           onClick={() => void save()}
           disabled={saving}
-          className="oeg-hard-shadow h-12 border-2 border-ink px-8 text-base font-black transition-all duration-150 active:translate-x-1 active:translate-y-1 active:shadow-none"
+          className="oeg-hard-shadow h-12 border-2 border-edge px-8 text-base font-black transition-all duration-150 active:translate-x-1 active:translate-y-1 active:shadow-none"
         >
           {saving ? <Spinner /> : <History className="size-5" aria-hidden="true" />}
           ثبت نسخهٔ جدید

@@ -133,20 +133,20 @@ export default function BookView({ id }: { id: string }) {
     <div className="mx-auto max-w-4xl px-4 py-10">
       <a
         href="#/market"
-        className="inline-flex h-9 items-center gap-1 text-sm font-bold text-gray-500 transition-colors hover:text-primary"
+        className="inline-flex h-9 items-center gap-1 text-sm font-bold text-muted-foreground transition-colors hover:text-primary"
       >
         <ArrowRight className="size-4" aria-hidden="true" /> بازارچهٔ تدریس
       </a>
 
       {/* ---------- teacher header ---------- */}
-      <div className="mt-4 border-2 border-ink bg-white p-5 md:p-6">
+      <div className="mt-4 border-2 border-edge bg-card p-5 md:p-6">
         <div className="flex flex-col gap-5 md:flex-row md:items-start">
-          <InitialsAvatar name={teacher.fullName} className="size-20 shrink-0 border-2 border-ink text-2xl" />
+          <InitialsAvatar name={teacher.fullName} className="size-20 shrink-0 border-2 border-edge text-2xl" />
           <div className="min-w-0 flex-1">
             <h1 className="text-2xl font-black">{teacher.fullName}</h1>
-            {teacher.title && <p className="mt-1 text-sm font-bold text-gray-500">{teacher.title}</p>}
+            {teacher.title && <p className="mt-1 text-sm font-bold text-muted-foreground">{teacher.title}</p>}
             {teacher.bio && (
-              <p className="mt-3 whitespace-pre-wrap text-sm leading-7 text-gray-700">{teacher.bio}</p>
+              <p className="mt-3 whitespace-pre-wrap text-sm leading-7 text-muted-foreground">{teacher.bio}</p>
             )}
             {teacher.expertise && (
               <div className="mt-3 flex flex-wrap gap-1.5">
@@ -157,7 +157,7 @@ export default function BookView({ id }: { id: string }) {
                   .map((tag) => (
                     <span
                       key={tag}
-                      className="border-2 border-gray-200 bg-gray-50 px-2 py-0.5 text-xs font-bold text-gray-600"
+                      className="border-2 border-border bg-muted px-2 py-0.5 text-xs font-bold text-muted-foreground"
                     >
                       {tag}
                     </span>
@@ -165,9 +165,9 @@ export default function BookView({ id }: { id: string }) {
               </div>
             )}
             {teach && (
-              <div className="mt-4 flex flex-wrap items-center gap-4 border-t-2 border-gray-100 pt-3 text-sm">
+              <div className="mt-4 flex flex-wrap items-center gap-4 border-t-2 border-border pt-3 text-sm">
                 <span className="flex items-center gap-1.5">
-                  <GraduationCap className="size-4 text-gray-400" aria-hidden="true" />
+                  <GraduationCap className="size-4 text-muted-foreground" aria-hidden="true" />
                   {faNumber(teach.completedSessions)} جلسه برگزارشده
                 </span>
                 <span className="flex items-center gap-1.5">
@@ -176,7 +176,7 @@ export default function BookView({ id }: { id: string }) {
                 </span>
                 {teach.openSlots > 0 && (
                   <span className="flex items-center gap-1.5">
-                    <CalendarClock className="size-4 text-gray-400" aria-hidden="true" />
+                    <CalendarClock className="size-4 text-muted-foreground" aria-hidden="true" />
                     {faNumber(teach.openSlots)} زمان آزاد
                   </span>
                 )}
@@ -230,7 +230,7 @@ export default function BookView({ id }: { id: string }) {
                   action={
                     <Button
                       variant="outline"
-                      className="h-11 border-2 border-ink font-bold"
+                      className="h-11 border-2 border-edge font-bold"
                       onClick={() => navigate("#/market")}
                     >
                       معلم‌های دیگر
@@ -240,28 +240,28 @@ export default function BookView({ id }: { id: string }) {
               ) : (
                 grouped.map((group) => (
                   <div key={group.key}>
-                    <h3 className="border-s-4 border-gold ps-3 text-sm font-black text-gray-600">
+                    <h3 className="border-s-4 border-gold ps-3 text-sm font-black text-muted-foreground">
                       {group.header}
                     </h3>
                     <ul className="mt-3 grid gap-3 sm:grid-cols-2">
                       {group.items.map((slot) => (
                         <li
                           key={slot.id}
-                          className="flex items-center justify-between gap-3 border-2 border-ink bg-white p-4 transition-all duration-150 hover:-translate-y-0.5 hover:shadow-[3px_3px_0_0_#111827]"
+                          className="flex items-center justify-between gap-3 border-2 border-edge bg-card p-4 transition-all duration-150 hover:-translate-y-0.5 hover:shadow-[3px_3px_0_0_#111827]"
                         >
                           <div className="min-w-0">
                             <p className="oeg-mono text-lg font-black">{faTime(slot.startAt)}</p>
-                            <p className="mt-1 flex flex-wrap items-center gap-x-2 text-xs text-gray-500">
+                            <p className="mt-1 flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
                               <span className="flex items-center gap-1">
                                 <Clock className="size-3.5" aria-hidden="true" />
                                 {faDuration(slot.durationMinutes)}
                               </span>
-                              <span className="oeg-mono font-black text-ink">{faToman(slot.price)}</span>
+                              <span className="oeg-mono font-black text-foreground">{faToman(slot.price)}</span>
                             </p>
                           </div>
                           <Button
                             onClick={() => setPendingSlot(slot)}
-                            className="h-11 shrink-0 border-2 border-ink px-4 font-black md:h-10"
+                            className="h-11 shrink-0 border-2 border-edge px-4 font-black md:h-10"
                           >
                             رزرو
                           </Button>
@@ -275,10 +275,10 @@ export default function BookView({ id }: { id: string }) {
           </section>
 
           {wallet.data && (
-            <p className="mt-6 flex items-center gap-1.5 text-xs text-gray-400">
+            <p className="mt-6 flex items-center gap-1.5 text-xs text-muted-foreground">
               <WalletIcon className="size-4" aria-hidden="true" />
               موجودی کیف پول شما برای پرداخت:{" "}
-              <b className="oeg-mono text-gray-600">{faToman(balance)}</b>
+              <b className="oeg-mono text-muted-foreground">{faToman(balance)}</b>
             </p>
           )}
         </>
@@ -291,7 +291,7 @@ export default function BookView({ id }: { id: string }) {
           if (!open && !booking) setPendingSlot(null);
         }}
       >
-        <AlertDialogContent className="border-2 border-ink">
+        <AlertDialogContent className="border-2 border-edge">
           <AlertDialogHeader>
             <AlertDialogTitle className="font-black">رزرو این جلسه؟</AlertDialogTitle>
             <AlertDialogDescription asChild>
@@ -305,7 +305,7 @@ export default function BookView({ id }: { id: string }) {
                   کیف پول شما کسر می‌شود (موجودی فعلی:{" "}
                   <b className="oeg-mono">{faToman(balance)}</b>).
                 </p>
-                <p className="text-xs text-gray-500">
+                <p className="text-xs text-muted-foreground">
                   {faNumber(100 - PLATFORM_COMMISSION_PERCENT)}٪ مبلغ به معلم می‌رسد؛{" "}
                   {faNumber(PLATFORM_COMMISSION_PERCENT)}٪ حق پلتفرم است و پس از برگزاری جلسه سهم
                   معلم واریز می‌شود.
@@ -329,7 +329,7 @@ export default function BookView({ id }: { id: string }) {
             </p>
           )}
           <AlertDialogFooter>
-            <AlertDialogCancel className="h-11 border-2 border-ink font-bold md:h-10" disabled={booking}>
+            <AlertDialogCancel className="h-11 border-2 border-edge font-bold md:h-10" disabled={booking}>
               انصراف
             </AlertDialogCancel>
             <AlertDialogAction
@@ -338,7 +338,7 @@ export default function BookView({ id }: { id: string }) {
                 void book();
               }}
               disabled={booking || insufficient}
-              className="h-11 border-2 border-ink font-black md:h-10"
+              className="h-11 border-2 border-edge font-black md:h-10"
             >
               {booking && <Spinner />}
               بله، رزرو کن

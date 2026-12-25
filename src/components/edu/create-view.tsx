@@ -73,7 +73,7 @@ function Field({
         {required && <span className="text-danger"> *</span>}
       </Label>
       {children}
-      {hint && !error && <p className="text-xs text-gray-400">{hint}</p>}
+      {hint && !error && <p className="text-xs text-muted-foreground">{hint}</p>}
       {error && (
         <p className="text-xs font-bold text-danger" role="alert">
           {error}
@@ -236,12 +236,12 @@ export function CreateView() {
   }
 
   const selectTrigger = (invalid?: boolean) =>
-    cn("h-11 w-full border-2 bg-white font-medium md:h-10", invalid && "border-danger");
+    cn("h-11 w-full border-2 bg-card font-medium md:h-10", invalid && "border-danger");
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-10">
       <h1 className="text-3xl font-black">بارگذاری جزوهٔ جدید</h1>
-      <p className="mt-2 text-sm leading-7 text-gray-500">
+      <p className="mt-2 text-sm leading-7 text-muted-foreground">
         جزوهٔ شما با نام خودتان منتشر و قابل فورک خواهد بود؛ در ۳ مرحله ساده آماده‌اش کنید.
       </p>
 
@@ -254,7 +254,7 @@ export function CreateView() {
                 aria-hidden="true"
                 className={cn(
                   "mt-5 h-0.5 flex-1 border-t-2",
-                  i <= step ? "border-primary" : "border-gray-200"
+                  i <= step ? "border-primary" : "border-border"
                 )}
               />
             )}
@@ -264,10 +264,10 @@ export function CreateView() {
                 className={cn(
                   "flex size-10 items-center justify-center border-2 text-sm font-black transition-colors",
                   i < step
-                    ? "border-primary bg-primary text-white"
+                    ? "border-primary bg-primary text-white max-lg:text-[#0B0B0B]"
                     : i === step
-                      ? "border-ink bg-white text-ink"
-                      : "border-gray-200 bg-white text-gray-300"
+                      ? "border-edge bg-card text-foreground"
+                      : "border-border bg-card text-muted-foreground"
                 )}
               >
                 {i < step ? <Check className="size-5" aria-hidden="true" /> : faNumber(i + 1)}
@@ -275,7 +275,7 @@ export function CreateView() {
               <span
                 className={cn(
                   "text-xs font-bold leading-5",
-                  i === step ? "text-ink" : "text-gray-400"
+                  i === step ? "text-foreground" : "text-muted-foreground"
                 )}
               >
                 {label}
@@ -286,7 +286,7 @@ export function CreateView() {
       </ol>
 
       {/* step body */}
-      <div className="mt-8 border-2 border-ink bg-white p-4 md:p-8">
+      <div className="mt-8 border-2 border-edge bg-card p-4 md:p-8">
         {step === 0 && (
           <div className="space-y-5">
             <Field label="عنوان جزوه" required error={errors.title}>
@@ -294,7 +294,7 @@ export function CreateView() {
                 value={form.title}
                 onChange={(e) => set("title", e.target.value)}
                 placeholder="مثلاً: جزوهٔ کامل ریاضی نهم — فصل معادله‌ها"
-                className="h-11 border-2 bg-white md:h-10"
+                className="h-11 border-2 bg-card md:h-10"
               />
             </Field>
 
@@ -306,7 +306,7 @@ export function CreateView() {
                 value={form.description}
                 onChange={(e) => set("description", e.target.value)}
                 placeholder="مثلاً: جمع‌بندی مفاهیم کلیدی با مثال‌های حل‌شده و تمرین‌های کنکوری…"
-                className="min-h-20 border-2 bg-white leading-7"
+                className="min-h-20 border-2 bg-card leading-7"
               />
             </Field>
 
@@ -361,7 +361,7 @@ export function CreateView() {
                   value={form.chapter}
                   onChange={(e) => set("chapter", e.target.value)}
                   placeholder="نام فصل"
-                  className="h-11 border-2 bg-white md:h-10"
+                  className="h-11 border-2 bg-card md:h-10"
                 />
               </Field>
 
@@ -434,9 +434,9 @@ export function CreateView() {
           ))}
 
         {step === 1 && (
-          <div className="mt-6 border-t-2 border-dashed border-gray-200 pt-5">
+          <div className="mt-6 border-t-2 border-dashed border-border pt-5">
             <Label className="text-sm font-black">پیوست (اختیاری)</Label>
-            <p className="mt-1 text-xs leading-6 text-gray-500">
+            <p className="mt-1 text-xs leading-6 text-muted-foreground">
               اگر جزوهٔ شما Word یا PDF است، فایلش را پیوست کنید تا دانلود و نمایش داده شود —
               محتوای متنی هنوز همان Markdown است. حداکثر ۲۰ مگابایت.
             </p>
@@ -450,16 +450,16 @@ export function CreateView() {
               onChange={(e) => pickAttachment(e.target.files?.[0] ?? null)}
             />
             {attachment ? (
-              <div className="mt-3 flex flex-wrap items-center gap-2 border-2 border-ink bg-gray-50 p-3">
+              <div className="mt-3 flex flex-wrap items-center gap-2 border-2 border-edge bg-muted p-3">
                 <Paperclip className="size-4 text-primary" aria-hidden="true" />
                 <span className="min-w-0 break-all text-sm font-bold">{attachment.name}</span>
-                <span className="text-xs text-gray-400">{faFileSize(attachment.size)}</span>
+                <span className="text-xs text-muted-foreground">{faFileSize(attachment.size)}</span>
                 <Button
                   type="button"
                   variant="outline"
                   size="sm"
                   onClick={() => pickAttachment(null)}
-                  className="ms-auto h-9 border-2 border-ink font-bold"
+                  className="ms-auto h-9 border-2 border-edge font-bold"
                 >
                   <X className="size-4" aria-hidden="true" /> حذف
                 </Button>
@@ -473,22 +473,22 @@ export function CreateView() {
                   const f = e.dataTransfer.files?.[0];
                   if (f) pickAttachment(f);
                 }}
-                className="mt-3 flex cursor-pointer flex-col items-center justify-center gap-1 border-2 border-dashed border-gray-300 bg-gray-50 p-6 text-center transition-colors hover:border-primary hover:bg-primary/5"
+                className="mt-3 flex cursor-pointer flex-col items-center justify-center gap-1 border-2 border-dashed border-border bg-muted p-6 text-center transition-colors hover:border-primary hover:bg-primary/5"
               >
-                <Upload className="size-5 text-gray-400" aria-hidden="true" />
-                <span className="text-sm font-bold text-gray-600">
+                <Upload className="size-5 text-muted-foreground" aria-hidden="true" />
+                <span className="text-sm font-bold text-muted-foreground">
                   فایل را اینجا رها کنید یا برای انتخاب کلیک کنید
                 </span>
-                <span className="text-xs text-gray-400">PDF، Word، Markdown، متن</span>
+                <span className="text-xs text-muted-foreground">PDF، Word، Markdown، متن</span>
               </label>
             )}
           </div>
         )}
 
         {step === 1 && (
-          <div className="mt-6 border-t-2 border-dashed border-gray-200 pt-5">
+          <div className="mt-6 border-t-2 border-dashed border-border pt-5">
             <Label className="text-sm font-black">استخراج متن از تصویر (OCR) — اختیاری</Label>
-            <p className="mt-1 text-xs leading-6 text-gray-500">
+            <p className="mt-1 text-xs leading-6 text-muted-foreground">
               اگر جزوه را عکس گرفته‌اید، تصویر صفحه را اینجا انتخاب کنید؛ پس از انتشار، تبدیل
               متن و فرمول برای بازبینی آماده می‌شود. PNG، JPEG یا WebP، حداکثر ۱۰ مگابایت.
             </p>
@@ -502,16 +502,16 @@ export function CreateView() {
               onChange={(e) => pickOcrImage(e.target.files?.[0] ?? null)}
             />
             {ocrImage ? (
-              <div className="mt-3 flex flex-wrap items-center gap-2 border-2 border-ink bg-gray-50 p-3">
+              <div className="mt-3 flex flex-wrap items-center gap-2 border-2 border-edge bg-muted p-3">
                 <FileScan className="size-4 text-primary" aria-hidden="true" />
                 <span className="min-w-0 break-all text-sm font-bold">{ocrImage.name}</span>
-                <span className="text-xs text-gray-400">{faFileSize(ocrImage.size)}</span>
+                <span className="text-xs text-muted-foreground">{faFileSize(ocrImage.size)}</span>
                 <Button
                   type="button"
                   variant="outline"
                   size="sm"
                   onClick={() => pickOcrImage(null)}
-                  className="ms-auto h-9 border-2 border-ink font-bold"
+                  className="ms-auto h-9 border-2 border-edge font-bold"
                 >
                   <X className="size-4" aria-hidden="true" /> حذف
                 </Button>
@@ -519,13 +519,13 @@ export function CreateView() {
             ) : (
               <label
                 htmlFor="create-ocr-image"
-                className="mt-3 flex cursor-pointer flex-col items-center justify-center gap-1 border-2 border-dashed border-gray-300 bg-gray-50 p-6 text-center transition-colors hover:border-primary hover:bg-primary/5"
+                className="mt-3 flex cursor-pointer flex-col items-center justify-center gap-1 border-2 border-dashed border-border bg-muted p-6 text-center transition-colors hover:border-primary hover:bg-primary/5"
               >
-                <FileScan className="size-5 text-gray-400" aria-hidden="true" />
-                <span className="text-sm font-bold text-gray-600">
+                <FileScan className="size-5 text-muted-foreground" aria-hidden="true" />
+                <span className="text-sm font-bold text-muted-foreground">
                   تصویر صفحه را انتخاب کنید
                 </span>
-                <span className="text-xs text-gray-400">PNG، JPEG، WebP</span>
+                <span className="text-xs text-muted-foreground">PNG، JPEG، WebP</span>
               </label>
             )}
           </div>
@@ -534,10 +534,10 @@ export function CreateView() {
         {step === 2 && (
           <div>
             <h2 className="font-black">بازبینی نهایی</h2>
-            <p className="mt-1 text-xs text-gray-500">
+            <p className="mt-1 text-xs text-muted-foreground">
               همه‌چیز را یک بار مرور کنید؛ بعد از انتشار هم می‌توانید نسخهٔ جدید ثبت کنید.
             </p>
-            <dl className="mt-6 border-2 border-ink">
+            <dl className="mt-6 border-2 border-edge">
               {(
                 [
                   ["عنوان", form.title],
@@ -555,17 +555,17 @@ export function CreateView() {
                   key={key}
                   className={cn(
                     "grid grid-cols-[110px_1fr] gap-3 p-3 text-sm",
-                    i > 0 && "border-t-2 border-gray-100"
+                    i > 0 && "border-t-2 border-border"
                   )}
                 >
-                  <dt className="font-black text-gray-500">{key}</dt>
+                  <dt className="font-black text-muted-foreground">{key}</dt>
                   <dd className="min-w-0 break-words font-medium">{value}</dd>
                 </div>
               ))}
             </dl>
 
             <h3 className="mt-8 font-black">پیش‌نمایش محتوا</h3>
-            <div className="oeg-scroll mt-3 max-h-96 overflow-y-auto border-2 border-ink bg-white p-4 md:p-6">
+            <div className="oeg-scroll mt-3 max-h-96 overflow-y-auto border-2 border-edge bg-card p-4 md:p-6">
               <PamphletContent content={form.content} format={form.format} />
             </div>
           </div>
@@ -578,7 +578,7 @@ export function CreateView() {
           <Button
             variant="outline"
             onClick={() => setStep((s) => s - 1)}
-            className="h-11 border-2 border-ink font-bold hover:bg-gray-50 md:h-10"
+            className="h-11 border-2 border-edge font-bold hover:bg-muted md:h-10"
           >
             <ArrowRight className="size-4" aria-hidden="true" /> مرحلهٔ قبل
           </Button>
@@ -587,14 +587,14 @@ export function CreateView() {
         )}
 
         {step < 2 ? (
-          <Button onClick={next} className="h-11 border-2 border-ink px-6 font-black md:h-10">
+          <Button onClick={next} className="h-11 border-2 border-edge px-6 font-black md:h-10">
             مرحلهٔ بعد
           </Button>
         ) : (
           <Button
             onClick={() => void publish()}
             disabled={publishing}
-            className="oeg-hard-shadow h-12 border-2 border-ink px-8 text-base font-black transition-all duration-150 active:translate-x-1 active:translate-y-1 active:shadow-none"
+            className="oeg-hard-shadow h-12 border-2 border-edge px-8 text-base font-black transition-all duration-150 active:translate-x-1 active:translate-y-1 active:shadow-none"
           >
             {publishing ? <Spinner /> : <Upload className="size-5" aria-hidden="true" />}
             انتشار جزوه

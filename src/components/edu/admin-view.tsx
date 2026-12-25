@@ -48,7 +48,7 @@ interface IssuedReset {
 }
 
 const TAB_TRIGGER =
-  "rounded-none border-b-2 border-transparent px-4 py-3 text-sm font-bold text-gray-500 data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-primary data-[state=active]:shadow-none";
+  "rounded-none border-b-2 border-transparent px-4 py-3 text-sm font-bold text-muted-foreground data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-primary data-[state=active]:shadow-none";
 
 export function AdminView() {
   const { user, sessionLoaded } = useEduStore();
@@ -72,13 +72,13 @@ export function AdminView() {
         <ShieldCheck className="size-7 text-primary" aria-hidden="true" />
         <h1 className="text-2xl font-black md:text-3xl">پنل مدیریت</h1>
       </div>
-      <p className="mt-2 text-sm leading-7 text-gray-500">
+      <p className="mt-2 text-sm leading-7 text-muted-foreground">
         داشبورد وضعیت، صف گزارش‌ها و مدیریت کاربران. کدهای بازنشانی رمز را از طریق واتساپ/تلگرام
         برای کاربر بفرستید — هر کد ۲۴ ساعت اعتبار دارد و فقط یک‌بار قابل استفاده است.
       </p>
 
       <Tabs value={tab} onValueChange={setTab} className="mt-8">
-        <TabsList className="h-auto w-full justify-start gap-0 rounded-none border-b-2 border-gray-200 bg-transparent p-0 sm:w-fit">
+        <TabsList className="h-auto w-full justify-start gap-0 rounded-none border-b-2 border-border bg-transparent p-0 sm:w-fit">
           <TabsTrigger value="dashboard" className={TAB_TRIGGER}>
             داشبورد
           </TabsTrigger>
@@ -129,11 +129,11 @@ function DashboardTab() {
 
   return (
     <div className="space-y-8">
-      <div className="grid grid-cols-2 gap-px border-2 border-ink bg-gray-100 md:grid-cols-3 lg:grid-cols-5">
+      <div className="grid grid-cols-2 gap-px border-2 border-edge bg-muted md:grid-cols-3 lg:grid-cols-5">
         {cards.map((card) => (
-          <div key={card.label} className="bg-white p-4 text-center">
+          <div key={card.label} className="bg-card p-4 text-center">
             <p className="oeg-mono text-xl font-black md:text-2xl">{faNumber(card.value)}</p>
-            <p className="mt-1 text-xs text-gray-500">{card.label}</p>
+            <p className="mt-1 text-xs text-muted-foreground">{card.label}</p>
           </div>
         ))}
       </div>
@@ -144,11 +144,11 @@ function DashboardTab() {
             <Flag className="size-4 text-primary" aria-hidden="true" /> آخرین گزارش‌ها
           </h2>
           {data.recentReports.length === 0 ? (
-            <p className="mt-3 border-2 border-dashed border-gray-300 bg-gray-50 p-4 text-sm text-gray-500">
+            <p className="mt-3 border-2 border-dashed border-border bg-muted p-4 text-sm text-muted-foreground">
               هنوز گزارشی ثبت نشده است.
             </p>
           ) : (
-            <ul className="mt-3 border-2 border-ink bg-white">
+            <ul className="mt-3 border-2 border-edge bg-card">
               {data.recentReports.map((r) => (
                 <ReportMiniRow key={r.id} report={r} />
               ))}
@@ -158,12 +158,12 @@ function DashboardTab() {
 
         <section>
           <h2 className="text-lg font-black">آخرین ثبت‌نام‌ها</h2>
-          <ul className="mt-3 border-2 border-ink bg-white">
+          <ul className="mt-3 border-2 border-edge bg-card">
             {data.recentSignups.map((u) => (
-              <li key={u.id} className="flex items-center gap-3 border-b border-gray-100 p-3 last:border-b-0">
+              <li key={u.id} className="flex items-center gap-3 border-b border-border p-3 last:border-b-0">
                 <span className="font-bold">{u.fullName}</span>
-                <span className="oeg-mono text-xs text-gray-400" dir="ltr">{u.email}</span>
-                <span className="ms-auto text-xs text-gray-400">{faRelative(u.createdAt)}</span>
+                <span className="oeg-mono text-xs text-muted-foreground" dir="ltr">{u.email}</span>
+                <span className="ms-auto text-xs text-muted-foreground">{faRelative(u.createdAt)}</span>
               </li>
             ))}
           </ul>
@@ -176,14 +176,14 @@ function DashboardTab() {
 /** Compact report line for the dashboard — same shape as the queue row, minus actions. */
 function ReportMiniRow({ report }: { report: ReportItem }) {
   return (
-    <li className="border-b border-gray-100 p-3 last:border-b-0">
+    <li className="border-b border-border p-3 last:border-b-0">
       <div className="flex flex-wrap items-center gap-2 text-sm">
         <ReportStatusBadge status={report.status} />
         <a href={report.targetUrl} className="min-w-0 truncate font-black hover:text-primary">
           {report.targetSummary}
         </a>
-        <span className="text-xs text-gray-400">{reasonLabel(report.reason)}</span>
-        <span className="ms-auto text-xs text-gray-400">{faRelative(report.createdAt)}</span>
+        <span className="text-xs text-muted-foreground">{reasonLabel(report.reason)}</span>
+        <span className="ms-auto text-xs text-muted-foreground">{faRelative(report.createdAt)}</span>
       </div>
     </li>
   );
@@ -205,7 +205,7 @@ function ReportsTab() {
           variant={status === "PENDING" ? "default" : "outline"}
           size="sm"
           onClick={() => setStatus("PENDING")}
-          className="h-9 border-2 border-ink font-bold"
+          className="h-9 border-2 border-edge font-bold"
         >
           در انتظار بررسی
         </Button>
@@ -213,7 +213,7 @@ function ReportsTab() {
           variant={status === "all" ? "default" : "outline"}
           size="sm"
           onClick={() => setStatus("all")}
-          className="h-9 border-2 border-ink font-bold"
+          className="h-9 border-2 border-edge font-bold"
         >
           همه
         </Button>
@@ -229,10 +229,10 @@ function ReportsTab() {
           description={status === "PENDING" ? "هیچ گزارش در انتظاری وجود ندارد." : undefined}
         />
       ) : list.data ? (
-        <div className="oeg-scroll overflow-x-auto border-2 border-ink bg-white">
+        <div className="oeg-scroll overflow-x-auto border-2 border-edge bg-card">
           <table className="w-full min-w-[860px] text-sm">
             <thead>
-              <tr className="border-b-2 border-ink bg-gray-50 text-xs text-gray-500">
+              <tr className="border-b-2 border-edge bg-muted text-xs text-muted-foreground">
                 <th className="p-3 text-start font-black">محتوا</th>
                 <th className="p-3 text-start font-black">دلیل</th>
                 <th className="p-3 text-start font-black">گزارش‌دهنده</th>
@@ -274,24 +274,24 @@ function ReportQueueRow({ report, onChanged }: { report: ReportItem; onChanged: 
   }
 
   return (
-    <tr className="border-b border-gray-100 last:border-b-0">
+    <tr className="border-b border-border last:border-b-0">
       <td className="p-3">
         <a href={report.targetUrl} className="font-black hover:text-primary">
           {report.targetSummary}
         </a>
-        <span className="oeg-mono ms-2 text-xs text-gray-400">
+        <span className="oeg-mono ms-2 text-xs text-muted-foreground">
           {report.targetType === "pamphlet" ? "جزوه" : "پیام"}
         </span>
         {report.details && (
-          <p className="mt-1 max-w-md text-xs leading-6 text-gray-500">«{report.details}»</p>
+          <p className="mt-1 max-w-md text-xs leading-6 text-muted-foreground">«{report.details}»</p>
         )}
       </td>
-      <td className="p-3 text-xs text-gray-600">{reasonLabel(report.reason)}</td>
-      <td className="p-3 text-xs font-bold text-gray-600">{report.reporter.fullName}</td>
+      <td className="p-3 text-xs text-muted-foreground">{reasonLabel(report.reason)}</td>
+      <td className="p-3 text-xs font-bold text-muted-foreground">{report.reporter.fullName}</td>
       <td className="p-3">
         <ReportStatusBadge status={report.status} />
         {report.reviewedBy && (
-          <p className="mt-1 text-[11px] text-gray-400">
+          <p className="mt-1 text-[11px] text-muted-foreground">
             {report.reviewedBy.fullName} · {faRelative(report.reviewedAt ?? report.createdAt)}
           </p>
         )}
@@ -315,7 +315,7 @@ function ReportQueueRow({ report, onChanged }: { report: ReportItem; onChanged: 
                     "جزوه پنهان شد"
                   )
                 }
-                className="h-9 border-2 border-gold font-bold text-[#8a6a24]"
+                className="h-9 border-2 border-gold font-bold text-[#8a6a24] max-lg:text-[#E8C97A]"
               >
                 {busy === "hide" ? <Spinner /> : null} پنهان کردن جزوه
               </Button>
@@ -350,7 +350,7 @@ function ReportQueueRow({ report, onChanged }: { report: ReportItem; onChanged: 
                   "گزارش بررسی شد"
                 )
               }
-              className="h-9 border-2 border-ink font-black"
+              className="h-9 border-2 border-edge font-black"
             >
               {busy === "action" ? <Spinner /> : null} اقدام شد
             </Button>
@@ -369,13 +369,13 @@ function ReportQueueRow({ report, onChanged }: { report: ReportItem; onChanged: 
                   "گزارش رد شد"
                 )
               }
-              className="h-9 border-2 border-ink font-bold"
+              className="h-9 border-2 border-edge font-bold"
             >
               {busy === "dismiss" ? <Spinner /> : null} رد گزارش
             </Button>
           </div>
         ) : (
-          <span className="text-xs text-gray-400">—</span>
+          <span className="text-xs text-muted-foreground">—</span>
         )}
       </td>
     </tr>
@@ -384,8 +384,8 @@ function ReportQueueRow({ report, onChanged }: { report: ReportItem; onChanged: 
 
 function ReportStatusBadge({ status }: { status: ReportItem["status"] }) {
   const styles: Record<ReportItem["status"], string> = {
-    PENDING: "border-gold bg-gold/15 text-[#8a6a24]",
-    DISMISSED: "border-gray-300 bg-gray-100 text-gray-600",
+    PENDING: "border-gold bg-gold/15 text-[#8a6a24] max-lg:text-[#E8C97A]",
+    DISMISSED: "border-border bg-muted text-muted-foreground",
     ACTION_TAKEN: "border-success bg-success/10 text-success",
   };
   const labels: Record<ReportItem["status"], string> = {
@@ -429,10 +429,10 @@ function UsersTab() {
         <EmptyBox title="کاربری ثبت‌نام نکرده است" />
       ) : data ? (
         <>
-          <div className="oeg-scroll overflow-x-auto border-2 border-ink bg-white">
+          <div className="oeg-scroll overflow-x-auto border-2 border-edge bg-card">
             <table className="w-full min-w-[820px] text-sm">
               <thead>
-                <tr className="border-b-2 border-ink bg-gray-50 text-xs text-gray-500">
+                <tr className="border-b-2 border-edge bg-muted text-xs text-muted-foreground">
                   <th className="p-3 text-start font-black">کاربر</th>
                   <th className="p-3 text-start font-black">ایمیل</th>
                   <th className="p-3 text-start font-black">نقش</th>
@@ -458,11 +458,11 @@ function UsersTab() {
                 size="sm"
                 disabled={page <= 1}
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
-                className="h-9 border-2 border-ink font-bold"
+                className="h-9 border-2 border-edge font-bold"
               >
                 قبلی
               </Button>
-              <span className="oeg-mono text-sm font-bold text-gray-500">
+              <span className="oeg-mono text-sm font-bold text-muted-foreground">
                 صفحه {faNumber(page)} از {faNumber(totalPages)}
               </span>
               <Button
@@ -470,7 +470,7 @@ function UsersTab() {
                 size="sm"
                 disabled={page >= totalPages}
                 onClick={() => setPage((p) => p + 1)}
-                className="h-9 border-2 border-ink font-bold"
+                className="h-9 border-2 border-edge font-bold"
               >
                 بعدی
               </Button>
@@ -507,17 +507,17 @@ function UserRow({ user, onChanged }: { user: AdminUserRow; onChanged: () => voi
   }
 
   return (
-    <tr className="border-b border-gray-100 last:border-b-0">
+    <tr className="border-b border-border last:border-b-0">
       <td className="p-3 font-bold">
         {user.fullName}
         {user.isAdmin && (
-          <Badge className="ms-2 border-2 border-ink bg-ink px-1.5 text-xs font-bold text-white">
+          <Badge className="ms-2 border-2 border-edge bg-foreground px-1.5 text-xs font-bold text-background">
             مدیر
           </Badge>
         )}
       </td>
-      <td className="oeg-mono p-3 text-xs text-gray-600" dir="ltr">{user.email}</td>
-      <td className="p-3 text-gray-600">{user.role}</td>
+      <td className="oeg-mono p-3 text-xs text-muted-foreground" dir="ltr">{user.email}</td>
+      <td className="p-3 text-muted-foreground">{user.role}</td>
       <td className="p-3">
         {user.suspendedAt ? (
           <Badge className="border-2 border-danger bg-danger/10 px-1.5 text-[11px] font-bold text-danger">
@@ -533,7 +533,7 @@ function UserRow({ user, onChanged }: { user: AdminUserRow; onChanged: () => voi
         {user.walletBalance === null ? "—" : faToman(user.walletBalance)}
       </td>
       <td className="oeg-mono p-3">{faNumber(user.pamphletCount)}</td>
-      <td className="p-3 text-xs text-gray-400">{faDate(user.createdAt)}</td>
+      <td className="p-3 text-xs text-muted-foreground">{faDate(user.createdAt)}</td>
       <td className="p-3">
         <div className="flex flex-wrap gap-2">
           <ResetButton user={user} />
@@ -588,7 +588,7 @@ function ResetButton({ user }: { user: AdminUserRow }) {
         size="sm"
         disabled={busy || user.isAdmin}
         onClick={() => void issue()}
-        className="h-9 border-2 border-ink font-bold"
+        className="h-9 border-2 border-edge font-bold"
         aria-label={`بازنشانی رمز ${user.fullName}`}
       >
         {busy ? <Spinner /> : <KeyRound className="size-4" aria-hidden="true" />}
@@ -596,7 +596,7 @@ function ResetButton({ user }: { user: AdminUserRow }) {
       </Button>
 
       <Dialog open={!!issued} onOpenChange={(open) => !open && setIssued(null)}>
-        <DialogContent className="border-2 border-ink sm:max-w-md">
+        <DialogContent className="border-2 border-edge sm:max-w-md">
           <DialogHeader>
             <DialogTitle className="text-xl font-black">کد بازنشانی رمز</DialogTitle>
             <DialogDescription>
@@ -610,7 +610,7 @@ function ResetButton({ user }: { user: AdminUserRow }) {
               dir="ltr"
               value={issued?.token ?? ""}
               aria-label="کد بازنشانی"
-              className="oeg-mono border-2 bg-gray-50 text-center text-lg font-bold tracking-widest"
+              className="oeg-mono border-2 bg-muted text-center text-lg font-bold tracking-widest"
             />
             <Button
               variant="outline"
@@ -618,7 +618,7 @@ function ResetButton({ user }: { user: AdminUserRow }) {
                 void navigator.clipboard.writeText(issued?.token ?? "");
                 toast({ title: "کد کپی شد" });
               }}
-              className="h-11 shrink-0 border-2 border-ink font-bold"
+              className="h-11 shrink-0 border-2 border-edge font-bold"
             >
               <Copy className="size-4" aria-hidden="true" /> کپی
             </Button>
@@ -626,7 +626,7 @@ function ResetButton({ user }: { user: AdminUserRow }) {
           <DialogFooter>
             <Button
               onClick={() => setIssued(null)}
-              className="h-11 w-full border-2 border-ink font-black sm:w-auto"
+              className="h-11 w-full border-2 border-edge font-black sm:w-auto"
             >
               بستن
             </Button>

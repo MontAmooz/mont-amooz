@@ -34,9 +34,9 @@ const BAND_LABELS: Record<ConfidenceBand, string> = {
 
 const BAND_STYLES: Record<ConfidenceBand, string> = {
   high: "border-success bg-success/10 text-success",
-  medium: "border-gold bg-gold/15 text-[#8a6a24]",
+  medium: "border-gold bg-gold/15 text-[#8a6a24] max-lg:text-[#E8C97A]",
   low: "border-danger bg-danger/10 text-danger",
-  unknown: "border-gray-300 bg-gray-50 text-gray-500",
+  unknown: "border-border bg-muted text-muted-foreground",
 };
 
 /** Solid dot used in the page strip (always paired with text elsewhere). */
@@ -44,7 +44,7 @@ export const CONFIDENCE_DOT_STYLES: Record<ConfidenceBand, string> = {
   high: "bg-success",
   medium: "bg-gold",
   low: "bg-danger",
-  unknown: "bg-gray-300",
+  unknown: "bg-muted-foreground",
 };
 
 /** Text + percentage chip; `label` prefixes a context («صفحه»، «بلوک»…). */
@@ -94,7 +94,7 @@ export function WarningBadge({ code, className }: { code: string; className?: st
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 border border-gold bg-gold/10 px-1.5 py-0.5 text-[11px] font-bold text-[#8a6a24]",
+        "inline-flex items-center gap-1 border border-gold bg-gold/10 px-1.5 py-0.5 text-[11px] font-bold text-[#8a6a24] max-lg:text-[#E8C97A]",
         className
       )}
     >
@@ -128,11 +128,11 @@ export const OCR_JOB_STATUS_LABELS: Record<string, string> = {
 };
 
 export const OCR_JOB_STATUS_STYLES: Record<string, string> = {
-  QUEUED: "border-gray-300 bg-gray-50 text-gray-600",
-  RUNNING: "border-gold bg-gold/15 text-[#8a6a24]",
+  QUEUED: "border-border bg-muted text-muted-foreground",
+  RUNNING: "border-gold bg-gold/15 text-[#8a6a24] max-lg:text-[#E8C97A]",
   SUCCEEDED: "border-success bg-success/10 text-success",
   FAILED: "border-danger bg-danger/10 text-danger",
-  CANCELLED: "border-gray-400 bg-gray-100 text-gray-500",
+  CANCELLED: "border-border bg-muted text-muted-foreground",
 };
 
 export function OcrJobStatusBadge({ status }: { status: string }) {
@@ -140,7 +140,7 @@ export function OcrJobStatusBadge({ status }: { status: string }) {
     <span
       className={cn(
         "inline-flex items-center border-2 px-2 py-0.5 text-xs font-black",
-        OCR_JOB_STATUS_STYLES[status] ?? "border-gray-300 bg-gray-50 text-gray-600"
+        OCR_JOB_STATUS_STYLES[status] ?? "border-border bg-muted text-muted-foreground"
       )}
     >
       {OCR_JOB_STATUS_LABELS[status] ?? status}

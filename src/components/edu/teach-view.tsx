@@ -225,33 +225,33 @@ function ClassesTab({ userId }: { userId: string }) {
     <div className="space-y-6">
       {/* summary card */}
       <div className="grid gap-4 md:grid-cols-3">
-        <div className="border-2 border-ink bg-ink p-5 text-white">
-          <p className="flex items-center gap-2 text-xs font-bold text-white/60">
-            <WalletIcon className="size-4 text-gold" aria-hidden="true" /> درآمد کل ثبت‌شده
+        <div className="border-2 border-edge bg-foreground p-5 text-background">
+          <p className="flex items-center gap-2 text-xs font-bold text-background/60">
+            <WalletIcon className="size-4 text-gold max-lg:text-[#7a5c1e]" aria-hidden="true" /> درآمد کل ثبت‌شده
           </p>
           <p className="oeg-mono mt-2 text-3xl font-black">
             {wallet.loading && !wallet.data ? "…" : wallet.error ? "—" : faNumber(earned)}
           </p>
-          <p className="mt-1 text-xs text-white/50">تومان — از تدریس و فروش دوره</p>
+          <p className="mt-1 text-xs text-background/60">تومان — از تدریس و فروش دوره</p>
           <button
             type="button"
             onClick={() => navigate("#/wallet")}
-            className="mt-3 text-xs font-black text-gold underline underline-offset-4 hover:text-gold/80"
+            className="mt-3 text-xs font-black text-gold max-lg:text-[#7a5c1e] underline underline-offset-4 hover:text-gold/80"
           >
             برداشت / شارژ کیف پول
           </button>
         </div>
-        <div className="border-2 border-ink bg-white p-5">
-          <p className="flex items-center gap-2 text-xs font-bold text-gray-500">
+        <div className="border-2 border-edge bg-card p-5">
+          <p className="flex items-center gap-2 text-xs font-bold text-muted-foreground">
             <GraduationCap className="size-4 text-primary" aria-hidden="true" /> جلسات برگزارشده
           </p>
           <p className="oeg-mono mt-2 text-3xl font-black">
             {profile.loading && !profile.data ? "…" : faNumber(profile.data?.teach?.completedSessions ?? 0)}
           </p>
-          <p className="mt-1 text-xs text-gray-400">به‌عنوان معلم</p>
+          <p className="mt-1 text-xs text-muted-foreground">به‌عنوان معلم</p>
         </div>
-        <div className="border-2 border-ink bg-white p-5">
-          <p className="flex items-center gap-2 text-xs font-bold text-gray-500">
+        <div className="border-2 border-edge bg-card p-5">
+          <p className="flex items-center gap-2 text-xs font-bold text-muted-foreground">
             <Star className="size-4 text-gold" aria-hidden="true" /> امتیاز کلاس‌های شما
           </p>
           <p className="oeg-mono mt-2 text-3xl font-black">
@@ -259,14 +259,14 @@ function ClassesTab({ userId }: { userId: string }) {
               ? "…"
               : faRating(profile.data?.teach?.avgSessionRating ?? 0)}
           </p>
-          <p className="mt-1 text-xs text-gray-400">
+          <p className="mt-1 text-xs text-muted-foreground">
             از {faNumber(profile.data?.teach?.sessionRatingCount ?? 0)} بازخورد دانش‌آموز
           </p>
         </div>
       </div>
 
       {/* upcoming / past */}
-      <div className="flex border-2 border-ink bg-white" role="group" aria-label="فیلتر زمان جلسه‌ها">
+      <div className="flex border-2 border-edge bg-card" role="group" aria-label="فیلتر زمان جلسه‌ها">
         {(
           [
             { value: "upcoming", label: "پیش‌رو" },
@@ -280,7 +280,7 @@ function ClassesTab({ userId }: { userId: string }) {
             onClick={() => setWhen(option.value)}
             className={cn(
               "h-11 flex-1 text-sm font-black transition-colors md:h-10",
-              when === option.value ? "bg-ink text-white" : "text-gray-600 hover:bg-gray-50"
+              when === option.value ? "bg-foreground text-background" : "text-muted-foreground hover:bg-muted"
             )}
           >
             {option.label}
@@ -303,15 +303,15 @@ function ClassesTab({ userId }: { userId: string }) {
       ) : (
         <ul className="space-y-3">
           {items.map((session) => (
-            <li key={session.id} className="border-2 border-ink bg-white p-4">
+            <li key={session.id} className="border-2 border-edge bg-card p-4">
               <div className="flex flex-wrap items-center gap-2">
                 <SessionStatusBadge status={session.status} />
                 <h3 className="min-w-0 flex-1 font-black">{session.topic || "جلسهٔ تدریس"}</h3>
-                <span className="oeg-mono border-2 border-gray-200 bg-gray-50 px-2 py-0.5 text-xs font-bold tracking-widest">
+                <span className="oeg-mono border-2 border-border bg-muted px-2 py-0.5 text-xs font-bold tracking-widest">
                   {session.meetingCode}
                 </span>
               </div>
-              <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-gray-600">
+              <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
                 <span>
                   با{" "}
                   <a href={`#/user/${session.student.id}`} className="font-bold text-primary hover:underline">
@@ -319,7 +319,7 @@ function ClassesTab({ userId }: { userId: string }) {
                   </a>
                 </span>
                 <span className="flex items-center gap-1.5">
-                  <CalendarDays className="size-4 text-gray-400" aria-hidden="true" />
+                  <CalendarDays className="size-4 text-muted-foreground" aria-hidden="true" />
                   {faDateTime(session.startAt)}
                 </span>
                 <span>{faDuration(session.durationMinutes)}</span>
@@ -328,14 +328,14 @@ function ClassesTab({ userId }: { userId: string }) {
                     درآمد: {faToman(session.teacherShare)}
                   </span>
                 ) : (
-                  <span className="oeg-mono font-black text-ink">{faToman(session.price)}</span>
+                  <span className="oeg-mono font-black text-foreground">{faToman(session.price)}</span>
                 )}
               </div>
               {session.status === "BOOKED" && (
-                <div className="mt-3 flex flex-wrap gap-2 border-t-2 border-gray-100 pt-3">
+                <div className="mt-3 flex flex-wrap gap-2 border-t-2 border-border pt-3">
                   <Button
                     onClick={() => navigate(`#/session/${session.id}`)}
-                    className="h-11 border-2 border-ink px-5 font-black md:h-10"
+                    className="h-11 border-2 border-edge px-5 font-black md:h-10"
                   >
                     <DoorOpen className="size-4" aria-hidden="true" /> ورود به کلاس
                   </Button>
@@ -369,7 +369,7 @@ function ClassesTab({ userId }: { userId: string }) {
           if (!open && busyId === null) setConfirm(null);
         }}
       >
-        <AlertDialogContent className="border-2 border-ink">
+        <AlertDialogContent className="border-2 border-edge">
           <AlertDialogHeader>
             <AlertDialogTitle className="font-black">
               {confirm?.action === "complete" ? "پایان جلسه را ثبت می‌کنید؟" : "لغو این جلسه؟"}
@@ -381,7 +381,7 @@ function ClassesTab({ userId }: { userId: string }) {
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel className="h-11 border-2 border-ink font-bold md:h-10" disabled={busyId !== null}>
+            <AlertDialogCancel className="h-11 border-2 border-edge font-bold md:h-10" disabled={busyId !== null}>
               انصراف
             </AlertDialogCancel>
             <AlertDialogAction
@@ -391,7 +391,7 @@ function ClassesTab({ userId }: { userId: string }) {
               }}
               disabled={busyId !== null}
               className={cn(
-                "h-11 border-2 border-ink font-black text-white md:h-10",
+                "h-11 border-2 border-edge font-black text-white max-lg:text-[#0B0B0B] md:h-10",
                 confirm?.action === "complete" ? "bg-success hover:bg-success/90" : "bg-danger hover:bg-danger/90"
               )}
             >
@@ -488,16 +488,16 @@ function ScheduleTab() {
   return (
     <div className="space-y-6">
       {/* create form */}
-      <form onSubmit={createSlot} className="border-2 border-ink bg-white p-4 md:p-6" aria-label="ثبت زمان آزاد جدید">
+      <form onSubmit={createSlot} className="border-2 border-edge bg-card p-4 md:p-6" aria-label="ثبت زمان آزاد جدید">
         <h2 className="font-black">ثبت زمان آزاد جدید</h2>
-        <p className="mt-1 text-xs text-gray-500">
+        <p className="mt-1 text-xs text-muted-foreground">
           زمان‌ها دست‌کم ۱ ساعت بعد از اکنون باید باشند؛ زمان‌های هم‌پوشان قبول نمی‌شوند.
         </p>
         <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div className="space-y-1.5">
-            <Label className="text-xs font-black text-gray-500">روز</Label>
+            <Label className="text-xs font-black text-muted-foreground">روز</Label>
             <Select value={day} onValueChange={(v) => { setDay(v); setFormError(null); }}>
-              <SelectTrigger className="h-11 border-2 border-gray-200 bg-white font-medium hover:border-ink md:h-10" aria-label="روز">
+              <SelectTrigger className="h-11 border-2 border-border bg-card font-medium hover:border-edge md:h-10" aria-label="روز">
                 <SelectValue placeholder="انتخاب روز" />
               </SelectTrigger>
               <SelectContent>
@@ -508,9 +508,9 @@ function ScheduleTab() {
             </Select>
           </div>
           <div className="space-y-1.5">
-            <Label className="text-xs font-black text-gray-500">ساعت شروع</Label>
+            <Label className="text-xs font-black text-muted-foreground">ساعت شروع</Label>
             <Select value={time} onValueChange={(v) => { setTime(v); setFormError(null); }}>
-              <SelectTrigger className="h-11 border-2 border-gray-200 bg-white font-medium hover:border-ink md:h-10" aria-label="ساعت شروع">
+              <SelectTrigger className="h-11 border-2 border-border bg-card font-medium hover:border-edge md:h-10" aria-label="ساعت شروع">
                 <SelectValue placeholder="—:—" />
               </SelectTrigger>
               <SelectContent className="max-h-72">
@@ -521,9 +521,9 @@ function ScheduleTab() {
             </Select>
           </div>
           <div className="space-y-1.5">
-            <Label className="text-xs font-black text-gray-500">مدت جلسه</Label>
+            <Label className="text-xs font-black text-muted-foreground">مدت جلسه</Label>
             <Select value={duration} onValueChange={setDuration}>
-              <SelectTrigger className="h-11 border-2 border-gray-200 bg-white font-medium hover:border-ink md:h-10" aria-label="مدت جلسه">
+              <SelectTrigger className="h-11 border-2 border-border bg-card font-medium hover:border-edge md:h-10" aria-label="مدت جلسه">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -534,25 +534,25 @@ function ScheduleTab() {
             </Select>
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="slot-price" className="text-xs font-black text-gray-500">نرخ (تومان)</Label>
+            <Label htmlFor="slot-price" className="text-xs font-black text-muted-foreground">نرخ (تومان)</Label>
             <Input
               id="slot-price"
               inputMode="numeric"
               value={price}
               onChange={(e) => { setPrice(e.target.value); setFormError(null); }}
               placeholder={faNumber(90_000)}
-              className="oeg-mono h-11 border-2 bg-white md:h-10"
+              className="oeg-mono h-11 border-2 bg-card md:h-10"
               aria-invalid={!!formError}
             />
             {price.trim() !== "" && Number.isFinite(priceNumber) && (
-              <p className="text-xs text-gray-400">پیش‌نمایش: {faToman(priceNumber)}</p>
+              <p className="text-xs text-muted-foreground">پیش‌نمایش: {faToman(priceNumber)}</p>
             )}
           </div>
         </div>
         {formError && (
           <p className="mt-3 text-sm font-bold text-danger" role="alert">{formError}</p>
         )}
-        <Button type="submit" disabled={busy} className="mt-4 h-11 border-2 border-ink font-black md:h-10">
+        <Button type="submit" disabled={busy} className="mt-4 h-11 border-2 border-edge font-black md:h-10">
           {busy ? <Spinner /> : <Plus className="size-4" aria-hidden="true" />} افزودن اسلات
         </Button>
       </form>
@@ -577,7 +577,7 @@ function ScheduleTab() {
           ) : (
             grouped.map((group) => (
               <div key={group.key}>
-                <h3 className="border-s-4 border-gold ps-3 text-sm font-black text-gray-600">
+                <h3 className="border-s-4 border-gold ps-3 text-sm font-black text-muted-foreground">
                   {group.header}
                 </h3>
                 <ul className="mt-3 grid gap-2 sm:grid-cols-2">
@@ -588,13 +588,13 @@ function ScheduleTab() {
                         key={slot.id}
                         className={cn(
                           "flex items-center justify-between gap-3 border-2 p-3",
-                          booked ? "border-gold bg-gold/10" : "border-ink bg-white"
+                          booked ? "border-gold bg-gold/10" : "border-edge bg-card"
                         )}
                       >
                         <div className="min-w-0">
                           <p className="oeg-mono text-base font-black">
                             {faTime(slot.startAt)}
-                            <span className="ms-2 text-xs font-bold text-gray-400">
+                            <span className="ms-2 text-xs font-bold text-muted-foreground">
                               {faDuration(slot.durationMinutes)}
                             </span>
                           </p>
@@ -610,7 +610,7 @@ function ScheduleTab() {
                               {slot.session.topic ? ` — ${slot.session.topic}` : ""}
                             </p>
                           ) : (
-                            <p className="oeg-mono mt-1 text-xs font-bold text-gray-500">
+                            <p className="oeg-mono mt-1 text-xs font-bold text-muted-foreground">
                               {faToman(slot.price)} · آزاد
                             </p>
                           )}
@@ -621,7 +621,7 @@ function ScheduleTab() {
                             size="sm"
                             onClick={() => setDeleteTarget(slot)}
                             aria-label={`حذف اسلات ${faDateTime(slot.startAt)}`}
-                            className="size-9 shrink-0 border-2 border-gray-200 p-0 text-gray-400 hover:border-danger hover:text-danger"
+                            className="size-9 shrink-0 border-2 border-border p-0 text-muted-foreground hover:border-danger hover:text-danger"
                           >
                             <Trash2 className="size-4" aria-hidden="true" />
                           </Button>
@@ -642,7 +642,7 @@ function ScheduleTab() {
           if (!open && !busy) setDeleteTarget(null);
         }}
       >
-        <AlertDialogContent className="border-2 border-ink">
+        <AlertDialogContent className="border-2 border-edge">
           <AlertDialogHeader>
             <AlertDialogTitle className="font-black">این زمان آزاد حذف شود؟</AlertDialogTitle>
             <AlertDialogDescription className="leading-7">
@@ -651,7 +651,7 @@ function ScheduleTab() {
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel className="h-11 border-2 border-ink font-bold md:h-10" disabled={busy}>
+            <AlertDialogCancel className="h-11 border-2 border-edge font-bold md:h-10" disabled={busy}>
               انصراف
             </AlertDialogCancel>
             <AlertDialogAction
@@ -660,7 +660,7 @@ function ScheduleTab() {
                 void removeSlot();
               }}
               disabled={busy}
-              className="h-11 border-2 border-ink bg-danger font-black text-white hover:bg-danger/90 md:h-10"
+              className="h-11 border-2 border-edge bg-danger font-black text-white max-lg:text-[#0B0B0B] hover:bg-danger/90 md:h-10"
             >
               {busy ? <Spinner /> : <Trash2 className="size-4" aria-hidden="true" />}
               بله، حذف کن
@@ -795,11 +795,11 @@ function CreateCourseDialog({
     }
   }
 
-  const selectTrigger = "h-11 w-full border-2 border-gray-200 bg-white font-medium hover:border-ink md:h-10";
+  const selectTrigger = "h-11 w-full border-2 border-border bg-card font-medium hover:border-edge md:h-10";
 
   return (
     <Dialog open={open} onOpenChange={(nextOpen) => (nextOpen ? onOpenChange(true) : close())}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto border-2 border-ink sm:max-w-2xl">
+      <DialogContent className="max-h-[90vh] overflow-y-auto border-2 border-edge sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle className="text-xl font-black">ساخت دورهٔ جدید</DialogTitle>
           <DialogDescription>
@@ -816,18 +816,18 @@ function CreateCourseDialog({
                 className={cn(
                   "flex size-8 shrink-0 items-center justify-center border-2 text-xs font-black",
                   i < step
-                    ? "border-primary bg-primary text-white"
+                    ? "border-primary bg-primary text-white max-lg:text-[#0B0B0B]"
                     : i === step
-                      ? "border-ink bg-white"
-                      : "border-gray-200 bg-white text-gray-300"
+                      ? "border-edge bg-card"
+                      : "border-border bg-card text-muted-foreground"
                 )}
               >
                 {toFaDigits(i + 1)}
               </span>
-              <span className={cn("text-xs font-black", i === step ? "text-ink" : "text-gray-400")}>
+              <span className={cn("text-xs font-black", i === step ? "text-foreground" : "text-muted-foreground")}>
                 {label}
               </span>
-              {i === 0 && <span className={cn("h-0.5 flex-1 border-t-2", step > 0 ? "border-primary" : "border-gray-200")} aria-hidden="true" />}
+              {i === 0 && <span className={cn("h-0.5 flex-1 border-t-2", step > 0 ? "border-primary" : "border-border")} aria-hidden="true" />}
             </li>
           ))}
         </ol>
@@ -840,7 +840,7 @@ function CreateCourseDialog({
                 value={title}
                 onChange={(e) => { setTitle(e.target.value); setError(null); }}
                 placeholder="مثلاً: حسابان یک — از صفر تا صد"
-                className="h-11 border-2 bg-white md:h-10"
+                className="h-11 border-2 bg-card md:h-10"
               />
             </div>
             <div className="space-y-1.5">
@@ -849,12 +849,12 @@ function CreateCourseDialog({
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="این دوره برای چه کسی مناسب است و چه چیزهایی پوشش می‌دهد…"
-                className="min-h-20 border-2 bg-white leading-7"
+                className="min-h-20 border-2 bg-card leading-7"
               />
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-1.5">
-                <Label className="text-xs font-black text-gray-500">مقطع</Label>
+                <Label className="text-xs font-black text-muted-foreground">مقطع</Label>
                 <Select
                   value={stage}
                   onValueChange={(v) => {
@@ -874,7 +874,7 @@ function CreateCourseDialog({
                 </Select>
               </div>
               <div className="space-y-1.5">
-                <Label className="text-xs font-black text-gray-500">پایه <span className="text-danger">*</span></Label>
+                <Label className="text-xs font-black text-muted-foreground">پایه <span className="text-danger">*</span></Label>
                 <Select value={grade} onValueChange={(v) => { setGrade(v); setError(null); }}>
                   <SelectTrigger className={selectTrigger} aria-label="پایهٔ تحصیلی">
                     <SelectValue placeholder="انتخاب کنید" />
@@ -887,7 +887,7 @@ function CreateCourseDialog({
                 </Select>
               </div>
               <div className="space-y-1.5">
-                <Label className="text-xs font-black text-gray-500">درس <span className="text-danger">*</span></Label>
+                <Label className="text-xs font-black text-muted-foreground">درس <span className="text-danger">*</span></Label>
                 <Select value={subject} onValueChange={(v) => { setSubject(v); setError(null); }}>
                   <SelectTrigger className={selectTrigger} aria-label="درس">
                     <SelectValue placeholder="انتخاب کنید" />
@@ -900,7 +900,7 @@ function CreateCourseDialog({
                 </Select>
               </div>
               <div className="space-y-1.5">
-                <Label className="text-xs font-black text-gray-500">سطح (اختیاری)</Label>
+                <Label className="text-xs font-black text-muted-foreground">سطح (اختیاری)</Label>
                 <Select value={level} onValueChange={setLevel}>
                   <SelectTrigger className={selectTrigger} aria-label="سطح دوره">
                     <SelectValue placeholder="بدون سطح" />
@@ -923,10 +923,10 @@ function CreateCourseDialog({
                 inputMode="numeric"
                 value={price}
                 onChange={(e) => { setPrice(e.target.value); setError(null); }}
-                className="oeg-mono h-11 border-2 bg-white md:h-10"
+                className="oeg-mono h-11 border-2 bg-card md:h-10"
                 aria-invalid={!!error}
               />
-              <p className="text-xs text-gray-400">
+              <p className="text-xs text-muted-foreground">
                 پیش‌نمایش: {priceNumber === 0 ? "رایگان" : faToman(priceNumber)} — باید مضرب{" "}
                 {faNumber(10_000)} باشد.
               </p>
@@ -935,14 +935,14 @@ function CreateCourseDialog({
         ) : (
           <div className="space-y-3">
             {lessons.map((lesson, i) => (
-              <fieldset key={i} className="border-2 border-gray-200 p-3">
-                <legend className="px-1 text-xs font-black text-gray-500">
+              <fieldset key={i} className="border-2 border-border p-3">
+                <legend className="px-1 text-xs font-black text-muted-foreground">
                   درس {toFaDigits(i + 1)}
                   {i === 0 && <span className="ms-1 text-gold">(پیش‌نمایش رایگان)</span>}
                 </legend>
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div className="space-y-1.5">
-                    <Label className="text-xs font-bold text-gray-500">عنوان درس</Label>
+                    <Label className="text-xs font-bold text-muted-foreground">عنوان درس</Label>
                     <Input
                       value={lesson.title}
                       onChange={(e) =>
@@ -951,18 +951,18 @@ function CreateCourseDialog({
                         )
                       }
                       placeholder="مثلاً: معرفی مفهوم مشتق"
-                      className="h-10 border-2 bg-white"
+                      className="h-10 border-2 bg-card"
                     />
                   </div>
                   <div className="space-y-1.5">
-                    <Label className="text-xs font-bold text-gray-500">ویدیو</Label>
+                    <Label className="text-xs font-bold text-muted-foreground">ویدیو</Label>
                     <Select
                       value={lesson.videoUrl}
                       onValueChange={(v) =>
                         setLessons((prev) => prev.map((l, j) => (j === i ? { ...l, videoUrl: v } : l)))
                       }
                     >
-                      <SelectTrigger className="h-10 border-2 border-gray-200 bg-white text-sm" aria-label={`ویدیوی درس ${toFaDigits(i + 1)}`}>
+                      <SelectTrigger className="h-10 border-2 border-border bg-card text-sm" aria-label={`ویدیوی درس ${toFaDigits(i + 1)}`}>
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -975,7 +975,7 @@ function CreateCourseDialog({
                   </div>
                   {lesson.videoUrl === "custom" && (
                     <div className="space-y-1.5 sm:col-span-2">
-                      <Label className="text-xs font-bold text-gray-500">نشانی ویدیوی سفارشی</Label>
+                      <Label className="text-xs font-bold text-muted-foreground">نشانی ویدیوی سفارشی</Label>
                       <Input
                         dir="ltr"
                         value={lesson.customUrl}
@@ -985,12 +985,12 @@ function CreateCourseDialog({
                           )
                         }
                         placeholder="https://… یا /videos/…"
-                        className="h-10 border-2 bg-white text-sm"
+                        className="h-10 border-2 bg-card text-sm"
                       />
                     </div>
                   )}
                   <div className="space-y-1.5">
-                    <Label className="text-xs font-bold text-gray-500">مدت (دقیقه)</Label>
+                    <Label className="text-xs font-bold text-muted-foreground">مدت (دقیقه)</Label>
                     <Input
                       inputMode="numeric"
                       value={lesson.durationMinutes}
@@ -999,7 +999,7 @@ function CreateCourseDialog({
                           prev.map((l, j) => (j === i ? { ...l, durationMinutes: e.target.value } : l))
                         )
                       }
-                      className="oeg-mono h-10 border-2 bg-white"
+                      className="oeg-mono h-10 border-2 bg-card"
                     />
                   </div>
                   <label className="flex items-center gap-2 self-end pb-2 text-sm font-bold">
@@ -1033,7 +1033,7 @@ function CreateCourseDialog({
               type="button"
               variant="outline"
               onClick={() => setLessons((prev) => [...prev, { ...EMPTY_LESSON }])}
-              className="h-11 w-full border-2 border-dashed border-ink font-bold hover:bg-gray-50 md:h-10"
+              className="h-11 w-full border-2 border-dashed border-edge font-bold hover:bg-muted md:h-10"
             >
               <PlusCircle className="size-4" aria-hidden="true" /> افزودن درس دیگر
             </Button>
@@ -1046,20 +1046,20 @@ function CreateCourseDialog({
 
         <div className="flex items-center justify-between gap-3">
           {step === 0 ? (
-            <Button variant="outline" onClick={close} className="h-11 border-2 border-ink font-bold md:h-10" disabled={busy}>
+            <Button variant="outline" onClick={close} className="h-11 border-2 border-edge font-bold md:h-10" disabled={busy}>
               انصراف
             </Button>
           ) : (
-            <Button variant="outline" onClick={() => setStep(0)} className="h-11 border-2 border-ink font-bold hover:bg-gray-50 md:h-10" disabled={busy}>
+            <Button variant="outline" onClick={() => setStep(0)} className="h-11 border-2 border-edge font-bold hover:bg-muted md:h-10" disabled={busy}>
               مرحلهٔ قبل
             </Button>
           )}
           {step === 0 ? (
-            <Button onClick={next} className="h-11 border-2 border-ink px-6 font-black md:h-10">
+            <Button onClick={next} className="h-11 border-2 border-edge px-6 font-black md:h-10">
               مرحلهٔ بعد
             </Button>
           ) : (
-            <Button onClick={() => void create()} disabled={busy} className="h-11 border-2 border-ink px-6 font-black md:h-10">
+            <Button onClick={() => void create()} disabled={busy} className="h-11 border-2 border-edge px-6 font-black md:h-10">
               {busy ? <Spinner /> : <PlayCircle className="size-4" aria-hidden="true" />}
               ساخت دوره ({toFaDigits(lessons.length)} درس)
             </Button>
@@ -1223,7 +1223,7 @@ function CourseManageDialog({
         if (!nextOpen && busy === null) onClose();
       }}
     >
-      <DialogContent className="max-h-[90vh] overflow-y-auto border-2 border-ink sm:max-w-xl">
+      <DialogContent className="max-h-[90vh] overflow-y-auto border-2 border-edge sm:max-w-xl">
         {detail.loading && !course ? (
           <div className="space-y-3 p-2" aria-busy="true">
             <Skeleton className="h-7 w-48" />
@@ -1245,7 +1245,7 @@ function CourseManageDialog({
                     "border-2 px-2 font-bold",
                     course.status === "PUBLISHED"
                       ? "border-success bg-success/10 text-success"
-                      : "border-gray-300 bg-gray-100 text-gray-600"
+                      : "border-border bg-muted text-muted-foreground"
                   )}
                 >
                   {course.status === "PUBLISHED" ? "منتشرشده" : "پیش‌نویس"}
@@ -1264,7 +1264,7 @@ function CourseManageDialog({
                   <Input
                     value={title}
                     onChange={(e) => { setTitle(e.target.value); setError(null); }}
-                    className="h-11 border-2 bg-white md:h-10"
+                    className="h-11 border-2 bg-card md:h-10"
                   />
                 </div>
                 <div className="flex items-end gap-2">
@@ -1275,13 +1275,13 @@ function CourseManageDialog({
                       inputMode="numeric"
                       value={price}
                       onChange={(e) => { setPrice(e.target.value); setError(null); }}
-                      className="oeg-mono h-11 border-2 bg-white md:h-10"
+                      className="oeg-mono h-11 border-2 bg-card md:h-10"
                     />
                   </div>
                   <Button
                     onClick={() => void save()}
                     disabled={busy !== null}
-                    className="h-11 shrink-0 border-2 border-ink font-black md:h-10"
+                    className="h-11 shrink-0 border-2 border-edge font-black md:h-10"
                   >
                     {busy === "save" ? <Spinner /> : null} ذخیره
                   </Button>
@@ -1297,7 +1297,7 @@ function CourseManageDialog({
                     className={cn(
                       "h-11 w-full border-2 font-black md:h-10",
                       course.status === "PUBLISHED"
-                        ? "border-gray-300 text-gray-600 hover:bg-gray-50"
+                        ? "border-border text-muted-foreground hover:bg-muted"
                         : "border-success text-success hover:bg-success/10"
                     )}
                   >
@@ -1305,7 +1305,7 @@ function CourseManageDialog({
                     {course.status === "PUBLISHED" ? "تبدیل به پیش‌نویس" : "انتشار دوره"}
                   </Button>
                 </AlertDialogTrigger>
-                <AlertDialogContent className="border-2 border-ink">
+                <AlertDialogContent className="border-2 border-edge">
                   <AlertDialogHeader>
                     <AlertDialogTitle className="font-black">
                       {course.status === "PUBLISHED" ? "دوره از فروشگاه برداشته شود؟" : "دوره منتشر شود؟"}
@@ -1317,13 +1317,13 @@ function CourseManageDialog({
                     </AlertDialogDescription>
                   </AlertDialogHeader>
                   <AlertDialogFooter>
-                    <AlertDialogCancel className="h-11 border-2 border-ink font-bold md:h-10">انصراف</AlertDialogCancel>
+                    <AlertDialogCancel className="h-11 border-2 border-edge font-bold md:h-10">انصراف</AlertDialogCancel>
                     <AlertDialogAction
                       onClick={(e) => {
                         e.preventDefault();
                         void toggleStatus();
                       }}
-                      className="h-11 border-2 border-ink font-black md:h-10"
+                      className="h-11 border-2 border-edge font-black md:h-10"
                     >
                       بله، ادامه بده
                     </AlertDialogAction>
@@ -1334,15 +1334,15 @@ function CourseManageDialog({
               {/* lessons */}
               <div>
                 <h3 className="font-black">درس‌ها</h3>
-                <ul className="mt-2 border-2 border-gray-200">
+                <ul className="mt-2 border-2 border-border">
                   {course.lessons.map((lesson) => (
-                    <li key={lesson.id} className="flex items-center gap-2 border-b-2 border-gray-100 p-2.5 last:border-b-0">
-                      <span className="oeg-mono flex size-7 shrink-0 items-center justify-center border-2 border-ink text-xs font-black">
+                    <li key={lesson.id} className="flex items-center gap-2 border-b-2 border-border p-2.5 last:border-b-0">
+                      <span className="oeg-mono flex size-7 shrink-0 items-center justify-center border-2 border-edge text-xs font-black">
                         {toFaDigits(lesson.order)}
                       </span>
                       <span className="min-w-0 flex-1 truncate text-sm font-bold">{lesson.title}</span>
                       {lesson.isFreePreview && (
-                        <Badge className="border-2 border-gold bg-gold/15 px-1.5 text-[10px] font-black text-[#8a6a24]">
+                        <Badge className="border-2 border-gold bg-gold/15 px-1.5 text-[10px] font-black text-[#8a6a24] max-lg:text-[#E8C97A]">
                           پیش‌نمایش
                         </Badge>
                       )}
@@ -1351,7 +1351,7 @@ function CourseManageDialog({
                         size="sm"
                         onClick={() => setDeleteLesson(lesson.id)}
                         aria-label={`حذف درس ${lesson.title}`}
-                        className="size-8 shrink-0 border-2 border-gray-200 p-0 text-gray-400 hover:border-danger hover:text-danger"
+                        className="size-8 shrink-0 border-2 border-border p-0 text-muted-foreground hover:border-danger hover:text-danger"
                       >
                         <Trash2 className="size-3.5" aria-hidden="true" />
                       </Button>
@@ -1360,18 +1360,18 @@ function CourseManageDialog({
                 </ul>
 
                 {/* add lesson */}
-                <div className="mt-3 border-2 border-dashed border-gray-300 p-3">
-                  <p className="text-xs font-black text-gray-500">افزودن درس جدید</p>
+                <div className="mt-3 border-2 border-dashed border-border p-3">
+                  <p className="text-xs font-black text-muted-foreground">افزودن درس جدید</p>
                   <div className="mt-2 grid gap-2 sm:grid-cols-2">
                     <Input
                       value={newTitle}
                       onChange={(e) => setNewTitle(e.target.value)}
                       placeholder="عنوان درس"
-                      className="h-10 border-2 bg-white text-sm"
+                      className="h-10 border-2 bg-card text-sm"
                       aria-label="عنوان درس جدید"
                     />
                     <Select value={newVideo} onValueChange={setNewVideo}>
-                      <SelectTrigger className="h-10 border-2 border-gray-200 bg-white text-sm" aria-label="ویدیوی درس جدید">
+                      <SelectTrigger className="h-10 border-2 border-border bg-card text-sm" aria-label="ویدیوی درس جدید">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -1387,7 +1387,7 @@ function CourseManageDialog({
                         value={newCustomUrl}
                         onChange={(e) => setNewCustomUrl(e.target.value)}
                         placeholder="https://… یا /videos/…"
-                        className="h-10 border-2 bg-white text-sm sm:col-span-2"
+                        className="h-10 border-2 bg-card text-sm sm:col-span-2"
                         aria-label="نشانی ویدیوی سفارشی"
                       />
                     )}
@@ -1396,7 +1396,7 @@ function CourseManageDialog({
                       value={newDuration}
                       onChange={(e) => setNewDuration(e.target.value)}
                       placeholder="مدت (دقیقه)"
-                      className="oeg-mono h-10 border-2 bg-white text-sm"
+                      className="oeg-mono h-10 border-2 bg-card text-sm"
                       aria-label="مدت درس جدید به دقیقه"
                     />
                     <label className="flex items-center gap-2 text-sm font-bold">
@@ -1411,7 +1411,7 @@ function CourseManageDialog({
                   <Button
                     onClick={() => void addLesson()}
                     disabled={busy !== null}
-                    className="mt-2 h-10 border-2 border-ink px-4 text-sm font-black"
+                    className="mt-2 h-10 border-2 border-edge px-4 text-sm font-black"
                   >
                     {busy === "lesson-add" ? <Spinner /> : <Plus className="size-4" aria-hidden="true" />}
                     افزودن درس
@@ -1431,7 +1431,7 @@ function CourseManageDialog({
                 if (!open && busy === null) setDeleteLesson(null);
               }}
             >
-              <AlertDialogContent className="border-2 border-ink">
+              <AlertDialogContent className="border-2 border-edge">
                 <AlertDialogHeader>
                   <AlertDialogTitle className="font-black">این درس حذف شود؟</AlertDialogTitle>
                   <AlertDialogDescription className="leading-7">
@@ -1439,7 +1439,7 @@ function CourseManageDialog({
                   </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
-                  <AlertDialogCancel className="h-11 border-2 border-ink font-bold md:h-10" disabled={busy !== null}>
+                  <AlertDialogCancel className="h-11 border-2 border-edge font-bold md:h-10" disabled={busy !== null}>
                     انصراف
                   </AlertDialogCancel>
                   <AlertDialogAction
@@ -1448,7 +1448,7 @@ function CourseManageDialog({
                       if (deleteLesson) void removeLesson(deleteLesson);
                     }}
                     disabled={busy !== null}
-                    className="h-11 border-2 border-ink bg-danger font-black text-white hover:bg-danger/90 md:h-10"
+                    className="h-11 border-2 border-edge bg-danger font-black text-white max-lg:text-[#0B0B0B] hover:bg-danger/90 md:h-10"
                   >
                     {busy ? <Spinner /> : <Trash2 className="size-4" aria-hidden="true" />}
                     بله، حذف کن
@@ -1476,7 +1476,7 @@ function CoursesTab() {
         <h2 className="text-xl font-black">دوره‌های من</h2>
         <Button
           onClick={() => setCreateOpen(true)}
-          className="oeg-hard-shadow h-11 border-2 border-ink px-5 font-black transition-all duration-150 active:translate-x-1 active:translate-y-1 active:shadow-none md:h-10"
+          className="oeg-hard-shadow h-11 border-2 border-edge px-5 font-black transition-all duration-150 active:translate-x-1 active:translate-y-1 active:shadow-none md:h-10"
         >
           <PlusCircle className="size-4" aria-hidden="true" /> ساخت دورهٔ جدید
         </Button>
@@ -1495,7 +1495,7 @@ function CoursesTab() {
           description="اولین دورهٔ ویدیویی خود را بسازید؛ درس‌به‌درس ویدیو اضافه کنید و بفروشید."
           action={
             <Button
-              className="h-11 border-2 border-ink font-black md:h-10"
+              className="h-11 border-2 border-edge font-black md:h-10"
               onClick={() => setCreateOpen(true)}
             >
               <PlusCircle className="size-4" aria-hidden="true" /> ساخت دورهٔ جدید
@@ -1507,12 +1507,12 @@ function CoursesTab() {
           {items.map((course) => (
             <li
               key={course.id}
-              className="flex flex-col border-2 border-ink bg-white transition-all duration-150 hover:-translate-y-0.5 hover:shadow-[4px_4px_0_0_#111827] sm:flex-row"
+              className="flex flex-col border-2 border-edge bg-card transition-all duration-150 hover:-translate-y-0.5 hover:shadow-[4px_4px_0_0_#111827] sm:flex-row"
             >
               <CourseCover
                 src={course.coverUrl}
                 title={course.title}
-                className="h-36 w-full shrink-0 border-b-2 border-ink sm:h-auto sm:w-40 sm:border-b-0 sm:border-s-2"
+                className="h-36 w-full shrink-0 border-b-2 border-edge sm:h-auto sm:w-40 sm:border-b-0 sm:border-s-2"
               />
               <div className="flex min-w-0 flex-1 flex-col p-4">
                 <div className="flex items-start gap-2">
@@ -1522,14 +1522,14 @@ function CoursesTab() {
                       "shrink-0 border-2 px-2 font-bold",
                       course.status === "PUBLISHED"
                         ? "border-success bg-success/10 text-success"
-                        : "border-gray-300 bg-gray-100 text-gray-600"
+                        : "border-border bg-muted text-muted-foreground"
                     )}
                   >
                     {course.status === "PUBLISHED" ? "منتشرشده" : "پیش‌نویس"}
                   </Badge>
                 </div>
-                <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-500">
-                  <span className="oeg-mono font-black text-ink">
+                <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+                  <span className="oeg-mono font-black text-foreground">
                     {course.price === 0 ? "رایگان" : faToman(course.price)}
                   </span>
                   <span>{faNumber(course.salesCount)} فروش</span>
@@ -1546,14 +1546,14 @@ function CoursesTab() {
                 <div className="mt-auto flex flex-wrap gap-2 pt-3">
                   <Button
                     onClick={() => setManageId(course.id)}
-                    className="h-10 border-2 border-ink px-4 text-sm font-black"
+                    className="h-10 border-2 border-edge px-4 text-sm font-black"
                   >
                     <Settings2 className="size-4" aria-hidden="true" /> مدیریت
                   </Button>
                   <Button
                     variant="outline"
                     onClick={() => navigate(`#/course/${course.id}`)}
-                    className="h-10 border-2 border-ink px-4 text-sm font-bold hover:bg-gray-50"
+                    className="h-10 border-2 border-edge px-4 text-sm font-bold hover:bg-muted"
                   >
                     <Pencil className="size-4" aria-hidden="true" /> مشاهده
                   </Button>
@@ -1606,7 +1606,7 @@ export default function TeachView() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-3xl font-black">پنل تدریس</h1>
-          <p className="mt-2 max-w-2xl text-sm leading-7 text-gray-500">
+          <p className="mt-2 max-w-2xl text-sm leading-7 text-muted-foreground">
             زمان‌های آزادتان را ثبت کنید، کلاس‌ها را برگزار کنید و دوره‌های ویدیویی بسازید و بفروشید.
           </p>
         </div>
@@ -1614,14 +1614,14 @@ export default function TeachView() {
           <Button
             variant="outline"
             onClick={() => navigate("#/teach/analytics")}
-            className="h-11 border-2 border-ink font-bold hover:bg-gray-50 md:h-10"
+            className="h-11 border-2 border-edge font-bold hover:bg-muted md:h-10"
           >
             <BarChart3 className="size-4" aria-hidden="true" /> آمار جزوه‌ها
           </Button>
           <Button
             variant="outline"
             onClick={() => navigate(`#/user/${user.id}`)}
-            className="h-11 border-2 border-ink font-bold hover:bg-gray-50 md:h-10"
+            className="h-11 border-2 border-edge font-bold hover:bg-muted md:h-10"
           >
             <GraduationCap className="size-4" aria-hidden="true" /> پروفایل عمومی من
           </Button>
@@ -1686,12 +1686,12 @@ function ExamsTab() {
   return (
     <div>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="max-w-xl text-sm leading-7 text-gray-500">
+        <p className="max-w-xl text-sm leading-7 text-muted-foreground">
           آزمون‌های چندگزینه‌ای بسازید، منتشر کنید و نتایج دانش‌آموزان را همین‌جا ببینید.
         </p>
         <Button
           onClick={() => navigate("#/exam/new")}
-          className="h-11 border-2 border-ink font-black md:h-10"
+          className="h-11 border-2 border-edge font-black md:h-10"
         >
           <Plus className="size-4" aria-hidden="true" /> ساخت آزمون جدید
         </Button>
@@ -1713,24 +1713,24 @@ function ExamsTab() {
           />
         </div>
       ) : (
-        <ul className="mt-6 divide-y divide-gray-100 border-2 border-ink bg-white">
+        <ul className="mt-6 divide-y divide-border border-2 border-edge bg-card">
           {items.map((e) => (
             <li key={e.id}>
               <a
                 href={`#/exam/${e.id}`}
-                className="flex flex-wrap items-center gap-3 p-4 transition-colors hover:bg-gray-50"
+                className="flex flex-wrap items-center gap-3 p-4 transition-colors hover:bg-muted"
               >
                 <ClipboardList className="size-4 shrink-0 text-primary" aria-hidden="true" />
                 <span className="min-w-0 flex-1 text-sm font-bold">{e.title}</span>
                 {!e.published && (
-                  <Badge variant="outline" className="border-2 border-gold px-1.5 text-xs font-bold text-[#8a6a24]">
+                  <Badge variant="outline" className="border-2 border-gold px-1.5 text-xs font-bold text-[#8a6a24] max-lg:text-[#E8C97A]">
                     پیش‌نویس
                   </Badge>
                 )}
-                <span className="oeg-mono text-xs text-gray-500">{faNumber(e.questionCount)} سؤال</span>
-                <span className="oeg-mono text-xs text-gray-500">{faNumber(e.attemptCount)} شرکت‌کننده</span>
+                <span className="oeg-mono text-xs text-muted-foreground">{faNumber(e.questionCount)} سؤال</span>
+                <span className="oeg-mono text-xs text-muted-foreground">{faNumber(e.attemptCount)} شرکت‌کننده</span>
                 {e.avgScore !== null && (
-                  <span className="oeg-mono text-xs font-black text-gray-600">
+                  <span className="oeg-mono text-xs font-black text-muted-foreground">
                     میانگین {faNumber(Math.round(e.avgScore))}٪
                   </span>
                 )}
@@ -1780,12 +1780,12 @@ function LessonsTab() {
   return (
     <div>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="max-w-xl text-sm leading-7 text-gray-500">
+        <p className="max-w-xl text-sm leading-7 text-muted-foreground">
           درس‌های گام‌به‌گام بسازید: متن توضیحی، چندگزینه‌ای و پاسخ عددی — دانش‌آموز فقط با پاسخ درست جلو می‌رود.
         </p>
         <Button
           onClick={() => navigate("#/lesson/new")}
-          className="h-11 border-2 border-ink font-black md:h-10"
+          className="h-11 border-2 border-edge font-black md:h-10"
         >
           <Plus className="size-4" aria-hidden="true" /> ساخت درس جدید
         </Button>
@@ -1807,7 +1807,7 @@ function LessonsTab() {
           />
         </div>
       ) : (
-        <ul className="mt-6 divide-y divide-gray-100 border-2 border-ink bg-white">
+        <ul className="mt-6 divide-y divide-border border-2 border-edge bg-card">
           {items.map((l) => (
             <li key={l.id}>
               <div className="flex flex-wrap items-center gap-3 p-4">
@@ -1819,12 +1819,12 @@ function LessonsTab() {
                   {l.title}
                 </a>
                 {!l.published && (
-                  <Badge variant="outline" className="border-2 border-gold px-1.5 text-xs font-bold text-[#8a6a24]">
+                  <Badge variant="outline" className="border-2 border-gold px-1.5 text-xs font-bold text-[#8a6a24] max-lg:text-[#E8C97A]">
                     پیش‌نویس
                   </Badge>
                 )}
-                <span className="oeg-mono text-xs text-gray-500">{faNumber(l.stepCount)} گام</span>
-                <span className="oeg-mono text-xs text-gray-500">
+                <span className="oeg-mono text-xs text-muted-foreground">{faNumber(l.stepCount)} گام</span>
+                <span className="oeg-mono text-xs text-muted-foreground">
                   {faNumber(l.participantCount ?? 0)} شرکت‌کننده
                 </span>
                 <Button
@@ -1835,8 +1835,8 @@ function LessonsTab() {
                   className={cn(
                     "h-8 border-2 font-bold",
                     l.published
-                      ? "border-gold text-[#8a6a24] hover:bg-gold/10"
-                      : "border-ink"
+                      ? "border-gold text-[#8a6a24] max-lg:text-[#E8C97A] hover:bg-gold/10"
+                      : "border-edge"
                   )}
                 >
                   {busyId === l.id ? <Spinner /> : null}

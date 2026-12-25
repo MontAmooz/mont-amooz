@@ -96,7 +96,7 @@ function DepositDialog({
         if (!busy) onOpenChange(next);
       }}
     >
-      <DialogContent className="border-2 border-ink sm:max-w-md">
+      <DialogContent className="border-2 border-edge sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="text-xl font-black">افزایش موجودی کیف پول</DialogTitle>
           <DialogDescription>
@@ -112,8 +112,8 @@ function DepositDialog({
                 type="button"
                 onClick={() => setRaw(String(value))}
                 className={cn(
-                  "h-11 border-2 border-ink bg-white text-sm font-black transition-all duration-150 hover:bg-gray-50 active:translate-y-0.5",
-                  amount === value && "border-ink bg-ink text-white hover:bg-ink"
+                  "h-11 border-2 border-edge bg-card text-sm font-black transition-all duration-150 hover:bg-muted active:translate-y-0.5",
+                  amount === value && "border-edge bg-foreground text-background hover:bg-foreground/90"
                 )}
                 aria-pressed={amount === value}
               >
@@ -132,7 +132,7 @@ function DepositDialog({
               value={raw}
               onChange={(e) => setRaw(e.target.value)}
               placeholder={`حداقل ${faNumber(WALLET_MIN_DEPOSIT)}`}
-              className="oeg-mono h-11 border-2 bg-white text-base md:h-10"
+              className="oeg-mono h-11 border-2 bg-card text-base md:h-10"
               aria-invalid={invalid}
             />
             {invalid ? (
@@ -141,7 +141,7 @@ function DepositDialog({
                 {faNumber(1_000)} تومان باشد.
               </p>
             ) : (
-              <p className="text-xs text-gray-400">
+              <p className="text-xs text-muted-foreground">
                 {Number.isFinite(amount) && amount >= WALLET_MIN_DEPOSIT && amount % 1_000 === 0
                   ? `پس از پرداخت موفق، ${faToman(amount)} به کیف پول شما اضافه می‌شود.`
                   : `مبلغ باید مضرب ${faNumber(1_000)} تومان باشد.`}
@@ -154,7 +154,7 @@ function DepositDialog({
           <Button
             onClick={() => void request()}
             disabled={busy || invalid || raw.trim() === ""}
-            className="h-11 w-full border-2 border-ink font-black sm:w-auto sm:px-6 md:h-10"
+            className="h-11 w-full border-2 border-edge font-black sm:w-auto sm:px-6 md:h-10"
           >
             {busy ? <Spinner /> : <ArrowUpRight className="size-4" aria-hidden="true" />}
             ادامه و پرداخت
@@ -217,39 +217,39 @@ function GatewayDialog({
         if (!next && data && busy === null) void verify("fail");
       }}
     >
-      <DialogContent className="border-2 border-ink p-0 sm:max-w-md">
+      <DialogContent className="border-2 border-edge p-0 sm:max-w-md">
         <DialogTitle className="sr-only">درگاه پرداخت امن پرداخت‌یار</DialogTitle>
         <DialogDescription className="sr-only">
           صفحهٔ درگاه پرداخت شبیه‌سازی‌شده برای شارژ کیف پول
         </DialogDescription>
         {/* gateway chrome */}
-        <div className="flex items-center justify-between border-b-2 border-ink bg-ink px-4 py-3 text-white">
+        <div className="flex items-center justify-between border-b-2 border-edge bg-foreground px-4 py-3 text-background">
           <span className="flex items-center gap-2 font-black">
-            <ShieldCheck className="size-5 text-gold" aria-hidden="true" />
+            <ShieldCheck className="size-5 text-gold max-lg:text-[#7a5c1e]" aria-hidden="true" />
             درگاه پرداخت امن
           </span>
-          <span className="oeg-mono border-2 border-gold bg-gold px-2 py-0.5 text-xs font-black text-white">
+          <span className="oeg-mono border-2 border-gold bg-gold px-2 py-0.5 text-xs font-black text-white max-lg:text-[#0B0B0B]">
             پرداخت‌یار
           </span>
         </div>
 
         <div className="space-y-4 p-4 md:p-5">
-          <div className="grid grid-cols-2 border-2 border-gray-200 text-sm">
-            <div className="border-e-2 border-gray-200 p-3">
-              <p className="text-xs text-gray-400">پرداخت به</p>
+          <div className="grid grid-cols-2 border-2 border-border text-sm">
+            <div className="border-e-2 border-border p-3">
+              <p className="text-xs text-muted-foreground">پرداخت به</p>
               <p className="mt-1 font-black">مُنت‌آموز</p>
             </div>
             <div className="p-3">
-              <p className="text-xs text-gray-400">مبلغ قابل پرداخت</p>
+              <p className="text-xs text-muted-foreground">مبلغ قابل پرداخت</p>
               <p className="oeg-mono mt-1 font-black text-primary">{data ? faToman(data.amount) : "—"}</p>
             </div>
           </div>
 
           <div className="space-y-3">
             <div className="space-y-1.5">
-              <Label className="text-xs font-black text-gray-500">شماره کارت</Label>
+              <Label className="text-xs font-black text-muted-foreground">شماره کارت</Label>
               <div
-                className="oeg-mono flex h-11 items-center border-2 border-gray-200 bg-gray-100 px-3 text-base font-bold tracking-widest text-gray-500 md:h-10"
+                className="oeg-mono flex h-11 items-center border-2 border-border bg-muted px-3 text-base font-bold tracking-widest text-muted-foreground md:h-10"
                 aria-label="شماره کارت نمونه"
               >
                 ۶۰۳۷-۹۹-۷۵-۱۲۳۴-۵۶۷۸
@@ -257,25 +257,25 @@ function GatewayDialog({
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
-                <Label className="text-xs font-black text-gray-500">تاریخ انقضا</Label>
+                <Label className="text-xs font-black text-muted-foreground">تاریخ انقضا</Label>
                 <div
-                  className="oeg-mono flex h-11 items-center border-2 border-gray-200 bg-gray-100 px-3 font-bold text-gray-500 md:h-10"
+                  className="oeg-mono flex h-11 items-center border-2 border-border bg-muted px-3 font-bold text-muted-foreground md:h-10"
                   aria-label="تاریخ انقضای کارت نمونه"
                 >
                   ۰۸/۰۸
                 </div>
               </div>
               <div className="space-y-1.5">
-                <Label className="text-xs font-black text-gray-500">CVV2</Label>
+                <Label className="text-xs font-black text-muted-foreground">CVV2</Label>
                 <div
-                  className="oeg-mono flex h-11 items-center border-2 border-gray-200 bg-gray-100 px-3 font-bold text-gray-500 md:h-10"
+                  className="oeg-mono flex h-11 items-center border-2 border-border bg-muted px-3 font-bold text-muted-foreground md:h-10"
                   aria-label="کد CVV2 نمونه"
                 >
                   ***
                 </div>
               </div>
             </div>
-            <p className="flex items-center gap-1.5 text-xs text-gray-400">
+            <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
               <CreditCard className="size-4" aria-hidden="true" />
               کارت نمونه به‌صورت خودکار ثبت شده است؛ نیازی به وارد کردن اطلاعات نیست.
             </p>
@@ -284,19 +284,19 @@ function GatewayDialog({
           <InfoNote>درگاه پرداخت در این نسخهٔ نمایشی شبیه‌سازی شده است؛ هیچ مبلغ واقعی جابه‌جا نمی‌شود.</InfoNote>
         </div>
 
-        <div className="flex flex-col gap-2 border-t-2 border-gray-100 p-4 md:flex-row md:items-center md:justify-between md:p-5">
+        <div className="flex flex-col gap-2 border-t-2 border-border p-4 md:flex-row md:items-center md:justify-between md:p-5">
           <button
             type="button"
             onClick={() => void verify("fail")}
             disabled={busy !== null}
-            className="h-11 text-sm font-bold text-gray-500 underline-offset-4 transition-colors hover:text-danger hover:underline md:h-10"
+            className="h-11 text-sm font-bold text-muted-foreground underline-offset-4 transition-colors hover:text-danger hover:underline md:h-10"
           >
             {busy === "cancel" ? "در حال انصراف…" : "انصراف از پرداخت"}
           </button>
           <Button
             onClick={() => void verify("success")}
             disabled={busy !== null}
-            className="h-12 border-2 border-ink bg-success px-8 text-base font-black text-white hover:bg-success/90 md:h-11"
+            className="h-12 border-2 border-edge bg-success px-8 text-base font-black text-white max-lg:text-[#0B0B0B] hover:bg-success/90 md:h-11"
           >
             {busy === "pay" ? <Spinner /> : <ShieldCheck className="size-5" aria-hidden="true" />}
             پرداخت {data ? toFaDigits(faNumber(data.amount)) + " تومان" : ""}
@@ -364,7 +364,7 @@ function WithdrawDialog({
 
   return (
     <Dialog open={open} onOpenChange={(next) => (next ? onOpenChange(true) : close())}>
-      <DialogContent className="border-2 border-ink sm:max-w-md">
+      <DialogContent className="border-2 border-edge sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="text-xl font-black">برداشت از کیف پول</DialogTitle>
           <DialogDescription>
@@ -385,7 +385,7 @@ function WithdrawDialog({
                 setError(null);
               }}
               placeholder={`حداقل ${faNumber(WALLET_MIN_WITHDRAW)}`}
-              className="oeg-mono h-11 border-2 bg-white text-base md:h-10"
+              className="oeg-mono h-11 border-2 bg-card text-base md:h-10"
               aria-invalid={!!error}
             />
             {error ? (
@@ -393,7 +393,7 @@ function WithdrawDialog({
                 {error}
               </p>
             ) : (
-              <p className="text-xs text-gray-400">
+              <p className="text-xs text-muted-foreground">
                 حداقل {faToman(WALLET_MIN_WITHDRAW)} و حداکثر تا میزان موجودی.
               </p>
             )}
@@ -402,7 +402,7 @@ function WithdrawDialog({
             <Button
               type="submit"
               disabled={busy || raw.trim() === ""}
-              className="h-11 w-full border-2 border-ink font-black sm:w-auto sm:px-6 md:h-10"
+              className="h-11 w-full border-2 border-edge font-black sm:w-auto sm:px-6 md:h-10"
             >
               {busy ? <Spinner /> : <ArrowDownLeft className="size-4" aria-hidden="true" />}
               ثبت برداشت
@@ -419,22 +419,22 @@ function WithdrawDialog({
 function TxnRow({ txn }: { txn: TxnItem }) {
   const pending = txn.status === "PENDING";
   return (
-    <li className="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-b-2 border-gray-100 px-4 py-3 last:border-b-0">
+    <li className="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-b-2 border-border px-4 py-3 last:border-b-0">
       <TxnTypeBadge type={txn.type} />
       <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-medium text-gray-700">{txn.description}</p>
-        <p className="text-xs text-gray-400">{faRelative(txn.createdAt)}</p>
+        <p className="truncate text-sm font-medium text-muted-foreground">{txn.description}</p>
+        <p className="text-xs text-muted-foreground">{faRelative(txn.createdAt)}</p>
       </div>
       <div className="text-left">
         <p
           className={cn(
             "oeg-mono text-sm font-black",
-            pending ? "text-gray-400" : txn.amount >= 0 ? "text-success" : "text-primary"
+            pending ? "text-muted-foreground" : txn.amount >= 0 ? "text-success" : "text-primary"
           )}
         >
           {faSignedAmount(txn.amount)}
         </p>
-        <p className="text-xs text-gray-400">
+        <p className="text-xs text-muted-foreground">
           {pending ? (
             <span className="flex items-center justify-end gap-1 font-bold text-gold">
               <Spinner /> در انتظار پرداخت
@@ -461,34 +461,37 @@ export default function WalletView() {
   return (
     <div className="mx-auto max-w-4xl px-4 py-10">
       <h1 className="text-3xl font-black">کیف پول</h1>
-      <p className="mt-2 max-w-2xl text-sm leading-7 text-gray-500">
+      <p className="mt-2 max-w-2xl text-sm leading-7 text-muted-foreground">
         شارژ، برداشت و خریدهای شما در بازارچهٔ تدریس از این کیف پول انجام می‌شود؛
         سهم معلم‌ها هم پس از برگزاری جلسه به همین کیف پول واریز می‌شود.
       </p>
 
-      {/* balance hero */}
-      <div className="mt-6 border-2 border-ink bg-ink p-6 text-white md:p-8">
+      {/* balance hero — the error renders on a normal card: ErrorBox is built
+          for card surfaces, and inside this inverted hero it would be light
+          danger text on a light surface below lg */}
+      {wallet.error ? (
+        <ErrorBox message={wallet.error} onRetry={wallet.retry} />
+      ) : (
+      <div className="mt-6 border-2 border-edge bg-foreground p-6 text-background md:p-8">
         {wallet.loading ? (
           <div className="space-y-3" aria-busy="true">
-            <Skeleton className="h-5 w-32 bg-white/15" />
-            <Skeleton className="h-12 w-56 bg-white/15" />
+            <Skeleton className="h-5 w-32 bg-background/15" />
+            <Skeleton className="h-12 w-56 bg-background/15" />
           </div>
-        ) : wallet.error ? (
-          <ErrorBox message={wallet.error} onRetry={wallet.retry} compact />
         ) : (
           <>
-            <p className="flex items-center gap-2 text-sm font-bold text-white/60">
-              <WalletIcon className="size-4 text-gold" aria-hidden="true" />
+            <p className="flex items-center gap-2 text-sm font-bold text-background/60">
+              <WalletIcon className="size-4 text-gold max-lg:text-[#7a5c1e]" aria-hidden="true" />
               موجودی فعلی
             </p>
             <p className="mt-2 flex flex-wrap items-baseline gap-2">
               <span className="oeg-mono text-4xl font-black md:text-5xl">{faNumber(balance)}</span>
-              <span className="text-lg font-bold text-white/60">تومان</span>
+              <span className="text-lg font-bold text-background/60">تومان</span>
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               <Button
                 onClick={() => setDepositOpen(true)}
-                className="oeg-hard-shadow h-12 border-2 border-white bg-gold px-6 text-base font-black text-white transition-all duration-150 hover:bg-gold/90 active:translate-x-1 active:translate-y-1 active:shadow-none"
+                className="oeg-hard-shadow h-12 border-2 border-white bg-gold px-6 text-base font-black text-white max-lg:text-[#0B0B0B] transition-all duration-150 hover:bg-gold/90 active:translate-x-1 active:translate-y-1 active:shadow-none"
               >
                 <ArrowUpRight className="size-5" aria-hidden="true" /> افزایش موجودی
               </Button>
@@ -496,7 +499,7 @@ export default function WalletView() {
                 variant="outline"
                 onClick={() => setWithdrawOpen(true)}
                 disabled={balance < WALLET_MIN_WITHDRAW}
-                className="h-12 border-2 border-white bg-transparent px-6 text-base font-black text-white hover:bg-white/10 disabled:opacity-40 md:h-11"
+                className="h-12 border-2 border-background bg-transparent px-6 text-base font-black text-background hover:bg-background/10 disabled:opacity-40 md:h-11"
               >
                 <ArrowDownLeft className="size-5" aria-hidden="true" /> برداشت
               </Button>
@@ -504,13 +507,14 @@ export default function WalletView() {
           </>
         )}
       </div>
+      )}
 
       {/* transactions */}
       <section className="mt-8" aria-label="تراکنش‌های کیف پول">
         <h2 className="flex items-center gap-2 text-xl font-black">
           <History className="size-5 text-primary" aria-hidden="true" /> تراکنش‌ها
         </h2>
-        <div className="mt-4 border-2 border-ink bg-white">
+        <div className="mt-4 border-2 border-edge bg-card">
           {wallet.loading ? (
             <div className="space-y-3 p-4" aria-busy="true">
               <Skeleton className="h-12 w-full" />
@@ -528,13 +532,13 @@ export default function WalletView() {
               ))}
             </ul>
           ) : (
-            <p className="p-8 text-center text-sm text-gray-500">
+            <p className="p-8 text-center text-sm text-muted-foreground">
               هنوز تراکنشی ثبت نشده است؛ با شارژ کیف پول شروع کنید.
             </p>
           )}
         </div>
         {wallet.data && wallet.data.transactions.length > 8 && (
-          <p className="mt-2 text-xs text-gray-400">
+          <p className="mt-2 text-xs text-muted-foreground">
             {toFaDigits(wallet.data.transactions.length)} تراکنش آخر نمایش داده می‌شود.
           </p>
         )}

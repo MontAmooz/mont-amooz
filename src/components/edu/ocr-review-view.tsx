@@ -166,7 +166,7 @@ type SaveState = "idle" | "saving" | "saved" | "conflict" | "error";
 function SaveIndicator({ state, dirty }: { state: SaveState; dirty: boolean }) {
   if (state === "saving")
     return (
-      <span className="flex items-center gap-1 text-xs font-bold text-gray-500">
+      <span className="flex items-center gap-1 text-xs font-bold text-muted-foreground">
         <Spinner /> در حال ذخیره…
       </span>
     );
@@ -189,17 +189,17 @@ function SaveIndicator({ state, dirty }: { state: SaveState; dirty: boolean }) {
       </span>
     );
   if (dirty)
-    return <span className="text-xs font-bold text-[#8a6a24]">تغییرات ذخیره‌نشده</span>;
+    return <span className="text-xs font-bold text-[#8a6a24] max-lg:text-[#E8C97A]">تغییرات ذخیره‌نشده</span>;
   return null;
 }
 
 function SourcePane({ jobId, activePage }: { jobId: string; activePage: number }) {
   const src = `/api/v1/ocr/jobs/${jobId}/source`;
   return (
-    <div className="flex h-full min-h-0 flex-col bg-gray-50">
-      <div className="flex flex-wrap items-center gap-2 border-b-2 border-gray-200 px-3 py-2">
+    <div className="flex h-full min-h-0 flex-col bg-muted">
+      <div className="flex flex-wrap items-center gap-2 border-b-2 border-border px-3 py-2">
         <span className="text-sm font-black">فایل منبع</span>
-        <span className="text-[11px] text-gray-400">صفحهٔ {faNumber(activePage)}</span>
+        <span className="text-[11px] text-muted-foreground">صفحهٔ {faNumber(activePage)}</span>
         <a
           href={src}
           target="_blank"
@@ -212,9 +212,9 @@ function SourcePane({ jobId, activePage }: { jobId: string; activePage: number }
       <iframe
         src={`${src}#page=${activePage}&zoom=page-width`}
         title="پیش‌نمایش فایل منبع"
-        className="min-h-0 w-full flex-1 bg-white"
+        className="min-h-0 w-full flex-1 bg-card"
       />
-      <p className="border-t-2 border-gray-200 px-3 py-1.5 text-[11px] leading-5 text-gray-400">
+      <p className="border-t-2 border-border px-3 py-1.5 text-[11px] leading-5 text-muted-foreground">
         اگر پیش‌نمایش نمایش داده نشد، فایل را از لینک بالا باز کنید.
       </p>
     </div>
@@ -231,7 +231,7 @@ function PageStrip({
   onSelect: (pageNumber: number) => void;
 }) {
   return (
-    <nav aria-label="صفحه‌های پیش‌نویس" className="flex flex-wrap gap-1 border-b-2 border-gray-100 px-3 py-2">
+    <nav aria-label="صفحه‌های پیش‌نویس" className="flex flex-wrap gap-1 border-b-2 border-border px-3 py-2">
       {pages.map((page) => {
         const band = confidenceBand(page.confidence);
         const active = page.pageNumber === activePage;
@@ -244,8 +244,8 @@ function PageStrip({
             className={cn(
               "flex min-h-8 items-center gap-1 border-2 px-2 py-1 text-xs font-bold transition-colors",
               active
-                ? "border-ink bg-ink text-white"
-                : "border-gray-200 bg-white text-gray-600 hover:border-ink hover:text-ink"
+                ? "border-edge bg-foreground text-background"
+                : "border-border bg-card text-muted-foreground hover:border-edge hover:text-foreground"
             )}
           >
             <span>صفحهٔ {faNumber(page.pageNumber)}</span>
@@ -287,8 +287,8 @@ function GeneratedPane({
   canEdit: boolean;
 }) {
   return (
-    <div className="flex h-full min-h-0 flex-col bg-white">
-      <div className="flex flex-wrap items-center gap-2 border-b-2 border-gray-100 px-3 py-2">
+    <div className="flex h-full min-h-0 flex-col bg-card">
+      <div className="flex flex-wrap items-center gap-2 border-b-2 border-border px-3 py-2">
         <span className="text-sm font-black">متن استخراج‌شده</span>
         <Button
           type="button"
@@ -297,7 +297,7 @@ function GeneratedPane({
           onClick={onToggleEdit}
           aria-pressed={editMode}
           disabled={!canEdit}
-          className={cn("h-9 border-2 font-bold", editMode ? "border-ink" : "border-gray-200")}
+          className={cn("h-9 border-2 font-bold", editMode ? "border-edge" : "border-border")}
         >
           {editMode ? (
             <>
@@ -327,10 +327,10 @@ function GeneratedPane({
             readOnly={!canEdit}
             onChange={(e) => onMarkdownChange(e.target.value)}
             placeholder={"# عنوان\n\nمتن استخراج‌شده…\n\nفرمول: $x^2$ یا $$\\frac{a}{b}$$"}
-            className="min-h-full resize-none border-2 bg-white p-3 text-sm leading-8"
+            className="min-h-full resize-none border-2 bg-card p-3 text-sm leading-8"
           />
         ) : (
-          <div className="border-2 border-gray-100 p-3 md:p-5">
+          <div className="border-2 border-border p-3 md:p-5">
             <MarkdownViewer content={markdown} />
           </div>
         )}
@@ -812,7 +812,7 @@ export function OcrReviewView({ jobId }: { jobId: string }) {
     <div className="mx-auto max-w-7xl px-4 py-8">
       <a
         href="#/ocr"
-        className="inline-flex h-9 items-center gap-1 text-sm font-bold text-gray-500 transition-colors hover:text-primary"
+        className="inline-flex h-9 items-center gap-1 text-sm font-bold text-muted-foreground transition-colors hover:text-primary"
       >
         <ArrowRight className="size-4" aria-hidden="true" /> بازگشت به فهرست تبدیل‌ها
       </a>
@@ -831,11 +831,11 @@ export function OcrReviewView({ jobId }: { jobId: string }) {
       </div>
 
       {/* job progress / error / actions */}
-      <section className="mt-5 border-2 border-ink bg-white p-4" aria-label="وضعیت تبدیل">
+      <section className="mt-5 border-2 border-edge bg-card p-4" aria-label="وضعیت تبدیل">
         <div className="flex flex-wrap items-center gap-3">
           <span className="text-sm font-black">وضعیت تبدیل</span>
-          <span className="text-xs text-gray-400">{faRelative(job.createdAt)}</span>
-          <span className="oeg-mono text-xs text-gray-400">
+          <span className="text-xs text-muted-foreground">{faRelative(job.createdAt)}</span>
+          <span className="oeg-mono text-xs text-muted-foreground">
             موتور: {job.engine.id}
             {job.engine.version ? ` (${job.engine.version})` : ""}
           </span>
@@ -858,7 +858,7 @@ export function OcrReviewView({ jobId }: { jobId: string }) {
                 size="sm"
                 onClick={() => void retryJob()}
                 disabled={jobBusy}
-                className="h-9 border-2 border-ink font-bold"
+                className="h-9 border-2 border-edge font-bold"
               >
                 {jobBusy ? <Spinner /> : <RotateCcw className="size-4" aria-hidden="true" />}
                 تکرار تبدیل
@@ -871,9 +871,9 @@ export function OcrReviewView({ jobId }: { jobId: string }) {
           <Progress
             value={job.progress}
             aria-label="پیشرفت تبدیل"
-            className="h-2 max-w-md rounded-none border border-ink bg-gray-100"
+            className="h-2 max-w-md rounded-none border border-edge bg-muted"
           />
-          <span className="oeg-mono text-xs font-bold text-gray-500">
+          <span className="oeg-mono text-xs font-bold text-muted-foreground">
             {faNumber(job.progress)}٪
             {job.pagesTotal
               ? ` (${faNumber(job.pagesDone)} از ${faNumber(job.pagesTotal)} صفحه)`
@@ -893,7 +893,7 @@ export function OcrReviewView({ jobId }: { jobId: string }) {
           </p>
         )}
         {isActive(job.status) && (
-          <p className="mt-3 text-xs leading-6 text-gray-500" aria-live="polite">
+          <p className="mt-3 text-xs leading-6 text-muted-foreground" aria-live="polite">
             تبدیل در جریان است؛ این صفحه به‌طور خودکار به‌روزرسانی می‌شود. می‌توانید بعداً از فهرست
             «OCR» ادامه دهید.
           </p>
@@ -912,7 +912,7 @@ export function OcrReviewView({ jobId }: { jobId: string }) {
               description="پس از پایان تبدیل، متن استخراج‌شده برای بازبینی همین‌جا نمایش داده می‌شود."
             />
           ) : job.draftId && !draft ? (
-            <div className="flex items-center gap-2 border-2 border-dashed border-gray-300 p-4 text-sm text-gray-500">
+            <div className="flex items-center gap-2 border-2 border-dashed border-border p-4 text-sm text-muted-foreground">
               <Spinner /> در حال دریافت پیش‌نویس…
             </div>
           ) : (
@@ -928,7 +928,7 @@ export function OcrReviewView({ jobId }: { jobId: string }) {
           <section className="mt-6" aria-label="پیش‌نویس">
             <div className="flex flex-wrap items-center gap-2">
               <h2 className="text-xl font-black">پیش‌نویس استخراج‌شده</h2>
-              <span className="border-2 border-ink bg-gray-50 px-2 py-0.5 text-xs font-bold">
+              <span className="border-2 border-edge bg-muted px-2 py-0.5 text-xs font-bold">
                 بازبینی: {faNumber(draft.revision)}
               </span>
               {draft.status === "APPLIED" && (
@@ -937,12 +937,12 @@ export function OcrReviewView({ jobId }: { jobId: string }) {
                 </span>
               )}
               {draft.status === "DISCARDED" && (
-                <span className="border-2 border-gray-400 bg-gray-100 px-2 py-0.5 text-xs font-bold text-gray-500">
+                <span className="border-2 border-border bg-muted px-2 py-0.5 text-xs font-bold text-muted-foreground">
                   کنارگذاشته‌شده
                 </span>
               )}
               {draft.baseVersion.versionNumber != null && (
-                <span className="text-xs text-gray-400">
+                <span className="text-xs text-muted-foreground">
                   بر پایهٔ نسخهٔ {toFaDigits(draft.baseVersion.versionNumber)}
                 </span>
               )}
@@ -956,7 +956,7 @@ export function OcrReviewView({ jobId }: { jobId: string }) {
                 <Button
                   onClick={saveNow}
                   disabled={!markdownDirty || saveState === "saving" || saveState === "conflict"}
-                  className="h-11 border-2 border-ink font-black md:h-10"
+                  className="h-11 border-2 border-edge font-black md:h-10"
                 >
                   {saveState === "saving" ? <Spinner /> : <Check className="size-4" aria-hidden="true" />}
                   ذخیره
@@ -970,7 +970,7 @@ export function OcrReviewView({ jobId }: { jobId: string }) {
                     setApplyOpen(true);
                   }}
                   disabled={markdownDirty || saveState === "saving" || saveState === "conflict"}
-                  className="h-11 border-2 border-ink font-black md:h-10"
+                  className="h-11 border-2 border-edge font-black md:h-10"
                 >
                   <Send className="size-4" aria-hidden="true" /> اعمال پیش‌نویس…
                 </Button>
@@ -982,13 +982,13 @@ export function OcrReviewView({ jobId }: { jobId: string }) {
                   <Trash2 className="size-4" aria-hidden="true" /> کنار گذاشتن
                 </Button>
                 {markdownDirty && (
-                  <span className="text-xs text-gray-400">برای اعمال، ابتدا تغییرات را ذخیره کنید.</span>
+                  <span className="text-xs text-muted-foreground">برای اعمال، ابتدا تغییرات را ذخیره کنید.</span>
                 )}
               </div>
             )}
 
             {draft.status === "DRAFT" && user.isAdmin && (
-              <p className="mt-3 border-2 border-gray-200 bg-gray-50 p-2 text-xs font-bold leading-6 text-gray-500">
+              <p className="mt-3 border-2 border-border bg-muted p-2 text-xs font-bold leading-6 text-muted-foreground">
                 نمای مدیر: این پیش‌نویس فقط خواندنی است؛ ویرایش و اعمال فقط برای نویسندهٔ جزوه ممکن است.
               </p>
             )}
@@ -997,15 +997,15 @@ export function OcrReviewView({ jobId }: { jobId: string }) {
             {saveState === "conflict" && (
               <div role="alert" className="mt-3 border-2 border-danger bg-danger/5 p-3 text-sm">
                 <p className="font-black text-danger">پیش‌نویس هم‌زمان از جای دیگری تغییر کرده است</p>
-                <p className="mt-1 leading-6 text-gray-600">{saveError}</p>
-                <p className="mt-1 leading-6 text-gray-600">
+                <p className="mt-1 leading-6 text-muted-foreground">{saveError}</p>
+                <p className="mt-1 leading-6 text-muted-foreground">
                   برای ادامه، نسخهٔ تازه را بارگذاری کنید؛ ویرایش‌های ذخیره‌نشدهٔ شما از بین می‌رود.
                 </p>
                 <Button
                   variant="outline"
                   size="sm"
                   onClick={reloadDraft}
-                  className="mt-2 h-9 border-2 border-ink font-bold"
+                  className="mt-2 h-9 border-2 border-edge font-bold"
                 >
                   <RefreshCw className="size-4" aria-hidden="true" /> بارگذاری نسخهٔ تازه
                 </Button>
@@ -1014,12 +1014,12 @@ export function OcrReviewView({ jobId }: { jobId: string }) {
             {saveState === "error" && (
               <div role="alert" className="mt-3 border-2 border-danger bg-danger/5 p-3 text-sm">
                 <p className="font-black text-danger">ذخیرهٔ تغییرات ناموفق بود</p>
-                <p className="mt-1 leading-6 text-gray-600">{saveError}</p>
+                <p className="mt-1 leading-6 text-muted-foreground">{saveError}</p>
                 <Button
                   variant="outline"
                   size="sm"
                   onClick={retrySave}
-                  className="mt-2 h-9 border-2 border-ink font-bold"
+                  className="mt-2 h-9 border-2 border-edge font-bold"
                 >
                   <RefreshCw className="size-4" aria-hidden="true" /> تلاش دوباره
                 </Button>
@@ -1029,7 +1029,7 @@ export function OcrReviewView({ jobId }: { jobId: string }) {
             {/* warnings banner (§7.4) */}
             {draft.warnings.length > 0 && (
               <div role="status" className="mt-3 border-2 border-gold bg-gold/10 p-3">
-                <p className="flex flex-wrap items-center gap-2 text-sm font-black text-[#7a5c1e]">
+                <p className="flex flex-wrap items-center gap-2 text-sm font-black text-[#7a5c1e] max-lg:text-[#E8C97A]">
                   <AlertTriangle className="size-4" aria-hidden="true" />
                   هشدارهای پیش‌نویس
                   <span className="font-bold">
@@ -1044,7 +1044,7 @@ export function OcrReviewView({ jobId }: { jobId: string }) {
           </section>
 
           {/* split view: original beside generated (§7.2) */}
-          <div className="mt-4 hidden h-[70vh] min-h-[30rem] border-2 border-ink bg-white md:block">
+          <div className="mt-4 hidden h-[70vh] min-h-[30rem] border-2 border-edge bg-card md:block">
             <ResizablePanelGroup direction="horizontal">
               <ResizablePanel defaultSize={50} minSize={25}>
                 <SourcePane jobId={jobId} activePage={activePage} />
@@ -1074,21 +1074,21 @@ export function OcrReviewView({ jobId }: { jobId: string }) {
           {/* mobile: tabs instead of split panels */}
           <div className="mt-4 md:hidden">
             <Tabs defaultValue="generated">
-              <TabsList className="h-auto w-full justify-start gap-0 rounded-none border-b-2 border-gray-200 bg-transparent p-0">
+              <TabsList className="h-auto w-full justify-start gap-0 rounded-none border-b-2 border-border bg-transparent p-0">
                 <TabsTrigger
                   value="generated"
-                  className="rounded-none border-b-2 border-transparent px-4 py-3 text-sm font-bold text-gray-500 data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-primary data-[state=active]:shadow-none"
+                  className="rounded-none border-b-2 border-transparent px-4 py-3 text-sm font-bold text-muted-foreground data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-primary data-[state=active]:shadow-none"
                 >
                   متن استخراج‌شده
                 </TabsTrigger>
                 <TabsTrigger
                   value="original"
-                  className="rounded-none border-b-2 border-transparent px-4 py-3 text-sm font-bold text-gray-500 data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-primary data-[state=active]:shadow-none"
+                  className="rounded-none border-b-2 border-transparent px-4 py-3 text-sm font-bold text-muted-foreground data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-primary data-[state=active]:shadow-none"
                 >
                   اصل
                 </TabsTrigger>
               </TabsList>
-              <TabsContent value="generated" className="mt-2 h-[60vh] min-h-[26rem] border-2 border-ink">
+              <TabsContent value="generated" className="mt-2 h-[60vh] min-h-[26rem] border-2 border-edge">
                 <GeneratedPane
                   markdown={markdown}
                   onMarkdownChange={onMarkdownChange}
@@ -1102,7 +1102,7 @@ export function OcrReviewView({ jobId }: { jobId: string }) {
                   canEdit={canMutate}
                 />
               </TabsContent>
-              <TabsContent value="original" className="mt-2 h-[60vh] min-h-[26rem] border-2 border-ink">
+              <TabsContent value="original" className="mt-2 h-[60vh] min-h-[26rem] border-2 border-edge">
                 <SourcePane jobId={jobId} activePage={activePage} />
               </TabsContent>
             </Tabs>
@@ -1112,28 +1112,28 @@ export function OcrReviewView({ jobId }: { jobId: string }) {
           {pagesError ? (
             <div className="mt-4 border-2 border-danger bg-danger/5 p-3 text-sm">
               <p className="font-black text-danger">بارگذاری صفحه‌ها ناموفق بود</p>
-              <p className="mt-1 text-gray-600">{pagesError}</p>
+              <p className="mt-1 text-muted-foreground">{pagesError}</p>
               <Button
                 variant="outline"
                 size="sm"
                 onClick={() => setPagesNonce((n) => n + 1)}
-                className="mt-2 h-9 border-2 border-ink font-bold"
+                className="mt-2 h-9 border-2 border-edge font-bold"
               >
                 <RefreshCw className="size-4" aria-hidden="true" /> تلاش دوباره
               </Button>
             </div>
           ) : pagesLoading && !activePageDetail ? (
-            <div className="mt-4 flex items-center gap-2 border-2 border-dashed border-gray-300 p-4 text-sm text-gray-500">
+            <div className="mt-4 flex items-center gap-2 border-2 border-dashed border-border p-4 text-sm text-muted-foreground">
               <Spinner /> در حال بارگذاری صفحه‌ها…
             </div>
           ) : !activePageDetail && pageNumbers.length > 0 ? (
-            <div className="mt-4 flex flex-wrap items-center gap-2 border-2 border-dashed border-gray-300 p-4 text-sm text-gray-500">
+            <div className="mt-4 flex flex-wrap items-center gap-2 border-2 border-dashed border-border p-4 text-sm text-muted-foreground">
               صفحهٔ انتخاب‌شده بارگذاری نشد.
               <Button
                 variant="outline"
                 size="sm"
                 onClick={() => setPagesNonce((n) => n + 1)}
-                className="h-9 border-2 border-ink font-bold"
+                className="h-9 border-2 border-edge font-bold"
               >
                 <RefreshCw className="size-4" aria-hidden="true" /> تلاش دوباره
               </Button>
@@ -1154,7 +1154,7 @@ export function OcrReviewView({ jobId }: { jobId: string }) {
           ) : null}
 
           {draft.pages.length > 0 && !allPagesLoaded && !pagesError && (
-            <p className="mt-2 text-xs text-gray-400">
+            <p className="mt-2 text-xs text-muted-foreground">
               تصمیم‌های بلوک تا بارگذاری کامل صفحه‌ها غیرفعال است.
             </p>
           )}
@@ -1170,7 +1170,7 @@ export function OcrReviewView({ jobId }: { jobId: string }) {
               }
             }}
           >
-            <DialogContent className="border-2 border-ink sm:max-w-lg">
+            <DialogContent className="border-2 border-edge sm:max-w-lg">
               <DialogHeader>
                 <DialogTitle className="text-xl font-black">
                   اعمال پیش‌نویس به‌عنوان نسخهٔ جدید
@@ -1182,17 +1182,17 @@ export function OcrReviewView({ jobId }: { jobId: string }) {
                 </DialogDescription>
               </DialogHeader>
 
-              <dl className="grid grid-cols-2 gap-2 border-2 border-gray-100 p-3 text-sm">
+              <dl className="grid grid-cols-2 gap-2 border-2 border-border p-3 text-sm">
                 <div>
-                  <dt className="text-gray-500">صفحه‌ها</dt>
+                  <dt className="text-muted-foreground">صفحه‌ها</dt>
                   <dd className="font-black">{faNumber(draft.pages.length)}</dd>
                 </div>
                 <div>
-                  <dt className="text-gray-500">صفحه‌های کم‌اعتماد</dt>
+                  <dt className="text-muted-foreground">صفحه‌های کم‌اعتماد</dt>
                   <dd className="font-black">{faNumber(draft.lowConfidenceCount)}</dd>
                 </div>
                 <div>
-                  <dt className="text-gray-500">نسخهٔ پایه</dt>
+                  <dt className="text-muted-foreground">نسخهٔ پایه</dt>
                   <dd className="font-black">
                     {draft.baseVersion.versionNumber != null
                       ? `v${toFaDigits(draft.baseVersion.versionNumber)}`
@@ -1200,14 +1200,14 @@ export function OcrReviewView({ jobId }: { jobId: string }) {
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-gray-500">حجم متن</dt>
+                  <dt className="text-muted-foreground">حجم متن</dt>
                   <dd className="font-black">{faNumber(draft.markdown.length)} نویسه</dd>
                 </div>
               </dl>
 
               {(draft.warnings.length > 0 || draft.warningCount > 0) && (
                 <div className="border-2 border-gold bg-gold/10 p-3">
-                  <p className="text-sm font-black text-[#7a5c1e]">
+                  <p className="text-sm font-black text-[#7a5c1e] max-lg:text-[#E8C97A]">
                     هشدارهای پیش‌نویس ({faNumber(draft.warningCount)})
                   </p>
                   {draft.warnings.length > 0 && (
@@ -1218,7 +1218,7 @@ export function OcrReviewView({ jobId }: { jobId: string }) {
                       <Checkbox
                         checked={warningsAck}
                         onCheckedChange={(v) => setWarningsAck(v === true)}
-                        className="mt-1 border-2 border-ink"
+                        className="mt-1 border-2 border-edge"
                         aria-label="همهٔ هشدارها را بررسی کردم"
                       />
                       <span>
@@ -1239,16 +1239,16 @@ export function OcrReviewView({ jobId }: { jobId: string }) {
                   maxLength={200}
                   onChange={(e) => setChangeSummary(e.target.value)}
                   placeholder="مثلاً: بازسازی فصل ۲ از پیوست PDF"
-                  className="h-11 border-2 bg-white md:h-10"
+                  className="h-11 border-2 bg-card md:h-10"
                 />
               </div>
 
               {applyError && (
                 <div role="alert" className="border-2 border-danger bg-danger/5 p-3 text-sm">
                   <p className="font-black text-danger">اعمال پیش‌نویس ناموفق بود</p>
-                  <p className="mt-1 leading-6 text-gray-600">{applyError}</p>
+                  <p className="mt-1 leading-6 text-muted-foreground">{applyError}</p>
                   {applyConflict && (
-                    <p className="mt-1 leading-6 text-gray-600">
+                    <p className="mt-1 leading-6 text-muted-foreground">
                       جزوه یا پیش‌نویس از زمان بارگذاری تغییر کرده است. برای جلوگیری از
                       از‌دست‌رفتن تغییرات جدید، این پیش‌نویس قابل ثبت نیست؛ متن را می‌توانید کپی
                       کنید یا از پیوست دوباره پیش‌نویس بسازید.
@@ -1268,7 +1268,7 @@ export function OcrReviewView({ jobId }: { jobId: string }) {
                 <Button
                   onClick={() => void submitApply()}
                   disabled={applying || (draft.warningCount > 0 && !warningsAck)}
-                  className="h-11 border-2 border-ink font-black"
+                  className="h-11 border-2 border-edge font-black"
                 >
                   {applying ? <Spinner /> : <Send className="size-4" aria-hidden="true" />}
                   تأیید و ثبت نسخهٔ جدید
@@ -1279,7 +1279,7 @@ export function OcrReviewView({ jobId }: { jobId: string }) {
 
           {/* discard confirmation */}
           <AlertDialog open={discardOpen} onOpenChange={setDiscardOpen}>
-            <AlertDialogContent className="border-2 border-ink">
+            <AlertDialogContent className="border-2 border-edge">
               <AlertDialogHeader>
                 <AlertDialogTitle className="font-black">
                   کنار گذاشتن پیش‌نویس؟
@@ -1293,7 +1293,7 @@ export function OcrReviewView({ jobId }: { jobId: string }) {
                 <AlertDialogCancel className="h-11 border-2 font-bold">انصراف</AlertDialogCancel>
                 <AlertDialogAction
                   onClick={() => void discardDraft()}
-                  className="h-11 border-2 border-danger bg-danger font-black text-white hover:bg-danger/90"
+                  className="h-11 border-2 border-danger bg-danger font-black text-white max-lg:text-[#0B0B0B] hover:bg-danger/90"
                 >
                   <X className="size-4" aria-hidden="true" /> کنار گذاشتن
                 </AlertDialogAction>
@@ -1302,7 +1302,7 @@ export function OcrReviewView({ jobId }: { jobId: string }) {
           </AlertDialog>
         </>
       ) : (
-        <div className="mt-5 flex items-center gap-2 border-2 border-dashed border-gray-300 p-4 text-sm text-gray-500">
+        <div className="mt-5 flex items-center gap-2 border-2 border-dashed border-border p-4 text-sm text-muted-foreground">
           <Spinner /> در حال دریافت پیش‌نویس…
         </div>
       )}

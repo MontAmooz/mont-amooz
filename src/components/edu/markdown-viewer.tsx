@@ -51,7 +51,7 @@ export function MarkdownViewer({ content, loading }: MarkdownViewerProps) {
   }
 
   if (!content) {
-    return <p className="text-sm text-gray-400">محتوایی برای نمایش ثبت نشده است.</p>;
+    return <p className="text-sm text-muted-foreground">محتوایی برای نمایش ثبت نشده است.</p>;
   }
 
   return (

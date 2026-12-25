@@ -65,8 +65,8 @@ function LessonRow({
         type="button"
         onClick={() => onOpen(lesson)}
         className={cn(
-          "flex w-full items-center gap-3 border-b-2 border-gray-100 p-3 text-start transition-colors last:border-b-0 md:p-4",
-          locked ? "cursor-not-allowed" : "hover:bg-gray-50"
+          "flex w-full items-center gap-3 border-b-2 border-border p-3 text-start transition-colors last:border-b-0 md:p-4",
+          locked ? "cursor-not-allowed" : "hover:bg-muted"
         )}
         aria-label={
           locked
@@ -76,24 +76,24 @@ function LessonRow({
               : `درس ${lesson.title}`
         }
       >
-        <span className="oeg-mono flex size-9 shrink-0 items-center justify-center border-2 border-ink bg-white text-sm font-black">
+        <span className="oeg-mono flex size-9 shrink-0 items-center justify-center border-2 border-edge bg-card text-sm font-black">
           {toFaDigits(lesson.order)}
         </span>
         <span className="min-w-0 flex-1">
           <span className="block truncate text-sm font-bold md:text-base">{lesson.title}</span>
           {lesson.durationMinutes ? (
-            <span className="mt-0.5 flex items-center gap-1 text-xs text-gray-400">
+            <span className="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground">
               <Clock className="size-3" aria-hidden="true" /> {faDuration(lesson.durationMinutes)}
             </span>
           ) : null}
         </span>
         {lesson.isFreePreview && !locked && (
-          <Badge className="border-2 border-gold bg-gold/15 px-1.5 text-[11px] font-black text-[#8a6a24]">
+          <Badge className="border-2 border-gold bg-gold/15 px-1.5 text-[11px] font-black text-[#8a6a24] max-lg:text-[#E8C97A]">
             پیش‌نمایش رایگان
           </Badge>
         )}
         {locked ? (
-          <Lock className="size-5 shrink-0 text-gray-300" aria-hidden="true" />
+          <Lock className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
         ) : lesson.watched ? (
           <CheckCircle2 className="size-5 shrink-0 text-success" aria-label="دیده‌شده" />
         ) : (
@@ -160,16 +160,16 @@ function ReviewForm({
   return (
     <form
       onSubmit={submit}
-      className="border-2 border-ink bg-white p-4 md:p-5"
+      className="border-2 border-edge bg-card p-4 md:p-5"
       aria-label={initial ? "ویرایش بازخورد شما" : "ثبت بازخورد جدید"}
     >
       <h3 className="font-black">{initial ? "بازخورد شما (قابل ویرایش)" : "ثبت بازخورد شما"}</h3>
-      <p className="mt-1 text-xs text-gray-500">
+      <p className="mt-1 text-xs text-muted-foreground">
         امتیاز و نظرتان دربارهٔ این دوره را بنویسید؛ برای معلم و دانشجویان بعدی ارزشمند است.
       </p>
       <div className="mt-4 flex flex-wrap items-center gap-3">
         <RatingStars value={rating} onChange={setRating} size="lg" />
-        <span className="oeg-mono text-sm font-bold text-gray-500">
+        <span className="oeg-mono text-sm font-bold text-muted-foreground">
           {rating > 0 ? `${toFaDigits(rating)} از ۵` : "بدون امتیاز"}
         </span>
       </div>
@@ -177,9 +177,9 @@ function ReviewForm({
         value={comment}
         onChange={(e) => setComment(e.target.value)}
         placeholder="مثلاً: توضیح‌های گام‌به‌گام فصل معادله‌ها عالی بود…"
-        className="mt-4 min-h-24 border-2 bg-white leading-7"
+        className="mt-4 min-h-24 border-2 bg-card leading-7"
       />
-      <Button type="submit" disabled={busy} className="mt-3 h-11 border-2 border-ink font-black md:h-10">
+      <Button type="submit" disabled={busy} className="mt-3 h-11 border-2 border-edge font-black md:h-10">
         {busy && <Spinner />}
         {initial ? "به‌روزرسانی بازخورد" : "ثبت بازخورد"}
       </Button>
@@ -265,7 +265,7 @@ export default function CourseView({ id }: { id: string }) {
     <div className="mx-auto max-w-7xl px-4 py-8">
       <a
         href="#/courses"
-        className="inline-flex h-9 items-center gap-1 text-sm font-bold text-gray-500 transition-colors hover:text-primary"
+        className="inline-flex h-9 items-center gap-1 text-sm font-bold text-muted-foreground transition-colors hover:text-primary"
       >
         <ArrowRight className="size-4" aria-hidden="true" /> همهٔ دوره‌ها
       </a>
@@ -276,24 +276,24 @@ export default function CourseView({ id }: { id: string }) {
           <CourseCover
             src={course.coverUrl}
             title={course.title}
-            className="aspect-video w-full border-2 border-ink"
+            className="aspect-video w-full border-2 border-edge"
           />
 
           <h1 className="mt-5 text-2xl font-black leading-snug md:text-3xl">{course.title}</h1>
 
           <div className="mt-3 flex flex-wrap items-center gap-1.5">
-            <Badge variant="outline" className="border-2 border-gray-200 px-2 font-bold text-gray-600">
+            <Badge variant="outline" className="border-2 border-border px-2 font-bold text-muted-foreground">
               {course.stage} · {course.grade}
             </Badge>
-            <Badge variant="outline" className="border-2 border-gray-200 px-2 font-bold text-gray-600">
+            <Badge variant="outline" className="border-2 border-border px-2 font-bold text-muted-foreground">
               {course.subject}
             </Badge>
             {course.level && (
-              <Badge variant="outline" className="border-2 border-gold bg-gold/10 px-2 font-bold text-[#8a6a24]">
+              <Badge variant="outline" className="border-2 border-gold bg-gold/10 px-2 font-bold text-[#8a6a24] max-lg:text-[#E8C97A]">
                 {course.level}
               </Badge>
             )}
-            <span className="ms-auto flex flex-wrap items-center gap-4 text-xs text-gray-500">
+            <span className="ms-auto flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
               <span className="flex items-center gap-1">
                 <Users className="size-3.5" aria-hidden="true" />
                 {faNumber(course.studentCount)} دانشجو
@@ -310,10 +310,10 @@ export default function CourseView({ id }: { id: string }) {
           </div>
 
           {/* teacher */}
-          <div className="mt-5 flex items-center gap-3 border-2 border-ink bg-white p-4">
-            <InitialsAvatar name={course.teacher.fullName} className="size-12 border-2 border-ink" />
+          <div className="mt-5 flex items-center gap-3 border-2 border-edge bg-card p-4">
+            <InitialsAvatar name={course.teacher.fullName} className="size-12 border-2 border-edge" />
             <div className="min-w-0 flex-1">
-              <p className="text-xs font-bold text-gray-400">سازندهٔ دوره</p>
+              <p className="text-xs font-bold text-muted-foreground">سازندهٔ دوره</p>
               <a
                 href={`#/user/${course.teacher.id}`}
                 className="font-black text-primary hover:underline"
@@ -321,14 +321,14 @@ export default function CourseView({ id }: { id: string }) {
                 {course.teacher.fullName}
               </a>
               {course.teacher.title && (
-                <p className="truncate text-xs text-gray-500">{course.teacher.title}</p>
+                <p className="truncate text-xs text-muted-foreground">{course.teacher.title}</p>
               )}
             </div>
             <BadgeCheck className="size-5 shrink-0 text-success" aria-label="تأییدشده" />
           </div>
 
           {course.description && (
-            <p className="mt-5 whitespace-pre-wrap border-s-4 border-gold bg-gold/5 p-4 text-sm leading-7 text-gray-700">
+            <p className="mt-5 whitespace-pre-wrap border-s-4 border-gold bg-gold/5 p-4 text-sm leading-7 text-muted-foreground">
               {course.description}
             </p>
           )}
@@ -336,13 +336,13 @@ export default function CourseView({ id }: { id: string }) {
           {/* lessons */}
           <section className="mt-8" aria-label="درس‌های دوره">
             <h2 className="text-xl font-black">درس‌ها</h2>
-            <ol className="mt-4 border-2 border-ink bg-white">
+            <ol className="mt-4 border-2 border-edge bg-card">
               {course.lessons.map((lesson) => (
                 <LessonRow key={lesson.id} lesson={lesson} onOpen={openLesson} />
               ))}
             </ol>
             {course.isMine && course.salesCount != null && (
-              <p className="mt-2 text-xs text-gray-400">
+              <p className="mt-2 text-xs text-muted-foreground">
                 {faNumber(course.salesCount)} فروش ثبت شده است.
               </p>
             )}
@@ -352,7 +352,7 @@ export default function CourseView({ id }: { id: string }) {
           {coursePamphlets.data && coursePamphlets.data.items.length > 0 && (
             <section className="mt-10" aria-label="جزوه‌های این دوره">
               <h2 className="text-xl font-black">جزوه‌های این دوره</h2>
-              <ul className="mt-4 divide-y divide-gray-100 border-2 border-ink bg-white">
+              <ul className="mt-4 divide-y divide-border border-2 border-edge bg-card">
                 {coursePamphlets.data.items.map((pamphlet) => (
                   <li key={pamphlet.id} className="flex flex-wrap items-center gap-3 p-4">
                     <a
@@ -361,13 +361,13 @@ export default function CourseView({ id }: { id: string }) {
                     >
                       {pamphlet.title}
                     </a>
-                    <span className="text-xs text-gray-500">
+                    <span className="text-xs text-muted-foreground">
                       {pamphlet.stage} · {pamphlet.grade} · {pamphlet.subject}
                     </span>
                   </li>
                 ))}
               </ul>
-              <p className="mt-2 text-xs text-gray-400">
+              <p className="mt-2 text-xs text-muted-foreground">
                 جزوه‌های دوره پس از خرید به کتابخانهٔ شما هم اضافه می‌شوند.
               </p>
             </section>
@@ -385,15 +385,15 @@ export default function CourseView({ id }: { id: string }) {
                 />
               )}
               {course.reviews.length === 0 ? (
-                <p className="border-2 border-dashed border-gray-300 bg-gray-50 p-6 text-center text-sm text-gray-500">
+                <p className="border-2 border-dashed border-border bg-muted p-6 text-center text-sm text-muted-foreground">
                   هنوز بازخوردی برای این دوره ثبت نشده است.
                 </p>
               ) : (
-                <ul className="divide-y-2 divide-gray-100 border-2 border-ink bg-white">
+                <ul className="divide-y-2 divide-border border-2 border-edge bg-card">
                   {course.reviews.map((review) => (
                     <li key={review.id} className="p-4 md:p-5">
                       <div className="flex flex-wrap items-center gap-3">
-                        <InitialsAvatar name={review.user.fullName} className="size-9 border-2 border-ink text-xs" />
+                        <InitialsAvatar name={review.user.fullName} className="size-9 border-2 border-edge text-xs" />
                         <div className="min-w-0">
                           <p className="truncate text-sm font-bold">
                             {review.user.fullName}
@@ -401,16 +401,16 @@ export default function CourseView({ id }: { id: string }) {
                               <span className="ms-2 text-xs font-bold text-primary">(شما)</span>
                             )}
                           </p>
-                          <p className="text-xs text-gray-400">{faRelative(review.createdAt)}</p>
+                          <p className="text-xs text-muted-foreground">{faRelative(review.createdAt)}</p>
                         </div>
                         <span className="ms-auto flex items-center gap-1.5">
                           <RatingStars value={review.rating} />
-                          <span className="oeg-mono text-xs font-bold text-gray-500">
+                          <span className="oeg-mono text-xs font-bold text-muted-foreground">
                             {faRating(review.rating)}
                           </span>
                         </span>
                       </div>
-                      <p className="mt-3 whitespace-pre-wrap text-sm leading-7 text-gray-700">
+                      <p className="mt-3 whitespace-pre-wrap text-sm leading-7 text-muted-foreground">
                         {review.comment}
                       </p>
                     </li>
@@ -423,7 +423,7 @@ export default function CourseView({ id }: { id: string }) {
 
         {/* ---------- aside ---------- */}
         <aside className="lg:sticky lg:top-24 lg:self-start" aria-label="خرید دوره">
-          <div className="border-2 border-ink bg-white p-5">
+          <div className="border-2 border-edge bg-card p-5">
             {course.enrolled ? (
               <div className="space-y-4">
                 <p className="flex items-center gap-2 border-2 border-success bg-success/10 p-3 text-sm font-black text-success">
@@ -432,7 +432,7 @@ export default function CourseView({ id }: { id: string }) {
                 </p>
                 <Button
                   onClick={() => navigate(`#/learn/${id}`)}
-                  className="oeg-hard-shadow h-12 w-full border-2 border-ink text-base font-black transition-all duration-150 active:translate-x-1 active:translate-y-1 active:shadow-none"
+                  className="oeg-hard-shadow h-12 w-full border-2 border-edge text-base font-black transition-all duration-150 active:translate-x-1 active:translate-y-1 active:shadow-none"
                 >
                   <PlayCircle className="size-5" aria-hidden="true" /> ادامهٔ یادگیری
                 </Button>
@@ -446,7 +446,7 @@ export default function CourseView({ id }: { id: string }) {
                       "border-2 px-2 font-black",
                       course.status === "PUBLISHED"
                         ? "border-success bg-success/10 text-success"
-                        : "border-gray-300 bg-gray-100 text-gray-600"
+                        : "border-border bg-muted text-muted-foreground"
                     )}
                   >
                     {course.status === "PUBLISHED" ? "منتشرشده" : "پیش‌نویس"}
@@ -455,7 +455,7 @@ export default function CourseView({ id }: { id: string }) {
                 <Button
                   variant="outline"
                   onClick={() => navigate("#/teach")}
-                  className="h-11 w-full border-2 border-ink font-black md:h-10"
+                  className="h-11 w-full border-2 border-edge font-black md:h-10"
                 >
                   مدیریت دوره
                 </Button>
@@ -468,11 +468,11 @@ export default function CourseView({ id }: { id: string }) {
                   ) : (
                     <>
                       <span className="oeg-mono text-3xl font-black">{faNumber(course.price)}</span>
-                      <span className="text-sm font-bold text-gray-500">تومان</span>
+                      <span className="text-sm font-bold text-muted-foreground">تومان</span>
                     </>
                   )}
                 </p>
-                <p className="flex items-center gap-1.5 text-xs text-gray-400">
+                <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
                   <RatingStars value={course.ratingAvg} />
                   <b className="oeg-mono">{faRating(course.ratingAvg)}</b>
                   <span className="oeg-mono">({faNumber(course.ratingCount)})</span>
@@ -481,14 +481,14 @@ export default function CourseView({ id }: { id: string }) {
                 {!user ? (
                   <Button
                     onClick={() => openAuth("برای تهیهٔ دوره ابتدا وارد حساب کاربری شوید.")}
-                    className="h-12 w-full border-2 border-ink text-base font-black"
+                    className="h-12 w-full border-2 border-edge text-base font-black"
                   >
                     ورود برای تهیهٔ دوره
                   </Button>
                 ) : (
                   <>
                     {wallet.data && (
-                      <p className="text-xs text-gray-500">
+                      <p className="text-xs text-muted-foreground">
                         موجودی کیف پول شما:{" "}
                         <b className="oeg-mono">{faToman(balance)}</b>
                       </p>
@@ -509,13 +509,13 @@ export default function CourseView({ id }: { id: string }) {
                       <AlertDialogTrigger asChild>
                         <Button
                           disabled={buying || insufficient}
-                          className="oeg-hard-shadow h-12 w-full border-2 border-ink text-base font-black transition-all duration-150 active:translate-x-1 active:translate-y-1 active:shadow-none"
+                          className="oeg-hard-shadow h-12 w-full border-2 border-edge text-base font-black transition-all duration-150 active:translate-x-1 active:translate-y-1 active:shadow-none"
                         >
                           {buying ? <Spinner /> : <ShoppingBag className="size-5" aria-hidden="true" />}
                           {course.price === 0 ? "ثبت‌نام رایگان" : "خرید با کیف پول"}
                         </Button>
                       </AlertDialogTrigger>
-                      <AlertDialogContent className="border-2 border-ink">
+                      <AlertDialogContent className="border-2 border-edge">
                         <AlertDialogHeader>
                           <AlertDialogTitle className="font-black">
                             {course.price === 0 ? "ثبت‌نام در این دورهٔ رایگان؟" : "خرید این دوره؟"}
@@ -534,7 +534,7 @@ export default function CourseView({ id }: { id: string }) {
                                   )}
                               </p>
                               {course.price > 0 && (
-                                <p className="text-xs text-gray-500">
+                                <p className="text-xs text-muted-foreground">
                                   {faNumber(100 - PLATFORM_COMMISSION_PERCENT)}٪ به معلم می‌رسد؛{" "}
                                   {faNumber(PLATFORM_COMMISSION_PERCENT)}٪ حق پلتفرم است. دسترسی شما
                                   مادام‌العمر است.
@@ -544,7 +544,7 @@ export default function CourseView({ id }: { id: string }) {
                           </AlertDialogDescription>
                         </AlertDialogHeader>
                         <AlertDialogFooter>
-                          <AlertDialogCancel className="h-11 border-2 border-ink font-bold md:h-10" disabled={buying}>
+                          <AlertDialogCancel className="h-11 border-2 border-edge font-bold md:h-10" disabled={buying}>
                             انصراف
                           </AlertDialogCancel>
                           <AlertDialogAction
@@ -553,7 +553,7 @@ export default function CourseView({ id }: { id: string }) {
                               void purchase();
                             }}
                             disabled={buying}
-                            className="h-11 border-2 border-ink font-black md:h-10"
+                            className="h-11 border-2 border-edge font-black md:h-10"
                           >
                             {buying && <Spinner />}
                             بله، {course.price === 0 ? "ثبت‌نام کن" : "بخر"}
@@ -577,8 +577,8 @@ export default function CourseView({ id }: { id: string }) {
 
       {/* free-preview inline player */}
       <Dialog open={preview !== null} onOpenChange={(open) => !open && setPreview(null)}>
-        <DialogContent className="border-2 border-ink p-0 sm:max-w-2xl">
-          <DialogHeader className="border-b-2 border-ink px-4 py-3">
+        <DialogContent className="border-2 border-edge p-0 sm:max-w-2xl">
+          <DialogHeader className="border-b-2 border-edge px-4 py-3">
             <DialogTitle className="text-base font-black">{preview?.title}</DialogTitle>
             <DialogDescription>پیش‌نمایش رایگان — ساخت دورهٔ {course.title}</DialogDescription>
           </DialogHeader>
