@@ -31,6 +31,47 @@ test("wrong password shows the server error", async ({ page }) => {
   await expect(page.getByRole("alert")).toContainText(/رمز|نادرست|اشتباه/);
 });
 
+// P94.1 — the dialog used to hardcode white fields: on the dark mobile shell
+// (below lg) that made typed text 1.13:1. It now uses design tokens, so both
+// the typed text and the placeholder stay ≥ 4.5:1 against a dark field.
+test.describe("phone-sized viewport (390×844)", () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  test("at phone width the login dialog keeps typed text and placeholders readable", async ({ page }) => {
+    await page.goto("/");
+    // below md the header hides the login button; the drawer carries it
+    await page.getByRole("button", { name: "باز کردن منو" }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "ورود | ثبت‌نام" }).click();
+    const dialog = page.getByRole("dialog");
+    await expect(dialog).toBeVisible({ timeout: 20000 });
+    await page.getByLabel("ایمیل").fill("founder@montamooz.ir");
+    const stats = await dialog.evaluate((el) => {
+      const input = el.querySelector<HTMLInputElement>("#login-email")!;
+      const cs = getComputedStyle(input);
+      return {
+        typed: cs.color,
+        placeholder: getComputedStyle(input, "::placeholder").color,
+        fieldBg: cs.backgroundColor,
+        dialogBg: getComputedStyle(el).backgroundColor,
+      };
+    });
+    const lum = (cssColor: string): number => {
+      const [r, g, b] = cssColor.match(/\d+/g)!.slice(0, 3).map(Number);
+      const f = (c: number) => (c /= 255) <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+      return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+    };
+    const ratio = (a: string, b: string) => {
+      const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x);
+      return (hi + 0.05) / (lo + 0.05);
+    };
+    // the dark shell really applied (canvas #0B0B0B, card surface #151515)
+    expect(stats.dialogBg).toBe("rgb(11, 11, 11)");
+    expect(stats.fieldBg).toBe("rgb(21, 21, 21)");
+    expect(ratio(stats.typed, stats.fieldBg)).toBeGreaterThanOrEqual(4.5);
+    expect(ratio(stats.placeholder, stats.fieldBg)).toBeGreaterThanOrEqual(4.5);
+  });
+});
+
 test("logout clears the session", async ({ page }) => {
   await loginViaUI(page, DEMO_FOUNDER.email, DEMO_FOUNDER.password);
   await page.getByLabel("حساب کاربری").click();
