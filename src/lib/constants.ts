@@ -122,17 +122,17 @@ export const MR_STATUS_LABELS: Record<string, string> = {
 
 export const METHOD_STYLES: Record<string, string> = {
   مفهومی: "bg-[#DD614C]/10 text-[#DD614C] border-[#DD614C]/40",
-  مثال‌محور: "bg-[#DAA144]/10 text-[#8a6a24] border-[#DAA144]/50",
+  مثال‌محور: "bg-[#DAA144]/10 text-[#8a6a24] max-lg:text-[#E8C97A] border-[#DAA144]/50",
   کنکوری: "bg-[#D97706]/10 text-[#D97706] border-[#D97706]/40",
-  جمع‌بندی: "bg-[#16A34A]/10 text-[#16A34A] border-[#16A34A]/40",
-  "حل تمرین": "bg-gray-100 text-gray-700 border-gray-300",
-  "داستان‌محور": "bg-gray-100 text-gray-700 border-gray-300",
+  جمع‌بندی: "bg-[#16A34A]/10 text-[#16A34A] max-lg:text-[#4ADE80] border-[#16A34A]/40",
+  "حل تمرین": "bg-muted text-foreground/80 border-border",
+  "داستان‌محور": "bg-muted text-foreground/80 border-border",
 };
 
 export const DIFFICULTY_STYLES: Record<string, string> = {
-  مقدماتی: "bg-[#16A34A]/10 text-[#16A34A] border-[#16A34A]/40",
+  مقدماتی: "bg-[#16A34A]/10 text-[#16A34A] max-lg:text-[#4ADE80] border-[#16A34A]/40",
   متوسط: "bg-[#D97706]/10 text-[#D97706] border-[#D97706]/40",
-  پیشرفته: "bg-[#DC2626]/10 text-[#DC2626] border-[#DC2626]/40",
+  پیشرفته: "bg-[#DC2626]/10 text-[#DC2626] max-lg:text-[#F87171] border-[#DC2626]/40",
 };
 
 export const SESSION_COOKIE = "ma_session";
@@ -162,13 +162,13 @@ export const TXN_LABELS: Record<string, string> = {
 };
 
 export const TXN_STYLES: Record<string, string> = {
-  DEPOSIT: "bg-[#16A34A]/10 text-[#16A34A] border-[#16A34A]/40",
-  WITHDRAW: "bg-gray-100 text-gray-700 border-gray-300",
+  DEPOSIT: "bg-[#16A34A]/10 text-[#16A34A] max-lg:text-[#4ADE80] border-[#16A34A]/40",
+  WITHDRAW: "bg-muted text-foreground/80 border-border",
   SESSION_PAYMENT: "bg-[#DD614C]/10 text-[#DD614C] border-[#DD614C]/40",
-  SESSION_REFUND: "bg-[#DAA144]/10 text-[#8a6a24] border-[#DAA144]/50",
-  SESSION_EARNING: "bg-[#16A34A]/10 text-[#16A34A] border-[#16A34A]/40",
+  SESSION_REFUND: "bg-[#DAA144]/10 text-[#8a6a24] max-lg:text-[#E8C97A] border-[#DAA144]/50",
+  SESSION_EARNING: "bg-[#16A34A]/10 text-[#16A34A] max-lg:text-[#4ADE80] border-[#16A34A]/40",
   COURSE_PURCHASE: "bg-[#DD614C]/10 text-[#DD614C] border-[#DD614C]/40",
-  COURSE_EARNING: "bg-[#16A34A]/10 text-[#16A34A] border-[#16A34A]/40",
+  COURSE_EARNING: "bg-[#16A34A]/10 text-[#16A34A] max-lg:text-[#4ADE80] border-[#16A34A]/40",
 };
 
 export const SESSION_STATUS_LABELS: Record<string, string> = {
@@ -179,10 +179,10 @@ export const SESSION_STATUS_LABELS: Record<string, string> = {
 };
 
 export const SESSION_STATUS_STYLES: Record<string, string> = {
-  BOOKED: "bg-[#DAA144]/10 text-[#8a6a24] border-[#DAA144]/50",
-  COMPLETED: "bg-[#16A34A]/10 text-[#16A34A] border-[#16A34A]/40",
-  CANCELLED_STUDENT: "bg-gray-100 text-gray-600 border-gray-300",
-  CANCELLED_TEACHER: "bg-[#DC2626]/10 text-[#DC2626] border-[#DC2626]/40",
+  BOOKED: "bg-[#DAA144]/10 text-[#8a6a24] max-lg:text-[#E8C97A] border-[#DAA144]/50",
+  COMPLETED: "bg-[#16A34A]/10 text-[#16A34A] max-lg:text-[#4ADE80] border-[#16A34A]/40",
+  CANCELLED_STUDENT: "bg-muted text-foreground/80 border-border",
+  CANCELLED_TEACHER: "bg-[#DC2626]/10 text-[#DC2626] max-lg:text-[#F87171] border-[#DC2626]/40",
 };
 
 export const SLOT_STATUS_LABELS: Record<string, string> = {
