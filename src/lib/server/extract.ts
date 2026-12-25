@@ -4,6 +4,7 @@
 // on the head of the document, and SQLite rows stay small.
 import path from "node:path";
 import mammoth from "mammoth";
+import { renderMarkdownAttachmentHtml } from "@/lib/markdown-preview";
 
 const MAX_EXTRACT = 50000;
 
@@ -73,10 +74,12 @@ function escapeHtml(s: string): string {
 }
 
 /**
- * HTML for the inline attachment preview (P17). Word goes through mammoth's
- * convertToHtml; markdown/text render as prewrapped text; PDFs have their own
- * iframe path and return null here. mammoth never emits <script>/<style>, but
- * the strip is kept as defense in depth — this HTML is user content.
+ * HTML for the inline attachment preview (P17, P93.3). Word goes through
+ * mammoth's convertToHtml; Markdown renders through the shared safe Markdown
+ * pipeline (GFM, footnotes, sanitized inline HTML) as a standalone document;
+ * plain text renders as prewrapped escaped text; PDFs have their own iframe
+ * path and return null here. mammoth never emits <script>/<style>, but the
+ * strip is kept as defense in depth — this HTML is user content.
  * Best-effort: any failure returns null and the UI falls back to download-only.
  */
 export async function extractHtml(
@@ -96,7 +99,10 @@ export async function extractHtml(
       html = html.replace(/\son\w+\s*=\s*(['"])[^'"]*\1/gi, "");
       return html.slice(0, MAX_HTML);
     }
-    if (contentType === "text/markdown" || contentType === "text/plain") {
+    if (contentType === "text/markdown") {
+      return renderMarkdownAttachmentHtml(buffer.toString("utf-8"));
+    }
+    if (contentType === "text/plain") {
       const text = buffer.toString("utf-8").slice(0, MAX_HTML);
       return `<pre style="white-space:pre-wrap;font-family:inherit">${escapeHtml(text)}</pre>`;
     }

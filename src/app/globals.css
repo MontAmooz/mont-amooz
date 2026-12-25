@@ -304,6 +304,50 @@
   text-underline-offset: 3px;
   font-weight: 600;
 }
+.oeg-markdown pre code {
+  display: block;
+  white-space: pre;
+}
+.oeg-markdown .oeg-code-shell {
+  margin: 1rem 0;
+  overflow-x: auto;
+  background: #111827;
+  border: 1px solid var(--md-soft-border);
+}
+.oeg-markdown .oeg-code-shell pre {
+  margin: 0;
+}
+.oeg-markdown del {
+  opacity: 0.7;
+}
+.oeg-markdown img {
+  max-width: 100%;
+  height: auto;
+}
+.oeg-markdown .contains-task-list {
+  list-style: none;
+  padding-inline-start: 0.25rem;
+}
+.oeg-markdown .task-list-item input[type="checkbox"] {
+  margin-inline-end: 0.4rem;
+  vertical-align: middle;
+  accent-color: #dd614c;
+}
+.oeg-markdown .footnotes {
+  margin-top: 2rem;
+  border-top: 2px solid var(--md-soft-border);
+  font-size: 0.9em;
+}
+.oeg-markdown .footnotes-sep {
+  display: none;
+}
+.oeg-markdown .footnotes ol {
+  padding-inline-start: 1.4rem;
+}
+.oeg-markdown a[data-footnote-backref] {
+  text-decoration: none;
+  margin-inline-start: 0.35rem;
+}
 
 /* ---------- diff view ---------- */
 .oeg-diff-add {

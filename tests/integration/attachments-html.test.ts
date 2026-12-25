@@ -96,7 +96,7 @@ describe("GET /attachments/[id]/html (P17)", () => {
     expect(body).not.toMatch(/<script\b/i);
   });
 
-  test("markdown with valid sig → 200 <pre> body", async () => {
+  test("markdown with valid sig → 200 rendered HTML document", async () => {
     const author = await registerUser(baseUrl());
     const pamphletId = await createPamphlet(baseUrl(), author.cookie);
     const up = await upload(pamphletId, author.cookie, mdFile());
@@ -105,9 +105,14 @@ describe("GET /attachments/[id]/html (P17)", () => {
 
     const r = await fetch(`${baseUrl()}/api/v1/attachments/${up.data.id}/html?exp=${exp}&sig=${sig}`);
     expect(r.status).toBe(200);
+    expect(r.headers.get("content-type")).toContain("text/html");
+    expect(r.headers.get("x-content-type-options")).toBe("nosniff");
     const body = await r.text();
-    expect(body).toContain("<pre");
+    expect(body).toContain("<!doctype html>");
+    expect(body).toContain("<h1>پیوست HTML</h1>");
     expect(body).toContain("پیش‌نمایش مارک‌داون");
+    expect(body).not.toContain("<pre");
+    expect(body).not.toMatch(/<script\b/i);
   });
 
   test("pdf with valid sig → 400 «فایل PDF به‌صورت HTML قابل نمایش نیست»", async () => {

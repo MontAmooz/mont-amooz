@@ -4,6 +4,7 @@ import { getCurrentUser } from "@/lib/server/auth";
 import { signedDownloadUrl, signedHtmlUrl } from "@/lib/server/storage";
 import { canReadPamphlet } from "@/lib/server/access";
 import { fail, ok } from "@/lib/server/http";
+import { renderHtmlDocumentHtml } from "@/lib/server/pamphlet-engine/html";
 import {
   attachmentExt,
   buildContributors,
@@ -25,6 +26,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
           id: true,
           versionNumber: true,
           content: true,
+          format: true,
           changeSummary: true,
           createdAt: true,
           approvedAt: true,
@@ -74,6 +76,11 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
     (a) => canSeeDrafts || visibleVersionIds.has(a.versionId)
   );
   const latest = visibleVersions[0];
+  // P93.6: HTML pamphlets are sanitized server-side for the sandboxed iframe.
+  const renderedHtml =
+    latest && latest.format === "html"
+      ? renderHtmlDocumentHtml(latest.content, { title: p.title })
+      : null;
   const summary = toPamphletSummary(p);
   const newestAttachment = [...visibleAttachments].sort(
     (a, b) => b.createdAt.getTime() - a.createdAt.getTime()
@@ -85,10 +92,13 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
     hasAttachment: visibleAttachments.length > 0,
     attachmentType: newestAttachment ? attachmentExt(newestAttachment.contentType) : null,
     content: latest?.content ?? "",
+    format: latest?.format ?? "markdown",
+    renderedHtml,
     latestVersionNumber: latest?.versionNumber ?? 0,
     versions: visibleVersions.map((v) => ({
       id: v.id,
       versionNumber: v.versionNumber,
+      format: v.format,
       changeSummary: v.changeSummary,
       createdAt: v.createdAt.toISOString(),
       approvedAt: v.approvedAt?.toISOString() ?? null,

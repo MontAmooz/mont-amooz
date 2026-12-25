@@ -42,6 +42,7 @@
 
 - volumeها: `app_db` → `/app/data` (دیتابیس + بکاپ‌ها)، `app_uploads` → `/app/uploads` (پیوست‌ها/تصاویر)، `caddy_data` → `/data` (گواهی TLS)، `caddy_config` → `/config` (کانفیگ خودکار Caddy).
 - env از `.env` (فایل محلی، هرگز commit نمی‌شود): `AUTH_SECRET` اجباری؛ `APP_DOMAIN` اختیاری (پیش‌فرض HTTP روی :80)؛ `SEED_DEMO` اختیاری؛ `OCR_ENGINE`/`OCR_ENGINE_URL` برای worker.
+- **پرچم انتشار قالب‌های جزوه (P93.12):** `PAMPHLET_ENGINE_DISABLE` با فهرست ویرگول‌دار (مثلاً `latex,typst`) قالب‌های وابسته به ابزار (LaTeX و Typst؛ Markdown و HTML همیشه فعال‌اند) را تا تأیید استقرار خاموش نگه می‌دارد: ساخت/نسخهٔ جدید/فورک آن قالب‌ها با خطای ۴۰۰ فارسی رد می‌شود، قابلیت رندر/خروجی آن‌ها خاموش می‌شود و خروجی PDF آن‌ها ۵۰۳ می‌دهد؛ `xelatex` نام مستعار `latex` و `pdf` فقط ابزار Chromium را خاموش می‌کند. `deploy-preflight` این پرچم را گزارش می‌کند. بدون پرچم، قابلیت LaTeX/Typst از روی وجود واقعی `xelatex`/`typst` تشخیص داده می‌شود.
 - `DATABASE_URL` داخل کانتینر روی `file:/app/data/montamooz.db` override می‌شود و `COOKIE_SECURE` از `.env` پاس داده می‌شود (پیش‌فرض `false`؛ برای HTTPS واقعی `true` کنید — وگرنه مرورگر کوکی نشست را روی HTTP نمی‌فرستد).
 - healthcheck برنامه `/api/v1/health` است (بررسی واقعی دیتابیس؛ 503 وقتی دیتابیس در دسترس نیست).
 - پورت‌های عمومی فقط از Caddy: 80 و 443 (443/udp برای HTTP/3). app، classroom و ocr-worker پورت عمومی ندارند.

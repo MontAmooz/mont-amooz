@@ -131,7 +131,8 @@ model PamphletVersion {
   id            String   @id @default(cuid())
   pamphletId    String
   versionNumber Int
-  content       String // Markdown
+  content       String
+  format        String   @default("markdown") // ADR-0023: markdown | latex | typst | html
   changeSummary String?
   createdById   String
   createdAt     DateTime @default(now())

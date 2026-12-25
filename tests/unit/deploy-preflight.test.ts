@@ -49,6 +49,13 @@ describe('deploy-preflight env rules (P48)', () => {
     expect(levels(checkEnv({ ...HTTPS_ENV, OCR_ENGINE_URL: '' }))).toContain('warn:OCR_ENGINE_URL')
   })
 
+  it('reports the pamphlet rollout flag and stays green when no format is disabled', () => {
+    expect(levels(checkEnv(HTTPS_ENV))).toContain('pass:PAMPHLET_ENGINE_DISABLE')
+    const disabled = checkEnv({ ...HTTPS_ENV, PAMPHLET_ENGINE_DISABLE: 'latex, typst' })
+    expect(levels(disabled)).toContain('warn:PAMPHLET_ENGINE_DISABLE')
+    expect(disabled.find((f) => f.code === 'PAMPHLET_ENGINE_DISABLE')?.message).toContain('latex, typst')
+  })
+
   it('parses a dotenv file with comments, quotes and blanks', () => {
     const env = parseEnvFile(
       ['# comment', '', 'AUTH_SECRET=abc', 'APP_DOMAIN="example.com"', "COOKIE_SECURE='true'", 'EMPTY=', 'no-equals-line'].join('\n')

@@ -5,6 +5,8 @@ import { getCurrentUser } from "@/lib/server/auth";
 import { countContentLines, lineDiff } from "@/lib/diff";
 import { asString, fail, ok, readJson, requireUser, unauthorized } from "@/lib/server/http";
 import { approvalFor } from "@/lib/server/versions";
+import { extractPlainText, formatDisabledError, resolveFormatInput, sanitizeHtmlContent, validateContent } from "@/lib/server/pamphlet-engine";
+import { isPamphletFormat } from "@/lib/constants";
 import { notifyBookmarkersOfApprovedVersion } from "@/lib/server/version-notify";
 
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -15,10 +17,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const body = await readJson(req);
   if (!body) return fail("داده‌های ارسالی نامعتبر است");
 
-  const content = asString(body.content) ?? "";
-  if (content.trim().length < 30) {
-    return fail("محتوای نسخه باید حداقل ۳۰ نویسه باشد");
-  }
+  let content = asString(body.content) ?? "";
   const changeSummary = asString(body.changeSummary)?.trim() ?? "";
   if (changeSummary.length > 200) return fail("خلاصهٔ تغییرات حداکثر ۲۰۰ نویسه است");
 
@@ -28,7 +27,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       authorId: true,
       title: true,
       versions: {
-        select: { versionNumber: true, content: true },
+        select: { versionNumber: true, content: true, format: true },
         orderBy: { versionNumber: "desc" },
         take: 1,
       },
@@ -40,9 +39,32 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   }
 
   const latest = p.versions[0];
+  // ADR-0023 §8: a new version may change the format; missing → keep latest.
+  const fallback = isPamphletFormat(latest?.format) ? latest.format : "markdown";
+  const formatResult = resolveFormatInput(body.format, fallback);
+  if ("error" in formatResult) return fail(formatResult.error);
+  const format = formatResult.format;
+  // P93.12: the rollout flag can keep tool-dependent formats off.
+  const disabled = formatDisabledError(format);
+  if (disabled) return fail(disabled);
+  // HTML content is sanitized before it is stored (ADR-0023 §4).
+  if (format === "html") content = sanitizeHtmlContent(content);
+  if (content.trim().length < 30) {
+    return fail("محتوای نسخه باید حداقل ۳۰ نویسه باشد");
+  }
+  const contentError = validateContent(format, content);
+  if (contentError) return fail(contentError);
   const nextNumber = (latest?.versionNumber ?? 0) + 1;
+  const latestFormat = latest && isPamphletFormat(latest.format) ? latest.format : "markdown";
+  // ADR-0023 §8: when a version switches format, score the change on plain
+  // text instead of comparing two different markup languages.
   const addedCount = latest
-    ? lineDiff(latest.content, content).addedCount
+    ? latestFormat === format
+      ? lineDiff(latest.content, content).addedCount
+      : lineDiff(
+          extractPlainText(latestFormat, latest.content),
+          extractPlainText(format, content)
+        ).addedCount
     : countContentLines(content);
 
   await db.$transaction([
@@ -51,6 +73,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
         pamphletId: id,
         versionNumber: nextNumber,
         content,
+        format,
         changeSummary: changeSummary || null,
         createdById: user.id,
         // ADR-0018 / PD-0001 Q1: the author is the approver (recorded).
@@ -92,6 +115,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
         select: {
           id: true,
           versionNumber: true,
+          format: true,
           changeSummary: true,
           createdAt: true,
           approvedAt: true,
@@ -109,6 +133,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   const versions = (canSeeDrafts ? p.versions : p.versions.filter((v) => v.approvedAt !== null)).map((v) => ({
     id: v.id,
     versionNumber: v.versionNumber,
+    format: v.format,
     changeSummary: v.changeSummary,
     createdAt: v.createdAt.toISOString(),
     approvedAt: v.approvedAt?.toISOString() ?? null,

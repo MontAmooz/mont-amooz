@@ -1,5 +1,27 @@
 // مُنت‌آموز — shared constants (Persian educational taxonomy)
 
+/** ADR-0023 — قالب محتوای نسخهٔ جزوه. */
+export const PAMPHLET_FORMATS = ["markdown", "latex", "typst", "html"] as const;
+export type PamphletFormat = (typeof PAMPHLET_FORMATS)[number];
+
+/** قالب پیش‌فرض رکوردهای قدیمی (ستون format در دیتابیس). */
+export const DEFAULT_PAMPHLET_FORMAT: PamphletFormat = "markdown";
+
+/** نام فارسی قالب‌ها برای UI. */
+export const PAMPHLET_FORMAT_LABELS: Record<PamphletFormat, string> = {
+  markdown: "Markdown",
+  latex: "LaTeX",
+  typst: "Typst",
+  html: "HTML",
+};
+
+export function isPamphletFormat(value: unknown): value is PamphletFormat {
+  return (
+    typeof value === "string" &&
+    (PAMPHLET_FORMATS as readonly string[]).includes(value)
+  );
+}
+
 /** ADR-0021 — مقاطع تحصیلی. */
 export const STAGES = ["ابتدایی", "متوسطه", "دانشگاهی"] as const;
 export type Stage = (typeof STAGES)[number];
