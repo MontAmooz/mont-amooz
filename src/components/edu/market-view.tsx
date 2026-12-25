@@ -25,12 +25,12 @@ import { listHash, navigate, type ListParams } from "./router";
 
 function TeacherCard({ teacher }: { teacher: MarketTeacher }) {
   return (
-    <article className="flex flex-col border-2 border-ink bg-white p-5 transition-all duration-150 hover:-translate-y-1 hover:shadow-[4px_4px_0_0_#111827]">
+    <article className="flex flex-col border-2 border-edge bg-card p-5 transition-all duration-150 hover:-translate-y-1 hover:shadow-[4px_4px_0_0_#111827]">
       <div className="flex items-center gap-3">
-        <InitialsAvatar name={teacher.fullName} className="size-14 border-2 border-ink text-lg" />
+        <InitialsAvatar name={teacher.fullName} className="size-14 border-2 border-edge text-lg" />
         <div className="min-w-0">
           <h2 className="truncate font-black">{teacher.fullName}</h2>
-          {teacher.title && <p className="truncate text-xs font-bold text-gray-500">{teacher.title}</p>}
+          {teacher.title && <p className="truncate text-xs font-bold text-muted-foreground">{teacher.title}</p>}
         </div>
       </div>
 
@@ -44,7 +44,7 @@ function TeacherCard({ teacher }: { teacher: MarketTeacher }) {
             .map((tag) => (
               <span
                 key={tag}
-                className="border border-gray-200 bg-gray-50 px-1.5 py-0.5 text-[11px] font-bold text-gray-600"
+                className="border border-border bg-muted px-1.5 py-0.5 text-xs font-bold text-muted-foreground"
               >
                 {tag}
               </span>
@@ -52,21 +52,21 @@ function TeacherCard({ teacher }: { teacher: MarketTeacher }) {
         </div>
       )}
 
-      <dl className="mt-4 grid grid-cols-3 border-y-2 border-gray-100 py-3 text-center">
+      <dl className="mt-4 grid grid-cols-3 border-y-2 border-border py-3 text-center">
         <div>
-          <dt className="flex items-center justify-center gap-1 text-[11px] text-gray-400">
+          <dt className="flex items-center justify-center gap-1 text-xs text-muted-foreground">
             <GraduationCap className="size-3.5" aria-hidden="true" /> جلسات
           </dt>
           <dd className="oeg-mono mt-1 text-sm font-black">{faNumber(teacher.sessionCount)}</dd>
         </div>
-        <div className="border-x-2 border-gray-100">
-          <dt className="flex items-center justify-center gap-1 text-[11px] text-gray-400">
+        <div className="border-x-2 border-border">
+          <dt className="flex items-center justify-center gap-1 text-xs text-muted-foreground">
             <Star className="size-3.5" aria-hidden="true" /> امتیاز کلاس
           </dt>
           <dd className="oeg-mono mt-1 text-sm font-black">{faRating(teacher.avgSessionRating)}</dd>
         </div>
         <div>
-          <dt className="flex items-center justify-center gap-1 text-[11px] text-gray-400">
+          <dt className="flex items-center justify-center gap-1 text-xs text-muted-foreground">
             <BookOpen className="size-3.5" aria-hidden="true" /> جزوه‌ها
           </dt>
           <dd className="oeg-mono mt-1 text-sm font-black">{faNumber(teacher.pamphletCount)}</dd>
@@ -77,19 +77,19 @@ function TeacherCard({ teacher }: { teacher: MarketTeacher }) {
         {teacher.minPrice != null ? (
           <>
             شروع از{" "}
-            <span className="oeg-mono font-black text-ink">{faToman(teacher.minPrice)}</span>
+            <span className="oeg-mono font-black text-foreground">{faToman(teacher.minPrice)}</span>
           </>
         ) : (
-          <span className="text-gray-400">—</span>
+          <span className="text-muted-foreground">—</span>
         )}
-        <span className="ms-1 text-xs text-gray-400">
+        <span className="ms-1 text-xs text-muted-foreground">
           ({toFaDigits(teacher.openSlotCount)} زمان آزاد)
         </span>
       </p>
 
       <Button
         onClick={() => navigate(`#/book/${teacher.id}`)}
-        className="mt-4 h-11 w-full border-2 border-ink font-black md:h-10"
+        className="mt-4 h-11 w-full border-2 border-edge font-black md:h-10"
       >
         رزرو کلاس
       </Button>
@@ -133,11 +133,11 @@ export default function MarketView({ params }: { params: ListParams }) {
   return (
     <div>
       {/* ---------- hero-lite band ---------- */}
-      <section className="oeg-grid-bg border-b-2 border-ink bg-white">
+      <section className="oeg-grid-bg border-b-2 border-edge bg-card">
         <div className="mx-auto max-w-7xl px-4 py-10 text-center md:py-14">
           <p className="oeg-mono text-sm font-bold text-gold">فاز ۲ تازه رسید</p>
           <h1 className="mt-3 text-3xl font-black md:text-5xl">بازارچهٔ تدریس</h1>
-          <p className="mx-auto mt-4 max-w-xl text-sm leading-8 text-gray-600 md:text-base">
+          <p className="mx-auto mt-4 max-w-xl text-sm leading-8 text-muted-foreground md:text-base">
             از همان معلمی که جزوه‌اش را خواندی، کلاس خصوصی رزرو کن؛ زمان آزاد معلم‌ها را ببین،
             پرداخت امن انجام بده و در کلاس آنلاین شرکت کن.
           </p>
@@ -154,7 +154,7 @@ export default function MarketView({ params }: { params: ListParams }) {
           >
             <div className="relative min-w-0 flex-1">
               <Search
-                className="pointer-events-none absolute start-4 top-1/2 size-5 -translate-y-1/2 text-gray-400"
+                className="pointer-events-none absolute start-4 top-1/2 size-5 -translate-y-1/2 text-muted-foreground"
                 aria-hidden="true"
               />
               <Input
@@ -163,10 +163,10 @@ export default function MarketView({ params }: { params: ListParams }) {
                 onChange={(e) => setQ(e.target.value)}
                 placeholder="جستجوی معلم، تخصص یا توضیحات…"
                 aria-label="جستجوی معلم‌ها"
-                className="h-12 border-2 border-ink bg-white ps-12 text-base focus-visible:border-primary"
+                className="h-12 border-2 border-edge bg-card ps-12 text-base focus-visible:border-primary"
               />
             </div>
-            <Button type="submit" className="h-12 border-2 border-ink px-5 font-black" aria-label="جستجو">
+            <Button type="submit" className="h-12 border-2 border-edge px-5 font-black" aria-label="جستجو">
               جستجو
             </Button>
           </form>
@@ -181,18 +181,18 @@ export default function MarketView({ params }: { params: ListParams }) {
               <Skeleton className="h-6 w-24" />
             ) : (
               <>
-                {faNumber(items.length)} <span className="text-gray-500">معلم آمادهٔ تدریس</span>
+                {faNumber(items.length)} <span className="text-muted-foreground">معلم آمادهٔ تدریس</span>
               </>
             )}
           </div>
           <div className="flex items-center gap-2">
-            <span className="text-xs font-black text-gray-500">مرتب‌سازی</span>
+            <span className="text-xs font-black text-muted-foreground">مرتب‌سازی</span>
             <Select
               value={params.sort ?? "rating"}
               onValueChange={(v) => navigate(listHash("market", { ...params, sort: v, page: 1 }))}
             >
               <SelectTrigger
-                className="h-11 w-52 border-2 border-gray-200 bg-white font-medium hover:border-ink md:h-10"
+                className="h-11 w-52 border-2 border-border bg-card font-medium hover:border-edge md:h-10"
                 aria-label="مرتب‌سازی معلم‌ها"
               >
                 <SelectValue />
@@ -224,7 +224,7 @@ export default function MarketView({ params }: { params: ListParams }) {
               params.q ? (
                 <Button
                   variant="outline"
-                  className="h-11 border-2 border-ink font-bold"
+                  className="h-11 border-2 border-edge font-bold"
                   onClick={() => navigate(listHash("market", {}))}
                 >
                   حذف جستجو

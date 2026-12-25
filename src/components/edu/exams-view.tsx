@@ -57,7 +57,7 @@ export function ExamsView({ mine }: { mine?: boolean }) {
             <ClipboardList className="size-7 text-primary" aria-hidden="true" />
             {mine ? "آزمون‌های من" : "آزمون‌ها"}
           </h1>
-          <p className="mt-2 text-sm leading-7 text-gray-500">
+          <p className="mt-2 text-sm leading-7 text-muted-foreground">
             {mine
               ? "آزمون‌هایی که ساخته‌اید — پیش‌نویس و منتشر."
               : "آزمون‌های چندگزینه‌ای معلمان — شرکت کنید و بلافاصله نمره بگیرید."}
@@ -66,7 +66,7 @@ export function ExamsView({ mine }: { mine?: boolean }) {
         {mine && isTeacher && (
           <Button
             onClick={() => navigate("#/exam/new")}
-            className="h-11 border-2 border-ink px-5 font-black md:h-10"
+            className="h-11 border-2 border-edge px-5 font-black md:h-10"
           >
             <Plus className="size-4" aria-hidden="true" /> ساخت آزمون جدید
           </Button>
@@ -83,7 +83,7 @@ export function ExamsView({ mine }: { mine?: boolean }) {
           }}
           placeholder="جستجو در عنوان آزمون…"
           aria-label="جستجوی آزمون"
-          className="h-11 w-full max-w-xs border-2 border-gray-200 bg-white px-3 text-sm font-medium outline-none transition-colors placeholder:text-gray-400 focus:border-ink md:h-10"
+          className="h-11 w-full max-w-xs border-2 border-border bg-card px-3 text-sm font-medium outline-none transition-colors placeholder:text-muted-foreground focus:border-edge md:h-10"
         />
         <Select
           value={stage || "all"}
@@ -94,7 +94,7 @@ export function ExamsView({ mine }: { mine?: boolean }) {
             setPage(1);
           }}
         >
-          <SelectTrigger className="h-11 w-40 border-2 border-gray-200 bg-white font-medium hover:border-ink md:h-10" aria-label="مقطع">
+          <SelectTrigger className="h-11 w-40 border-2 border-border bg-card font-medium hover:border-edge md:h-10" aria-label="مقطع">
             <SelectValue placeholder="همهٔ مقاطع" />
           </SelectTrigger>
           <SelectContent>
@@ -111,7 +111,7 @@ export function ExamsView({ mine }: { mine?: boolean }) {
             setPage(1);
           }}
         >
-          <SelectTrigger className="h-11 w-40 border-2 border-gray-200 bg-white font-medium hover:border-ink md:h-10" aria-label="پایه">
+          <SelectTrigger className="h-11 w-40 border-2 border-border bg-card font-medium hover:border-edge md:h-10" aria-label="پایه">
             <SelectValue placeholder="همهٔ پایه‌ها" />
           </SelectTrigger>
           <SelectContent>
@@ -128,7 +128,7 @@ export function ExamsView({ mine }: { mine?: boolean }) {
             setPage(1);
           }}
         >
-          <SelectTrigger className="h-11 w-40 border-2 border-gray-200 bg-white font-medium hover:border-ink md:h-10" aria-label="درس">
+          <SelectTrigger className="h-11 w-40 border-2 border-border bg-card font-medium hover:border-edge md:h-10" aria-label="درس">
             <SelectValue placeholder="همهٔ درس‌ها" />
           </SelectTrigger>
           <SelectContent>
@@ -152,29 +152,29 @@ export function ExamsView({ mine }: { mine?: boolean }) {
                 <a
                   key={e.id}
                   href={`#/exam/${e.id}`}
-                  className="block border-2 border-ink bg-white p-5 transition-all duration-150 hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_var(--color-ink)]"
+                  className="block border-2 border-edge bg-card p-5 transition-all duration-150 hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_var(--color-ink)]"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <h3 className="text-base font-black leading-7">{e.title}</h3>
                     {!e.published && (
-                      <Badge variant="outline" className="shrink-0 border-2 border-gold px-1.5 text-xs font-bold text-[#8a6a24]">
+                      <Badge variant="outline" className="shrink-0 border-2 border-gold px-1.5 text-xs font-bold text-[#8a6a24] max-lg:text-[#E8C97A]">
                         پیش‌نویس
                       </Badge>
                     )}
                   </div>
                   {e.description && (
-                    <p className="mt-1 line-clamp-2 text-xs leading-6 text-gray-500">{e.description}</p>
+                    <p className="mt-1 line-clamp-2 text-xs leading-6 text-muted-foreground">{e.description}</p>
                   )}
-                  <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-500">
+                  <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
                     <span className="font-bold text-primary">{e.teacher.fullName}</span>
                     <span>{e.stage} · {e.grade}</span>
                     <span>{e.subject}</span>
                   </div>
-                  <div className="mt-3 flex flex-wrap items-center gap-3 border-t-2 border-gray-100 pt-3 text-xs">
-                    <span className="oeg-mono flex items-center gap-1 font-bold text-gray-600">
+                  <div className="mt-3 flex flex-wrap items-center gap-3 border-t-2 border-border pt-3 text-xs">
+                    <span className="oeg-mono flex items-center gap-1 font-bold text-muted-foreground">
                       <ClipboardList className="size-3.5" aria-hidden="true" /> {faNumber(e.questionCount)} سؤال
                     </span>
-                    <span className="oeg-mono flex items-center gap-1 text-gray-500">
+                    <span className="oeg-mono flex items-center gap-1 text-muted-foreground">
                       <Users className="size-3.5" aria-hidden="true" /> {faNumber(e.attemptCount)} شرکت‌کننده
                     </span>
                     {e.avgScore !== null && (
@@ -198,11 +198,11 @@ export function ExamsView({ mine }: { mine?: boolean }) {
                   size="sm"
                   disabled={page <= 1}
                   onClick={() => setPage((p) => Math.max(1, p - 1))}
-                  className="h-9 border-2 border-ink font-bold"
+                  className="h-9 border-2 border-edge font-bold"
                 >
                   قبلی
                 </Button>
-                <span className="text-sm font-bold text-gray-500">
+                <span className="text-sm font-bold text-muted-foreground">
                   صفحه {page} از {totalPages}
                 </span>
                 <Button
@@ -210,7 +210,7 @@ export function ExamsView({ mine }: { mine?: boolean }) {
                   size="sm"
                   disabled={page >= totalPages}
                   onClick={() => setPage((p) => p + 1)}
-                  className="h-9 border-2 border-ink font-bold"
+                  className="h-9 border-2 border-edge font-bold"
                 >
                   بعدی
                 </Button>
@@ -227,7 +227,7 @@ export function ExamsView({ mine }: { mine?: boolean }) {
             }
             action={
               mine && isTeacher ? (
-                <Button onClick={() => navigate("#/exam/new")} className="h-11 border-2 border-ink font-black">
+                <Button onClick={() => navigate("#/exam/new")} className="h-11 border-2 border-edge font-black">
                   <Plus className="size-4" aria-hidden="true" /> ساخت آزمون جدید
                 </Button>
               ) : undefined

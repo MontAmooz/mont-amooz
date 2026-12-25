@@ -13,7 +13,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   return (
     <section className="mt-8">
       <h2 className="text-lg font-black md:text-xl">{title}</h2>
-      <div className="mt-3 space-y-3 text-sm leading-8 text-gray-600 md:text-base">{children}</div>
+      <div className="mt-3 space-y-3 text-sm leading-8 text-muted-foreground md:text-base">{children}</div>
     </section>
   );
 }
@@ -23,24 +23,24 @@ export function PrivacyView() {
     <div className="mx-auto max-w-3xl px-4 py-12">
       <a
         href="#/"
-        className="inline-flex items-center gap-1 text-sm font-bold text-gray-500 transition-colors hover:text-ink"
+        className="inline-flex items-center gap-1 text-sm font-bold text-muted-foreground transition-colors hover:text-foreground"
       >
         <ArrowRight className="size-4" aria-hidden="true" /> بازگشت به خانه
       </a>
 
       <div className="mt-4 flex items-center gap-3">
-        <span className="flex size-12 items-center justify-center border-2 border-ink bg-gold text-white">
+        <span className="flex size-12 items-center justify-center border-2 border-edge bg-gold text-white max-lg:text-[#0B0B0B]">
           <ShieldCheck className="size-6" aria-hidden="true" />
         </span>
         <div>
           <h1 className="text-2xl font-black md:text-3xl">حریم خصوصی</h1>
-          <p className="mt-1 text-sm font-bold text-gray-500">
+          <p className="mt-1 text-sm font-bold text-muted-foreground">
             چه داده‌هایی جمع می‌شود، چرا، و چه حقوقی بر آن‌ها دارید
           </p>
         </div>
       </div>
 
-      <p className="mt-4 text-xs font-bold text-gray-400">
+      <p className="mt-4 text-xs font-bold text-muted-foreground">
         تاریخ به‌روزرسانی: <time dateTime={UPDATED_AT}>{faDate(UPDATED_AT)}</time>
         <span className="oeg-mono mx-2" dir="ltr">
           ({UPDATED_AT})
@@ -56,27 +56,27 @@ export function PrivacyView() {
       <Section title="چه داده‌هایی جمع می‌شود">
         <ul className="list-disc space-y-1 ps-5">
           <li>
-            <span className="font-bold text-ink">حساب:</span> ایمیل، نام و نام‌خانوادگی و
+            <span className="font-bold text-foreground">حساب:</span> ایمیل، نام و نام‌خانوادگی و
             رمز عبور (فقط به‌صورت هش‌شده ذخیره می‌شود، نه متن ساده).
           </li>
           <li>
-            <span className="font-bold text-ink">پروفایل:</span> نام نمایشی، بیو و تخصصی که
+            <span className="font-bold text-foreground">پروفایل:</span> نام نمایشی، بیو و تخصصی که
             خودتان وارد می‌کنید.
           </li>
           <li>
-            <span className="font-bold text-ink">مشارکت‌ها:</span> جزوه‌ها، بازخوردها،
+            <span className="font-bold text-foreground">مشارکت‌ها:</span> جزوه‌ها، بازخوردها،
             درخواست‌های ادغام، پرسش و پاسخ‌ها، پیشرفت دوره و نتایج آزمون.
           </li>
           <li>
-            <span className="font-bold text-ink">پیام‌ها و اعلان‌ها:</span> گفتگوهای داخلی
+            <span className="font-bold text-foreground">پیام‌ها و اعلان‌ها:</span> گفتگوهای داخلی
             پلتفرم و اعلان‌های مربوط به فعالیت شما.
           </li>
           <li>
-            <span className="font-bold text-ink">کیف پول نمایشی:</span> تراکنش‌های داخلی
+            <span className="font-bold text-foreground">کیف پول نمایشی:</span> تراکنش‌های داخلی
             شارژ و خرید؛ هیچ شمارهٔ کارت بانکی روی پلتفرم ذخیره نمی‌شود.
           </li>
           <li>
-            <span className="font-bold text-ink">نشست:</span> کوکی{" "}
+            <span className="font-bold text-foreground">نشست:</span> کوکی{" "}
             <span className="oeg-mono" dir="ltr">ma_session</span> برای نگه داشتن ورود
             شما بین صفحه‌ها.
           </li>
@@ -144,12 +144,12 @@ export function PrivacyView() {
         </p>
       </Section>
 
-      <p className="mt-10 border-t-2 border-gray-100 pt-4 text-sm">
+      <p className="mt-10 border-t-2 border-border pt-4 text-sm">
         <a href="#/terms" className="font-bold text-primary hover:underline">
           شرایط استفاده
         </a>{" "}
         را هم بخوانید.{" "}
-        <a href="#/" className="font-bold text-gray-500 hover:text-ink hover:underline">
+        <a href="#/" className="font-bold text-muted-foreground hover:text-foreground hover:underline">
           بازگشت به خانه
         </a>
       </p>

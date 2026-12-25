@@ -98,6 +98,8 @@ The API hot-paths performance pass added `tests/unit/access-batch.test.ts` (9 te
 Phase A of the `P94` readability plan (branch `fix/p94-phase-a-mobile-readability`) made the dark mobile shell correct on every page and added the guard that keeps it that way. `P94.1` converted `src/components/edu/auth-dialog.tsx` to the flipped tokens (`bg-card` fields, `border-edge` frames, the gold note's light counterpart below `lg`) and added a 390×844 case to `tests/e2e/auth.spec.ts`: the dialog renders on the dark canvas (`rgb(11, 11, 11)`) inside a `#151515` field with both the typed text and the placeholder at ≥ 4.5:1 (typed text measured 1.13:1 before). The two new phone-viewport cases live in their own `test.describe` with `test.use({ viewport })` — `test.use()` is describe-scope-only and a body-level call fails the test at start-up.
 `P94.2` converted `src/components/edu/welcome-view.tsx` (card, progress dots, start-cards, hard shadow via `--edge`) and made the «رد کردن» skip button a real 44px target (`min-h-11 min-w-11` with negative margins so the row height is unchanged); `tests/e2e/welcome.spec.ts` pins the size on a phone viewport — `P92.5`'s welcome item. 
 
+`P94.3`–`P94.5` converted the exams/lessons, market/merge-request and privacy/terms listings; the mobile audit counts went 27/29, 34/16 and 28/21 → 0, and the market page's smallest text went 11px → 12px.
+
 ## 2. Commands (package.json scripts)
 
 ```bash
