@@ -135,6 +135,7 @@ async function main() {
   async function makePamphlet(opts: {
     title: string; description: string; grade: string; stage?: string; subject: string; chapter?: string;
     method: string; difficulty: string; content: string; authorId: string;
+    format?: "markdown" | "html" | "latex" | "typst";
     createdAt: Date; viewCount?: number; extraVersions?: { content: string; summary: string; days: number }[];
   }) {
     const p = await db.pamphlet.create({
@@ -149,6 +150,7 @@ async function main() {
     await db.pamphletVersion.create({
       data: {
         pamphletId: p.id, versionNumber: 1, content: opts.content,
+        format: opts.format ?? "markdown",
         createdById: opts.authorId, createdAt: opts.createdAt, changeSummary: "انتشار نسخهٔ اول",
         approvedAt: opts.createdAt, approvedById: opts.authorId,
       },
@@ -167,6 +169,7 @@ async function main() {
       await db.pamphletVersion.create({
         data: {
           pamphletId: p.id, versionNumber: v, content: ev.content,
+          format: opts.format ?? "markdown",
           createdById: opts.authorId, createdAt: d, changeSummary: ev.summary,
           approvedAt: d, approvedById: opts.authorId,
         },
@@ -3151,6 +3154,48 @@ $\\Delta G < 0$ → واکنش خودبه‌خودی. $\\Delta G > 0$ → به �
     ],
   });
   console.log("🎓 education-stage demo content created (ابتدایی / دانشگاهی)");
+
+  // ---------- P93.12: demo samples for all four pamphlet formats ----------
+  await makePamphlet({
+    title: "جزوهٔ نمونه — قالب Markdown",
+    description: "نمونهٔ کوتاه قالب پیش‌فرض Markdown با فرمول و فهرست؛ برای دیدن خوانندهٔ Markdown.",
+    grade: "دهم", subject: "ریاضی", chapter: "نمونهٔ قالب",
+    method: "مفهومی", difficulty: "متوسط", format: "markdown",
+    content: `# جزوهٔ نمونهٔ Markdown\n\nاین جزوه یک نمونهٔ کوتاه از قالب پیش‌فرض است.\n\n- فرمول درون‌خطی: $x^2 + 1$\n- فرمول جدا: $$\\frac{a}{b}$$\n\n> ✍️ **تمرین:** مشتق $f(x) = x^3$ را حساب کنید.`,
+    authorId: ali.id, createdAt: daysAgo(3), viewCount: 12,
+  });
+  await makePamphlet({
+    title: "جزوهٔ نمونه — قالب HTML",
+    description: "نمونهٔ قالب HTML که در قاب ایزوله و بدون اسکریپت نمایش داده می‌شود.",
+    grade: "دهم", subject: "ریاضی", chapter: "نمونهٔ قالب",
+    method: "مفهومی", difficulty: "متوسط", format: "html",
+    content: `<article>\n<h2>جزوهٔ نمونهٔ HTML</h2>\n<p>این متن داخل یک سند HTML امن نمایش داده می‌شود.</p>\n<ul><li>ساختار Heading و Paragraph</li><li>نمایش در iframe sandbox</li></ul>\n</article>`,
+    authorId: sara.id, createdAt: daysAgo(3), viewCount: 9,
+  });
+  await makePamphlet({
+    title: "جزوهٔ نمونه — قالب LaTeX",
+    description: "نمونهٔ قالب LaTeX با سند کامل و ریاضی؛ خروجی این قالب فقط PDF است.",
+    grade: "دوازدهم", subject: "حسابان", chapter: "نمونهٔ قالب",
+    method: "مفهومی", difficulty: "متوسط", format: "latex",
+    content: String.raw`\documentclass{article}
+\begin{document}
+\section*{Derivative sample}
+The derivative of $f(x)=x^2$ is $f'(x)=2x$:
+\[
+f'(x)=\lim_{h\to 0}\frac{f(x+h)-f(x)}{h}
+\]
+\end{document}`,
+    authorId: mohammad.id, createdAt: daysAgo(3), viewCount: 8,
+  });
+  await makePamphlet({
+    title: "جزوهٔ نمونه — قالب Typst",
+    description: "نمونهٔ قالب Typst با متن فارسی و فرمول؛ خروجی این قالب فقط PDF است.",
+    grade: "دوازدهم", subject: "حسابان", chapter: "نمونهٔ قالب",
+    method: "مفهومی", difficulty: "متوسط", format: "typst",
+    content: `= جزوهٔ نمونهٔ Typst\n\nمشتق سرعت تغییر است؛ برای $f(x) = x^2$ داریم $f'(x) = 2x$.\n\n- مشتق توان: $(x^n)' = n x^(n-1)$\n- مشتق عدد ثابت: $0$`,
+    authorId: sara.id, createdAt: daysAgo(3), viewCount: 7,
+  });
+  console.log("🧩 +4 format sample pamphlets created (Markdown / HTML / LaTeX / Typst)");
 
   const counts = {
     users: await db.user.count(),

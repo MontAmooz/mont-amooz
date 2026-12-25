@@ -1,7 +1,9 @@
 // POST /api/v1/pamphlets/[id]/fork — fork a pamphlet (not your own)
 import { db } from "@/lib/db";
 import { countContentLines } from "@/lib/diff";
+import { isPamphletFormat } from "@/lib/constants";
 import { fail, ok, requireUser, unauthorized } from "@/lib/server/http";
+import { formatDisabledError } from "@/lib/server/pamphlet-engine";
 import { latestContent } from "@/lib/server/serializers";
 import { approvedVersionWhere } from "@/lib/server/versions";
 
@@ -26,7 +28,7 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
       versions: {
         // PL-07: fork the content the public can actually read.
         where: approvedVersionWhere,
-        select: { content: true },
+        select: { content: true, format: true },
         orderBy: { versionNumber: "desc" },
         take: 1,
       },
@@ -37,7 +39,14 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
     return fail("نمی‌توانید جزوهٔ خودتان را فورک کنید", 403);
   }
 
+  const sourceVersion = source.versions[0];
   const content = latestContent(source.versions);
+  // ADR-0023 §8: a fork keeps the source version's format.
+  const format = isPamphletFormat(sourceVersion?.format) ? sourceVersion.format : "markdown";
+  // P93.12: forking creates a new pamphlet in the source format, so the
+  // rollout flag applies here too.
+  const disabled = formatDisabledError(format);
+  if (disabled) return fail(disabled);
 
   // Fork of a fork keeps the lineage title; fresh forks get the «(فورک)» suffix.
   const forkishSuffix =
@@ -60,6 +69,7 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
         create: {
           versionNumber: 1,
           content,
+          format,
           changeSummary: "فورک از جزوهٔ اصلی",
           createdById: user.id,
         },

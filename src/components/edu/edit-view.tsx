@@ -1,6 +1,8 @@
 "use client";
 
 // مُنت‌آموز — edit content view (author only): publishes a new version.
+// ADR-0023: a new version may change the format; the previous version keeps
+// its own format in history.
 
 import { ArrowRight, FileScan, History } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -8,8 +10,20 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { api } from "@/lib/client";
+import {
+  PAMPHLET_FORMAT_LABELS,
+  PAMPHLET_FORMATS,
+  type PamphletFormat,
+} from "@/lib/constants";
 import { toFaDigits } from "@/lib/format";
 import type { PamphletDetail } from "@/lib/types";
 import { ErrorBox, PageSkeleton, Spinner } from "./bits";
@@ -25,16 +39,18 @@ export function EditView({ id }: { id: string }) {
   );
 
   const [content, setContent] = useState("");
+  const [format, setFormat] = useState<PamphletFormat>("markdown");
   const [summary, setSummary] = useState("");
   const [saving, setSaving] = useState(false);
   const initialized = useRef(false);
   const redirected = useRef(false);
 
-  // load current content once per pamphlet
+  // load current content/format once per pamphlet
   useEffect(() => {
     if (detail.data && !initialized.current) {
       initialized.current = true;
       setContent(detail.data.content);
+      setFormat(detail.data.format ?? "markdown");
     }
   }, [detail.data]);
 
@@ -83,7 +99,7 @@ export function EditView({ id }: { id: string }) {
         `/pamphlets/${id}/versions`,
         {
           method: "POST",
-          json: { content, changeSummary: summary.trim() || undefined },
+          json: { content, format, changeSummary: summary.trim() || undefined },
         }
       );
       toast({
@@ -118,9 +134,12 @@ export function EditView({ id }: { id: string }) {
         <Badge variant="outline" className="border-2 border-ink px-2 font-bold">
           نسخهٔ فعلی: v{toFaDigits(p.latestVersionNumber)}
         </Badge>
+        <Badge variant="outline" className="border-2 border-ink px-2 font-bold">
+          قالب: {PAMPHLET_FORMAT_LABELS[p.format ?? "markdown"]}
+        </Badge>
       </div>
       <p className="mt-2 text-sm leading-7 text-gray-500">
-        محتوای جدید به‌عنوان نسخهٔ بعدی ثبت می‌شود؛ تاریخچهٔ نسخه‌های قبلی محفوظ می‌ماند.
+        محتوای جدید به‌عنوان نسخهٔ بعدی ثبت می‌شود؛ تاریخچهٔ نسخه‌های قبلی و قالب هر نسخه محفوظ می‌ماند.
       </p>
       <a
         href="#/ocr"
@@ -130,7 +149,29 @@ export function EditView({ id }: { id: string }) {
       </a>
 
       <div className="mt-8 space-y-6 border-2 border-ink bg-white p-4 md:p-8">
-        <ContentEditor value={content} onChange={setContent} />
+        <div className="space-y-1.5">
+          <Label className="text-sm font-black">قالب محتوای این نسخه</Label>
+          <Select value={format} onValueChange={(v) => setFormat(v as PamphletFormat)}>
+            <SelectTrigger
+              className="h-11 w-full border-2 bg-white font-medium md:h-10"
+              aria-label="قالب محتوای این نسخه"
+            >
+              <SelectValue placeholder="انتخاب کنید" />
+            </SelectTrigger>
+            <SelectContent>
+              {PAMPHLET_FORMATS.map((f) => (
+                <SelectItem key={f} value={f}>
+                  {PAMPHLET_FORMAT_LABELS[f]}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <p className="text-xs text-gray-400">
+            تغییر قالب فقط بر همین نسخهٔ جدید اثر می‌گذارد؛ نسخه‌های قبلی قالب خودشان را نگه می‌دارند.
+          </p>
+        </div>
+
+        <ContentEditor value={content} onChange={setContent} format={format} />
 
         <div className="space-y-1.5">
           <Label htmlFor="change-summary" className="text-sm font-black">

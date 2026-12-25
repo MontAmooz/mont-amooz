@@ -37,14 +37,19 @@ import { RatingStars } from "./rating-stars";
 import { PamphletSaveControls } from "./library-views";
 import { ReadingContent } from "./reading-progress";
 import { MarkdownViewer } from "./markdown-viewer";
+import { PamphletContent } from "./pamphlet-content";
 import {
   cacheLabel,
+  clearPdfDownloads,
+  exportDownloadId,
+  generatedDownloadLabel,
   pdfDownloadLabel,
   readOfflineCopy,
   readPdfDownloads,
   readReadingCache,
   recordPdfDownload,
   removeOfflineCopy,
+  removePdfDownload,
   saveOfflineCopy,
   writeReadingCache,
   type CachedReading,
@@ -279,6 +284,7 @@ export function PamphletView({ id }: { id: string }) {
   const [mrDesc, setMrDesc] = useState("");
   const [mrBusy, setMrBusy] = useState(false);
   const [reportOpen, setReportOpen] = useState(false);
+  const [exporting, setExporting] = useState<"pdf" | "html" | null>(null);
 
   const detail = useFetch<PamphletDetail>(
     () => api<PamphletDetail>(`/pamphlets/${id}`),
@@ -312,8 +318,77 @@ export function PamphletView({ id }: { id: string }) {
     recordPdfDownload(id, { attachmentId, fileName, versionNumber }, window.localStorage);
     setPdfDownloads(readPdfDownloads(id, window.localStorage));
   }
+  // P93.10: device-side download records can be removed one by one or all at once.
+  function removeDownloadRecord(recordId: string) {
+    removePdfDownload(id, recordId, window.localStorage);
+    setPdfDownloads(readPdfDownloads(id, window.localStorage));
+  }
+  function clearDownloadRecords() {
+    clearPdfDownloads(id, window.localStorage);
+    setPdfDownloads({});
+  }
+
+  // P93.5 (ADR-0023): PDF/HTML generated on demand from the pamphlet content.
+  // Errors (503 tool missing, 429 rate limit, 404 access) surface in a toast.
+  async function downloadExport(target: "pdf" | "html") {
+    if (!p || exporting) return;
+    setExporting(target);
+    try {
+      const res = await fetch(`/api/v1/pamphlets/${id}/export?target=${target}`, {
+        credentials: "same-origin",
+      });
+      if (!res.ok) {
+        let message = "ساخت فایل خروجی ناموفق بود";
+        try {
+          const data = (await res.json()) as { error?: string };
+          if (data?.error) message = data.error;
+        } catch {
+          /* non-JSON error body */
+        }
+        throw new Error(message);
+      }
+      const blob = await res.blob();
+      const fileName = `${p.title.replace(/[\\/:*?"<>|]+/g, " ").trim() || "جزوه"}.${target}`;
+      const objectUrl = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = objectUrl;
+      link.download = fileName;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(objectUrl);
+      markPdfDownloaded(
+        exportDownloadId(target),
+        fileName,
+        sortedVersions[0]?.versionNumber ?? null
+      );
+    } catch (err) {
+      toast({
+        title: "دانلود خروجی ناموفق بود",
+        description: err instanceof Error ? err.message : undefined,
+        variant: "destructive",
+      });
+    } finally {
+      setExporting(null);
+    }
+  }
+  const exportFormat = p?.format ?? "markdown";
+  const canExportPdf =
+    exportFormat === "markdown" || exportFormat === "html" || exportFormat === "latex" || exportFormat === "typst";
+  const canExportHtml = exportFormat === "markdown" || exportFormat === "html";
+  const exportFormatLabel =
+    exportFormat === "latex" ? "LaTeX" : exportFormat === "typst" ? "Typst" : "";
+  const htmlDisabledReason = !canExportHtml
+    ? exportFormatLabel
+      ? `خروجی HTML برای جزوهٔ ${exportFormatLabel} فعال نیست؛ از خروجی PDF استفاده کنید`
+      : "ساخت خروجی این قالب هنوز فعال نیست"
+    : "";
+
   useEffect(() => {
     if (!p) return;
+    // Only Markdown interactive reading is cached offline; generated export
+    // downloads are tracked separately by device-side records (P93.10).
+    if ((p.format ?? "markdown") !== "markdown") return;
     const latest = p.versions[0];
     writeReadingCache(
       p.id,
@@ -654,6 +729,33 @@ export function PamphletView({ id }: { id: string }) {
       <div className="mt-6 flex flex-wrap items-center gap-2">
         <PamphletSaveControls pamphletId={p.id} />
         <Button
+          variant="outline"
+          onClick={() => void downloadExport("pdf")}
+          disabled={exporting !== null || !canExportPdf}
+          aria-busy={exporting === "pdf"}
+          title={
+            !canExportPdf
+              ? "ساخت خروجی این قالب هنوز فعال نیست"
+              : "دانلود نسخهٔ PDF از محتوای این جزوه"
+          }
+          className="h-11 border-2 border-edge font-black hover:bg-muted md:h-10"
+        >
+          {exporting === "pdf" ? <Spinner /> : <Download className="size-4" aria-hidden="true" />}
+          {exporting === "pdf" ? "در حال ساخت PDF…" : "دانلود PDF"}
+        </Button>
+        <Button
+          variant="outline"
+          onClick={() => void downloadExport("html")}
+          disabled={exporting !== null || !canExportHtml}
+          aria-busy={exporting === "html"}
+          title={htmlDisabledReason || "دانلود نسخهٔ HTML از محتوای این جزوه"}
+          aria-label={!canExportHtml ? `دانلود HTML — ${htmlDisabledReason}` : undefined}
+          className="h-11 border-2 border-edge font-black hover:bg-muted md:h-10"
+        >
+          {exporting === "html" ? <Spinner /> : <Download className="size-4" aria-hidden="true" />}
+          {exporting === "html" ? "در حال ساخت HTML…" : "دانلود HTML"}
+        </Button>
+        <Button
           onClick={() => void handleFork()}
           disabled={forking}
           className="h-11 border-2 border-edge px-5 font-black md:h-10"
@@ -693,6 +795,39 @@ export function PamphletView({ id }: { id: string }) {
           </button>
         )}
       </div>
+
+      {(pdfDownloads[exportDownloadId("pdf")] || pdfDownloads[exportDownloadId("html")]) && (
+        <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px]">
+          {(["pdf", "html"] as const).map((t) => {
+            const recordId = exportDownloadId(t);
+            const rec = pdfDownloads[recordId];
+            return rec ? (
+              <span
+                key={t}
+                className="inline-flex items-center gap-1 border border-gold bg-gold/10 px-2 py-0.5 font-bold text-[#8a6a24] max-lg:text-[#E8C97A]"
+              >
+                {generatedDownloadLabel(rec, sortedVersions[0]?.versionNumber ?? null)}
+                <button
+                  type="button"
+                  onClick={() => removeDownloadRecord(recordId)}
+                  aria-label={`حذف رکورد دانلود ${t === "pdf" ? "PDF" : "HTML"}`}
+                  title="حذف این رکورد دانلود از این دستگاه"
+                  className="rounded p-0.5 text-[#8a6a24] hover:bg-gold/20 max-lg:text-[#E8C97A]"
+                >
+                  <Trash2 className="size-3" aria-hidden="true" />
+                </button>
+              </span>
+            ) : null;
+          })}
+          <button
+            type="button"
+            onClick={clearDownloadRecords}
+            className="text-[11px] font-bold text-muted-foreground underline decoration-1 underline-offset-2 hover:text-danger"
+          >
+            حذف همهٔ رکوردهای دانلود این دستگاه
+          </button>
+        </div>
+      )}
 
       {sortedVersions[0] && sortedVersions[0].approvedAt === null && (
         <div className="mt-6 border-2 border-danger bg-danger/5 p-3 text-sm font-medium leading-6 text-danger">
@@ -782,20 +917,31 @@ export function PamphletView({ id }: { id: string }) {
             </div>
           )}
           <div className="border-2 border-edge bg-card p-4 md:p-8">
-            <ReadingContent
+            {(p.format ?? "markdown") === "markdown" ? (
+              <ReadingContent
+                pamphletId={p.id}
+                versionId={sortedVersions[0]?.id ?? ""}
+                versionNumber={sortedVersions[0]?.versionNumber ?? 0}
+                content={p.content}
+              />
+            ) : (
+              <PamphletContent
+                content={p.content}
+                format={p.format}
+                renderedHtml={p.renderedHtml}
+                pamphletId={p.id}
+              />
+            )}
+          </div>
+          {(p.format ?? "markdown") === "markdown" && (
+            <OfflineCopyBox
               pamphletId={p.id}
               versionId={sortedVersions[0]?.id ?? ""}
               versionNumber={sortedVersions[0]?.versionNumber ?? 0}
+              title={p.title}
               content={p.content}
             />
-          </div>
-          <OfflineCopyBox
-            pamphletId={p.id}
-            versionId={sortedVersions[0]?.id ?? ""}
-            versionNumber={sortedVersions[0]?.versionNumber ?? 0}
-            title={p.title}
-            content={p.content}
-          />
+          )}
         </TabsContent>
 
         {/* پیوست‌ها (ADR-0012) */}
@@ -856,8 +1002,17 @@ export function PamphletView({ id }: { id: string }) {
                     آنلاین · {a.versionNumber !== null ? `نسخهٔ ${faNumber(a.versionNumber)}` : "نسخهٔ نامشخص"}
                   </span>
                   {pdfDownloads[a.id] && (
-                    <span className="border border-gold bg-gold/10 px-2 py-0.5 font-bold text-[#8a6a24] max-lg:text-[#E8C97A]">
+                    <span className="inline-flex items-center gap-1 border border-gold bg-gold/10 px-2 py-0.5 font-bold text-[#8a6a24] max-lg:text-[#E8C97A]">
                       {pdfDownloadLabel(pdfDownloads[a.id], sortedVersions[0]?.versionNumber ?? null)}
+                      <button
+                        type="button"
+                        onClick={() => removeDownloadRecord(a.id)}
+                        aria-label={`حذف رکورد دانلود ${a.fileName}`}
+                        title="حذف این رکورد دانلود از این دستگاه"
+                        className="rounded p-0.5 text-[#8a6a24] hover:bg-gold/20 max-lg:text-[#E8C97A]"
+                      >
+                        <Trash2 className="size-3" aria-hidden="true" />
+                      </button>
                     </span>
                   )}
                 </div>

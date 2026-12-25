@@ -5,6 +5,7 @@ import { test, expect } from "@playwright/test";
 import { DEMO_STUDENT, loginViaUI } from "./utils";
 
 test("the reading position survives a reload", async ({ page }) => {
+  test.setTimeout(90_000); // long content + cold reader chunks on the shared dev server
   await loginViaUI(page, DEMO_STUDENT.email, DEMO_STUDENT.password);
 
   const sections = Array.from(

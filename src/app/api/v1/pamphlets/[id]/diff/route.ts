@@ -24,7 +24,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
       hiddenAt: true,
       versions: {
         where: { versionNumber: { in: [from, to] } },
-        select: { versionNumber: true, content: true, approvedAt: true, createdAt: true },
+        select: { versionNumber: true, content: true, format: true, approvedAt: true, createdAt: true },
       },
     },
   });
@@ -41,10 +41,12 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
     return fail("نسخه پیدا نشد", 404); // never reveal that a draft exists
   }
 
+  // ADR-0023 §8: raw line diff works for every format (the display is not
+  // format-aware). The format of each version rides along so callers can label it.
   const diff = lineDiff(a.content, b.content);
   return ok({
-    from: { versionNumber: a.versionNumber, createdAt: a.createdAt.toISOString(), approvedAt: a.approvedAt?.toISOString() ?? null },
-    to: { versionNumber: b.versionNumber, createdAt: b.createdAt.toISOString(), approvedAt: b.approvedAt?.toISOString() ?? null },
+    from: { versionNumber: a.versionNumber, format: a.format, createdAt: a.createdAt.toISOString(), approvedAt: a.approvedAt?.toISOString() ?? null },
+    to: { versionNumber: b.versionNumber, format: b.format, createdAt: b.createdAt.toISOString(), approvedAt: b.approvedAt?.toISOString() ?? null },
     added: diff.added,
     removed: diff.removed,
     addedCount: diff.addedCount,

@@ -1,5 +1,7 @@
 // مُنت‌آموز — shared API types (used by both server routes and client)
 
+import type { PamphletFormat } from "./constants";
+
 export interface PublicUser {
   id: string;
   fullName: string;
@@ -192,6 +194,8 @@ export interface PamphletAttachmentItem {
 export interface VersionSummary {
   id: string;
   versionNumber: number;
+  /** ADR-0023 — content format of this version. */
+  format: PamphletFormat;
   changeSummary?: string | null;
   createdAt: string;
   /** PL-07 (ADR-0018): null = draft, visible only to the author/admin. */
@@ -220,6 +224,10 @@ export interface ReviewItem {
 
 export interface PamphletDetail extends PamphletSummary {
   content: string;
+  /** ADR-0023 — format of the current approved version. */
+  format: PamphletFormat;
+  /** P93.6 — server-sanitized HTML document for HTML pamphlets (null otherwise). */
+  renderedHtml?: string | null;
   latestVersionNumber: number;
   versions: VersionSummary[];
   contributors: Contributor[];

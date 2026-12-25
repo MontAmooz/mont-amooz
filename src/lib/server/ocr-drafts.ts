@@ -5,6 +5,7 @@
 // §5.6 and §6.1.
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
+import { isPamphletFormat } from "@/lib/constants";
 import { countContentLines, lineDiff } from "@/lib/diff";
 import {
   findUnbalancedMath,
@@ -20,6 +21,7 @@ import type {
 } from "@/lib/ocr/types";
 import { isSqliteBusyError, withBusyRetry } from "@/lib/ocr/worker/retry";
 import { failRateLimit } from "@/lib/server/http";
+import { extractPlainText } from "@/lib/server/pamphlet-engine";
 import { checkRateLimit, RateLimitError } from "@/lib/server/rate-limit";
 import { approvalFor } from "@/lib/server/versions";
 import { notifyBookmarkersOfApprovedVersion } from "@/lib/server/version-notify";
@@ -365,7 +367,7 @@ export async function applyOcrDraft(
         const latest = await tx.pamphletVersion.findFirst({
           where: { pamphletId: draft.pamphletId },
           orderBy: { versionNumber: "desc" },
-          select: { id: true, versionNumber: true, content: true },
+          select: { id: true, versionNumber: true, content: true, format: true },
         });
         const baseNumber = draft.baseVersionNumber ?? 0;
         if ((latest?.versionNumber ?? 0) !== baseNumber) {
@@ -385,6 +387,9 @@ export async function applyOcrDraft(
             pamphletId: draft.pamphletId,
             versionNumber: baseNumber + 1,
             content: draft.markdown,
+            // OCR drafts are Markdown + math, so the applied version records
+            // that format explicitly (ADR-0023 §8: format is per version).
+            format: "markdown",
             changeSummary: input.changeSummary || null,
             createdById: input.userId,
             // ADR-0018: only the content owner's apply is a publication; a
@@ -397,9 +402,17 @@ export async function applyOcrDraft(
           where: { id: draft.pamphletId },
           data: { updatedAt: new Date() },
         });
-        // Same score formula as POST /pamphlets/[id]/versions.
+        // Same score formula as POST /pamphlets/[id]/versions. The base version
+        // may be another format (LaTeX/Typst/HTML): compare its extracted
+        // plain text against the Markdown draft (ADR-0023 §8).
+        const latestFormat = isPamphletFormat(latest?.format) ? latest.format : "markdown";
         const addedCount = latest
-          ? lineDiff(latest.content, draft.markdown).addedCount
+          ? latestFormat === "markdown"
+            ? lineDiff(latest.content, draft.markdown).addedCount
+            : lineDiff(
+                extractPlainText(latestFormat, latest.content),
+                extractPlainText("markdown", draft.markdown)
+              ).addedCount
           : countContentLines(draft.markdown);
         await tx.contribution.upsert({
           where: { pamphletId_userId: { pamphletId: draft.pamphletId, userId: input.userId } },

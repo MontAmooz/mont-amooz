@@ -69,6 +69,17 @@ export function checkEnv(env: Record<string, string | undefined>): Finding[] {
     findings.push({ level: 'pass', code: 'OCR_ENGINE_URL', message: `OCR engine: ${ocrEngineUrl}` })
   }
 
+  // P93.12: rollout flag for tool-dependent pamphlet formats.
+  const engineDisabled = (env.PAMPHLET_ENGINE_DISABLE ?? '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean)
+  if (engineDisabled.length > 0) {
+    findings.push({ level: 'warn', code: 'PAMPHLET_ENGINE_DISABLE', message: `rollout flag keeps these tools/formats off: ${engineDisabled.join(', ')}` })
+  } else {
+    findings.push({ level: 'pass', code: 'PAMPHLET_ENGINE_DISABLE', message: 'all pamphlet formats/tools are enabled' })
+  }
+
   return findings
 }
 
@@ -112,6 +123,22 @@ export function checkHost(cwd: string): Finding[] {
     } catch {
       findings.push({ level: 'warn', code: 'DISK', message: `could not read free space for ${label}` })
     }
+  }
+
+  // P93.7: LaTeX export needs XeLaTeX on the host/image; absent is a warning only.
+  const xelatexProbe = spawnSync('sh', ['-c', 'command -v xelatex || true'], { encoding: 'utf8' })
+  if ((xelatexProbe.stdout ?? '').trim()) {
+    findings.push({ level: 'pass', code: 'LATEX_TOOL', message: `xelatex found: ${(xelatexProbe.stdout ?? '').trim()}` })
+  } else {
+    findings.push({ level: 'warn', code: 'LATEX_TOOL', message: 'xelatex not found: LaTeX pamphlets will return 503 for PDF export until TeX Live is installed' })
+  }
+
+  // P93.8: Typst export needs the typst binary on the host/image.
+  const typstProbe = spawnSync('sh', ['-c', 'command -v typst || true'], { encoding: 'utf8' })
+  if ((typstProbe.stdout ?? '').trim()) {
+    findings.push({ level: 'pass', code: 'TYPST_TOOL', message: `typst found: ${(typstProbe.stdout ?? '').trim()}` })
+  } else {
+    findings.push({ level: 'warn', code: 'TYPST_TOOL', message: 'typst not found: Typst pamphlets will return 503 for PDF export until Typst is installed' })
   }
 
   const compose = docker(['compose', 'config', '-q'], undefined)

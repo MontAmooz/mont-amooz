@@ -25,7 +25,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       source: {
         select: {
           authorId: true,
-          versions: { select: { content: true }, orderBy: { versionNumber: "desc" }, take: 1 },
+          versions: { select: { content: true, format: true }, orderBy: { versionNumber: "desc" }, take: 1 },
         },
       },
       target: {
@@ -35,7 +35,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
           // PL-07: the diff baseline is the published target version.
           versions: {
             where: approvedVersionWhere,
-            select: { content: true },
+            select: { content: true, format: true },
             orderBy: { versionNumber: "desc" },
             take: 1,
           },
@@ -74,6 +74,15 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   // ----- approve: merge source's latest content into target -----
   const sourceContent = mr.source.versions[0]?.content ?? "";
   const targetContent = mr.target.versions[0]?.content ?? "";
+  // ADR-0023 §8: merging across formats is rejected explicitly.
+  const sourceFormat = mr.source.versions[0]?.format ?? "markdown";
+  const targetFormat = mr.target.versions[0]?.format ?? "markdown";
+  if (sourceFormat !== targetFormat) {
+    return fail(
+      "تغییر قالب در درخواست ادغام پشتیبانی نمی‌شود؛ نسخهٔ جدید را با همان قالب ثبت کنید یا مستقیم ویرایش کنید",
+      400
+    );
+  }
   const diff = lineDiff(targetContent, sourceContent);
   const gain = Math.max(diff.addedCount, 1);
 
@@ -93,6 +102,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
         pamphletId: mr.targetId,
         versionNumber: nextNumber,
         content: sourceContent,
+        format: targetFormat,
         changeSummary: `ادغام پیشنهاد «${mr.title}»`,
         createdById: mr.source.authorId,
         // ADR-0018: the target's content owner approves the merged version.

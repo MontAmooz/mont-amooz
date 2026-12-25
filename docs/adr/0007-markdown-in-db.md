@@ -6,6 +6,13 @@ attachments were added. See docs/adr/0012-pamphlet-attachments.md.
 -->
 
 <!--
+PARTIALLY SUPERSEDED by ADR-0023 (2026-12-24) — Markdown stays the default format
+(`PamphletVersion.format`), but content is no longer limited to Markdown: latex,
+typst and html are accepted per version and exported to PDF/HTML.
+See docs/adr/0023-pamphlet-engine-formats.md.
+-->
+
+<!--
 NOTE (2026-11-01): The project was renamed from "OpenEdu Git" to مُنت‌آموز / MontAmooz.
 Name references in this ADR body were updated to the new name; all other content is unchanged.
 See ADR-0011 for the rename decision.

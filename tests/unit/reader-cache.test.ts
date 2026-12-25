@@ -2,12 +2,16 @@
 import { describe, expect, it } from 'vitest'
 import {
   cacheLabel,
+  clearPdfDownloads,
+  exportDownloadId,
+  generatedDownloadLabel,
   pdfDownloadLabel,
   readOfflineCopy,
   readPdfDownloads,
   readReadingCache,
   recordPdfDownload,
   removeOfflineCopy,
+  removePdfDownload,
   saveOfflineCopy,
   writeReadingCache,
   type CacheStorage,
@@ -96,5 +100,77 @@ describe('reader cache (P64)', () => {
     expect(stale).not.toContain('آخرین')
     expect(pdfDownloadLabel(all.a2, 5)).toContain('نسخهٔ نامشخص')
     expect(readPdfDownloads('missing', storage)).toEqual({})
+  })
+
+  it('records generated exports separately and labels them with file type + version', () => {
+    const storage = memoryStorage()
+    recordPdfDownload(
+      'p1',
+      { attachmentId: exportDownloadId('pdf'), fileName: 'جزوه.pdf', versionNumber: 2 },
+      storage
+    )
+    recordPdfDownload(
+      'p1',
+      { attachmentId: exportDownloadId('html'), fileName: 'جزوه.html', versionNumber: 2 },
+      storage
+    )
+    const all = readPdfDownloads('p1', storage)
+    expect(all[exportDownloadId('pdf')].fileName).toBe('جزوه.pdf')
+    expect(all[exportDownloadId('html')].downloadedAt).toMatch(/Z$/)
+
+    const pdfLabel = generatedDownloadLabel(all[exportDownloadId('pdf')], 2)
+    const htmlLabel = generatedDownloadLabel(all[exportDownloadId('html')], 2)
+    expect(pdfLabel).toContain('PDF')
+    expect(htmlLabel).toContain('HTML')
+    expect(pdfLabel).toContain('نسخهٔ ۲')
+    expect(pdfLabel).toContain('فایل دانلودشده در این دستگاه')
+    expect(pdfLabel).not.toContain('آخرین')
+    expect(pdfLabel).not.toContain('نسخهٔ آنلاین')
+
+    // When the online version moves on, the label names it explicitly and
+    // still never pretends the file is the online version.
+    const stale = generatedDownloadLabel(all[exportDownloadId('pdf')], 5)
+    expect(stale).toContain('نسخهٔ ۲')
+    expect(stale).toContain('نسخهٔ آنلاین ۵ است')
+    expect(stale).not.toContain('آخرین')
+  })
+
+  it('removes one download record and deletes the storage key with the last one', () => {
+    const storage = memoryStorage()
+    recordPdfDownload('p1', { attachmentId: 'a1', fileName: 'one.pdf', versionNumber: 2 }, storage)
+    recordPdfDownload(
+      'p1',
+      { attachmentId: exportDownloadId('pdf'), fileName: 'جزوه.pdf', versionNumber: 2 },
+      storage
+    )
+
+    removePdfDownload('p1', 'a1', storage)
+    expect(Object.keys(readPdfDownloads('p1', storage))).toEqual([exportDownloadId('pdf')])
+    expect(storage.data.has('ma.pdf-downloaded.p1')).toBe(true)
+
+    removePdfDownload('p1', exportDownloadId('pdf'), storage)
+    expect(readPdfDownloads('p1', storage)).toEqual({})
+    expect(storage.data.has('ma.pdf-downloaded.p1')).toBe(false)
+
+    // Removing an unknown record is a no-op; a broken storage never throws.
+    expect(() => removePdfDownload('p1', 'missing', storage)).not.toThrow()
+    const broken: CacheStorage = {
+      getItem: () => { throw new Error('denied') },
+      setItem: () => { throw new Error('denied') },
+      removeItem: () => { throw new Error('denied') },
+    }
+    expect(() => removePdfDownload('p1', 'a1', broken)).not.toThrow()
+    expect(() => clearPdfDownloads('p1', broken)).not.toThrow()
+  })
+
+  it('clears every download record for the pamphlet without touching others', () => {
+    const storage = memoryStorage()
+    recordPdfDownload('p1', { attachmentId: 'a1', fileName: 'one.pdf', versionNumber: 2 }, storage)
+    recordPdfDownload('p1', { attachmentId: 'a2', fileName: 'two.pdf', versionNumber: 3 }, storage)
+    recordPdfDownload('p2', { attachmentId: 'a1', fileName: 'other.pdf', versionNumber: 1 }, storage)
+
+    clearPdfDownloads('p1', storage)
+    expect(readPdfDownloads('p1', storage)).toEqual({})
+    expect(Object.keys(readPdfDownloads('p2', storage))).toEqual(['a1'])
   })
 })

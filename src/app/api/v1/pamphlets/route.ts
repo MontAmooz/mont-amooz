@@ -1,6 +1,6 @@
 // /api/v1/pamphlets — GET (list/search/sort/paginate) + POST (create)
 import { db } from "@/lib/db";
-import { DIFFICULTIES, GRADES, resolveStageForGrade, SUBJECTS, TEACHING_METHODS, isStage } from "@/lib/constants";
+import { DIFFICULTIES, GRADES, resolveStageForGrade, SUBJECTS, TEACHING_METHODS, isPamphletFormat, isStage } from "@/lib/constants";
 import { countContentLines } from "@/lib/diff";
 import { normalizePersian } from "@/lib/format";
 import type { PamphletListResponse, PamphletSummary } from "@/lib/types";
@@ -14,6 +14,7 @@ import {
   unauthorized,
 } from "@/lib/server/http";
 import { latestContent, pamphletSummaryInclude, toPamphletSummary } from "@/lib/server/serializers";
+import { extractPlainText, formatDisabledError, resolveFormatInput, sanitizeHtmlContent, validateContent } from "@/lib/server/pamphlet-engine";
 import { approvedVersionWhere, approvalFor } from "@/lib/server/versions";
 
 // ---------- GET: list ----------
@@ -37,7 +38,7 @@ export async function GET(req: Request) {
   // can't be expressed natively in Prisma/SQLite).
   const rows = await db.pamphlet.findMany({
     where: { hiddenAt: null }, // P20 — admin-hidden pamphlets leave the public list
-    include: { ...pamphletSummaryInclude, versions: { where: approvedVersionWhere, select: { versionNumber: true, content: true }, orderBy: { versionNumber: "desc" } } },
+    include: { ...pamphletSummaryInclude, versions: { where: approvedVersionWhere, select: { versionNumber: true, content: true, format: true }, orderBy: { versionNumber: "desc" } } },
   });
 
   const nq = normalizePersian(query);
@@ -48,7 +49,13 @@ export async function GET(req: Request) {
     if (method && p.teachingMethod !== method) return false;
     if (difficulty && p.difficulty !== difficulty) return false;
     if (nq) {
-      const fields = [p.title, p.description ?? "", p.subject, p.chapter ?? "", latestContent(p.versions)];
+      // ADR-0023 §8: search matches the plain text of the latest approved
+      // version, so markup in LaTeX/Typst/HTML does not hide words or match
+      // command names.
+      const latest = p.versions[0];
+      const latestFormat = latest && isPamphletFormat(latest.format) ? latest.format : "markdown";
+      const latestText = latest ? extractPlainText(latestFormat, latest.content) : "";
+      const fields = [p.title, p.description ?? "", p.subject, p.chapter ?? "", latestText];
       // ADR-0012 — attachment extractedText is searchable too
       const attachmentText = p.attachments
         .map((a) => a.extractedText ?? "")
@@ -109,10 +116,21 @@ export async function POST(req: Request) {
   if (!teachingMethod) return fail("روش تدریس انتخاب‌شده معتبر نیست");
   const difficulty = oneOf(body.difficulty, DIFFICULTIES);
   if (!difficulty) return fail("سطح دشواری انتخاب‌شده معتبر نیست");
-  const content = asString(body.content) ?? "";
+  let content = asString(body.content) ?? "";
+  // ADR-0023 — format per version, default markdown for existing clients.
+  const formatResult = resolveFormatInput(body.format);
+  if ("error" in formatResult) return fail(formatResult.error);
+  const format = formatResult.format;
+  // P93.12: the rollout flag can keep tool-dependent formats off.
+  const disabled = formatDisabledError(format);
+  if (disabled) return fail(disabled);
+  // HTML content is sanitized before it is stored (ADR-0023 §4).
+  if (format === "html") content = sanitizeHtmlContent(content);
   if (content.trim().length < 30) {
     return fail("محتوای جزوه باید حداقل ۳۰ نویسه باشد");
   }
+  const contentError = validateContent(format, content);
+  if (contentError) return fail(contentError);
 
   const pamphlet = await db.pamphlet.create({
     data: {
@@ -129,6 +147,7 @@ export async function POST(req: Request) {
         create: {
           versionNumber: 1,
           content,
+          format,
           changeSummary: "انتشار نسخهٔ اول",
           createdById: user.id,
           // ADR-0018: the author self-publishes, so v1 is approved.

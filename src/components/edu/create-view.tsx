@@ -20,7 +20,10 @@ import { api } from "@/lib/client";
 import {
   ALL_GRADES,
   DIFFICULTIES,
+  PAMPHLET_FORMAT_LABELS,
+  PAMPHLET_FORMATS,
   STAGES,
+  type PamphletFormat,
   SUBJECTS,
   TEACHING_METHODS,
   gradesForStage,
@@ -30,7 +33,7 @@ import { faFileSize, faNumber } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { AuthRequiredBox, PageSkeleton, Spinner } from "./bits";
 import { ContentEditor } from "./content-editor";
-import { MarkdownViewer } from "./markdown-viewer";
+import { PamphletContent } from "./pamphlet-content";
 import { navigate } from "./router";
 import { useEduStore } from "./store";
 
@@ -45,6 +48,7 @@ interface CreateForm {
   chapter: string;
   teachingMethod: string;
   difficulty: string;
+  format: PamphletFormat;
   content: string;
 }
 
@@ -92,6 +96,7 @@ export function CreateView() {
     chapter: "",
     teachingMethod: "",
     difficulty: "",
+    format: "markdown",
     content: "",
   });
   const [errors, setErrors] = useState<Partial<Record<keyof CreateForm, string>>>({});
@@ -129,7 +134,7 @@ export function CreateView() {
     );
   }
 
-  function set<K extends keyof CreateForm>(key: K, value: string) {
+  function set<K extends keyof CreateForm>(key: K, value: CreateForm[K]) {
     setForm((prev) => ({ ...prev, [key]: value }));
     setErrors((prev) => ({ ...prev, [key]: undefined }));
   }
@@ -169,6 +174,7 @@ export function CreateView() {
           chapter: form.chapter.trim() || undefined,
           teachingMethod: form.teachingMethod,
           difficulty: form.difficulty,
+          format: form.format,
           content: form.content,
         },
       });
@@ -388,11 +394,34 @@ export function CreateView() {
         )}
 
         {step === 1 && (
-          <ContentEditor
-            value={form.content}
-            onChange={(v) => set("content", v)}
-            invalid={!!errors.content}
-          />
+          <div className="space-y-5">
+            <Field
+              label="قالب محتوای جزوه"
+              hint="Markdown پیشنهاد پیش‌فرض است. قالب انتخاب‌شده برای همین نسخه ذخیره می‌شود."
+            >
+              <Select
+                value={form.format}
+                onValueChange={(v) => set("format", v as PamphletFormat)}
+              >
+                <SelectTrigger className={selectTrigger()} aria-label="قالب محتوای جزوه">
+                  <SelectValue placeholder="انتخاب کنید" />
+                </SelectTrigger>
+                <SelectContent>
+                  {PAMPHLET_FORMATS.map((f) => (
+                    <SelectItem key={f} value={f}>
+                      {PAMPHLET_FORMAT_LABELS[f]}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </Field>
+            <ContentEditor
+              value={form.content}
+              onChange={(v) => set("content", v)}
+              invalid={!!errors.content}
+              format={form.format}
+            />
+          </div>
         )}
         {step === 1 && errors.content && (
           <p className="mt-2 text-xs font-bold text-danger" role="alert">{errors.content}</p>
@@ -513,6 +542,7 @@ export function CreateView() {
                   ["فصل", form.chapter || "—"],
                   ["روش تدریس", form.teachingMethod],
                   ["سطح", form.difficulty],
+                  ["قالب محتوا", PAMPHLET_FORMAT_LABELS[form.format]],
                 ] as Array<[string, string]>
               ).map(([key, value], i) => (
                 <div
@@ -530,7 +560,7 @@ export function CreateView() {
 
             <h3 className="mt-8 font-black">پیش‌نمایش محتوا</h3>
             <div className="oeg-scroll mt-3 max-h-96 overflow-y-auto border-2 border-ink bg-white p-4 md:p-6">
-              <MarkdownViewer content={form.content} />
+              <PamphletContent content={form.content} format={form.format} />
             </div>
           </div>
         )}
