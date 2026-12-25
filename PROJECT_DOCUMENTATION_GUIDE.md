@@ -21,7 +21,7 @@
 | Testing | `docs/TESTING.md` | only commands that actually exist |
 | Deployment | `docs/DEPLOYMENT.md` | design doc — nothing deployed yet |
 | Production-readiness plan | `docs/plans/production-readiness.md` | gates/workstreams and exit criteria; execution state stays in `PROJECT_STATUS.md` |
-| UX fixes plan | `docs/plans/ux-fixes.md` | consolidated plan for the UX review + persona-testing findings (triage, waves, open decisions, retest); tasks stay in `PROJECT_STATUS.md §F` |
+| UX fixes plan | `docs/plans/ux-fixes.md` | consolidated plan for the UX review + persona-testing findings + the 2026-12-25 verification (verdict per task, decisions taken and open, development phases A–E, retest); tasks stay in `PROJECT_STATUS.md §F` |
 | Security reviews | `docs/security/` | dated review findings (fixed vs accepted) and follow-ups; policy stays in `SECURITY.md` |
 | Contributor hygiene | `docs/TESTING.md` (tests) + `AGENTS.md` (rule) + `PROJECT_STATUS.md §J` (status) + full audit in `docs/ROADMAP_RECOVERY.md §9` | four-part ownership, cross-linked |
 | Roadmap recovery evidence | `docs/ROADMAP_RECOVERY.md` | evidence appendix for §C/§D of `PROJECT_STATUS.md` |
