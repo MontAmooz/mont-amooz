@@ -135,7 +135,7 @@ export function AuthDialog() {
 
   return (
     <Dialog open={authOpen} onOpenChange={(open) => !open && closeAuth()}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto border-2 border-ink sm:max-w-md">
+      <DialogContent className="max-h-[90vh] overflow-y-auto border-2 border-edge sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="text-xl font-black">ورود / ثبت‌نام</DialogTitle>
           <DialogDescription>
@@ -169,7 +169,7 @@ export function AuthDialog() {
                   placeholder="name@example.com"
                   value={loginEmail}
                   onChange={(e) => setLoginEmail(e.target.value)}
-                  className="h-11 border-2 bg-white md:h-10"
+                  className="h-11 border-2 bg-card md:h-10"
                 />
               </div>
               <div className="space-y-1.5">
@@ -182,10 +182,10 @@ export function AuthDialog() {
                   placeholder="••••••"
                   value={loginPassword}
                   onChange={(e) => setLoginPassword(e.target.value)}
-                  className="h-11 border-2 bg-white md:h-10"
+                  className="h-11 border-2 bg-card md:h-10"
                 />
               </div>
-              <label className="mt-1 flex cursor-pointer items-center gap-2 text-sm font-bold text-gray-600">
+              <label className="mt-1 flex cursor-pointer items-center gap-2 text-sm font-bold text-muted-foreground">
                 <input
                   type="checkbox"
                   checked={rememberMe}
@@ -195,10 +195,10 @@ export function AuthDialog() {
                 مرا به خاطر بسپار (۳۰ روز)
               </label>
               {errorBox}
-              <Button type="submit" disabled={busy} className="h-11 w-full border-2 border-ink font-black md:h-10">
+              <Button type="submit" disabled={busy} className="h-11 w-full border-2 border-edge font-black md:h-10">
                 {busy && <Spinner />} ورود به حساب
               </Button>
-              <div className="border-2 border-gold bg-gold/10 p-3 text-xs leading-6 text-[#7a5c1e]">
+              <div className="border-2 border-gold bg-gold/10 p-3 text-xs leading-6 text-[#7a5c1e] max-lg:text-[#E8C97A]">
                 <span className="font-black">حساب نمونه برای تست:</span>{" "}
                 <span className="oeg-mono" dir="ltr">montajebii@montamooz.ir</span> با رمز{" "}
                 <span className="oeg-mono" dir="ltr">123456</span>
@@ -235,7 +235,7 @@ export function AuthDialog() {
                   placeholder="مثلاً: مریم منتظری"
                   value={regName}
                   onChange={(e) => setRegName(e.target.value)}
-                  className="h-11 border-2 bg-white md:h-10"
+                  className="h-11 border-2 bg-card md:h-10"
                 />
               </div>
               <div className="space-y-1.5">
@@ -248,7 +248,7 @@ export function AuthDialog() {
                   placeholder="name@example.com"
                   value={regEmail}
                   onChange={(e) => setRegEmail(e.target.value)}
-                  className="h-11 border-2 bg-white md:h-10"
+                  className="h-11 border-2 bg-card md:h-10"
                 />
               </div>
               <div className="space-y-1.5">
@@ -261,13 +261,13 @@ export function AuthDialog() {
                   placeholder="حداقل ۶ کاراکتر"
                   value={regPassword}
                   onChange={(e) => setRegPassword(e.target.value)}
-                  className="h-11 border-2 bg-white md:h-10"
+                  className="h-11 border-2 bg-card md:h-10"
                 />
               </div>
               <div className="space-y-1.5">
                 <Label className="text-sm font-black">نقش شما</Label>
                 <Select value={regRole} onValueChange={setRegRole}>
-                  <SelectTrigger className="h-11 w-full border-2 bg-white font-medium md:h-10" aria-label="نقش">
+                  <SelectTrigger className="h-11 w-full border-2 bg-card font-medium md:h-10" aria-label="نقش">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -278,12 +278,12 @@ export function AuthDialog() {
                 </Select>
               </div>
               {errorBox}
-              <p className="text-xs leading-6 text-gray-500">
+              <p className="text-xs leading-6 text-muted-foreground">
                 با ثبت‌نام، محتوای آموزشی شما تحت مجوز{" "}
                 <span className="oeg-mono font-bold" dir="ltr">CC BY-SA 4.0</span> با حفظ نام
                 مؤلف منتشر می‌شود.
               </p>
-              <Button type="submit" disabled={busy} className="h-11 w-full border-2 border-ink font-black md:h-10">
+              <Button type="submit" disabled={busy} className="h-11 w-full border-2 border-edge font-black md:h-10">
                 {busy && <Spinner />} ایجاد حساب کاربری
               </Button>
             </form>
