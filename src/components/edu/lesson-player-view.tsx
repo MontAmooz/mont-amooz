@@ -146,7 +146,7 @@ export function LessonPlayerView({ id }: { id: string }) {
           <Button
             variant="outline"
             onClick={() => navigate(`#/lesson/${t.id}/edit`)}
-            className="h-11 border-2 border-ink font-black md:h-10"
+            className="h-11 border-2 border-edge font-black md:h-10"
           >
             <Pencil className="size-4" aria-hidden="true" /> ویرایش
           </Button>
@@ -156,7 +156,7 @@ export function LessonPlayerView({ id }: { id: string }) {
             disabled={busy}
             className={cn(
               "h-11 border-2 font-black md:h-10",
-              t.published ? "border-gold text-[#8a6a24] hover:bg-gold/10" : "border-ink"
+              t.published ? "border-gold text-[#8a6a24] max-lg:text-[#E8C97A] hover:bg-gold/10" : "border-edge"
             )}
           >
             {busy ? <Spinner /> : t.published ? "لغو انتشار" : "انتشار درس"}
@@ -171,7 +171,7 @@ export function LessonPlayerView({ id }: { id: string }) {
         </div>
 
         {t.hasProgress && (
-          <div className="mt-6 border-2 border-gold bg-gold/10 p-3 text-sm font-medium text-[#7a5c1e]">
+          <div className="mt-6 border-2 border-gold bg-gold/10 p-3 text-sm font-medium text-[#7a5c1e] max-lg:text-[#E8C97A]">
             این درس شرکت‌کننده دارد؛ گام‌ها دیگر قابل ویرایش نیستند (فقط مشخصات کلی قابل تغییر است).
           </div>
         )}
@@ -179,13 +179,13 @@ export function LessonPlayerView({ id }: { id: string }) {
         <h2 className="mt-8 text-lg font-black">گام‌های درس ({faNumber(t.steps.length)})</h2>
         <ol className="mt-4 space-y-4">
           {t.steps.map((s) => (
-            <li key={s.id} className="border-2 border-ink bg-white p-4 md:p-5">
+            <li key={s.id} className="border-2 border-edge bg-card p-4 md:p-5">
               <div className="flex items-start gap-3">
-                <span className="oeg-mono flex size-8 shrink-0 items-center justify-center border-2 border-ink bg-gray-50 text-xs font-black">
+                <span className="oeg-mono flex size-8 shrink-0 items-center justify-center border-2 border-edge bg-muted text-xs font-black">
                   {faNumber(s.order + 1)}
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="text-xs font-bold text-gray-400">{STEP_TYPE_LABEL[s.type] ?? s.type}</p>
+                  <p className="text-xs font-bold text-muted-foreground">{STEP_TYPE_LABEL[s.type] ?? s.type}</p>
                   <div className="mt-1 text-sm leading-7">
                     <MarkdownViewer content={s.content} />
                   </div>
@@ -198,7 +198,7 @@ export function LessonPlayerView({ id }: { id: string }) {
                             "flex items-center gap-2 border px-3 py-1.5 text-sm",
                             o.id === s.correctOptionId
                               ? "border-success bg-success/10 font-bold text-success"
-                              : "border-gray-200 text-gray-600"
+                              : "border-border text-muted-foreground"
                           )}
                         >
                           {o.text}
@@ -229,13 +229,13 @@ export function LessonPlayerView({ id }: { id: string }) {
                     </ul>
                   )}
                   {s.type === "IMAGE" && s.imageUrl && (
-                    <div className="mt-2 border-2 border-ink bg-white p-2">
+                    <div className="mt-2 border-2 border-edge bg-card p-2">
                       <img src={s.imageUrl} alt={s.imageCaption ?? "تصویر گام"} className="max-h-56 w-auto max-w-full" />
-                      {s.imageCaption && <p className="mt-1 text-xs text-gray-500">{s.imageCaption}</p>}
+                      {s.imageCaption && <p className="mt-1 text-xs text-muted-foreground">{s.imageCaption}</p>}
                     </div>
                   )}
                   {(s.nextOnCorrect || s.nextOnWrong) && (
-                    <p className="mt-2 text-xs font-bold text-gray-400">
+                    <p className="mt-2 text-xs font-bold text-muted-foreground">
                       مسیر شرطی:
                       {s.nextOnCorrect && ` درست → گام ${faNumber(s.nextOnCorrect.order + 1)}`}
                       {!s.nextOnCorrect && " درست → گام بعدی"}
@@ -244,7 +244,7 @@ export function LessonPlayerView({ id }: { id: string }) {
                     </p>
                   )}
                   {s.explanation && (
-                    <p className="mt-2 border-2 border-dashed border-gray-200 bg-gray-50 px-3 py-2 text-xs leading-6 text-gray-500">
+                    <p className="mt-2 border-2 border-dashed border-border bg-muted px-3 py-2 text-xs leading-6 text-muted-foreground">
                       توضیح پاسخ اشتباه: {s.explanation}
                     </p>
                   )}
@@ -255,7 +255,7 @@ export function LessonPlayerView({ id }: { id: string }) {
         </ol>
 
         <Dialog open={deleteOpen} onOpenChange={setDeleteOpen}>
-          <DialogContent className="border-2 border-ink sm:max-w-md">
+          <DialogContent className="border-2 border-edge sm:max-w-md">
             <DialogHeader>
               <DialogTitle className="text-xl font-black">حذف درس؟</DialogTitle>
               <DialogDescription>
@@ -263,13 +263,13 @@ export function LessonPlayerView({ id }: { id: string }) {
               </DialogDescription>
             </DialogHeader>
             <DialogFooter>
-              <Button variant="outline" onClick={() => setDeleteOpen(false)} className="h-11 border-2 border-ink font-bold">
+              <Button variant="outline" onClick={() => setDeleteOpen(false)} className="h-11 border-2 border-edge font-bold">
                 انصراف
               </Button>
               <Button
                 onClick={() => void remove()}
                 disabled={busy}
-                className="h-11 border-2 border-danger bg-danger font-black text-white hover:bg-danger/90"
+                className="h-11 border-2 border-danger bg-danger font-black text-white max-lg:text-[#0B0B0B] hover:bg-danger/90"
               >
                 {busy && <Spinner />} حذف درس
               </Button>
@@ -291,26 +291,26 @@ export function LessonPlayerView({ id }: { id: string }) {
 function LessonHeader({ lesson }: { lesson: LessonDetail }) {
   return (
     <div>
-      <a href="#/lessons" className="text-sm font-bold text-gray-500 hover:text-primary">
+      <a href="#/lessons" className="text-sm font-bold text-muted-foreground hover:text-primary">
         ← بازگشت به درس‌های تعاملی
       </a>
       <h1 className="mt-3 text-2xl font-black leading-snug md:text-3xl">{lesson.title}</h1>
-      {lesson.description && <p className="mt-2 text-sm leading-7 text-gray-600">{lesson.description}</p>}
+      {lesson.description && <p className="mt-2 text-sm leading-7 text-muted-foreground">{lesson.description}</p>}
       <div className="mt-4 flex flex-wrap items-center gap-2">
-        <Badge variant="outline" className="border-2 border-ink px-2 font-bold">{lesson.stage} · پایهٔ {lesson.grade}</Badge>
-        <Badge variant="outline" className="border-2 border-ink px-2 font-bold">{lesson.subject}</Badge>
+        <Badge variant="outline" className="border-2 border-edge px-2 font-bold">{lesson.stage} · پایهٔ {lesson.grade}</Badge>
+        <Badge variant="outline" className="border-2 border-edge px-2 font-bold">{lesson.subject}</Badge>
         {!lesson.published && (
-          <Badge variant="outline" className="border-2 border-gold px-2 font-bold text-[#8a6a24]">پیش‌نویس</Badge>
+          <Badge variant="outline" className="border-2 border-gold px-2 font-bold text-[#8a6a24] max-lg:text-[#E8C97A]">پیش‌نویس</Badge>
         )}
         {lesson.estimatedMinutes && (
           <Badge variant="outline" className="border-2 border-primary px-2 font-bold text-primary">
             ~{faNumber(lesson.estimatedMinutes)} دقیقه
           </Badge>
         )}
-        <span className="oeg-mono flex items-center gap-1 text-xs text-gray-500">
+        <span className="oeg-mono flex items-center gap-1 text-xs text-muted-foreground">
           <Users className="size-3.5" aria-hidden="true" /> {faNumber(lesson.stepCount)} گام
         </span>
-        <span className="text-xs text-gray-500">دبیر: {lesson.teacher.fullName}</span>
+        <span className="text-xs text-muted-foreground">دبیر: {lesson.teacher.fullName}</span>
       </div>
     </div>
   );
@@ -414,31 +414,31 @@ function StudentPlayer({
         <div className="mt-8 border-2 border-success bg-success/5 p-8 text-center" role="status">
           <CheckCircle2 className="mx-auto size-14 text-success" aria-hidden="true" />
           <h2 className="mt-4 text-2xl font-black">درس را تکمیل کردید! 🎉</h2>
-          <p className="mt-2 text-sm leading-7 text-gray-600">
+          <p className="mt-2 text-sm leading-7 text-muted-foreground">
             تمام {faNumber(stepList.length)} گام را با موفقیت پشت سر گذاشتید.
           </p>
-          <dl className="mx-auto mt-6 grid max-w-md grid-cols-3 border-2 border-ink bg-white">
+          <dl className="mx-auto mt-6 grid max-w-md grid-cols-3 border-2 border-edge bg-card">
             <div className="p-3">
-              <dt className="text-xs text-gray-500">تمرین‌ها</dt>
+              <dt className="text-xs text-muted-foreground">تمرین‌ها</dt>
               <dd className="oeg-mono mt-1 text-xl font-black">{faNumber(gradedTotal)}</dd>
             </div>
-            <div className="border-s-2 border-ink p-3">
-              <dt className="text-xs text-gray-500">از اولین تلاش</dt>
+            <div className="border-s-2 border-edge p-3">
+              <dt className="text-xs text-muted-foreground">از اولین تلاش</dt>
               <dd className={cn("oeg-mono mt-1 text-xl font-black", pct >= 80 ? "text-success" : "text-gold")}>
                 {faNumber(firstTryCorrect)}
               </dd>
             </div>
-            <div className="border-s-2 border-ink p-3">
-              <dt className="text-xs text-gray-500">کل تلاش‌ها</dt>
+            <div className="border-s-2 border-edge p-3">
+              <dt className="text-xs text-muted-foreground">کل تلاش‌ها</dt>
               <dd className="oeg-mono mt-1 text-xl font-black">{faNumber(totalAttempts)}</dd>
             </div>
           </dl>
-          <p className="mt-2 text-xs text-gray-400">
+          <p className="mt-2 text-xs text-muted-foreground">
             هر درس یک‌بار تکمیل می‌شود — محتوای گام‌ها برای مرور در اختیار دبیر درس است.
           </p>
           <Button
             onClick={() => navigate("#/lessons")}
-            className="oeg-hard-shadow mt-6 h-12 border-2 border-ink px-8 text-base font-black transition-all duration-150 active:translate-x-1 active:translate-y-1 active:shadow-none"
+            className="oeg-hard-shadow mt-6 h-12 border-2 border-edge px-8 text-base font-black transition-all duration-150 active:translate-x-1 active:translate-y-1 active:shadow-none"
           >
             بازگشت به درس‌ها
           </Button>
@@ -466,13 +466,13 @@ function StudentPlayer({
       <LessonHeader lesson={lesson} />
 
       {/* progress */}
-      <div className="mt-6 border-2 border-ink bg-white p-3">
-        <div className="flex items-center justify-between text-xs font-bold text-gray-600">
+      <div className="mt-6 border-2 border-edge bg-card p-3">
+        <div className="flex items-center justify-between text-xs font-bold text-muted-foreground">
           <span>گام {faNumber(currentStep + 1)} از {faNumber(stepList.length)}</span>
           <span className="oeg-mono">{faNumber(progressPct)}٪</span>
         </div>
         <div
-          className="mt-2 h-3 border-2 border-ink bg-white"
+          className="mt-2 h-3 border-2 border-edge bg-card"
           role="progressbar"
           aria-valuenow={progressPct}
           aria-valuemin={0}
@@ -484,7 +484,7 @@ function StudentPlayer({
       </div>
 
       {showResumeBanner && (
-        <div className="mt-4 flex items-center justify-between gap-3 border-2 border-gold bg-gold/10 p-3 text-sm font-medium text-[#7a5c1e]">
+        <div className="mt-4 flex items-center justify-between gap-3 border-2 border-gold bg-gold/10 p-3 text-sm font-medium text-[#7a5c1e] max-lg:text-[#E8C97A]">
           <span>
             شما این درس را قبلاً شروع کرده بودید. از گام {faNumber(currentStep + 1)} ادامه می‌دهید.
           </span>
@@ -492,7 +492,7 @@ function StudentPlayer({
             type="button"
             onClick={() => setDismissedResume(true)}
             aria-label="بستن اعلان ادامه"
-            className="shrink-0 text-[#7a5c1e] hover:text-ink"
+            className="shrink-0 text-[#7a5c1e] max-lg:text-[#E8C97A] hover:text-foreground"
           >
             <X className="size-4" aria-hidden="true" />
           </button>
@@ -502,7 +502,7 @@ function StudentPlayer({
       {/* P21 — the previous answer was wrong and had a remediation branch */}
       {wrongJump && (
         <div
-          className="mt-4 flex items-center justify-between gap-3 border-2 border-gold bg-gold/10 p-3 text-sm font-medium text-[#7a5c1e]"
+          className="mt-4 flex items-center justify-between gap-3 border-2 border-gold bg-gold/10 p-3 text-sm font-medium text-[#7a5c1e] max-lg:text-[#E8C97A]"
           role="status"
         >
           <span>پاسخ قبلی درست نبود — برای توضیح بیشتر، به گام بعدی می‌روید</span>
@@ -510,7 +510,7 @@ function StudentPlayer({
             type="button"
             onClick={() => setWrongJump(false)}
             aria-label="بستن اعلان مسیر شرطی"
-            className="shrink-0 text-[#7a5c1e] hover:text-ink"
+            className="shrink-0 text-[#7a5c1e] max-lg:text-[#E8C97A] hover:text-foreground"
           >
             <X className="size-4" aria-hidden="true" />
           </button>
@@ -518,8 +518,8 @@ function StudentPlayer({
       )}
 
       {/* current step card */}
-      <div className="mt-6 border-2 border-ink bg-white p-5 md:p-8">
-        <span className="oeg-mono inline-block border-2 border-ink px-2 py-0.5 text-xs font-black">
+      <div className="mt-6 border-2 border-edge bg-card p-5 md:p-8">
+        <span className="oeg-mono inline-block border-2 border-edge px-2 py-0.5 text-xs font-black">
           {STEP_TYPE_LABEL[step.type] ?? step.type}
         </span>
         <div className="mt-3 text-sm leading-8 md:text-base">
@@ -530,7 +530,7 @@ function StudentPlayer({
           <Button
             onClick={() => void advance(currentStep, null)}
             disabled={submitting}
-            className="oeg-hard-shadow mt-6 h-12 border-2 border-ink px-8 text-base font-black transition-all duration-150 active:translate-x-1 active:translate-y-1 active:shadow-none"
+            className="oeg-hard-shadow mt-6 h-12 border-2 border-edge px-8 text-base font-black transition-all duration-150 active:translate-x-1 active:translate-y-1 active:shadow-none"
           >
             {submitting ? <Spinner /> : <ArrowRight className="size-5" aria-hidden="true" />} ادامه
           </Button>
@@ -541,10 +541,10 @@ function StudentPlayer({
             <img
               src={step.imageUrl}
               alt={step.imageCaption ?? "تصویر گام درس"}
-              className="max-h-96 w-auto max-w-full border-2 border-ink"
+              className="max-h-96 w-auto max-w-full border-2 border-edge"
             />
             {step.imageCaption && (
-              <figcaption className="mt-2 text-xs leading-6 text-gray-500">{step.imageCaption}</figcaption>
+              <figcaption className="mt-2 text-xs leading-6 text-muted-foreground">{step.imageCaption}</figcaption>
             )}
           </figure>
         )}
@@ -567,7 +567,7 @@ function StudentPlayer({
                       "flex cursor-pointer items-center gap-2 border-2 px-3 py-2 text-sm transition-colors",
                       answer === o.id
                         ? "border-primary bg-primary/5 font-bold"
-                        : "border-gray-200 hover:border-gray-300",
+                        : "border-border hover:border-border",
                       feedback && "pointer-events-none opacity-70"
                     )}
                   >
@@ -585,7 +585,7 @@ function StudentPlayer({
               <Button
                 type="submit"
                 disabled={!answer || submitting}
-                className="oeg-hard-shadow mt-5 h-12 border-2 border-ink px-8 text-base font-black transition-all duration-150 active:translate-x-1 active:translate-y-1 active:shadow-none"
+                className="oeg-hard-shadow mt-5 h-12 border-2 border-edge px-8 text-base font-black transition-all duration-150 active:translate-x-1 active:translate-y-1 active:shadow-none"
               >
                 {submitting ? <Spinner /> : null} بررسی
               </Button>
@@ -613,18 +613,18 @@ function StudentPlayer({
                 onChange={(e) => setAnswer(e.target.value)}
                 placeholder="مثلاً 12.5"
                 aria-label="پاسخ عددی"
-                className="oeg-mono mt-2 h-12 w-48 border-2 bg-white text-lg"
+                className="oeg-mono mt-2 h-12 w-48 border-2 bg-card text-lg"
                 autoComplete="off"
               />
               {step.tolerance ? (
-                <p className="mt-1 text-xs text-gray-400">
+                <p className="mt-1 text-xs text-muted-foreground">
                   پاسخ با تلورانس ±{faNumber(step.tolerance)} پذیرفته می‌شود.
                 </p>
               ) : null}
               <Button
                 type="submit"
                 disabled={!answer.trim() || submitting}
-                className="oeg-hard-shadow mt-5 h-12 border-2 border-ink px-8 text-base font-black transition-all duration-150 active:translate-x-1 active:translate-y-1 active:shadow-none"
+                className="oeg-hard-shadow mt-5 h-12 border-2 border-edge px-8 text-base font-black transition-all duration-150 active:translate-x-1 active:translate-y-1 active:shadow-none"
               >
                 {submitting ? <Spinner /> : null} بررسی
               </Button>
@@ -654,7 +654,7 @@ function StudentPlayer({
                     placeholder={b.hint || `پاسخ جای خالی ${faNumber(i + 1)}`}
                     aria-label={`جای خالی ${faNumber(i + 1)}`}
                     dir="auto"
-                    className="oeg-mono h-12 w-72 border-2 bg-white"
+                    className="oeg-mono h-12 w-72 border-2 bg-card"
                     autoComplete="off"
                   />
                 </div>
@@ -662,7 +662,7 @@ function StudentPlayer({
               <Button
                 type="submit"
                 disabled={submitting || step.blanks.some((b) => !(blankValues[b.id] ?? "").trim())}
-                className="oeg-hard-shadow mt-2 h-12 border-2 border-ink px-8 text-base font-black transition-all duration-150 active:translate-x-1 active:translate-y-1 active:shadow-none"
+                className="oeg-hard-shadow mt-2 h-12 border-2 border-edge px-8 text-base font-black transition-all duration-150 active:translate-x-1 active:translate-y-1 active:shadow-none"
               >
                 {submitting ? <Spinner /> : null} بررسی
               </Button>
@@ -675,7 +675,7 @@ function StudentPlayer({
           <div className="mt-6 border-2 border-danger bg-danger/5 p-4" role="alert">
             <p className="font-black text-danger">پاسخ درست نبود — دوباره تلاش کنید</p>
             {feedback.explanation && (
-              <div className="mt-2 text-sm leading-7 text-gray-700">
+              <div className="mt-2 text-sm leading-7 text-muted-foreground">
                 <MarkdownViewer content={feedback.explanation} />
               </div>
             )}
@@ -685,7 +685,7 @@ function StudentPlayer({
                 setFeedback(null);
                 setAnswer("");
               }}
-              className="mt-3 h-11 border-2 border-ink font-black"
+              className="mt-3 h-11 border-2 border-edge font-black"
             >
               تلاش دوباره
             </Button>
@@ -696,7 +696,7 @@ function StudentPlayer({
             <p className="font-black text-success">درست! ✓</p>
             <Button
               onClick={continueAfterCorrect}
-              className="mt-3 h-11 border-2 border-ink px-6 font-black"
+              className="mt-3 h-11 border-2 border-edge px-6 font-black"
             >
               گام بعدی <ArrowRight className="ms-1 size-4" aria-hidden="true" />
             </Button>

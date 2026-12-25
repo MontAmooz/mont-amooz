@@ -123,22 +123,22 @@ export default function LearnPlayerView({ id }: { id: string }) {
   }
 
   const sidebar = (
-    <div className="flex h-full flex-col border-2 border-ink bg-white" aria-label="فهرست درس‌ها">
-      <div className="border-b-2 border-ink p-4">
+    <div className="flex h-full flex-col border-2 border-edge bg-card" aria-label="فهرست درس‌ها">
+      <div className="border-b-2 border-edge p-4">
         <a
           href={`#/course/${course.id}`}
           className="line-clamp-2 font-black leading-6 hover:text-primary"
         >
           {course.title}
         </a>
-        <div className="mt-3 flex items-center justify-between text-xs text-gray-500">
+        <div className="mt-3 flex items-center justify-between text-xs text-muted-foreground">
           <span className="font-bold">
             {faNumber(watchedCount)} از {faNumber(lessons.length)} درس
           </span>
           <span className="oeg-mono font-bold">{faNumber(progressPercent)}٪</span>
         </div>
         <div
-          className="mt-2 h-3 border-2 border-ink bg-white"
+          className="mt-2 h-3 border-2 border-edge bg-card"
           role="progressbar"
           aria-valuenow={progressPercent}
           aria-valuemin={0}
@@ -161,25 +161,25 @@ export default function LearnPlayerView({ id }: { id: string }) {
                 onClick={() => setCurrentId(item.id)}
                 aria-current={isCurrent ? "true" : undefined}
                 className={cn(
-                  "flex w-full items-center gap-2.5 border-b-2 border-gray-100 p-3 text-start transition-colors",
-                  isCurrent ? "border-2 border-primary bg-primary/10" : "hover:bg-gray-50"
+                  "flex w-full items-center gap-2.5 border-b-2 border-border p-3 text-start transition-colors",
+                  isCurrent ? "border-2 border-primary bg-primary/10" : "hover:bg-muted"
                 )}
               >
-                <span className="oeg-mono flex size-8 shrink-0 items-center justify-center border-2 border-ink bg-white text-xs font-black">
+                <span className="oeg-mono flex size-8 shrink-0 items-center justify-center border-2 border-edge bg-card text-xs font-black">
                   {toFaDigits(item.order)}
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm font-bold">{item.title}</span>
                   {item.durationMinutes ? (
-                    <span className="text-[11px] text-gray-400">{faDuration(item.durationMinutes)}</span>
+                    <span className="text-[11px] text-muted-foreground">{faDuration(item.durationMinutes)}</span>
                   ) : null}
                 </span>
                 {item.watched ? (
                   <CheckCircle2 className="size-4 shrink-0 text-success" aria-label="دیده‌شده" />
                 ) : item.locked ? (
-                  <Lock className="size-4 shrink-0 text-gray-300" aria-hidden="true" />
+                  <Lock className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
                 ) : (
-                  <PlayCircle className="size-4 shrink-0 text-gray-300" aria-hidden="true" />
+                  <PlayCircle className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
                 )}
               </button>
             </li>
@@ -193,7 +193,7 @@ export default function LearnPlayerView({ id }: { id: string }) {
     <div className="mx-auto max-w-7xl px-4 py-6">
       <a
         href="#/learn"
-        className="inline-flex h-9 items-center gap-1 text-sm font-bold text-gray-500 transition-colors hover:text-primary"
+        className="inline-flex h-9 items-center gap-1 text-sm font-bold text-muted-foreground transition-colors hover:text-primary"
       >
         <ArrowRight className="size-4" aria-hidden="true" /> یادگیری من
       </a>
@@ -205,7 +205,7 @@ export default function LearnPlayerView({ id }: { id: string }) {
             <video
               key={lesson.id}
               controls
-              className="aspect-video w-full border-2 border-ink bg-black"
+              className="aspect-video w-full border-2 border-edge bg-black"
               src={lesson.videoUrl}
               poster={course.coverUrl ?? undefined}
               onEnded={() => {
@@ -215,17 +215,17 @@ export default function LearnPlayerView({ id }: { id: string }) {
               مرورگر شما از پخش ویدیو پشتیبانی نمی‌کند.
             </video>
           ) : (
-            <div className="flex aspect-video w-full items-center justify-center border-2 border-ink bg-gray-50 p-6 text-center">
+            <div className="flex aspect-video w-full items-center justify-center border-2 border-edge bg-muted p-6 text-center">
               <div>
-                <Lock className="mx-auto size-10 text-gray-300" aria-hidden="true" />
-                <p className="mt-3 text-sm font-bold text-gray-500">این درس در دسترس شما نیست.</p>
+                <Lock className="mx-auto size-10 text-muted-foreground" aria-hidden="true" />
+                <p className="mt-3 text-sm font-bold text-muted-foreground">این درس در دسترس شما نیست.</p>
               </div>
             </div>
           )}
 
-          <div className="mt-4 border-2 border-ink bg-white p-4 md:p-5">
+          <div className="mt-4 border-2 border-edge bg-card p-4 md:p-5">
             <div className="flex flex-wrap items-center gap-3">
-              <span className="oeg-mono border-2 border-ink px-2 py-0.5 text-sm font-black">
+              <span className="oeg-mono border-2 border-edge px-2 py-0.5 text-sm font-black">
                 درس {lesson ? toFaDigits(lesson.order) : "—"}
               </span>
               <h1 className="min-w-0 flex-1 text-lg font-black md:text-xl">{lesson?.title ?? "…"}</h1>
@@ -237,7 +237,7 @@ export default function LearnPlayerView({ id }: { id: string }) {
                   "h-11 border-2 font-black md:h-10",
                   lesson?.watched
                     ? "border-success bg-success/10 text-success hover:bg-success/15"
-                    : "border-ink"
+                    : "border-edge"
                 )}
               >
                 {toggling ? <Spinner /> : <CheckCircle2 className="size-4" aria-hidden="true" />}
@@ -246,22 +246,22 @@ export default function LearnPlayerView({ id }: { id: string }) {
             </div>
 
             {lesson?.description && (
-              <p className="mt-3 whitespace-pre-wrap text-sm leading-7 text-gray-700">
+              <p className="mt-3 whitespace-pre-wrap text-sm leading-7 text-muted-foreground">
                 {lesson.description}
               </p>
             )}
             {lesson?.durationMinutes ? (
-              <p className="mt-3 flex items-center gap-1.5 text-xs text-gray-400">
+              <p className="mt-3 flex items-center gap-1.5 text-xs text-muted-foreground">
                 <Clock className="size-3.5" aria-hidden="true" /> مدت: {faDuration(lesson.durationMinutes)}
               </p>
             ) : null}
 
-            <div className="mt-4 flex items-center justify-between border-t-2 border-gray-100 pt-4">
+            <div className="mt-4 flex items-center justify-between border-t-2 border-border pt-4">
               <Button
                 variant="outline"
                 disabled={currentIndex <= 0}
                 onClick={() => goto(-1)}
-                className="h-11 border-2 border-ink font-bold hover:bg-gray-50 md:h-10"
+                className="h-11 border-2 border-edge font-bold hover:bg-muted md:h-10"
               >
                 <ChevronRight className="size-4" aria-hidden="true" /> درس قبل
               </Button>
@@ -269,7 +269,7 @@ export default function LearnPlayerView({ id }: { id: string }) {
                 variant="outline"
                 disabled={currentIndex < 0 || currentIndex >= lessons.length - 1}
                 onClick={() => goto(1)}
-                className="h-11 border-2 border-ink font-bold hover:bg-gray-50 md:h-10"
+                className="h-11 border-2 border-edge font-bold hover:bg-muted md:h-10"
               >
                 درس بعد <ChevronLeft className="size-4" aria-hidden="true" />
               </Button>

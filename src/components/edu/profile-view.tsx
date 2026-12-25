@@ -82,13 +82,13 @@ function ChangePasswordCard() {
   return (
     <form
       onSubmit={submit}
-      className="border-2 border-ink bg-white p-5"
+      className="border-2 border-edge bg-card p-5"
       aria-label="تغییر رمز عبور"
     >
       <h3 className="flex items-center gap-2 font-black">
         <KeyRound className="size-4 text-primary" aria-hidden="true" /> تغییر رمز عبور
       </h3>
-      <p className="mt-1 text-xs leading-6 text-gray-500">
+      <p className="mt-1 text-xs leading-6 text-muted-foreground">
         رمز فعلی را برای اثبات هویت وارد کنید؛ رمز جدید حداقل ۸ کاراکتر است.
       </p>
       <div className="mt-4 grid gap-3 sm:grid-cols-3">
@@ -101,7 +101,7 @@ function ChangePasswordCard() {
             autoComplete="current-password"
             value={current}
             onChange={(e) => setCurrent(e.target.value)}
-            className="h-11 border-2 bg-white md:h-10"
+            className="h-11 border-2 bg-card md:h-10"
           />
         </div>
         <div className="space-y-1.5">
@@ -113,7 +113,7 @@ function ChangePasswordCard() {
             autoComplete="new-password"
             value={next}
             onChange={(e) => setNext(e.target.value)}
-            className="h-11 border-2 bg-white md:h-10"
+            className="h-11 border-2 bg-card md:h-10"
           />
         </div>
         <div className="space-y-1.5">
@@ -125,11 +125,11 @@ function ChangePasswordCard() {
             autoComplete="new-password"
             value={confirm}
             onChange={(e) => setConfirm(e.target.value)}
-            className="h-11 border-2 bg-white md:h-10"
+            className="h-11 border-2 bg-card md:h-10"
           />
         </div>
       </div>
-      <Button type="submit" disabled={busy} className="mt-4 h-11 border-2 border-ink font-black md:h-10">
+      <Button type="submit" disabled={busy} className="mt-4 h-11 border-2 border-edge font-black md:h-10">
         {busy && <Spinner />} تغییر رمز
       </Button>
     </form>
@@ -186,7 +186,7 @@ function EditProfileDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto border-2 border-ink sm:max-w-md">
+      <DialogContent className="max-h-[90vh] overflow-y-auto border-2 border-edge sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="text-xl font-black">ویرایش پروفایل</DialogTitle>
           <DialogDescription>
@@ -200,7 +200,7 @@ function EditProfileDialog({
               id="pf-name"
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
-              className="h-11 border-2 bg-white md:h-10"
+              className="h-11 border-2 bg-card md:h-10"
             />
           </div>
           <div className="space-y-1.5">
@@ -210,7 +210,7 @@ function EditProfileDialog({
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="مثلاً: دبیر ریاضی دورهٔ متوسطه"
-              className="h-11 border-2 bg-white md:h-10"
+              className="h-11 border-2 bg-card md:h-10"
             />
           </div>
           <div className="space-y-1.5">
@@ -220,7 +220,7 @@ function EditProfileDialog({
               value={bio}
               onChange={(e) => setBio(e.target.value)}
               placeholder="چند خط دربارهٔ سابقهٔ تدریس و علاقه‌مندی‌های آموزشی شما"
-              className="min-h-24 border-2 bg-white leading-7"
+              className="min-h-24 border-2 bg-card leading-7"
             />
           </div>
           <div className="space-y-1.5">
@@ -230,9 +230,9 @@ function EditProfileDialog({
               value={expertise}
               onChange={(e) => setExpertise(e.target.value)}
               placeholder="مثلاً: ریاضی، هندسه، آمادگی کنکور"
-              className="h-11 border-2 bg-white md:h-10"
+              className="h-11 border-2 bg-card md:h-10"
             />
-            <p className="text-xs text-gray-400">مهارت‌ها را با ویرگول (،) از هم جدا کنید.</p>
+            <p className="text-xs text-muted-foreground">مهارت‌ها را با ویرگول (،) از هم جدا کنید.</p>
           </div>
           {error && (
             <p className="text-xs font-bold text-danger" role="alert">
@@ -240,7 +240,7 @@ function EditProfileDialog({
             </p>
           )}
           <DialogFooter>
-            <Button type="submit" disabled={busy} className="h-11 w-full border-2 border-ink font-black md:h-10 sm:w-auto">
+            <Button type="submit" disabled={busy} className="h-11 w-full border-2 border-edge font-black md:h-10 sm:w-auto">
               {busy && <Spinner />} ذخیرهٔ تغییرات
             </Button>
           </DialogFooter>
@@ -281,15 +281,15 @@ export function ProfileView({ id, isMe }: { id: string; isMe?: boolean }) {
   return (
     <div className="mx-auto max-w-7xl px-4 py-10">
       {/* header card */}
-      <div className="flex flex-col gap-6 border-2 border-ink bg-white p-6 md:flex-row md:items-start md:p-8">
+      <div className="flex flex-col gap-6 border-2 border-edge bg-card p-6 md:flex-row md:items-start md:p-8">
         <InitialsAvatar
           name={user.fullName}
-          className="size-24 shrink-0 border-2 border-ink text-3xl"
+          className="size-24 shrink-0 border-2 border-edge text-3xl"
         />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-3">
             <h1 className="text-2xl font-black md:text-3xl">{user.fullName}</h1>
-            <Badge variant="outline" className="border-2 border-gold px-2 font-bold text-[#8a6a24]">
+            <Badge variant="outline" className="border-2 border-gold px-2 font-bold text-[#8a6a24] max-lg:text-[#E8C97A]">
               {user.role}
             </Badge>
             {isMe && (
@@ -297,16 +297,16 @@ export function ProfileView({ id, isMe }: { id: string; isMe?: boolean }) {
                 variant="outline"
                 size="sm"
                 onClick={() => setEditOpen(true)}
-                className="h-9 border-2 border-ink font-bold hover:bg-gray-50"
+                className="h-9 border-2 border-edge font-bold hover:bg-muted"
               >
                 <Pencil className="size-4" aria-hidden="true" /> ویرایش پروفایل
               </Button>
             )}
           </div>
 
-          {user.title && <p className="mt-1 text-sm font-bold text-gray-500">{user.title}</p>}
+          {user.title && <p className="mt-1 text-sm font-bold text-muted-foreground">{user.title}</p>}
           {user.bio && (
-            <p className="mt-3 max-w-2xl whitespace-pre-wrap text-sm leading-7 text-gray-700">
+            <p className="mt-3 max-w-2xl whitespace-pre-wrap text-sm leading-7 text-muted-foreground">
               {user.bio}
             </p>
           )}
@@ -320,7 +320,7 @@ export function ProfileView({ id, isMe }: { id: string; isMe?: boolean }) {
                 .map((tag) => (
                   <span
                     key={tag}
-                    className="border-2 border-gray-200 bg-gray-50 px-2 py-0.5 text-xs font-bold text-gray-600"
+                    className="border-2 border-border bg-muted px-2 py-0.5 text-xs font-bold text-muted-foreground"
                   >
                     {tag}
                   </span>
@@ -328,28 +328,28 @@ export function ProfileView({ id, isMe }: { id: string; isMe?: boolean }) {
             </div>
           )}
 
-          <p className="mt-4 flex items-center gap-1.5 text-xs text-gray-400">
+          <p className="mt-4 flex items-center gap-1.5 text-xs text-muted-foreground">
             <Award className="size-4" aria-hidden="true" />
-            عضو از: <span className="font-bold text-gray-500">{faDate(user.createdAt)}</span>
+            عضو از: <span className="font-bold text-muted-foreground">{faDate(user.createdAt)}</span>
           </p>
         </div>
       </div>
 
       {/* stats */}
-      <div className="mt-6 grid grid-cols-2 border-2 border-ink bg-white md:grid-cols-4">
+      <div className="mt-6 grid grid-cols-2 border-2 border-edge bg-card md:grid-cols-4">
         {statCells.map((cell, i) => (
           <div
             key={cell.label}
             className={cn(
               "p-4 text-center md:p-5",
-              i % 2 === 1 && "border-s-2 border-gray-100",
-              i >= 2 && "border-t-2 border-gray-100 md:border-t-0",
-              i >= 1 && "md:border-s-2 md:border-gray-100"
+              i % 2 === 1 && "border-s-2 border-border",
+              i >= 2 && "border-t-2 border-border md:border-t-0",
+              i >= 1 && "md:border-s-2 md:border-border"
             )}
           >
             <cell.icon className="mx-auto size-5 text-primary" aria-hidden="true" />
             <p className="oeg-mono mt-2 text-xl font-bold md:text-2xl">{cell.value}</p>
-            <p className="mt-1 text-xs text-gray-500">{cell.label}</p>
+            <p className="mt-1 text-xs text-muted-foreground">{cell.label}</p>
           </div>
         ))}
       </div>
@@ -360,26 +360,26 @@ export function ProfileView({ id, isMe }: { id: string; isMe?: boolean }) {
           <h2 className="text-xl font-black md:text-2xl">
             تدریس خصوصی {isMe ? "شما" : firstName}
           </h2>
-          <div className="mt-4 border-2 border-ink bg-white p-5">
+          <div className="mt-4 border-2 border-edge bg-card p-5">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="flex items-center gap-1.5 border-2 border-gray-200 bg-gray-50 px-3 py-1.5 text-sm font-bold">
-                <GraduationCap className="size-4 text-gray-400" aria-hidden="true" />
+              <span className="flex items-center gap-1.5 border-2 border-border bg-muted px-3 py-1.5 text-sm font-bold">
+                <GraduationCap className="size-4 text-muted-foreground" aria-hidden="true" />
                 {faNumber(teach.completedSessions)} جلسه برگزارشده
               </span>
-              <span className="flex items-center gap-1.5 border-2 border-gray-200 bg-gray-50 px-3 py-1.5 text-sm font-bold">
+              <span className="flex items-center gap-1.5 border-2 border-border bg-muted px-3 py-1.5 text-sm font-bold">
                 <Star className="size-4 text-gold" aria-hidden="true" />
                 امتیاز کلاس‌ها: <b className="oeg-mono">{faRating(teach.avgSessionRating)}</b>
               </span>
-              <span className="flex items-center gap-1.5 border-2 border-gray-200 bg-gray-50 px-3 py-1.5 text-sm font-bold">
-                <PlayCircle className="size-4 text-gray-400" aria-hidden="true" />
+              <span className="flex items-center gap-1.5 border-2 border-border bg-muted px-3 py-1.5 text-sm font-bold">
+                <PlayCircle className="size-4 text-muted-foreground" aria-hidden="true" />
                 {faNumber(teach.courseCount)} دوره
               </span>
             </div>
             {teach.openSlots > 0 && (
-              <div className="mt-4 flex flex-wrap items-center gap-4 border-t-2 border-gray-100 pt-4">
+              <div className="mt-4 flex flex-wrap items-center gap-4 border-t-2 border-border pt-4">
                 <div>
                   {teach.minSlotPrice != null && (
-                    <p className="text-xs text-gray-400">شروع از</p>
+                    <p className="text-xs text-muted-foreground">شروع از</p>
                   )}
                   <p className="oeg-mono text-lg font-black">
                     {teach.minSlotPrice != null ? faToman(teach.minSlotPrice) : "—"}
@@ -387,11 +387,11 @@ export function ProfileView({ id, isMe }: { id: string; isMe?: boolean }) {
                 </div>
                 <Button
                   onClick={() => navigate(`#/book/${id}`)}
-                  className="oeg-hard-shadow h-12 border-2 border-ink px-6 text-base font-black transition-all duration-150 active:translate-x-1 active:translate-y-1 active:shadow-none"
+                  className="oeg-hard-shadow h-12 border-2 border-edge px-6 text-base font-black transition-all duration-150 active:translate-x-1 active:translate-y-1 active:shadow-none"
                 >
                   <CalendarClock className="size-5" aria-hidden="true" /> رزرو کلاس خصوصی
                 </Button>
-                <p className="text-xs text-gray-400">
+                <p className="text-xs text-muted-foreground">
                   {faNumber(teach.openSlots)} زمان آزاد برای رزرو ثبت شده است.
                 </p>
               </div>
@@ -411,12 +411,12 @@ export function ProfileView({ id, isMe }: { id: string; isMe?: boolean }) {
               <li key={course.id}>
                 <a
                   href={`#/course/${course.id}`}
-                  className="flex items-center gap-3 border-2 border-ink bg-white p-3 transition-all duration-150 hover:-translate-y-0.5 hover:border-primary focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                  className="flex items-center gap-3 border-2 border-edge bg-card p-3 transition-all duration-150 hover:-translate-y-0.5 hover:border-primary focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
                 >
                   <CourseCover
                     src={course.coverUrl}
                     title={course.title}
-                    className="h-16 w-24 shrink-0 border-2 border-ink"
+                    className="h-16 w-24 shrink-0 border-2 border-edge"
                   />
                   <span className="min-w-0 flex-1">
                     <span className="line-clamp-2 block text-sm font-black leading-6">{course.title}</span>
@@ -450,14 +450,14 @@ export function ProfileView({ id, isMe }: { id: string; isMe?: boolean }) {
               <a
                 key={e.id}
                 href={`#/exam/${e.id}`}
-                className="block border-2 border-ink bg-white p-4 transition-all duration-150 hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_var(--color-ink)]"
+                className="block border-2 border-edge bg-card p-4 transition-all duration-150 hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_var(--color-ink)]"
               >
                 <h3 className="text-sm font-black leading-7">{e.title}</h3>
-                <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-500">
+                <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
                   <span className="oeg-mono">{faNumber(e.questionCount)} سؤال</span>
                   <span className="oeg-mono">{faNumber(e.attemptCount)} شرکت‌کننده</span>
                   {e.avgScore !== null && (
-                    <span className="oeg-mono font-black text-gray-600">
+                    <span className="oeg-mono font-black text-muted-foreground">
                       میانگین {faNumber(Math.round(e.avgScore))}٪
                     </span>
                   )}
@@ -479,10 +479,10 @@ export function ProfileView({ id, isMe }: { id: string; isMe?: boolean }) {
               <a
                 key={l.id}
                 href={`#/lesson/${l.id}`}
-                className="block border-2 border-ink bg-white p-4 transition-all duration-150 hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_var(--color-ink)]"
+                className="block border-2 border-edge bg-card p-4 transition-all duration-150 hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_var(--color-ink)]"
               >
                 <h3 className="text-sm font-black leading-7">{l.title}</h3>
-                <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-500">
+                <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
                   <span>{l.stage} · {l.grade}</span>
                   <span>{l.subject}</span>
                   <span className="oeg-mono">{faNumber(l.stepCount)} گام</span>

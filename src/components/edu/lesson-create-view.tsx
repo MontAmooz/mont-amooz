@@ -129,7 +129,7 @@ function BranchingEditor({
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
-        className="flex w-full items-center justify-between border-2 border-gray-200 bg-gray-50 px-3 py-2 text-xs font-black text-gray-600 hover:border-gray-300"
+        className="flex w-full items-center justify-between border-2 border-border bg-muted px-3 py-2 text-xs font-black text-muted-foreground hover:border-border"
         aria-expanded={open}
         aria-label="تنظیم مسیر شرطی گام"
       >
@@ -139,15 +139,15 @@ function BranchingEditor({
         {open ? <ChevronUp className="size-3.5" aria-hidden="true" /> : <ChevronDown className="size-3.5" aria-hidden="true" />}
       </button>
       {open && (
-        <div className="space-y-3 border-2 border-t-0 border-gray-200 p-3">
+        <div className="space-y-3 border-2 border-t-0 border-border p-3">
           <div className="space-y-1.5">
-            <Label className="text-xs font-black text-gray-500">اگر پاسخ درست بود برو به</Label>
+            <Label className="text-xs font-black text-muted-foreground">اگر پاسخ درست بود برو به</Label>
             <Select
               value={nextOnCorrect === null ? BRANCH_NONE : String(nextOnCorrect)}
               onValueChange={(v) => onChange({ nextOnCorrect: v === BRANCH_NONE ? null : Number(v) })}
               disabled={disabled}
             >
-              <SelectTrigger className="h-10 w-full border-2 bg-white font-medium" aria-label="مقصد پاسخ درست">
+              <SelectTrigger className="h-10 w-full border-2 bg-card font-medium" aria-label="مقصد پاسخ درست">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -160,13 +160,13 @@ function BranchingEditor({
           </div>
           {graded && (
             <div className="space-y-1.5">
-              <Label className="text-xs font-black text-gray-500">اگر پاسخ غلط بود برو به</Label>
+              <Label className="text-xs font-black text-muted-foreground">اگر پاسخ غلط بود برو به</Label>
               <Select
                 value={nextOnWrong === null ? BRANCH_NONE : String(nextOnWrong)}
                 onValueChange={(v) => onChange({ nextOnWrong: v === BRANCH_NONE ? null : Number(v) })}
                 disabled={disabled}
               >
-                <SelectTrigger className="h-10 w-full border-2 bg-white font-medium" aria-label="مقصد پاسخ غلط">
+                <SelectTrigger className="h-10 w-full border-2 bg-card font-medium" aria-label="مقصد پاسخ غلط">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -178,7 +178,7 @@ function BranchingEditor({
               </Select>
             </div>
           )}
-          <p className="text-xs leading-6 text-gray-400">
+          <p className="text-xs leading-6 text-muted-foreground">
             اگر گام‌های دارای مسیر شرطی ایجاد حلقه کنند، ممکن است دانش‌آموز گیر کند. از حلقهٔ بی‌پایان پرهیز کنید.
           </p>
         </div>
@@ -534,7 +534,7 @@ export function LessonCreateView({ editId }: { editId?: string }) {
     <div className="mx-auto max-w-3xl px-4 py-10">
       <h1 className="text-2xl font-black md:text-3xl">{isEdit ? "ویرایش درس تعاملی" : "ساخت درس تعاملی"}</h1>
       {hasProgress && (
-        <div className="mt-4 border-2 border-gold bg-gold/10 p-3 text-sm font-medium text-[#7a5c1e]">
+        <div className="mt-4 border-2 border-gold bg-gold/10 p-3 text-sm font-medium text-[#7a5c1e] max-lg:text-[#E8C97A]">
           این درس شرکت‌کننده دارد؛ فقط مشخصات قابل ویرایش است.
         </div>
       )}
@@ -543,18 +543,18 @@ export function LessonCreateView({ editId }: { editId?: string }) {
       <ol className="mt-8 flex items-center" aria-label="مراحل ساخت درس">
         {wizardSteps.map((label, i) => (
           <Fragment key={label}>
-            {i > 0 && <div aria-hidden="true" className="h-0.5 flex-1 border-t-2 border-gray-200" />}
+            {i > 0 && <div aria-hidden="true" className="h-0.5 flex-1 border-t-2 border-border" />}
             <li className="flex flex-col items-center gap-1 px-3">
               <span
                 aria-current={i === step ? "step" : undefined}
                 className={cn(
                   "flex size-9 items-center justify-center border-2 text-sm font-black",
-                  i === step ? "border-ink bg-ink text-white" : "border-gray-200 bg-white text-gray-400"
+                  i === step ? "border-edge bg-foreground text-background" : "border-border bg-card text-muted-foreground"
                 )}
               >
                 {faNumber(i + 1)}
               </span>
-              <span className={cn("text-xs font-bold", i === step ? "text-ink" : "text-gray-400")}>
+              <span className={cn("text-xs font-bold", i === step ? "text-foreground" : "text-muted-foreground")}>
                 {label}
               </span>
             </li>
@@ -562,7 +562,7 @@ export function LessonCreateView({ editId }: { editId?: string }) {
         ))}
       </ol>
 
-      <div className="mt-8 border-2 border-ink bg-white p-4 md:p-8">
+      <div className="mt-8 border-2 border-edge bg-card p-4 md:p-8">
         {step === 0 && (
           <div className="space-y-5">
             <div className="space-y-1.5">
@@ -574,7 +574,7 @@ export function LessonCreateView({ editId }: { editId?: string }) {
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="مثلاً: مشتق به‌زبان ساده — از نرخ تغییر تا شیب مماس"
-                className="h-11 border-2 bg-white md:h-10"
+                className="h-11 border-2 bg-card md:h-10"
               />
             </div>
             <div className="space-y-1.5">
@@ -584,7 +584,7 @@ export function LessonCreateView({ editId }: { editId?: string }) {
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="این درس برای چه کسی است و چه چیزی یاد می‌گیرد…"
-                className="min-h-20 border-2 bg-white leading-7"
+                className="min-h-20 border-2 bg-card leading-7"
               />
             </div>
             <div className="grid gap-5 sm:grid-cols-2">
@@ -597,7 +597,7 @@ export function LessonCreateView({ editId }: { editId?: string }) {
                     if (grade && !isValidStageGrade(v, grade)) setGrade("");
                   }}
                 >
-                  <SelectTrigger className="h-11 w-full border-2 bg-white font-medium md:h-10" aria-label="مقطع">
+                  <SelectTrigger className="h-11 w-full border-2 bg-card font-medium md:h-10" aria-label="مقطع">
                     <SelectValue placeholder="انتخاب کنید" />
                   </SelectTrigger>
                   <SelectContent>
@@ -610,7 +610,7 @@ export function LessonCreateView({ editId }: { editId?: string }) {
               <div className="space-y-1.5">
                 <Label className="text-sm font-black">پایهٔ تحصیلی <span className="text-danger">*</span></Label>
                 <Select value={grade} onValueChange={setGrade}>
-                  <SelectTrigger className="h-11 w-full border-2 bg-white font-medium md:h-10" aria-label="پایه">
+                  <SelectTrigger className="h-11 w-full border-2 bg-card font-medium md:h-10" aria-label="پایه">
                     <SelectValue placeholder="انتخاب کنید" />
                   </SelectTrigger>
                   <SelectContent>
@@ -623,7 +623,7 @@ export function LessonCreateView({ editId }: { editId?: string }) {
               <div className="space-y-1.5">
                 <Label className="text-sm font-black">درس <span className="text-danger">*</span></Label>
                 <Select value={subject} onValueChange={setSubject}>
-                  <SelectTrigger className="h-11 w-full border-2 bg-white font-medium md:h-10" aria-label="درس">
+                  <SelectTrigger className="h-11 w-full border-2 bg-card font-medium md:h-10" aria-label="درس">
                     <SelectValue placeholder="انتخاب کنید" />
                   </SelectTrigger>
                   <SelectContent>
@@ -647,11 +647,11 @@ export function LessonCreateView({ editId }: { editId?: string }) {
                   value={estimatedMinutes}
                   onChange={(e) => setEstimatedMinutes(e.target.value)}
                   placeholder="مثلاً 15"
-                  className="oeg-mono h-11 w-40 border-2 bg-white md:h-10"
+                  className="oeg-mono h-11 w-40 border-2 bg-card md:h-10"
                 />
-                <p className="text-xs text-gray-400">به دانش‌آموز نمایش داده می‌شود (۱ تا ۶۰۰).</p>
+                <p className="text-xs text-muted-foreground">به دانش‌آموز نمایش داده می‌شود (۱ تا ۶۰۰).</p>
               </div>
-              <label className="flex cursor-pointer items-center gap-2 text-sm font-bold text-gray-600">
+              <label className="flex cursor-pointer items-center gap-2 text-sm font-bold text-muted-foreground">
                 <input
                   type="checkbox"
                   checked={published}
@@ -667,7 +667,7 @@ export function LessonCreateView({ editId }: { editId?: string }) {
         {step === 1 && (
           <div className="space-y-5">
             {steps.map((s, si) => (
-              <fieldset key={si} className="border-2 border-ink p-4" disabled={hasProgress}>
+              <fieldset key={si} className="border-2 border-edge p-4" disabled={hasProgress}>
                 <legend className="flex items-center gap-1 px-2 text-xs font-black">
                   گام {faNumber(si + 1)} — {TYPE_LABEL[s.type]}
                   {!hasProgress && (
@@ -678,7 +678,7 @@ export function LessonCreateView({ editId }: { editId?: string }) {
                         size="sm"
                         onClick={() => moveStep(si, -1)}
                         disabled={si === 0}
-                        className="size-7 border-2 border-gray-200 p-0 text-gray-500"
+                        className="size-7 border-2 border-border p-0 text-muted-foreground"
                         aria-label={`جابه‌جایی گام ${si + 1} به بالا`}
                       >
                         <ChevronUp className="size-3.5" aria-hidden="true" />
@@ -689,7 +689,7 @@ export function LessonCreateView({ editId }: { editId?: string }) {
                         size="sm"
                         onClick={() => moveStep(si, 1)}
                         disabled={si === steps.length - 1}
-                        className="size-7 border-2 border-gray-200 p-0 text-gray-500"
+                        className="size-7 border-2 border-border p-0 text-muted-foreground"
                         aria-label={`جابه‌جایی گام ${si + 1} به پایین`}
                       >
                         <ChevronDown className="size-3.5" aria-hidden="true" />
@@ -719,7 +719,7 @@ export function LessonCreateView({ editId }: { editId?: string }) {
                       : "متن سؤال (Markdown؛ فرمول با $…$)…"
                   }
                   aria-label={`متن گام ${si + 1}`}
-                  className="min-h-24 border-2 bg-white leading-7"
+                  className="min-h-24 border-2 bg-card leading-7"
                   disabled={hasProgress}
                 />
 
@@ -745,7 +745,7 @@ export function LessonCreateView({ editId }: { editId?: string }) {
                           }
                           placeholder={`گزینهٔ ${faNumber(oi + 1)}`}
                           aria-label={`متن گزینهٔ ${oi + 1} گام ${si + 1}`}
-                          className="h-10 border-2 bg-white"
+                          className="h-10 border-2 bg-card"
                           disabled={hasProgress}
                         />
                         {s.options.length > 2 && !hasProgress && (
@@ -760,7 +760,7 @@ export function LessonCreateView({ editId }: { editId?: string }) {
                                   s.correctIndex === oi ? 0 : s.correctIndex > oi ? s.correctIndex - 1 : s.correctIndex,
                               })
                             }
-                            className="h-9 shrink-0 border-2 border-gray-200 font-bold text-gray-500"
+                            className="h-9 shrink-0 border-2 border-border font-bold text-muted-foreground"
                             aria-label={`حذف گزینهٔ ${oi + 1} گام ${si + 1}`}
                           >
                             <Trash2 className="size-3" aria-hidden="true" />
@@ -774,7 +774,7 @@ export function LessonCreateView({ editId }: { editId?: string }) {
                         variant="outline"
                         size="sm"
                         onClick={() => setStepDraft(si, { options: [...s.options, ""] })}
-                        className="h-8 border-2 border-gray-200 font-bold"
+                        className="h-8 border-2 border-border font-bold"
                       >
                         <Plus className="size-3" aria-hidden="true" /> افزودن گزینه
                       </Button>
@@ -785,7 +785,7 @@ export function LessonCreateView({ editId }: { editId?: string }) {
                 {s.type === "NUMERIC" && (
                   <div className="mt-3 flex flex-wrap items-end gap-4">
                     <div className="space-y-1.5">
-                      <Label className="text-xs font-black text-gray-500">پاسخ صحیح</Label>
+                      <Label className="text-xs font-black text-muted-foreground">پاسخ صحیح</Label>
                       <Input
                         dir="ltr"
                         inputMode="decimal"
@@ -793,12 +793,12 @@ export function LessonCreateView({ editId }: { editId?: string }) {
                         onChange={(e) => setStepDraft(si, { correctNumeric: e.target.value })}
                         placeholder="مثلاً 12.5"
                         aria-label={`پاسخ صحیح گام ${si + 1}`}
-                        className="oeg-mono h-10 w-40 border-2 bg-white"
+                        className="oeg-mono h-10 w-40 border-2 bg-card"
                         disabled={hasProgress}
                       />
                     </div>
                     <div className="space-y-1.5">
-                      <Label className="text-xs font-black text-gray-500">تلورانس (اختیاری)</Label>
+                      <Label className="text-xs font-black text-muted-foreground">تلورانس (اختیاری)</Label>
                       <Input
                         dir="ltr"
                         inputMode="decimal"
@@ -806,7 +806,7 @@ export function LessonCreateView({ editId }: { editId?: string }) {
                         onChange={(e) => setStepDraft(si, { tolerance: e.target.value })}
                         placeholder="0"
                         aria-label={`تلورانس گام ${si + 1}`}
-                        className="oeg-mono h-10 w-32 border-2 bg-white"
+                        className="oeg-mono h-10 w-32 border-2 bg-card"
                         disabled={hasProgress}
                       />
                     </div>
@@ -815,15 +815,15 @@ export function LessonCreateView({ editId }: { editId?: string }) {
 
                 {s.type === "FILL_BLANK" && (
                   <div className="mt-3 space-y-2">
-                    <p className="border-2 border-dashed border-gray-200 bg-gray-50 px-3 py-2 text-xs leading-6 text-gray-500">
+                    <p className="border-2 border-dashed border-border bg-muted px-3 py-2 text-xs leading-6 text-muted-foreground">
                       در متن سؤال هر جا که پاسخ باید بیاید <code dir="ltr" className="oeg-mono">___</code> بنویسید.
                       تعداد <code dir="ltr" className="oeg-mono">___</code> در متن باید با تعداد پاسخ‌های زیر برابر باشد
                       (الان: <b>{faNumber(countBlanks(s.content))}</b> در متن، <b>{faNumber(s.blanks.length)}</b> پاسخ).
                     </p>
                     {s.blanks.map((b, bi) => (
-                      <div key={bi} className="space-y-2 border-2 border-gray-200 p-3">
+                      <div key={bi} className="space-y-2 border-2 border-border p-3">
                         <div className="flex items-center justify-between">
-                          <Label className="text-xs font-black text-gray-500">جای خالی {faNumber(bi + 1)}</Label>
+                          <Label className="text-xs font-black text-muted-foreground">جای خالی {faNumber(bi + 1)}</Label>
                           {s.blanks.length > 1 && !hasProgress && (
                             <Button
                               type="button"
@@ -832,7 +832,7 @@ export function LessonCreateView({ editId }: { editId?: string }) {
                               onClick={() =>
                                 setStepDraft(si, { blanks: s.blanks.filter((_, j) => j !== bi) })
                               }
-                              className="h-8 border-2 border-gray-200 font-bold text-gray-500"
+                              className="h-8 border-2 border-border font-bold text-muted-foreground"
                               aria-label={`حذف جای خالی ${bi + 1} گام ${si + 1}`}
                             >
                               <Trash2 className="size-3" aria-hidden="true" />
@@ -850,7 +850,7 @@ export function LessonCreateView({ editId }: { editId?: string }) {
                           }
                           placeholder="پاسخ صحیح (مثلاً 3x^2)"
                           aria-label={`پاسخ صحیح جای خالی ${bi + 1} گام ${si + 1}`}
-                          className="oeg-mono h-10 border-2 bg-white"
+                          className="oeg-mono h-10 border-2 bg-card"
                           disabled={hasProgress}
                         />
                         <Input
@@ -864,10 +864,10 @@ export function LessonCreateView({ editId }: { editId?: string }) {
                           }
                           placeholder="راهنمای اختیاری برای دانش‌آموز"
                           aria-label={`راهنمای جای خالی ${bi + 1} گام ${si + 1}`}
-                          className="h-10 border-2 bg-white"
+                          className="h-10 border-2 bg-card"
                           disabled={hasProgress}
                         />
-                        <label className="flex cursor-pointer items-center gap-2 text-xs font-bold text-gray-600">
+                        <label className="flex cursor-pointer items-center gap-2 text-xs font-bold text-muted-foreground">
                           <input
                             type="checkbox"
                             checked={b.caseSensitive}
@@ -895,7 +895,7 @@ export function LessonCreateView({ editId }: { editId?: string }) {
                             blanks: [...s.blanks, { correctAnswer: "", hint: "", caseSensitive: false }],
                           })
                         }
-                        className="h-8 border-2 border-gray-200 font-bold"
+                        className="h-8 border-2 border-border font-bold"
                       >
                         <Plus className="size-3" aria-hidden="true" /> افزودن جای خالی (حداکثر ۳)
                       </Button>
@@ -914,16 +914,16 @@ export function LessonCreateView({ editId }: { editId?: string }) {
                         e.target.value = "";
                       }}
                       aria-label={`فایل تصویر گام ${si + 1}`}
-                      className="block w-full text-sm text-gray-500 file:me-3 file:border-2 file:border-ink file:bg-white file:px-3 file:py-1.5 file:text-sm file:font-black"
+                      className="block w-full text-sm text-muted-foreground file:me-3 file:border-2 file:border-edge file:bg-card file:px-3 file:py-1.5 file:text-sm file:font-black"
                       disabled={hasProgress || uploadingIndex === si}
                     />
                     {uploadingIndex === si && (
-                      <p className="flex items-center gap-2 text-sm font-bold text-gray-500">
+                      <p className="flex items-center gap-2 text-sm font-bold text-muted-foreground">
                         <Spinner /> در حال آپلود…
                       </p>
                     )}
                     {s.imageUrl && (
-                      <div className="border-2 border-ink bg-white p-2">
+                      <div className="border-2 border-edge bg-card p-2">
                         <img
                           src={s.imageUrl}
                           alt={`پیش‌نمایش تصویر گام ${si + 1}`}
@@ -936,20 +936,20 @@ export function LessonCreateView({ editId }: { editId?: string }) {
                       onChange={(e) => setStepDraft(si, { imageCaption: e.target.value })}
                       placeholder="توضیح تصویر (اختیاری — حداکثر ۲۰۰ نویسه)"
                       aria-label={`توضیح تصویر گام ${si + 1}`}
-                      className="h-10 border-2 bg-white"
+                      className="h-10 border-2 bg-card"
                       disabled={hasProgress}
                     />
                   </div>
                 )}
 
                 <div className="mt-3 space-y-1.5">
-                  <Label className="text-xs font-black text-gray-500">توضیح پاسخ اشتباه (اختیاری)</Label>
+                  <Label className="text-xs font-black text-muted-foreground">توضیح پاسخ اشتباه (اختیاری)</Label>
                   <Textarea
                     value={s.explanation}
                     onChange={(e) => setStepDraft(si, { explanation: e.target.value })}
                     placeholder="وقتی دانش‌آموز اشتباه زد چه توضیحی ببینید؟ (Markdown پشتیبانی می‌شود)"
                     aria-label={`توضیح گام ${si + 1}`}
-                    className="min-h-16 border-2 bg-white leading-7"
+                    className="min-h-16 border-2 bg-card leading-7"
                     disabled={hasProgress}
                   />
                 </div>
@@ -976,7 +976,7 @@ export function LessonCreateView({ editId }: { editId?: string }) {
                       setSteps((prev) => [...prev, emptyStep(v as DraftStep["type"])]);
                     }}
                   >
-                    <SelectTrigger className="h-11 w-44 border-2 border-ink font-black" aria-label="افزودن گام جدید">
+                    <SelectTrigger className="h-11 w-44 border-2 border-edge font-black" aria-label="افزودن گام جدید">
                       <SelectValue placeholder="افزودن گام…" />
                     </SelectTrigger>
                     <SelectContent>
@@ -988,10 +988,10 @@ export function LessonCreateView({ editId }: { editId?: string }) {
                     </SelectContent>
                   </Select>
                 </div>
-                <span className="oeg-mono text-xs text-gray-400">{faNumber(steps.length)} از ۴۰ گام</span>
+                <span className="oeg-mono text-xs text-muted-foreground">{faNumber(steps.length)} از ۴۰ گام</span>
               </div>
             )}
-            <p className="text-xs leading-6 text-gray-400">
+            <p className="text-xs leading-6 text-muted-foreground">
               پیشنهاد: گام اول «متن» باشد (مقدمهٔ درس)، بعد تمرین‌های چندگزینه‌ای و عددی.
             </p>
           </div>
@@ -1000,10 +1000,10 @@ export function LessonCreateView({ editId }: { editId?: string }) {
         {step === 2 && (
           <div>
             <h2 className="font-black">پیش‌نمایش</h2>
-            <p className="mt-1 text-xs text-gray-400">
+            <p className="mt-1 text-xs text-muted-foreground">
               همین چیزی است که دانش‌آموز می‌بیند (پاسخ‌های صحیح در پیش‌نمایش علامت خورده‌اند).
             </p>
-            <dl className="mt-4 border-2 border-ink">
+            <dl className="mt-4 border-2 border-edge">
               {(
                 [
                   ["عنوان", title],
@@ -1015,22 +1015,22 @@ export function LessonCreateView({ editId }: { editId?: string }) {
               ).map(([key, value], i) => (
                 <div
                   key={key}
-                  className={cn("grid grid-cols-[110px_1fr] gap-3 p-3 text-sm", i > 0 && "border-t-2 border-gray-100")}
+                  className={cn("grid grid-cols-[110px_1fr] gap-3 p-3 text-sm", i > 0 && "border-t-2 border-border")}
                 >
-                  <dt className="font-black text-gray-500">{key}</dt>
+                  <dt className="font-black text-muted-foreground">{key}</dt>
                   <dd className="min-w-0 break-words font-medium">{value}</dd>
                 </div>
               ))}
             </dl>
             <ol className="mt-4 space-y-2">
               {steps.map((s, si) => (
-                <li key={si} className="border-2 border-gray-200 p-3 text-sm">
+                <li key={si} className="border-2 border-border p-3 text-sm">
                   <b>
                     {faNumber(si + 1)}. {TYPE_LABEL[s.type]}
                   </b>
-                  <p className="mt-1 whitespace-pre-wrap leading-7 text-gray-700">{s.content}</p>
+                  <p className="mt-1 whitespace-pre-wrap leading-7 text-muted-foreground">{s.content}</p>
                   {s.type === "MC" ? (
-                    <ul className="mt-1 space-y-0.5 text-gray-600">
+                    <ul className="mt-1 space-y-0.5 text-muted-foreground">
                       {s.options.map((o, oi) => (
                         <li key={oi} className={cn(oi === s.correctIndex && "font-black text-success")}>
                           {oi === s.correctIndex ? "✓" : "○"} {o}
@@ -1045,7 +1045,7 @@ export function LessonCreateView({ editId }: { editId?: string }) {
                     </p>
                   ) : null}
                   {s.type === "FILL_BLANK" ? (
-                    <ul className="mt-1 space-y-0.5 text-gray-600">
+                    <ul className="mt-1 space-y-0.5 text-muted-foreground">
                       {s.blanks.map((b, bi) => (
                         <li key={bi} className="font-black text-success">
                           ✓ جای خالی {faNumber(bi + 1)}: {b.correctAnswer}
@@ -1059,13 +1059,13 @@ export function LessonCreateView({ editId }: { editId?: string }) {
                       <img
                         src={s.imageUrl}
                         alt={`پیش‌نمایش تصویر گام ${si + 1}`}
-                        className="max-h-40 w-auto max-w-full border-2 border-ink"
+                        className="max-h-40 w-auto max-w-full border-2 border-edge"
                       />
-                      {s.imageCaption && <p className="mt-1 text-xs text-gray-500">{s.imageCaption}</p>}
+                      {s.imageCaption && <p className="mt-1 text-xs text-muted-foreground">{s.imageCaption}</p>}
                     </div>
                   ) : null}
                   {(s.nextOnCorrect !== null || s.nextOnWrong !== null) && (
-                    <p className="mt-1 text-xs font-bold text-gray-400">
+                    <p className="mt-1 text-xs font-bold text-muted-foreground">
                       مسیر شرطی:
                       {s.nextOnCorrect !== null && ` درست → گام ${faNumber(s.nextOnCorrect + 1)}`}
                       {s.nextOnCorrect === null && gradedType(s.type) && " درست → گام بعدی"}
@@ -1085,7 +1085,7 @@ export function LessonCreateView({ editId }: { editId?: string }) {
           <Button
             variant="outline"
             onClick={() => setStep((s) => s - 1)}
-            className="h-11 border-2 border-ink font-bold md:h-10"
+            className="h-11 border-2 border-edge font-bold md:h-10"
           >
             <ArrowRight className="size-4" aria-hidden="true" /> مرحلهٔ قبل
           </Button>
@@ -1093,14 +1093,14 @@ export function LessonCreateView({ editId }: { editId?: string }) {
           <span />
         )}
         {step < 2 ? (
-          <Button onClick={next} className="h-11 border-2 border-ink px-6 font-black md:h-10">
+          <Button onClick={next} className="h-11 border-2 border-edge px-6 font-black md:h-10">
             مرحلهٔ بعد
           </Button>
         ) : (
           <Button
             onClick={() => void save()}
             disabled={busy}
-            className="oeg-hard-shadow h-12 border-2 border-ink px-8 text-base font-black transition-all duration-150 active:translate-x-1 active:translate-y-1 active:shadow-none"
+            className="oeg-hard-shadow h-12 border-2 border-edge px-8 text-base font-black transition-all duration-150 active:translate-x-1 active:translate-y-1 active:shadow-none"
           >
             {busy ? <Spinner /> : <Check className="size-5" aria-hidden="true" />}
             {isEdit ? "ذخیرهٔ تغییرات" : published ? "ایجاد و انتشار درس" : "ایجاد درس"}

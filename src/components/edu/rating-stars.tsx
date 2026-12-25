@@ -40,7 +40,7 @@ export function RatingStars({ value, size = "sm", onChange, className }: RatingS
             aria-hidden="true"
             className={cn(
               SIZES[size],
-              i <= filled ? "fill-gold text-gold" : "fill-gray-200 text-gray-300"
+              i <= filled ? "fill-gold text-gold" : "fill-border text-border"
             )}
           />
         ))}
@@ -69,7 +69,7 @@ export function RatingStars({ value, size = "sm", onChange, className }: RatingS
             aria-hidden="true"
             className={cn(
               SIZES[size],
-              i <= active ? "fill-gold text-gold" : "fill-gray-100 text-gray-300"
+              i <= active ? "fill-gold text-gold" : "fill-border text-border"
             )}
           />
         </button>

@@ -85,9 +85,9 @@ export function PamphletQA({
     <div className="space-y-6">
       {/* composer */}
       {user ? (
-        <div className="border-2 border-ink bg-white p-4">
+        <div className="border-2 border-edge bg-card p-4">
           {replyTo && (
-            <div className="mb-3 flex items-center justify-between border-2 border-dashed border-gray-300 bg-gray-50 px-3 py-2 text-xs text-gray-600">
+            <div className="mb-3 flex items-center justify-between border-2 border-dashed border-border bg-muted px-3 py-2 text-xs text-muted-foreground">
               <span>
                 در پاسخ به پیام <span className="font-black">{replyTo.author.fullName}</span>
               </span>
@@ -109,13 +109,13 @@ export function PamphletQA({
             aria-label="متن پرسش یا پاسخ"
           />
           <div className="mt-3 flex items-center justify-between">
-            <span className="oeg-mono text-xs text-gray-400">
+            <span className="oeg-mono text-xs text-muted-foreground">
               {toFaDigits(body.length)} / ۳۰۰۰
             </span>
             <Button
               onClick={() => void submit()}
               disabled={busy || body.trim().length < 2}
-              className="h-11 border-2 border-ink font-black md:h-10"
+              className="h-11 border-2 border-edge font-black md:h-10"
             >
               {busy ? <Spinner /> : <MessageCircle className="size-4" aria-hidden="true" />}
               {replyTo ? "ارسال پاسخ" : "ارسال پرسش"}
@@ -185,14 +185,14 @@ function CommentRow({
     <article
       className={cn(
         "border-2",
-        isReply ? "border-gray-200 bg-gray-50" : "border-ink bg-white"
+        isReply ? "border-border bg-muted" : "border-edge bg-card"
       )}
     >
       <div className={cn("p-3 md:p-4", isReply && "ms-6 md:ms-10")}>
         <div className="flex flex-wrap items-center gap-2">
           <InitialsAvatar
             name={comment.author.fullName}
-            className="size-7 border-2 border-ink bg-primary text-xs"
+            className="size-7 border-2 border-edge bg-primary text-xs"
           />
           <span className="text-sm font-black">{comment.author.fullName}</span>
           {comment.author.isPamphletAuthor && (
@@ -201,14 +201,14 @@ function CommentRow({
             </span>
           )}
           {comment.author.isAdmin && (
-            <span className="border-2 border-gold bg-gold/15 px-1.5 text-[11px] font-black text-[#8a6a24]">
+            <span className="border-2 border-gold bg-gold/15 px-1.5 text-[11px] font-black text-[#8a6a24] max-lg:text-[#E8C97A]">
               مدیر
             </span>
           )}
-          <span className="ms-auto text-xs text-gray-400">{faRelative(comment.createdAt)}</span>
+          <span className="ms-auto text-xs text-muted-foreground">{faRelative(comment.createdAt)}</span>
         </div>
         {comment.deleted ? (
-          <p className="mt-2 text-sm italic text-gray-400">[این پیام حذف شده است]</p>
+          <p className="mt-2 text-sm italic text-muted-foreground">[این پیام حذف شده است]</p>
         ) : (
           <div className="mt-2 text-sm leading-7">
             <MarkdownViewer content={comment.body} />
@@ -220,7 +220,7 @@ function CommentRow({
               <button
                 type="button"
                 onClick={onReply}
-                className="text-gray-500 hover:text-primary"
+                className="text-muted-foreground hover:text-primary"
               >
                 پاسخ
               </button>
@@ -238,7 +238,7 @@ function CommentRow({
               <button
                 type="button"
                 onClick={() => onReport(comment)}
-                className="text-gray-400 hover:text-danger"
+                className="text-muted-foreground hover:text-danger"
               >
                 گزارش
               </button>

@@ -45,12 +45,12 @@ export function ExamResultView({ examId, attemptId }: { examId: string; attemptI
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-10">
-      <a href={`#/exam/${examId}`} className="text-sm font-bold text-gray-500 hover:text-primary">
+      <a href={`#/exam/${examId}`} className="text-sm font-bold text-muted-foreground hover:text-primary">
         ← بازگشت به آزمون
       </a>
 
       {/* score header */}
-      <div className={cn("mt-4 flex flex-wrap items-center gap-5 border-2 bg-white p-6", gradeBorder)}>
+      <div className={cn("mt-4 flex flex-wrap items-center gap-5 border-2 bg-card p-6", gradeBorder)}>
         <div
           className={cn(
             "flex size-20 shrink-0 items-center justify-center rounded-full border-4 text-xl font-black",
@@ -64,7 +64,7 @@ export function ExamResultView({ examId, attemptId }: { examId: string; attemptI
         </div>
         <div className="min-w-0">
           <h1 className="text-xl font-black md:text-2xl">{d.exam.title}</h1>
-          <p className="oeg-mono mt-1 text-sm font-bold text-gray-600">
+          <p className="oeg-mono mt-1 text-sm font-bold text-muted-foreground">
             {faNumber(d.totalScore)} از {faNumber(d.maxScore)}
             {d.status === "SUBMITTED" && (
               <span className="ms-2 font-sans text-xs text-gold">
@@ -72,7 +72,7 @@ export function ExamResultView({ examId, attemptId }: { examId: string; attemptI
               </span>
             )}
           </p>
-          {d.submittedAt && <p className="mt-1 text-xs text-gray-400">{faRelative(d.submittedAt)}</p>}
+          {d.submittedAt && <p className="mt-1 text-xs text-muted-foreground">{faRelative(d.submittedAt)}</p>}
         </div>
         {d.timeLimitReached && (
           <Badge variant="outline" className="ms-auto border-2 border-danger px-3 py-1 font-black text-danger">
@@ -96,7 +96,7 @@ export function ExamResultView({ examId, attemptId }: { examId: string; attemptI
           const isEssay = q.type === "ESSAY";
           const essayGraded = isEssay && q.awardedPoints !== null;
           return (
-            <li key={q.id} className="border-2 border-ink bg-white p-4 md:p-5">
+            <li key={q.id} className="border-2 border-edge bg-card p-4 md:p-5">
               <div className="flex items-start gap-3">
                 {isEssay ? (
                   essayGraded ? (
@@ -112,17 +112,17 @@ export function ExamResultView({ examId, attemptId }: { examId: string; attemptI
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-bold leading-7">
                     {toFaDigits(q.order)}. {q.text}
-                    <span className="ms-2 text-xs text-gray-400">
+                    <span className="ms-2 text-xs text-muted-foreground">
                       ({isEssay ? "تشریحی" : "چهارگزینه‌ای"} · {faNumber(q.points)} امتیاز)
                     </span>
                   </p>
 
                   {isEssay ? (
                     <>
-                      <div className="mt-2 border-2 border-gray-200 bg-gray-50 p-3">
-                        <p className="text-xs font-black text-gray-400">پاسخ شما:</p>
-                        <p className="mt-1 whitespace-pre-wrap text-sm leading-7 text-gray-700">
-                          {q.studentAnswer?.trim() || <span className="text-gray-400">بی‌پاسخ</span>}
+                      <div className="mt-2 border-2 border-border bg-muted p-3">
+                        <p className="text-xs font-black text-muted-foreground">پاسخ شما:</p>
+                        <p className="mt-1 whitespace-pre-wrap text-sm leading-7 text-muted-foreground">
+                          {q.studentAnswer?.trim() || <span className="text-muted-foreground">بی‌پاسخ</span>}
                         </p>
                       </div>
                       {essayGraded && (
@@ -131,7 +131,7 @@ export function ExamResultView({ examId, attemptId }: { examId: string; attemptI
                             امتیاز داده‌شده: {faNumber(q.awardedPoints ?? 0)} از {faNumber(q.points)}
                           </p>
                           {q.teacherComment && (
-                            <p className="mt-1 text-xs leading-6 text-gray-600">
+                            <p className="mt-1 text-xs leading-6 text-muted-foreground">
                               نظر معلم: {q.teacherComment}
                             </p>
                           )}
@@ -155,7 +155,7 @@ export function ExamResultView({ examId, attemptId }: { examId: string; attemptI
                                 ? "border-success bg-success/10 font-bold text-success"
                                 : mine
                                   ? "border-danger bg-danger/10 font-bold text-danger"
-                                  : "border-gray-200 text-gray-600"
+                                  : "border-border text-muted-foreground"
                             )}
                           >
                             {o.text}
@@ -165,7 +165,7 @@ export function ExamResultView({ examId, attemptId }: { examId: string; attemptI
                         );
                       })}
                       {!q.studentAnswer && (
-                        <p className="mt-1 text-xs text-gray-400">این سؤال بی‌پاسخ بود.</p>
+                        <p className="mt-1 text-xs text-muted-foreground">این سؤال بی‌پاسخ بود.</p>
                       )}
                     </ul>
                   )}
@@ -180,7 +180,7 @@ export function ExamResultView({ examId, attemptId }: { examId: string; attemptI
         <Button
           variant="outline"
           onClick={() => navigate(`#/exam/${examId}`)}
-          className="h-11 border-2 border-ink font-black"
+          className="h-11 border-2 border-edge font-black"
         >
           بازگشت به آزمون
         </Button>

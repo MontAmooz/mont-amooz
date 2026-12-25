@@ -77,7 +77,7 @@ export function ReportDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="border-2 border-ink sm:max-w-md">
+      <DialogContent className="border-2 border-edge sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-xl font-black">
             <Flag className="size-5 text-primary" aria-hidden="true" /> گزارش محتوا
@@ -98,7 +98,7 @@ export function ReportDialog({
             <Label
               key={r.value}
               htmlFor={`report-reason-${r.value}`}
-              className="flex cursor-pointer items-center gap-2 border-2 border-gray-200 px-3 py-2 text-sm font-bold hover:border-ink"
+              className="flex cursor-pointer items-center gap-2 border-2 border-border px-3 py-2 text-sm font-bold hover:border-edge"
             >
               <RadioGroupItem value={r.value} id={`report-reason-${r.value}`} />
               {r.label}
@@ -118,21 +118,21 @@ export function ReportDialog({
             maxLength={500}
             placeholder="اگر توضیحی دارید بنویسید…"
           />
-          <p className="oeg-mono text-xs text-gray-400">{toFaDigits(details.length)} / ۵۰۰</p>
+          <p className="oeg-mono text-xs text-muted-foreground">{toFaDigits(details.length)} / ۵۰۰</p>
         </div>
 
         <DialogFooter>
           <Button
             variant="outline"
             onClick={() => onOpenChange(false)}
-            className="h-11 border-2 border-ink font-bold"
+            className="h-11 border-2 border-edge font-bold"
           >
             انصراف
           </Button>
           <Button
             onClick={() => void submit()}
             disabled={busy}
-            className="h-11 border-2 border-ink font-black"
+            className="h-11 border-2 border-edge font-black"
           >
             {busy ? <Spinner /> : <Flag className="size-4" aria-hidden="true" />} ارسال گزارش
           </Button>

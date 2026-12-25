@@ -62,15 +62,15 @@ export default function SubjectView({ subject }: { subject: string }) {
   return (
     <div>
       {/* hero band */}
-      <section className="oeg-grid-bg border-b-2 border-ink bg-white">
+      <section className="oeg-grid-bg border-b-2 border-edge bg-card">
         <div className="mx-auto max-w-7xl px-4 py-10 text-center md:py-12">
           <p className="oeg-mono text-sm font-bold text-gold">مرور بر اساس درس</p>
           <h1 className="mt-3 text-3xl font-black md:text-5xl">{subject}</h1>
-          <p className="mx-auto mt-3 max-w-xl text-sm leading-8 text-gray-600">
+          <p className="mx-auto mt-3 max-w-xl text-sm leading-8 text-muted-foreground">
             همهٔ جزوه‌های {subject} — {faNumber(total)} جزوه، دسته‌بندی‌شده بر اساس{" "}
             {mode === "grade" ? "پایهٔ تحصیلی" : "روش تدریس"}.
           </p>
-          <div className="mt-5 inline-flex border-2 border-ink bg-white" role="group" aria-label="حالت دسته‌بندی">
+          <div className="mt-5 inline-flex border-2 border-edge bg-card" role="group" aria-label="حالت دسته‌بندی">
             {(
               [
                 { value: "grade", label: "بر اساس پایه" },
@@ -84,7 +84,7 @@ export default function SubjectView({ subject }: { subject: string }) {
                 onClick={() => setMode(option.value)}
                 className={cn(
                   "h-11 px-5 text-sm font-black transition-colors md:h-10",
-                  mode === option.value ? "bg-ink text-white" : "text-gray-600 hover:bg-gray-50"
+                  mode === option.value ? "bg-foreground text-background" : "text-muted-foreground hover:bg-muted"
                 )}
               >
                 {option.label}
@@ -105,7 +105,7 @@ export default function SubjectView({ subject }: { subject: string }) {
             title={`هنوز جزوه‌ای برای ${subject} منتشر نشده است`}
             description="به‌محض انتشار اولین جزوه، اینجا نمایش داده می‌شود."
             action={
-              <Button variant="outline" onClick={() => navigate("#/")} className="h-11 border-2 border-ink font-bold">
+              <Button variant="outline" onClick={() => navigate("#/")} className="h-11 border-2 border-edge font-bold">
                 <BookOpen className="size-4" aria-hidden="true" /> مرور همهٔ جزوه‌ها
               </Button>
             }
@@ -127,10 +127,10 @@ export default function SubjectView({ subject }: { subject: string }) {
                         ? `${stageForGrade(group.key) ?? "—"} · پایهٔ ${group.key}`
                         : group.key}
                     </h2>
-                    <span className="oeg-mono text-sm font-bold text-gray-400">
+                    <span className="oeg-mono text-sm font-bold text-muted-foreground">
                       {faNumber(group.items.length)} جزوه
                     </span>
-                    <span className="ms-auto text-gray-400" aria-hidden="true">
+                    <span className="ms-auto text-muted-foreground" aria-hidden="true">
                       {isCollapsed ? <ChevronDown className="size-5" /> : <ChevronUp className="size-5" />}
                     </span>
                   </button>
@@ -146,15 +146,15 @@ export default function SubjectView({ subject }: { subject: string }) {
             })}
 
             {/* cross-links to other subjects */}
-            <div className="border-t-2 border-gray-100 pt-6">
-              <p className="text-sm font-black text-gray-500">درس‌های دیگر:</p>
+            <div className="border-t-2 border-border pt-6">
+              <p className="text-sm font-black text-muted-foreground">درس‌های دیگر:</p>
               <div className="mt-3 flex flex-wrap gap-2">
                 {SUBJECTS.filter((s) => s !== subject).map((s) => (
                   <button
                     key={s}
                     type="button"
                     onClick={() => navigate(`#/subject/${encodeURIComponent(s)}`)}
-                    className="h-9 border-2 border-gray-200 bg-white px-3 text-sm font-bold text-gray-600 transition-colors hover:border-ink hover:text-ink"
+                    className="h-9 border-2 border-border bg-card px-3 text-sm font-bold text-muted-foreground transition-colors hover:border-edge hover:text-foreground"
                   >
                     {s}
                   </button>

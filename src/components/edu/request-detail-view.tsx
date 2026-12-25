@@ -122,7 +122,7 @@ export function RequestDetailView({ id }: { id: string }) {
     <div className="mx-auto max-w-4xl px-4 py-10">
       <a
         href="#/requests"
-        className="inline-flex h-9 items-center gap-1 text-sm font-bold text-gray-500 transition-colors hover:text-primary"
+        className="inline-flex h-9 items-center gap-1 text-sm font-bold text-muted-foreground transition-colors hover:text-primary"
       >
         <ArrowRight className="size-4" aria-hidden="true" /> همهٔ درخواست‌های ادغام
       </a>
@@ -134,15 +134,15 @@ export function RequestDetailView({ id }: { id: string }) {
       </div>
 
       {data.description && (
-        <p className="mt-4 whitespace-pre-wrap border-s-4 border-gold bg-gold/5 p-4 text-sm leading-7 text-gray-700">
+        <p className="mt-4 whitespace-pre-wrap border-s-4 border-gold bg-gold/5 p-4 text-sm leading-7 text-muted-foreground">
           {data.description}
         </p>
       )}
 
       {/* meta */}
-      <dl className="mt-6 grid gap-x-8 gap-y-3 border-2 border-ink bg-white p-4 text-sm sm:grid-cols-2 md:p-5">
+      <dl className="mt-6 grid gap-x-8 gap-y-3 border-2 border-edge bg-card p-4 text-sm sm:grid-cols-2 md:p-5">
         <div className="flex items-center gap-2">
-          <dt className="shrink-0 font-black text-gray-500">از جزوه:</dt>
+          <dt className="shrink-0 font-black text-muted-foreground">از جزوه:</dt>
           <dd className="min-w-0">
             <a
               href={`#/pamphlet/${data.source.id}`}
@@ -153,7 +153,7 @@ export function RequestDetailView({ id }: { id: string }) {
           </dd>
         </div>
         <div className="flex items-center gap-2">
-          <dt className="shrink-0 font-black text-gray-500">به جزوه:</dt>
+          <dt className="shrink-0 font-black text-muted-foreground">به جزوه:</dt>
           <dd className="min-w-0">
             <a
               href={`#/pamphlet/${data.target.id}`}
@@ -164,23 +164,23 @@ export function RequestDetailView({ id }: { id: string }) {
           </dd>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <dt className="font-black text-gray-500">ایجادکننده:</dt>
+          <dt className="font-black text-muted-foreground">ایجادکننده:</dt>
           <dd className="font-bold">
             <a href={`#/user/${data.createdBy.id}`} className="text-primary hover:underline">
               {data.createdBy.fullName}
             </a>
-            <span className="ms-2 font-normal text-gray-400">{faRelative(data.createdAt)}</span>
+            <span className="ms-2 font-normal text-muted-foreground">{faRelative(data.createdAt)}</span>
           </dd>
         </div>
         {data.reviewedBy && (
           <div className="flex flex-wrap items-center gap-2">
-            <dt className="font-black text-gray-500">بررسی‌کننده:</dt>
+            <dt className="font-black text-muted-foreground">بررسی‌کننده:</dt>
             <dd className="font-bold">
               <a href={`#/user/${data.reviewedBy.id}`} className="text-primary hover:underline">
                 {data.reviewedBy.fullName}
               </a>
               {data.reviewedAt && (
-                <span className="ms-2 font-normal text-gray-400">{faDate(data.reviewedAt)}</span>
+                <span className="ms-2 font-normal text-muted-foreground">{faDate(data.reviewedAt)}</span>
               )}
             </dd>
           </div>
@@ -194,8 +194,8 @@ export function RequestDetailView({ id }: { id: string }) {
       </div>
 
       {/* diff */}
-      <div className="mt-4 border-2 border-ink bg-white">
-        <h2 className="border-b-2 border-ink px-4 py-3 font-black">تغییرات پیشنهادی</h2>
+      <div className="mt-4 border-2 border-edge bg-card">
+        <h2 className="border-b-2 border-edge px-4 py-3 font-black">تغییرات پیشنهادی</h2>
         {noChanges ? (
           <div className="p-4">
             <InfoNote>در خطوط محتوا تغییری ثبت نشده است (شاید فقط محتوای جابه‌جاشده یا خالی).</InfoNote>
@@ -216,8 +216,8 @@ export function RequestDetailView({ id }: { id: string }) {
       )}
 
       {canReview && (
-        <div className="mt-8 flex flex-wrap items-center gap-3 border-t-2 border-gray-200 pt-6">
-          <p className="w-full text-sm font-bold text-gray-500 sm:w-auto sm:flex-1">
+        <div className="mt-8 flex flex-wrap items-center gap-3 border-t-2 border-border pt-6">
+          <p className="w-full text-sm font-bold text-muted-foreground sm:w-auto sm:flex-1">
             شما نویسندهٔ جزوهٔ اصلی هستید — تصمیم با شماست:
           </p>
 
@@ -225,13 +225,13 @@ export function RequestDetailView({ id }: { id: string }) {
             <AlertDialogTrigger asChild>
               <Button
                 disabled={acting !== null}
-                className="h-12 border-2 border-ink bg-success px-6 text-base font-black text-white hover:bg-success/90"
+                className="h-12 border-2 border-edge bg-success px-6 text-base font-black text-white max-lg:text-[#0B0B0B] hover:bg-success/90"
               >
                 {acting === "approve" ? <Spinner /> : <GitMerge className="size-5" aria-hidden="true" />}
                 تأیید و ادغام
               </Button>
             </AlertDialogTrigger>
-            <AlertDialogContent className="border-2 border-ink">
+            <AlertDialogContent className="border-2 border-edge">
               <AlertDialogHeader>
                 <AlertDialogTitle className="font-black">تأیید و ادغام تغییرات؟</AlertDialogTitle>
                 <AlertDialogDescription className="leading-7">
@@ -240,12 +240,12 @@ export function RequestDetailView({ id }: { id: string }) {
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
-                <AlertDialogCancel className="h-11 border-2 border-ink font-bold md:h-10">
+                <AlertDialogCancel className="h-11 border-2 border-edge font-bold md:h-10">
                   انصراف
                 </AlertDialogCancel>
                 <AlertDialogAction
                   onClick={() => void review("approve")}
-                  className="h-11 border-2 border-ink bg-success font-black text-white hover:bg-success/90 md:h-10"
+                  className="h-11 border-2 border-edge bg-success font-black text-white max-lg:text-[#0B0B0B] hover:bg-success/90 md:h-10"
                 >
                   بله، تأیید و ادغام کن
                 </AlertDialogAction>
@@ -264,7 +264,7 @@ export function RequestDetailView({ id }: { id: string }) {
                 رد کردن
               </Button>
             </AlertDialogTrigger>
-            <AlertDialogContent className="border-2 border-ink">
+            <AlertDialogContent className="border-2 border-edge">
               <AlertDialogHeader>
                 <AlertDialogTitle className="font-black">درخواست را رد می‌کنید؟</AlertDialogTitle>
                 <AlertDialogDescription className="leading-7">
@@ -273,12 +273,12 @@ export function RequestDetailView({ id }: { id: string }) {
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
-                <AlertDialogCancel className="h-11 border-2 border-ink font-bold md:h-10">
+                <AlertDialogCancel className="h-11 border-2 border-edge font-bold md:h-10">
                   انصراف
                 </AlertDialogCancel>
                 <AlertDialogAction
                   onClick={() => void review("reject")}
-                  className="h-11 border-2 border-ink bg-danger font-black text-white hover:bg-danger/90 md:h-10"
+                  className="h-11 border-2 border-edge bg-danger font-black text-white max-lg:text-[#0B0B0B] hover:bg-danger/90 md:h-10"
                 >
                   بله، رد کن
                 </AlertDialogAction>
@@ -290,7 +290,7 @@ export function RequestDetailView({ id }: { id: string }) {
 
       {/* loading overlay for actions */}
       {acting && (
-        <div className="mt-4 flex items-center gap-2 text-sm font-bold text-gray-500" aria-live="polite">
+        <div className="mt-4 flex items-center gap-2 text-sm font-bold text-muted-foreground" aria-live="polite">
           <Spinner /> در حال ثبت نتیجهٔ بررسی…
         </div>
       )}

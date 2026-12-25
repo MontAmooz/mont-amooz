@@ -49,7 +49,7 @@ export function ContentEditor({ value, onChange, invalid, format = "markdown" }:
             size="sm"
             variant={preview ? "outline" : "secondary"}
             onClick={() => setPreview(false)}
-            className={cn("h-9 border-2 font-bold", !preview && "border-ink")}
+            className={cn("h-9 border-2 font-bold", !preview && "border-edge")}
             aria-pressed={!preview}
           >
             ویرایش
@@ -59,7 +59,7 @@ export function ContentEditor({ value, onChange, invalid, format = "markdown" }:
             size="sm"
             variant={preview ? "secondary" : "outline"}
             onClick={() => setPreview(true)}
-            className={cn("h-9 border-2 font-bold", preview && "border-ink")}
+            className={cn("h-9 border-2 font-bold", preview && "border-edge")}
             aria-pressed={preview}
           >
             پیش‌نمایش
@@ -68,7 +68,7 @@ export function ContentEditor({ value, onChange, invalid, format = "markdown" }:
       </div>
 
       {preview ? (
-        <div className="oeg-scroll max-h-[32rem] min-h-80 overflow-y-auto border-2 border-ink bg-white p-4 md:p-6">
+        <div className="oeg-scroll max-h-[32rem] min-h-80 overflow-y-auto border-2 border-edge bg-card p-4 md:p-6">
           <PamphletContent content={value} format={format} />
         </div>
       ) : (
@@ -78,7 +78,7 @@ export function ContentEditor({ value, onChange, invalid, format = "markdown" }:
           onChange={(e) => onChange(e.target.value)}
           placeholder={PLACEHOLDERS[format]}
           className={cn(
-            "min-h-80 border-2 bg-white p-4 text-sm leading-8",
+            "min-h-80 border-2 bg-card p-4 text-sm leading-8",
             !isMarkdown && "oeg-mono",
             invalid && "border-danger"
           )}
@@ -86,7 +86,7 @@ export function ContentEditor({ value, onChange, invalid, format = "markdown" }:
       )}
 
       {isMarkdown ? (
-        <p className="text-xs leading-6 text-gray-500">
+        <p className="text-xs leading-6 text-muted-foreground">
           از قالب‌بندی مارک‌داون استفاده کنید: <span className="oeg-mono" dir="ltr">#</span> عنوان،{" "}
           <span className="oeg-mono" dir="ltr">**مهم**</span>، فهرست‌ها،{" "}
           <span className="oeg-mono" dir="ltr">- [ ]</span> چک‌لیست،{" "}
@@ -97,7 +97,7 @@ export function ContentEditor({ value, onChange, invalid, format = "markdown" }:
           <span className="oeg-mono" dir="ltr">$$نمایشی$$</span> پشتیبانی می‌شوند.
         </p>
       ) : (
-        <p className="text-xs leading-6 text-gray-500">
+        <p className="text-xs leading-6 text-muted-foreground">
           محتوای {PAMPHLET_FORMAT_LABELS[format]} را به‌صورت متن خام وارد کنید.{" "}
           {format === "html"
             ? "پیش‌نمایش HTML پس از انتشار در صفحهٔ جزوه نمایش داده می‌شود و خروجی HTML و PDF از همان‌جا قابل دانلود است. اسکریپت، فرم، استایل و رویدادها حذف می‌شوند."

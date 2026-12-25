@@ -286,7 +286,7 @@ export function ExamCreateView({ editId }: { editId?: string }) {
     <div className="mx-auto max-w-3xl px-4 py-10">
       <h1 className="text-2xl font-black md:text-3xl">{isEdit ? "ویرایش آزمون" : "ساخت آزمون جدید"}</h1>
       {attemptsExist && (
-        <div className="mt-4 border-2 border-gold bg-gold/10 p-3 text-sm font-medium text-[#7a5c1e]">
+        <div className="mt-4 border-2 border-gold bg-gold/10 p-3 text-sm font-medium text-[#7a5c1e] max-lg:text-[#E8C97A]">
           این آزمون پاسخ دریافت کرده است؛ سؤالات قابل ویرایش نیستند — فقط مشخصات کلی قابل تغییر است.
         </div>
       )}
@@ -295,18 +295,18 @@ export function ExamCreateView({ editId }: { editId?: string }) {
       <ol className="mt-8 flex items-center" aria-label="مراحل ساخت آزمون">
         {steps.map((label, i) => (
           <Fragment key={label}>
-            {i > 0 && <div aria-hidden="true" className="h-0.5 flex-1 border-t-2 border-gray-200" />}
+            {i > 0 && <div aria-hidden="true" className="h-0.5 flex-1 border-t-2 border-border" />}
             <li className="flex flex-col items-center gap-1 px-3">
               <span
                 aria-current={i === step ? "step" : undefined}
                 className={cn(
                   "flex size-9 items-center justify-center border-2 text-sm font-black",
-                  i === step ? "border-ink bg-ink text-white" : "border-gray-200 bg-white text-gray-400"
+                  i === step ? "border-edge bg-foreground text-background" : "border-border bg-card text-muted-foreground"
                 )}
               >
                 {faNumber(i + 1)}
               </span>
-              <span className={cn("text-xs font-bold", i === step ? "text-ink" : "text-gray-400")}>
+              <span className={cn("text-xs font-bold", i === step ? "text-foreground" : "text-muted-foreground")}>
                 {label}
               </span>
             </li>
@@ -314,7 +314,7 @@ export function ExamCreateView({ editId }: { editId?: string }) {
         ))}
       </ol>
 
-      <div className="mt-8 border-2 border-ink bg-white p-4 md:p-8">
+      <div className="mt-8 border-2 border-edge bg-card p-4 md:p-8">
         {step === 0 && (
           <div className="space-y-5">
             <div className="space-y-1.5">
@@ -324,7 +324,7 @@ export function ExamCreateView({ editId }: { editId?: string }) {
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="مثلاً: آزمون فصل ۲ ریاضی دهم — معادله"
-                className="h-11 border-2 bg-white md:h-10"
+                className="h-11 border-2 bg-card md:h-10"
               />
             </div>
             <div className="space-y-1.5">
@@ -334,7 +334,7 @@ export function ExamCreateView({ editId }: { editId?: string }) {
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="دربارهٔ دامنهٔ آزمون، منابع و نحوهٔ نمره‌دهی…"
-                className="min-h-20 border-2 bg-white leading-7"
+                className="min-h-20 border-2 bg-card leading-7"
               />
             </div>
             <div className="grid gap-5 sm:grid-cols-2">
@@ -347,7 +347,7 @@ export function ExamCreateView({ editId }: { editId?: string }) {
                     if (grade && !isValidStageGrade(v, grade)) setGrade("");
                   }}
                 >
-                  <SelectTrigger className="h-11 w-full border-2 bg-white font-medium md:h-10" aria-label="مقطع">
+                  <SelectTrigger className="h-11 w-full border-2 bg-card font-medium md:h-10" aria-label="مقطع">
                     <SelectValue placeholder="انتخاب کنید" />
                   </SelectTrigger>
                   <SelectContent>
@@ -360,7 +360,7 @@ export function ExamCreateView({ editId }: { editId?: string }) {
               <div className="space-y-1.5">
                 <Label className="text-sm font-black">پایهٔ تحصیلی <span className="text-danger">*</span></Label>
                 <Select value={grade} onValueChange={setGrade}>
-                  <SelectTrigger className="h-11 w-full border-2 bg-white font-medium md:h-10" aria-label="پایه">
+                  <SelectTrigger className="h-11 w-full border-2 bg-card font-medium md:h-10" aria-label="پایه">
                     <SelectValue placeholder="انتخاب کنید" />
                   </SelectTrigger>
                   <SelectContent>
@@ -373,7 +373,7 @@ export function ExamCreateView({ editId }: { editId?: string }) {
               <div className="space-y-1.5">
                 <Label className="text-sm font-black">درس <span className="text-danger">*</span></Label>
                 <Select value={subject} onValueChange={setSubject}>
-                  <SelectTrigger className="h-11 w-full border-2 bg-white font-medium md:h-10" aria-label="درس">
+                  <SelectTrigger className="h-11 w-full border-2 bg-card font-medium md:h-10" aria-label="درس">
                     <SelectValue placeholder="انتخاب کنید" />
                   </SelectTrigger>
                   <SelectContent>
@@ -384,7 +384,7 @@ export function ExamCreateView({ editId }: { editId?: string }) {
                 </Select>
               </div>
             </div>
-            <label className="flex cursor-pointer items-center gap-2 text-sm font-bold text-gray-600">
+            <label className="flex cursor-pointer items-center gap-2 text-sm font-bold text-muted-foreground">
               <input
                 type="checkbox"
                 checked={published}
@@ -405,9 +405,9 @@ export function ExamCreateView({ editId }: { editId?: string }) {
                 value={durationMinutes}
                 onChange={(e) => setDurationMinutes(e.target.value)}
                 placeholder="خالی = بدون محدودیت زمان"
-                className="oeg-mono h-11 w-40 border-2 bg-white md:h-10"
+                className="oeg-mono h-11 w-40 border-2 bg-card md:h-10"
               />
-              <p className="text-xs text-gray-400">۱ تا ۲۴۰ دقیقه — پس از شروع، از سمت سرور کنترل می‌شود.</p>
+              <p className="text-xs text-muted-foreground">۱ تا ۲۴۰ دقیقه — پس از شروع، از سمت سرور کنترل می‌شود.</p>
             </div>
           </div>
         )}
@@ -415,7 +415,7 @@ export function ExamCreateView({ editId }: { editId?: string }) {
         {step === 1 && (
           <div className="space-y-5">
             {questions.map((q, qi) => (
-              <fieldset key={qi} className="border-2 border-ink p-4" disabled={attemptsExist}>
+              <fieldset key={qi} className="border-2 border-edge p-4" disabled={attemptsExist}>
                 <legend className="oeg-mono flex items-center gap-2 px-2 text-xs font-black">
                   سؤال {faNumber(qi + 1)}
                   {questions.length > 1 && !attemptsExist && (
@@ -436,14 +436,14 @@ export function ExamCreateView({ editId }: { editId?: string }) {
                   onChange={(e) => setQuestion(qi, { text: e.target.value })}
                   placeholder="متن سؤال…"
                   aria-label={`متن سؤال ${qi + 1}`}
-                  className="h-11 border-2 bg-white md:h-10"
+                  className="h-11 border-2 bg-card md:h-10"
                   disabled={attemptsExist}
                 />
 
                 {/* P14 — question type radio (MC | ESSAY) */}
                 <div className="mt-3 flex items-center gap-4" role="radiogroup" aria-label={`نوع سؤال ${qi + 1}`}>
                   {(["MC", "ESSAY"] as const).map((t) => (
-                    <label key={t} className="flex cursor-pointer items-center gap-1.5 text-xs font-bold text-gray-600">
+                    <label key={t} className="flex cursor-pointer items-center gap-1.5 text-xs font-bold text-muted-foreground">
                       <input
                         type="radio"
                         name={`type-${qi}`}
@@ -479,7 +479,7 @@ export function ExamCreateView({ editId }: { editId?: string }) {
                         onChange={(e) => setOption(qi, oi, e.target.value)}
                         placeholder={`گزینهٔ ${faNumber(oi + 1)}`}
                         aria-label={`متن گزینهٔ ${oi + 1} سؤال ${qi + 1}`}
-                        className="h-10 border-2 bg-white"
+                        className="h-10 border-2 bg-card"
                         disabled={attemptsExist}
                       />
                       {q.options.length > 2 && !attemptsExist && (
@@ -493,7 +493,7 @@ export function ExamCreateView({ editId }: { editId?: string }) {
                               correctIndex: q.correctIndex === oi ? 0 : q.correctIndex > oi ? q.correctIndex - 1 : q.correctIndex,
                             })
                           }
-                          className="h-9 shrink-0 border-2 border-gray-200 font-bold text-gray-500"
+                          className="h-9 shrink-0 border-2 border-border font-bold text-muted-foreground"
                           aria-label={`حذف گزینهٔ ${oi + 1} سؤال ${qi + 1}`}
                         >
                           <Trash2 className="size-3" aria-hidden="true" />
@@ -513,14 +513,14 @@ export function ExamCreateView({ editId }: { editId?: string }) {
                           options: [...q.options, { id: crypto.randomUUID(), text: "" }],
                         })
                       }
-                      className="h-8 border-2 border-gray-200 font-bold"
+                      className="h-8 border-2 border-border font-bold"
                     >
                       <Plus className="size-3" aria-hidden="true" /> افزودن گزینه
                     </Button>
                   ) : (
                     <span />
                   )}
-                  <label className="flex items-center gap-2 text-xs font-bold text-gray-500">
+                  <label className="flex items-center gap-2 text-xs font-bold text-muted-foreground">
                     امتیاز:
                     <input
                       type="number"
@@ -529,7 +529,7 @@ export function ExamCreateView({ editId }: { editId?: string }) {
                       value={q.points}
                       onChange={(e) => setQuestion(qi, { points: Number(e.target.value) || 1 })}
                       aria-label={`امتیاز سؤال ${qi + 1}`}
-                      className="oeg-mono w-16 border-2 border-gray-200 px-2 py-1 text-center font-bold"
+                      className="oeg-mono w-16 border-2 border-border px-2 py-1 text-center font-bold"
                       disabled={attemptsExist}
                     />
                   </label>
@@ -545,11 +545,11 @@ export function ExamCreateView({ editId }: { editId?: string }) {
                   variant="outline"
                   onClick={() => setQuestions((prev) => [...prev, emptyQuestion()])}
                   disabled={questions.length >= 50}
-                  className="h-11 border-2 border-ink font-black"
+                  className="h-11 border-2 border-edge font-black"
                 >
                   <Plus className="size-4" aria-hidden="true" /> افزودن سؤال
                 </Button>
-                <span className="oeg-mono text-xs text-gray-400">{faNumber(questions.length)} از ۵۰ سؤال</span>
+                <span className="oeg-mono text-xs text-muted-foreground">{faNumber(questions.length)} از ۵۰ سؤال</span>
               </div>
             )}
           </div>
@@ -558,7 +558,7 @@ export function ExamCreateView({ editId }: { editId?: string }) {
         {step === 2 && (
           <div>
             <h2 className="font-black">بازبینی نهایی</h2>
-            <dl className="mt-4 border-2 border-ink">
+            <dl className="mt-4 border-2 border-edge">
               {(
                 [
                   ["عنوان", title],
@@ -571,20 +571,20 @@ export function ExamCreateView({ editId }: { editId?: string }) {
               ).map(([key, value], i) => (
                 <div
                   key={key}
-                  className={cn("grid grid-cols-[110px_1fr] gap-3 p-3 text-sm", i > 0 && "border-t-2 border-gray-100")}
+                  className={cn("grid grid-cols-[110px_1fr] gap-3 p-3 text-sm", i > 0 && "border-t-2 border-border")}
                 >
-                  <dt className="font-black text-gray-500">{key}</dt>
+                  <dt className="font-black text-muted-foreground">{key}</dt>
                   <dd className="min-w-0 break-words font-medium">{value}</dd>
                 </div>
               ))}
             </dl>
             <ol className="mt-4 space-y-2">
               {questions.map((q, qi) => (
-                <li key={qi} className="border-2 border-gray-200 p-3 text-sm">
+                <li key={qi} className="border-2 border-border p-3 text-sm">
                   <b>{faNumber(qi + 1)}. {q.text}</b>
-                  <span className="ms-2 text-xs text-gray-400">({q.type === "ESSAY" ? "تشریحی" : "چهارگزینه‌ای"})</span>
+                  <span className="ms-2 text-xs text-muted-foreground">({q.type === "ESSAY" ? "تشریحی" : "چهارگزینه‌ای"})</span>
                   {q.type === "MC" ? (
-                    <ul className="mt-1 space-y-0.5 text-gray-600">
+                    <ul className="mt-1 space-y-0.5 text-muted-foreground">
                       {q.options.map((o, oi) => (
                         <li key={o.id} className={cn(oi === q.correctIndex && "font-black text-success")}>
                           {oi === q.correctIndex ? "✓" : "○"} {o.text}
@@ -592,7 +592,7 @@ export function ExamCreateView({ editId }: { editId?: string }) {
                       ))}
                     </ul>
                   ) : (
-                    <p className="mt-1 text-xs text-gray-500">سؤال تشریحی — پس از ارسال توسط شما تصحیح می‌شود.</p>
+                    <p className="mt-1 text-xs text-muted-foreground">سؤال تشریحی — پس از ارسال توسط شما تصحیح می‌شود.</p>
                   )}
                 </li>
               ))}
@@ -606,7 +606,7 @@ export function ExamCreateView({ editId }: { editId?: string }) {
           <Button
             variant="outline"
             onClick={() => setStep((s) => s - 1)}
-            className="h-11 border-2 border-ink font-bold md:h-10"
+            className="h-11 border-2 border-edge font-bold md:h-10"
           >
             <ArrowRight className="size-4" aria-hidden="true" /> مرحلهٔ قبل
           </Button>
@@ -614,14 +614,14 @@ export function ExamCreateView({ editId }: { editId?: string }) {
           <span />
         )}
         {step < 2 ? (
-          <Button onClick={next} className="h-11 border-2 border-ink px-6 font-black md:h-10">
+          <Button onClick={next} className="h-11 border-2 border-edge px-6 font-black md:h-10">
             مرحلهٔ بعد
           </Button>
         ) : (
           <Button
             onClick={() => void save()}
             disabled={busy}
-            className="oeg-hard-shadow h-12 border-2 border-ink px-8 text-base font-black transition-all duration-150 active:translate-x-1 active:translate-y-1 active:shadow-none"
+            className="oeg-hard-shadow h-12 border-2 border-edge px-8 text-base font-black transition-all duration-150 active:translate-x-1 active:translate-y-1 active:shadow-none"
           >
             {busy ? <Spinner /> : <Check className="size-5" aria-hidden="true" />}
             {isEdit ? "ذخیرهٔ تغییرات" : published ? "ایجاد و انتشار آزمون" : "ایجاد آزمون"}

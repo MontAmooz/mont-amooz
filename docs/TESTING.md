@@ -100,6 +100,8 @@ Phase A of the `P94` readability plan (branch `fix/p94-phase-a-mobile-readabilit
 
 `P94.3`–`P94.5` converted the exams/lessons, market/merge-request and privacy/terms listings; the mobile audit counts went 27/29, 34/16 and 28/21 → 0, and the market page's smallest text went 11px → 12px.
 
+`P94.7` converted the remaining components (the signed-in views, the booking/subject/user pages and the OCR/classroom/lesson players) with the same mapping and inverted the intentional dark fills (`bg-ink text-white` → `bg-foreground text-background`, identical on desktop and light-on-dark below `lg`); the destructive toast and button fills keep a readable label below `lg` (the toast darkens its fill there, because its description sits at `opacity-90` and a dark label on the light-red fill would measure 4.12:1), and the empty-rating stars use tokens. The mobile audit stands at 4 below-AA texts service-wide — all four the decorative how-it-works numerals.
+
 ## 2. Commands (package.json scripts)
 
 ```bash

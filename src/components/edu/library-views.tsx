@@ -458,7 +458,7 @@ export function PamphletSaveControls({ pamphletId }: { pamphletId: string }) {
         aria-pressed={state?.inLibrary ?? false}
         className={cn(
           "h-11 border-2 font-black md:h-10",
-          state?.inLibrary ? "border-edge bg-foreground text-background hover:bg-foreground/90/90" : "border-edge hover:bg-muted"
+          state?.inLibrary ? "border-edge bg-foreground text-background hover:bg-foreground/90" : "border-edge hover:bg-muted"
         )}
       >
         {busy === "library" ? (

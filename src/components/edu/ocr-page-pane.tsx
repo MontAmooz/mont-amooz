@@ -62,12 +62,12 @@ function BlockRow({
   return (
     <li className={cn("p-3", blockTone(block.confidence), rejected && "opacity-50")}>
       <div className="flex flex-wrap items-center gap-2">
-        <span className="border border-gray-300 bg-gray-50 px-1.5 py-0.5 text-[11px] font-bold text-gray-600">
+        <span className="border border-border bg-muted px-1.5 py-0.5 text-[11px] font-bold text-muted-foreground">
           {BLOCK_TYPE_LABELS[block.type] ?? block.type}
         </span>
         <ConfidenceChip confidence={block.confidence} />
         {block.source === "text-layer" && (
-          <span className="text-[11px] font-bold text-gray-400">از لایهٔ متنی</span>
+          <span className="text-[11px] font-bold text-muted-foreground">از لایهٔ متنی</span>
         )}
         <span className="ms-auto flex items-center gap-1">
           <Button
@@ -82,7 +82,7 @@ function BlockRow({
               "h-9 border-2 px-2 font-bold",
               accepted
                 ? "border-success bg-success/10 text-success"
-                : "border-gray-200 text-gray-500 hover:border-success hover:text-success"
+                : "border-border text-muted-foreground hover:border-success hover:text-success"
             )}
           >
             <Check className="size-4" aria-hidden="true" /> پذیرش
@@ -99,7 +99,7 @@ function BlockRow({
               "h-9 border-2 px-2 font-bold",
               rejected
                 ? "border-danger bg-danger/10 text-danger"
-                : "border-gray-200 text-gray-500 hover:border-danger hover:text-danger"
+                : "border-border text-muted-foreground hover:border-danger hover:text-danger"
             )}
           >
             <X className="size-4" aria-hidden="true" /> رد
@@ -107,19 +107,19 @@ function BlockRow({
         </span>
       </div>
 
-      <div className="mt-2 border-s-2 border-gray-100 ps-3">
+      <div className="mt-2 border-s-2 border-border ps-3">
         <MarkdownViewer content={block.markdown} />
       </div>
 
       {block.alternatives && block.alternatives.length > 0 && (
-        <details className="mt-2 border border-gray-200 bg-gray-50 p-2 text-xs">
-          <summary className="cursor-pointer font-bold text-gray-600">
+        <details className="mt-2 border border-border bg-muted p-2 text-xs">
+          <summary className="cursor-pointer font-bold text-muted-foreground">
             گزینه‌های جایگزین ({block.alternatives.length})
           </summary>
           <ul className="mt-2 space-y-1">
             {block.alternatives.map((alt, i) => (
               <li key={`${alt.engineId}-${i}`} className="flex flex-wrap items-center gap-2">
-                <span className="font-bold text-gray-500">{alt.engineId}</span>
+                <span className="font-bold text-muted-foreground">{alt.engineId}</span>
                 <ConfidenceChip confidence={alt.confidence} />
                 <code dir="ltr" className="oeg-mono min-w-0 flex-1 overflow-x-auto whitespace-pre">
                   {alt.latex ?? alt.text ?? "—"}
@@ -158,20 +158,20 @@ export function OcrPagePane({
 
   return (
     <section
-      className="mt-5 border-2 border-ink bg-white"
+      className="mt-5 border-2 border-edge bg-card"
       aria-label={`صفحهٔ ${faNumber(page.pageNumber)} برای بازبینی`}
     >
-      <div className="flex flex-wrap items-center gap-2 border-b-2 border-gray-100 p-3">
+      <div className="flex flex-wrap items-center gap-2 border-b-2 border-border p-3">
         <h3 className="font-black">صفحهٔ {faNumber(page.pageNumber)}</h3>
-        <span className="text-xs font-bold text-gray-400">
+        <span className="text-xs font-bold text-muted-foreground">
           ({faNumber(position)} از {faNumber(pageCount)})
         </span>
         <ConfidenceChip confidence={page.confidence} label="اعتماد" />
-        <span className="oeg-mono text-xs text-gray-500">
+        <span className="oeg-mono text-xs text-muted-foreground">
           پذیرفته: {page.state.accepted.length} · ردشده: {page.state.rejected.length}
         </span>
         {page.state.editedMarkdown != null && (
-          <span className="border border-ink bg-gray-50 px-1.5 py-0.5 text-[11px] font-bold">
+          <span className="border border-edge bg-muted px-1.5 py-0.5 text-[11px] font-bold">
             ویرایش دستی
           </span>
         )}
@@ -201,17 +201,17 @@ export function OcrPagePane({
         </span>
       </div>
 
-      <div className="border-b-2 border-gray-100 p-3">
+      <div className="border-b-2 border-border p-3">
         <WarningList codes={page.warnings} />
         {page.warnings.length === 0 && (
-          <p className="text-xs text-gray-400">هشدار صفحه‌ای ثبت نشده است.</p>
+          <p className="text-xs text-muted-foreground">هشدار صفحه‌ای ثبت نشده است.</p>
         )}
       </div>
 
       {page.blocks.length === 0 ? (
-        <p className="p-4 text-sm text-gray-500">بلوکی از این صفحه ثبت نشده است.</p>
+        <p className="p-4 text-sm text-muted-foreground">بلوکی از این صفحه ثبت نشده است.</p>
       ) : (
-        <ul className="divide-y divide-gray-100">
+        <ul className="divide-y divide-border">
           {page.blocks.map((block, i) => (
             <BlockRow
               key={block.id}
