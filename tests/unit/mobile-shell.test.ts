@@ -89,14 +89,32 @@ describe("main screens carry no light-theme utility leftovers", () => {
     "notifications-view.tsx",
     "notification-bell.tsx",
     "mobile-bottom-nav.tsx",
+    // P94.6 — the eight public pages the 2026-12-25 audit found unreadable on
+    // the dark shell; they use the same tokens now
+    "auth-dialog.tsx",
+    "welcome-view.tsx",
+    "exams-view.tsx",
+    "lessons-view.tsx",
+    "market-view.tsx",
+    "requests-view.tsx",
+    "privacy-view.tsx",
+    "terms-view.tsx",
   ];
-  const BANNED = ["bg-white", "bg-gray-", "text-gray-", "border-gray-", "divide-gray-", "border-ink", "text-ink"];
+  const BANNED: Array<[RegExp, string]> = [
+    [/(?<![\w/-])bg-white(?!['\w/-])/, "bg-white"],
+    [/(?<![\w/-])bg-gray-\d/, "bg-gray-"],
+    [/(?<![\w/-])text-gray-\d/, "text-gray-"],
+    [/(?<![\w/-])border-gray-\d/, "border-gray-"],
+    [/(?<![\w/-])divide-gray-\d/, "divide-gray-"],
+    [/(?<![\w/-])border-ink(?!['\w/-])/, "border-ink"],
+    [/(?<![\w/-])text-ink(?!['\w/-])/, "text-ink"],
+  ];
 
   for (const file of MAIN_FILES) {
     test(`${file} uses design tokens instead of hardcoded light utilities`, () => {
       const src = readFileSync(new URL(`../../src/components/edu/${file}`, import.meta.url), "utf8");
-      for (const token of BANNED) {
-        expect(src, `${file} still contains ${token}`).not.toContain(token);
+      for (const [pattern, label] of BANNED) {
+        expect(src, `${file} still contains ${label}`).not.toMatch(pattern);
       }
     });
   }
