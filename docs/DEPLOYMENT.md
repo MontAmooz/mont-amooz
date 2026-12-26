@@ -86,6 +86,20 @@ RTO هدف: < ۴ ساعت · RPO هدف: < ۲۴ ساعت (فعلاً روزان�
 - healthcheck در compose برای app، classroom و ocr-worker تعریف شده (هر ۳۰ ثانیه)؛ Caddy خودش probe ندارد؛ ری‌استارت خودکار کانتینر (`restart: unless-stopped`)
 - بعداً: Sentry برای خطاها، Prometheus+Grafana برای متریک (چشم‌انداز DECISIONS v1)
 
+### 6.1 لاگ درخواست‌های API (P95، PR-3.1)
+
+هر درخواست `/api/*` پس از پایان پاسخ یک خط JSON به stdout/stderr می‌نویسد (لاگ‌ها در `docker compose logs -f app` دیده می‌شوند):
+
+```json
+{"requestId":"trace-42","method":"GET","path":"/api/v1/health","status":503,"durationMs":3.1,"ts":"2026-12-26T10:00:00.000Z","level":"error","event":"http.request"}
+```
+
+- فیلدها: `requestId`، `method`، `path` (فقط pathname؛ بدون query/fragment)، `status`، `durationMs` (اندازه‌گیری واقعی از رسیدن درخواست تا پایان پاسخ). سطح `info` برای <400، `warn` برای 4xx (از جمله 403/429 زودهنگام لبه) و `error` برای 5xx. درخواست‌های غیر `/api/*` ثبت نمی‌شوند.
+- خطای مدیریت‌نشدهٔ درخواست با `onRequestError` به‌صورت `event: "http.request_error"` و **همان** `requestId` (به‌همراه `routePath`/`routeType`/`errorName` و پیام پاک‌سازی‌شده) ثبت می‌شود.
+- `x-request-id` روی پاسخ همهٔ مسیرهای API برمی‌گردد: مقدار سالم ورودی (الگوی `[A-Za-z0-9._-]{1,64}`) حفظ می‌شود و مقدار غایب/نامعتبر با UUID جایگزین می‌شود. همین هدر به route handlerها هم می‌رسد.
+- **بدون PII:** query string، بدنه، کوکی، هدر `Authorization`، IP کلاینت، ایمیل یا token در خط لاگ نمی‌آیند؛ لاگر ساخت‌یافته کلیدهای حساس را redact می‌کند و پیام آزاد خطا هم query/email/Bearer/secret را پاک می‌کند.
+- مکان نصب: `src/instrumentation.ts` (`register()`) هوک مرکزی `http.Server` را یک‌بار نصب می‌کند؛ نیازی به ویرایش تک‌تک route handlerها نیست و گارد لبهٔ P52 در `src/proxy.ts` دست‌نخورده مانده است (id را همان‌جا هم می‌گذارد).
+
 ## 7. چک‌لیست امنیتی پیش از عمومی‌شدن (از SECURITY.md و ADRها)
 
 - [ ] `AUTH_SECRET` تصادفی ۳۲بایتی، فقط از secret store — نه fallback کد

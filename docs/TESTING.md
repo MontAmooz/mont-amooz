@@ -6,8 +6,8 @@
 
 | Suite | Location | Count (files) | Config |
 |---|---|---|---|
-| Unit | `tests/unit/` | 44 files | `vitest.config.ts` |
-| Integration (API, ephemeral dev server + throwaway SQLite) | `tests/integration/` | 48 files | `vitest.config.ts`, helpers in `tests/helpers/server.ts` |
+| Unit | `tests/unit/` | 45 files | `vitest.config.ts` |
+| Integration (API, ephemeral dev server + throwaway SQLite) | `tests/integration/` | 50 files | `vitest.config.ts`, helpers in `tests/helpers/server.ts` |
 | E2E (Playwright, Chromium) | `tests/e2e/` | 40 specs | `playwright.config.ts`, infra in `tests/e2e/infra.ts`, `tests/e2e/server-main.ts` |
 
 (Counts recount the directory; the three rows had fallen behind by several files.)
@@ -125,6 +125,8 @@ Phase A of the `P94` readability plan (branch `fix/p94-phase-a-mobile-readabilit
 `P92.9` added `tests/integration/config.test.ts` (1 test: `GET /api/v1/config` is anonymous, 200, and returns `demoCredentials` equal to whether the server env has `DEMO_CREDENTIALS=1`) and a `tests/e2e/auth.spec.ts` case: with the e2e stack flag on the login dialog shows the «حساب نمونه برای تست» hint; with `**/api/v1/config` intercepted to `{ demoCredentials: false }` the hint is absent, the register tab links «حریم خصوصی» and «شرایط استفاده», and the privacy link closes the dialog and lands on `#/privacy`.
 
 `P92.11` measured the production build: the repo is copied to a fresh temp dir (excluding `.next`, `db`, `docs`, `.ux-testing`; `tests/` is kept because `scripts/perf-hot-paths.ts` type-checks against it), a throwaway SQLite DB is pushed and seeded, `bun run build` runs, `next start -p 3200` serves it, and Playwright Chromium loads `/` seven times in fresh contexts recording navigation timing and the time until the first pamphlet card is visible. Result 2026-12-26: TTFB p50 5ms / p95 22ms, FCP p50 80ms / p95 140ms, load p50 178ms / p95 228ms, first card p50 257ms / p95 564ms, ~706 KB transferred. Build note: a copy without `tests/` fails the build type check on `scripts/perf-hot-paths.ts`.
+
+`P95` (request logging, PR-3.1) added `tests/unit/request-log.test.ts` (16 tests: request-id sanitising/generation/trimming, UUID fallback, path-only URL stripping incl. absolute URLs, `headerValue`, access-log JSON fields/levels with 5xx → `error` and 4xx → `warn`, no query/email/token/cookie/Authorization/IP in the line, `http.request_error` fields + error-message scrubbing of query/email/Bearer/secret pairs, unknown-id fallback, `proxy.ts` forwarding the incoming/trimmed id upstream (`x-middleware-request-x-request-id`) and on responses incl. health bypass/generated id/early 403, and the real Node HTTP hook capturing console output: 503 status/duration with sanitised path and no PII, malformed incoming id replaced with UUID on 200, non-API paths ignored, aborted request logged as 499, idempotent install) and `tests/integration/request-log.test.ts` (5 tests against the ephemeral server: generated id on `/health`, sane incoming id echoed with query/secrets not reflected, unsafe id replaced, early proxy 403 still tagged, unknown API 404 and anonymous 401 labelled). Cross-origin/edge-guard tests stay in `tests/unit/request-log.test.ts`; the P96 guard check for `/metrics` is in `tests/unit/metrics.test.ts`. Focused run: `bunx vitest run tests/unit/request-log.test.ts tests/integration/request-log.test.ts` → 2 files / 21 tests passed.
 
 ## 2. Commands (package.json scripts)
 

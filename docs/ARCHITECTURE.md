@@ -1,6 +1,6 @@
 # مُنت‌آموز — معماری فعلی (Architecture as Implemented)
 
-> این سند **واقعیت کد** را توصیف می‌کند (تاریخ به‌روزرسانی: 2026-12-26 — `P92.2`/`P92.3`/ADR-0024؛ پیش‌تر 2026-11-28 — تسک `P23`).
+> این سند **واقعیت کد** را توصیف می‌کند (تاریخ به‌روزرسانی: 2026-12-26 — `P95` لاگ درخواست‌های API؛ پیش‌تر `P92.2`/`P92.3`/ADR-0024 و 2026-11-28 — تسک `P23`).
 > پشتهٔ چشم‌انداز اولیه (FastAPI/PostgreSQL/MinIO/Redis/K8s) در [docs/archive/2026-10-pre-reconciliation/ARCHITECTURE.md](archive/2026-10-pre-reconciliation/ARCHITECTURE.md) آرشیو شده؛ انحراف‌ها و مسیر بازگشت به آن اهداف در [docs/adr/](adr/) مستند است.
 
 ## 1. نمای کلی سیستم
@@ -58,8 +58,9 @@ src/
     ├── constants.ts       # GRADES, SUBJECTS, METHODS, … (تاکسونومی فارسی)
     ├── types.ts, format.ts, diff.ts
     ├── reading-position.ts, reader-cache.ts, reader-tools.ts  # PL-09/10/16: قرارداد موقعیت، کش نسخه‌آگاه، extension point
-    └── server/            # فقط سمت سرور: auth.ts (scrypt، HMAC، کوکی، بلیت)
-├── proxy.ts               # P52: گارد سیلان درخواست (rate limit) روی /api/v1/*
+    └── server/            # فقط سمت سرور: auth.ts (scrypt، HMAC، کوکی، بلیت)، logger.ts، request-id.ts، request-log.ts، request-log-node.ts (P95)
+├── instrumentation.ts     # P95: register() هوک HTTP لاگ درخواست + onRequestError
+├── proxy.ts               # P52: گارد سیلان درخواست (rate limit) روی /api/v1/*؛ P95: هدر/انتقال x-request-id
 mini-services/classroom-service/index.ts   # socket.io :3003
 mini-services/ocr-worker/index.ts          # OCR worker loop + :3004 health (P31.8)
 prisma/schema.prisma (۳۸ مدل)  ·  prisma/seed.ts (دادهٔ نمایشی)
@@ -136,6 +137,7 @@ erDiagram
 - کاوش نشست (ADR-0024): `GET /api/v1/auth/me` با نشست معتبر → ۲۰۰ `{ user: PublicUser }`؛ ناشناس/کوکی باطل/منقضی/معلق → ۲۰۰ `{ user: null }` (این مسیر ۴۰۱ نمی‌دهد). بقیهٔ مسیرهای محافظت‌شده بدون نشست همچنان ۴۰۱ می‌دهند.
 - عضویت کتابخانه (ADR-0024): `GET /api/v1/library/:id` ناشناس → ۴۰۱؛ ابتدا `canReadPamphlet` اجرا می‌شود: جزوهٔ ناموجود یا غیرقابل‌خواندن → ۴۰۴؛ جزوهٔ قابل‌خواندن بدون مدخل → ۲۰۰ `{ entry: null }`؛ با مدخل → ۲۰۰ `{ entry }`. `DELETE` بدون تغییر idempotent است و `PATCH` برای مدخل ناموجود ۴۰۴ می‌دهد.
 - قرارداد کامل v1/v2: [docs/archive/2026-10-pre-reconciliation/worklog-legacy.md](archive/2026-10-pre-reconciliation/worklog-legacy.md)
+- لاگ درخواست‌های API (P95، `PR-3.1`): هر درخواست `/api/*` پس از پایان پاسخ یک خط JSON `http.request` با `requestId`، `method`، `path` (بدون query)، `status` و `durationMs` می‌دهد (`src/instrumentation.ts` → `src/lib/server/request-log-node.ts`؛ سطح `warn` برای 4xx و `error` برای 5xx). خطای مدیریت‌نشده با `onRequestError` به‌صورت `http.request_error` و همان `requestId` ثبت می‌شود؛ پیام آزاد خطا از query/email/Bearer/secret پاک می‌شود و هیچ body/cookie/Authorization/IP وارد لاگ نمی‌شود. پاسخ همهٔ مسیرهای API هدر `x-request-id` دارد: مقدار سالم ورودی (`[A-Za-z0-9._-]{1,64}`) حفظ و مقدار نامعتبر با UUID جایگزین می‌شود (هم در هوک HTTP و هم در `src/proxy.ts`؛ 403/429 زودهنگام لبه هم آن را برمی‌گردانند). جزئیات عملیاتی: `docs/DEPLOYMENT.md §6.1`.
 
 مقطع تحصیلی (`stage`: ابتدایی/متوسطه/دانشگاهی) روی محتوای پایه‌دار ذخیره می‌شود و از `grade` هم استخراج می‌شود (ADR-0021).
 
