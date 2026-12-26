@@ -4,7 +4,7 @@
 // Compact grouped pills/chips; grade → subject cascade (filter-taxonomy).
 
 import { useEffect, useId, useState } from "react";
-import { X } from "lucide-react";
+import { ChevronDown, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import {
@@ -47,55 +47,81 @@ interface FilterGroupProps {
   helper?: string;
 }
 
+// P91.7 — each filter group is a collapsible disclosure: closed unless it has
+// an active value (or the user opened it in this session).
 function FilterGroup({ label, value, options, onPick, helper }: FilterGroupProps) {
   const labelId = useId();
   const helperId = useId();
+  const contentId = useId();
+  const [openOverride, setOpenOverride] = useState<boolean | null>(null);
+  const open = openOverride ?? Boolean(value);
+
+  const pick = (next: string | undefined) => {
+    if (openOverride === null) setOpenOverride(true);
+    onPick(next);
+  };
+
   return (
-    <div className="space-y-2" role="group" aria-labelledby={labelId}>
-      <div className="flex items-center justify-between gap-2">
-        <span id={labelId} className="text-xs font-bold text-muted-foreground">
-          {label}
+    <div className="border-2 border-border bg-card" role="group" aria-labelledby={labelId}>
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={contentId}
+        onClick={() => setOpenOverride(!open)}
+        className="flex min-h-11 w-full items-center justify-between gap-2 px-3 text-xs font-bold text-muted-foreground transition-colors hover:text-foreground"
+      >
+        <span id={labelId}>{label}</span>
+        <span className="flex items-center gap-1.5">
+          {value && <span className="text-foreground">{value}</span>}
+          <ChevronDown
+            className={cn("size-4 transition-transform", open && "rotate-180")}
+            aria-hidden="true"
+          />
         </span>
-        {value && (
-          <button
-            type="button"
-            onClick={() => onPick(undefined)}
-            aria-label={`پاک کردن فیلتر ${label}`}
-            className="min-h-11 px-2 text-xs font-bold text-muted-foreground transition-colors hover:text-danger"
-          >
-            پاک کردن
-          </button>
-        )}
-      </div>
-      <div className="flex flex-wrap gap-1.5">
-        {options.map((o) => {
-          const active = value === o.value;
-          return (
+      </button>
+      {open ? (
+        <div id={contentId} className="space-y-2 border-t-2 border-border p-3">
+          {value && (
             <button
-              key={o.value}
               type="button"
-              aria-pressed={active}
-              disabled={o.disabled}
-              title={o.title}
-              aria-describedby={o.disabled && helper ? helperId : undefined}
-              onClick={() => onPick(o.value)}
-              className={cn(
-                "min-h-11 border-2 px-3 py-1 text-sm font-bold transition-colors",
-                active
-                  ? "border-edge bg-gold text-[#0B0B0B]"
-                  : "border-border bg-card text-muted-foreground hover:border-edge hover:bg-muted",
-                o.disabled && "cursor-not-allowed opacity-40"
-              )}
+              onClick={() => pick(undefined)}
+              aria-label={`پاک کردن فیلتر ${label}`}
+              className="min-h-11 px-1 text-xs font-bold text-muted-foreground transition-colors hover:text-danger"
             >
-              {o.label}
+              پاک کردن
             </button>
-          );
-        })}
-      </div>
-      {helper ? (
-        <p id={helperId} className="text-xs leading-5 text-muted-foreground">
-          {helper}
-        </p>
+          )}
+          <div className="flex flex-wrap gap-1.5">
+            {options.map((o) => {
+              const active = value === o.value;
+              return (
+                <button
+                  key={o.value}
+                  type="button"
+                  aria-pressed={active}
+                  disabled={o.disabled}
+                  title={o.title}
+                  aria-describedby={o.disabled && helper ? helperId : undefined}
+                  onClick={() => pick(o.value)}
+                  className={cn(
+                    "min-h-11 border-2 px-3 py-1 text-sm font-bold transition-colors",
+                    active
+                      ? "border-edge bg-gold text-[#0B0B0B]"
+                      : "border-border bg-card text-muted-foreground hover:border-edge hover:bg-muted",
+                    o.disabled && "cursor-not-allowed opacity-40"
+                  )}
+                >
+                  {o.label}
+                </button>
+              );
+            })}
+          </div>
+          {helper ? (
+            <p id={helperId} className="text-xs leading-5 text-muted-foreground">
+              {helper}
+            </p>
+          ) : null}
+        </div>
       ) : null}
     </div>
   );

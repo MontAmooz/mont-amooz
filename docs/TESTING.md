@@ -116,6 +116,8 @@ Phase A of the `P94` readability plan (branch `fix/p94-phase-a-mobile-readabilit
 
 `P91.6` added a `tests/e2e/home.spec.ts` case: the home `main` has no «آمار پلتفرم» region any more, and the footer's `[aria-label="آمار پلتفرم"]` line shows Persian digits with the four labels.
 
+`P91.7` made the filter groups collapsible and updated the filter e2e: `tests/e2e/filters-ux.spec.ts` adds a case that every group starts `aria-expanded="false"` with no chips rendered, that opening «پایهٔ تحصیلی» renders the pills, and that `#/?grade=دهم` opens its group with «دهم» pressed; the other filter cases open the group before picking (desktop rail and mobile sheet). `tests/e2e/home.spec.ts` (grade filter) and `tests/e2e/education-stages.spec.ts` open the grade/stage groups before clicking a pill.
+
 ## 2. Commands (package.json scripts)
 
 ```bash

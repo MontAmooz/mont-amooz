@@ -73,12 +73,13 @@ test("grade filter narrows results", async ({ page }) => {
 
   // scope to the desktop aside (mobile sheet copy is hidden but present in DOM)
   const aside = page.locator('aside[aria-label]').first();
-  // new filter UI: grade is a segmented pill, not a combobox option
+  // new filter UI: grade is a segmented pill inside a collapsible group (P91.7)
   // arm the listener BEFORE choosing — the refetch can land within milliseconds
   const gradeResp = page.waitForResponse(
     (r) => r.url().includes("/api/v1/pamphlets") && decodeURIComponent(r.url()).includes("grade=دهم"),
     { timeout: 20000 }
   );
+  await aside.getByRole("button", { name: /^پایهٔ تحصیلی/ }).click();
   await aside.getByRole("button", { name: "دهم", exact: true }).click();
   await gradeResp;
   await expect(page).toHaveURL(/grade=/);
