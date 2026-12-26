@@ -6,12 +6,41 @@ const waitCards = async (page: import("@playwright/test").Page) => {
   await page.locator('a[href^="#/pamphlet/"]').first().waitFor({ timeout: 20000 });
 };
 
+/** P91.7 — filter groups are collapsed unless they hold an active value. */
+const openGroup = async (
+  scope: import("@playwright/test").Locator,
+  label: string
+) => {
+  await scope.getByRole("button", { name: new RegExp(`^${label}`) }).click();
+};
+
+test("groups start collapsed unless active; the disclosure toggles", async ({ page }) => {
+  await page.goto("/");
+  await waitCards(page);
+  const aside = page.locator('aside[aria-label="فیلترهای جستجو"]');
+  for (const label of ["مقطع تحصیلی", "پایهٔ تحصیلی", "درس", "روش تدریس", "سطح جزوه"]) {
+    await expect(aside.getByRole("button", { name: new RegExp(`^${label}`) })).toHaveAttribute("aria-expanded", "false");
+  }
+  // chips are not rendered while the group is closed
+  await expect(aside.getByRole("button", { name: "دهم", exact: true })).toHaveCount(0);
+  await openGroup(aside, "پایهٔ تحصیلی");
+  await expect(aside.getByRole("button", { name: /^پایهٔ تحصیلی/ })).toHaveAttribute("aria-expanded", "true");
+  await expect(aside.getByRole("button", { name: "دهم", exact: true })).toBeVisible();
+  // a deep link with an active filter opens its group
+  await page.goto("/#/?grade=دهم");
+  await waitCards(page);
+  await expect(aside.getByRole("button", { name: /^پایهٔ تحصیلی/ })).toHaveAttribute("aria-expanded", "true");
+  await expect(aside.getByRole("button", { name: "دهم", exact: true })).toHaveAttribute("aria-pressed", "true");
+});
+
 test("grade pill narrows subject options (فیزیک disabled) and summary shows grade", async ({ page }) => {
   await page.goto("/");
   await waitCards(page);
   const aside = page.locator('aside[aria-label="فیلترهای جستجو"]');
+  await openGroup(aside, "پایهٔ تحصیلی");
   await aside.getByRole("button", { name: "هفتم", exact: true }).click();
   await expect(page).toHaveURL(/grade=/);
+  await openGroup(aside, "درس");
   // grade هفتم is متوسطه first cycle: علوم covers the split sciences
   await expect(aside.getByRole("button", { name: "فیزیک", exact: true })).toBeDisabled();
   await expect(aside.getByRole("button", { name: "دینی", exact: true })).toBeEnabled();
@@ -26,8 +55,10 @@ test("selecting an incompatible subject then a grade resets the subject", async 
   await page.goto("/");
   await waitCards(page);
   const aside = page.locator('aside[aria-label="فیلترهای جستجو"]');
+  await openGroup(aside, "درس");
   await aside.getByRole("button", { name: "فیزیک", exact: true }).click();
   await expect(page).toHaveURL(/subject=/);
+  await openGroup(aside, "پایهٔ تحصیلی");
   await aside.getByRole("button", { name: "هفتم", exact: true }).click();
   await expect(page).toHaveURL(/grade=/);
   // subject=فیزیک must be dropped by the cascade
@@ -45,9 +76,13 @@ test("active summary and toolbar chips reflect choices", async ({ page }) => {
   await page.goto("/");
   await waitCards(page);
   const aside = page.locator('aside[aria-label="فیلترهای جستجو"]');
+  await openGroup(aside, "پایهٔ تحصیلی");
   await aside.getByRole("button", { name: "دهم", exact: true }).click();
+  await openGroup(aside, "درس");
   await aside.getByRole("button", { name: "ریاضی", exact: true }).click();
+  await openGroup(aside, "روش تدریس");
   await aside.getByRole("button", { name: "جمع‌بندی", exact: true }).click();
+  await openGroup(aside, "سطح جزوه");
   await aside.getByRole("button", { name: "متوسط", exact: true }).click();
   // summary sentence
   await expect(aside.getByText("پایه دهم · ریاضی · جمع‌بندی · متوسط")).toBeVisible();
@@ -64,6 +99,7 @@ test("clearing via the toolbar chip removes the filter", async ({ page }) => {
   await page.goto("/");
   await waitCards(page);
   const aside = page.locator('aside[aria-label="فیلترهای جستجو"]');
+  await openGroup(aside, "پایهٔ تحصیلی");
   await aside.getByRole("button", { name: "دهم", exact: true }).click();
   await expect(page).toHaveURL(/grade=/);
   // the toolbar chip above the results is the second clear path
@@ -85,9 +121,11 @@ test("mobile viewport opens the filters sheet and applies the cascade", async ({
   const footerBox = await footer.boundingBox();
   expect(footerBox).not.toBeNull();
   expect(footerBox!.y + footerBox!.height).toBeLessThanOrEqual(844);
-  // grade pills inside the sheet
+  // grade pills inside the sheet (the group starts collapsed)
+  await openGroup(sheet, "پایهٔ تحصیلی");
   await sheet.getByRole("button", { name: "هفتم", exact: true }).click();
   // فیزیک is disabled with grade هفتم inside the sheet too
+  await openGroup(sheet, "درس");
   await expect(sheet.getByRole("button", { name: "فیزیک", exact: true })).toBeDisabled();
   await expect(page).toHaveURL(/grade=/);
 });
