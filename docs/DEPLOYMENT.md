@@ -83,8 +83,9 @@ RTO هدف: < ۴ ساعت · RPO هدف: < ۲۴ ساعت (فعلاً روزان�
 ## 6. سلامت و پایش
 
 - Health: `GET /api/v1/health` (HTTP 200؛ 503 اگر دیتابیس در دسترس نباشد)، `GET :3003/health` → `{"ok":true}` و `GET :3004/health` برای OCR worker → `{ ok, db, engine, queued, running, version }` (503 اگر دیتابیس یا موتور در دسترس نباشد)
+- متریک‌های پایه: `GET /api/v1/metrics` (§6.2؛ P96) — uptime، شمارندهٔ درخواست‌ها/5xx، خلاصهٔ تأخیر و عمق صف OCR؛ بدون PII و `no-store`
 - healthcheck در compose برای app، classroom و ocr-worker تعریف شده (هر ۳۰ ثانیه)؛ Caddy خودش probe ندارد؛ ری‌استارت خودکار کانتینر (`restart: unless-stopped`)
-- بعداً: Sentry برای خطاها، Prometheus+Grafana برای متریک (چشم‌انداز DECISIONS v1)
+- بعداً: Sentry برای خطاها (`PR-3.3`؛ ADR-0017: معوق تا G1)، Prometheus/Grafana برای متریک بازه‌ای/چند-replica (چشم‌انداز DECISIONS v1). متریک‌های پایهٔ فعلی درون‌پروسه‌اند (§6.2، ADR-0025).
 
 ### 6.1 لاگ درخواست‌های API (P95، PR-3.1)
 
@@ -99,6 +100,28 @@ RTO هدف: < ۴ ساعت · RPO هدف: < ۲۴ ساعت (فعلاً روزان�
 - `x-request-id` روی پاسخ همهٔ مسیرهای API برمی‌گردد: مقدار سالم ورودی (الگوی `[A-Za-z0-9._-]{1,64}`) حفظ می‌شود و مقدار غایب/نامعتبر با UUID جایگزین می‌شود. همین هدر به route handlerها هم می‌رسد.
 - **بدون PII:** query string، بدنه، کوکی، هدر `Authorization`، IP کلاینت، ایمیل یا token در خط لاگ نمی‌آیند؛ لاگر ساخت‌یافته کلیدهای حساس را redact می‌کند و پیام آزاد خطا هم query/email/Bearer/secret را پاک می‌کند.
 - مکان نصب: `src/instrumentation.ts` (`register()`) هوک مرکزی `http.Server` را یک‌بار نصب می‌کند؛ نیازی به ویرایش تک‌تک route handlerها نیست و گارد لبهٔ P52 در `src/proxy.ts` دست‌نخورده مانده است (id را همان‌جا هم می‌گذارد).
+
+### 6.2 متریک‌های پایه (P96، PR-3.2، ADR-0025)
+
+`GET /api/v1/metrics` — بدون احراز هویت (مثل `/api/v1/health`)، با `Cache-Control: no-store`، بدون PII. **تحت گارد لبهٔ P52 می‌ماند** (برخلاف health، استثنای rate limit ندارد؛ پایش‌گر با فاصلهٔ چند ثانیه/دقیقه صدا می‌زند، بسیار زیر ۶۰۰ درخواست در ۱۰ ثانیه):
+
+```bash
+curl -fsS localhost/api/v1/metrics
+```
+
+```json
+{
+  "ok": true,
+  "uptimeSec": 123,
+  "requests": { "total": 42, "errors5xx": 1 },
+  "latencyMs": { "count": 42, "sumMs": 1234.5, "avgMs": 29.4, "maxMs": 250.1 },
+  "ocr": { "queued": 2, "running": 1, "active": 3 }
+}
+```
+
+- همهٔ اعداد از آغاز پروسهٔ `app` هستند و با ری‌استارت صفر می‌شوند (`requests.total` همهٔ درخواست‌های `/api/*` تمام‌شده، `errors5xx` زیرمجموعهٔ `status >= 500`، `latencyMs` خلاصهٔ `count/sumMs/avgMs/maxMs`). `ocr.active = queued + running` از `OcrJob.status` در دیتابیس (یک `groupBy`).
+- اگر کوئری دیتابیس شکست بخورد: `503 { "ok": false, "db": "down" }` با لاگ `metrics.ocr_query_failed` (همان الگوی health).
+- محدودیت: تک‌پروسه/تک‌نمونه (استقرار فعلی). برای چند replica یا نرخ خطا/p95 در بازهٔ زمانی، جمع‌آوری بیرونی لازم است (trigger بازنگری در ADR-0025).
 
 ## 7. چک‌لیست امنیتی پیش از عمومی‌شدن (از SECURITY.md و ADRها)
 

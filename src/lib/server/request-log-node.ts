@@ -16,6 +16,7 @@ import {
   REQUEST_ID_HEADER,
   resolveRequestId,
 } from "./request-id";
+import { recordRequestMetric } from "./metrics";
 
 const INSTALLED_KEY = Symbol.for("montamooz.request-log.installed");
 const CLIENT_CLOSED_STATUS = 499;
@@ -50,6 +51,7 @@ export function observeApiRequest(req: IncomingMessage, res: ServerResponse): vo
     if (logged) return;
     logged = true;
     const durationMs = round1(Math.max(0, performance.now() - startedAt));
+    recordRequestMetric(status, durationMs);
     logApiRequest({
       requestId,
       method: req.method ?? "UNKNOWN",
