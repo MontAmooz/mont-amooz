@@ -55,11 +55,11 @@ export function RequestsView() {
         onValueChange={(v) => setStatus(v as StatusFilter)}
         className="mt-8"
       >
-        <TabsList className="h-11 w-full grid-cols-4 sm:w-fit">
-          <TabsTrigger value="" className="font-bold">همه</TabsTrigger>
-          <TabsTrigger value="OPEN" className="font-bold">باز</TabsTrigger>
-          <TabsTrigger value="MERGED" className="font-bold">ادغام‌شده</TabsTrigger>
-          <TabsTrigger value="REJECTED" className="font-bold">ردشده</TabsTrigger>
+        <TabsList className="grid h-auto w-full grid-cols-4 p-0 sm:w-fit">
+          <TabsTrigger value="" className="h-11 font-bold">همه</TabsTrigger>
+          <TabsTrigger value="OPEN" className="h-11 font-bold">باز</TabsTrigger>
+          <TabsTrigger value="MERGED" className="h-11 font-bold">ادغام‌شده</TabsTrigger>
+          <TabsTrigger value="REJECTED" className="h-11 font-bold">ردشده</TabsTrigger>
         </TabsList>
       </Tabs>
 

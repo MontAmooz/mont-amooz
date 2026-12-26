@@ -166,7 +166,7 @@ export function Navbar() {
         {/* logo (RTL start) */}
         <a
           href="#/"
-          className="flex shrink-0 items-center gap-2"
+          className="flex min-h-11 min-w-11 shrink-0 items-center gap-2"
           aria-label="مُنت‌آموز — صفحهٔ اصلی"
         >
           <Logo className="h-8 w-auto" />

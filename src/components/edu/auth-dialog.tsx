@@ -146,9 +146,9 @@ export function AuthDialog() {
         {authHint && <InfoNote>{authHint}</InfoNote>}
 
         <Tabs value={tab} onValueChange={(v) => { setTab(v as "login" | "register"); setError(null); }}>
-          <TabsList className="grid h-11 w-full grid-cols-2">
-            <TabsTrigger value="login" className="font-bold">ورود</TabsTrigger>
-            <TabsTrigger value="register" className="font-bold">ثبت‌نام</TabsTrigger>
+          <TabsList className="grid h-auto w-full grid-cols-2 p-0">
+            <TabsTrigger value="login" className="h-11 font-bold">ورود</TabsTrigger>
+            <TabsTrigger value="register" className="h-11 font-bold">ثبت‌نام</TabsTrigger>
           </TabsList>
 
           <TabsContent value="login" className="pt-4">
