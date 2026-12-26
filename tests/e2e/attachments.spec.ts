@@ -9,8 +9,9 @@ import { DEMO_FOUNDER, apiLogin, pageWithCookie } from "./utils";
 const SAMPLE_PDF = path.join(__dirname, "fixtures", "sample.pdf");
 
 test("creating a pamphlet with a PDF attachment shows the پیوست‌ها tab with an embedded PDF", async ({ page }) => {
-  // slow-runner margin (P20 flake history — flaked 3× in CI at 90s, always passed on retry)
-  test.setTimeout(180000);
+  // P97: P20 raised this 90s→180s for the waitForResponse race; with that
+  // fixed, 60s covers cold compiles without hiding a real hang for 3 minutes.
+  test.setTimeout(60000);
   const cookie = await apiLogin(page.request, DEMO_FOUNDER.email, DEMO_FOUNDER.password);
   const p = await pageWithCookie(page.context().browser()!, cookie);
 
@@ -54,12 +55,21 @@ test("creating a pamphlet with a PDF attachment shows the پیوست‌ها tab 
 
   await p.getByRole("tab", { name: "محتوا" }).click();
   await expect(p.getByText("این جزوه به‌صورت PDF ارائه شده است")).toBeVisible();
-  await tab.click();
 
-  // the embedded viewer loads the signed URL
-  const pdfLoaded = p.waitForResponse((r) => r.url().includes("/download"));
-  await expect(p.locator("iframe")).toBeVisible({ timeout: 10000 });
-  expect((await pdfLoaded).status()).toBe(200);
+  // the embedded viewer loads the signed URL. Radix unmounts the inactive tab
+  // content, so selecting پیوست‌ها remounts the iframe and starts a fresh
+  // request — arm the response wait before that click (no click before it), or
+  // the local response can arrive before a listener registered afterwards
+  // sees it (P97).
+  const [pdfLoaded] = await Promise.all([
+    p.waitForResponse(
+      (r) => r.url().includes("/download") && r.request().method() === "GET",
+      { timeout: 20000 }
+    ),
+    tab.click(),
+    expect(p.locator("iframe")).toBeVisible({ timeout: 10000 }),
+  ]);
+  expect(pdfLoaded.status()).toBe(200);
   await p.context().close();
 });
 

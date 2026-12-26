@@ -34,6 +34,7 @@
 | 0022 | سیاست هویت Contributor: denylist فقط برای هویت‌های هوش مصنوعی (supersedes 0013) | ✅ ACCEPTED — پیاده‌سازی: P85 | [adr/0022-contributor-identity-ai-only-denylist.md](adr/0022-contributor-identity-ai-only-denylist.md) |
 | 0023 | موتور جزوه: قالب روی نسخه (`markdown` پیش‌فرض)، رندر/کامپایل سمت سرور برای LaTeX/Typst/HTML، خروجی PDF/HTML درخواستی (supersedes بخش Markdown-only ADR-0007) | ✅ ACCEPTED — برنامه: `P93.x` | [adr/0023-pamphlet-engine-formats.md](adr/0023-pamphlet-engine-formats.md) |
 | 0024 | قرارداد «موجود نیست»: `GET /auth/me` ناشناس → ۲۰۰ `{ user: null }`؛ `GET /library/:id` قابل‌خواندن بدون مدخل → ۲۰۰ `{ entry: null }`؛ بقیهٔ مسیرهای محافظت‌شده ۴۰۱ | ✅ ACCEPTED — پیاده‌سازی: `P92.2`، `P92.3` | [adr/0024-absent-resource-200-null-contract.md](adr/0024-absent-resource-200-null-contract.md) |
+| 0025 | پایش درون‌پروسه: لاگ JSON درخواست‌های API با request-id/status/duration (بدون PII) + endpoint `/api/v1/metrics` (uptime، شمارنده‌ها/5xx، تأخیر، صف OCR؛ تحت گارد P52؛ بدون Prometheus/Sentry فعلی) | ✅ ACCEPTED — پیاده‌سازی: `P95`، `P96` | [adr/0025-observability-request-log-and-metrics.md](adr/0025-observability-request-log-and-metrics.md) |
 
 ---
 

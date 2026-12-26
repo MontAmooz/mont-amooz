@@ -54,10 +54,12 @@
 
 | ID | وظیفه | نیاز | اولویت | معیار پذیرش |
 |---|---|---|---|---|
-| PR-3.1 | لاگ دسترسی/خطای درخواست‌ها با request-id و مدت زمان (بدون PII) | محلی | P1 | نمونهٔ خط JSON + تست |
-| PR-3.2 | متریک‌های پایه (uptime، خطای 5xx، تأخیر، صف OCR) یا تصمیم بازنشستگی مستند | محلی/مالک | P1 | ADR یا endpoint/metrics |
+| PR-3.1 | لاگ دسترسی/خطای درخواست‌ها با request-id و مدت زمان (بدون PII) | محلی | P1 | نمونهٔ خط JSON + تست — ✅ **انجام‌شده (2026-12-26، `P95`؛ برنچ محلی `chore/backlog-followups`، PR در انتظار):** خط `http.request` با `requestId`/`method`/`path`/`status`/`durationMs` و `http.request_error` با همان id؛ بدون query/body/cookie/Authorization/IP/email/token؛ نمونه در `docs/DEPLOYMENT.md §6.1` |
+| PR-3.2 | متریک‌های پایه (uptime، خطای 5xx، تأخیر، صف OCR) یا تصمیم بازنشستگی مستند | محلی/مالک | P1 | endpoint/metrics — ✅ **انجام‌شده (2026-12-26، `P96` + ADR-0025؛ برنچ محلی `chore/backlog-followups`، PR در انتظار):** `GET /api/v1/metrics` بدون PII و `no-store` (uptime، شمارندهٔ کل/5xx، خلاصهٔ تأخیر، عمق صف OCR)؛ تحت گارد P52 |
 | PR-3.3 | error monitoring (Sentry یا جایگزین) یا تصمیم بازنشستگی | مالک/محلی | P1 | ADR |
 | PR-3.4 | هشدار uptime (health probe بیرونی) + هشدار دیسک/بکاپ | مالک (سرویس بیرونی) | P1 | آلارم تست‌شده |
+
+> **وضعیت WS-3 (2026-12-26):** `PR-3.1` → `P95` و `PR-3.2` → `P96` (+ ADR-0025) هر دو پیاده و تست شدند — لاگ JSON درخواست/خطای API با request-id و duration بدون PII (`docs/DEPLOYMENT.md §6.1`) و endpoint `/api/v1/metrics` برای uptime، شمارندهٔ درخواست‌ها/5xx، تأخیر و عمق صف OCR (`docs/DEPLOYMENT.md §6.2`؛ تحت گارد P52). برنچ محلی `chore/backlog-followups` (بر پایهٔ `a6e3903`)، PR در انتظار. `PR-3.3` (Sentry) طبق ADR-0017 معوق و `PR-3.4` منتظر سرویس بیرونی مالک است.
 
 ### WS-4 امنیت (Security Hardening)
 
