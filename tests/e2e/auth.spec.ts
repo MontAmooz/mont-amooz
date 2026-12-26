@@ -31,6 +31,24 @@ test("wrong password shows the server error", async ({ page }) => {
   await expect(page.getByRole("alert")).toContainText(/رمز|نادرست|اشتباه/);
 });
 
+// P92.6 — a gated action resumes after login and wins over the first-login welcome.
+test("login from the upload wall opens the wizard instead of the welcome", async ({ page }) => {
+  test.setTimeout(120000);
+  await page.goto("/");
+  await page.evaluate(() => window.localStorage.clear());
+  await page.getByRole("button", { name: "بارگذاری جزوه" }).first().click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toBeVisible({ timeout: 20000 });
+  await expect(dialog.getByText("برای بارگذاری جزوه ابتدا وارد حساب کاربری شوید.")).toBeVisible();
+  await dialog.getByRole("tab", { name: "ثبت‌نام" }).click();
+  await dialog.getByLabel("نام و نام‌خانوادگی").fill("کاربر بازگشت");
+  await dialog.getByLabel("ایمیل").fill(`resume-e2e-${Date.now()}@montamooz.ir`);
+  await dialog.getByLabel("رمز عبور").fill("test-password-1234");
+  await dialog.getByRole("button", { name: "ایجاد حساب کاربری" }).click();
+  await expect(page).toHaveURL(/#\/create/, { timeout: 20000 });
+  await expect(page.getByText("به مُنت‌آموز خوش آمدید")).toHaveCount(0);
+});
+
 // P92.9 — the sample-account hint follows the server flag; the register tab
 // links to the privacy policy and the terms.
 test("demo credentials show only with the flag on; register links to privacy and terms", async ({ page }) => {

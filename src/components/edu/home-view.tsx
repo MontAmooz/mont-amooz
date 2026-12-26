@@ -256,7 +256,8 @@ export function HomeView({ params }: { params: HomeParams }) {
 
   function goToCreate() {
     if (!user) {
-      openAuth("برای بارگذاری جزوه ابتدا وارد حساب کاربری شوید.");
+      // P92.6 — after login the upload wizard opens instead of the welcome.
+      openAuth("برای بارگذاری جزوه ابتدا وارد حساب کاربری شوید.", "#/create");
       return;
     }
     navigate("#/create");
