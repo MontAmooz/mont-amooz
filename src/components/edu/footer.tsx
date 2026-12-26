@@ -43,7 +43,7 @@ export function SiteFooter() {
           <h3 className="text-sm font-black text-gold">مجوزها</h3>
           <p className="mt-4 text-sm leading-7 text-white/70">
             کد: <span className="oeg-mono" dir="ltr">AGPLv3</span>
-            <span className="mx-2 text-white/30">—</span>
+            <span className="mx-2 text-white/60">—</span>
             محتوا: <span className="oeg-mono" dir="ltr">CC BY-SA 4.0</span>
           </p>
           <p className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
@@ -68,7 +68,7 @@ export function SiteFooter() {
         </div>
       </div>
 
-      <div className="border-t border-white/10 py-4 text-center text-xs text-white/40">
+      <div className="border-t border-white/10 py-4 text-center text-xs text-white/60">
         <nav aria-label="پیوندهای حقوقی" className="mb-2 flex flex-wrap items-center justify-center gap-x-5 gap-y-1 text-sm">
           <a href="#/terms" className="inline-flex min-h-11 items-center text-white/60 transition-colors hover:text-white hover:underline">
             شرایط استفاده
@@ -77,7 +77,7 @@ export function SiteFooter() {
             حریم خصوصی
           </a>
         </nav>
-        <span className="oeg-mono">مُنت‌آموز</span> — ساخته‌شده با عشق برای معلم‌های ایران
+        <span>مُنت‌آموز</span> — ساخته‌شده با عشق برای معلم‌های ایران
       </div>
     </footer>
   );

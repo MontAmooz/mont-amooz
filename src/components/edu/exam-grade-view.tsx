@@ -163,7 +163,7 @@ export function ExamGradeView({ examId, attemptId }: { examId: string; attemptId
                   {q.studentAnswer?.trim() || <span className="text-gray-400">بی‌پاسخ</span>}
                 </p>
               </div>
-              <div className="mt-3 grid gap-3 sm:grid-cols-[120px,1fr]">
+              <div className="mt-3 grid gap-3 sm:grid-cols-[120px_1fr]">
                 <div className="space-y-1.5">
                   <Label htmlFor={`grade-${q.id}`} className="text-sm font-black">
                     امتیاز (۰ تا {q.points})

@@ -6,9 +6,11 @@
 
 | Suite | Location | Count (files) | Config |
 |---|---|---|---|
-| Unit | `tests/unit/` | 38 files | `vitest.config.ts` |
-| Integration (API, ephemeral dev server + throwaway SQLite) | `tests/integration/` | 42 files | `vitest.config.ts`, helpers in `tests/helpers/server.ts` |
-| E2E (Playwright, Chromium) | `tests/e2e/` | 39 specs | `playwright.config.ts`, infra in `tests/e2e/infra.ts`, `tests/e2e/server-main.ts` |
+| Unit | `tests/unit/` | 44 files | `vitest.config.ts` |
+| Integration (API, ephemeral dev server + throwaway SQLite) | `tests/integration/` | 48 files | `vitest.config.ts`, helpers in `tests/helpers/server.ts` |
+| E2E (Playwright, Chromium) | `tests/e2e/` | 40 specs | `playwright.config.ts`, infra in `tests/e2e/infra.ts`, `tests/e2e/server-main.ts` |
+
+(Counts recount the directory; the three rows had fallen behind by several files.)
 
 Latest recorded full-run results at stage `P21` acceptance (2026-11-28, `.diag/73-p21-verify.txt`): **vitest 500 tests passed**, **e2e 79 scenarios** (CI required checks `scan`,`quality`,`test`,`e2e` green).
 
@@ -90,6 +92,8 @@ The upload CTA press was added to `tests/e2e/home.spec.ts`: hovering the hero «
 `P92.1` added `tests/e2e/hydration.spec.ts` (2 Playwright cases: `#/` and `#/courses` emit no React hydration console error after the mount-time `/api/v1/auth/me` call). Passed on a fresh E2E stack (`2 passed`) and on a local production build (`bun run build` + `next start`); F-04 did not reproduce on current `main` (the 2026-12-22 evidence came from a reused stale stack).
 
 The API hot-paths performance pass added `tests/unit/access-batch.test.ts` (9 tests: every branch of the shared access rule — public/hidden/paid-course/session/anonymous/admin — the single-vs-batch equivalence of `canReadPamphlet`, and the N+1 guard that 1000 pamphlets resolve in at most 5 queries with no per-row `findUnique`), extended `tests/integration/version-notifications.test.ts` with a third case (every bookmarker gets exactly one notification from a single publish; the author's self-bookmark stays excluded), and added `scripts/perf-hot-paths.ts` — a bounded before/after benchmark (HTTP p50/p95 plus Prisma query counts) for `GET /api/v1/library` and `POST /api/v1/pamphlets/[id]/versions`. Run it with `TEST_PORT=<free port> bun scripts/perf-hot-paths.ts --json out.json` on both sides of a change; it spawns the same ephemeral server as the integration suite and cleans up after itself.
+
+`P92.7`, `P92.10` and `P94.8`–`P94.10` (the small defects of the 2026-12-25 UI verification, local branch `fix/ux-secondary-defects`) added `tests/unit/ui-regression-guards.test.ts` — 2 source guards for things a browser alone could expose: no `grid-cols-[…,…]` comma form anywhere under `src/` (a comma is not a track separator, so the six layouts that used it had compiled to an empty rule since the first release), and the `--font-mono` / `.oeg-mono` stacks list Vazirmatn right behind JetBrains Mono, which ships no Persian glyphs. Three e2e specs gained assertions: `notifications.spec.ts` (the bell popover carries `aria-expanded`, closes on Escape and returns focus to the bell), `auth-hardening.spec.ts` (the remember-me box starts unchecked on desktop; a new 390×844 case opens the dialog from the drawer and finds it checked — PD-0006 #1), and `pamphlet-create.spec.ts` (the wizard shows «حداقل ۳۰ نویسه لازم است.» under the editor, blocks a 5-character content with the field error and stays on step 1). Two traps met on the way: `getByRole("alert")` is a strict-mode locator and also matches Next's route announcer, so match the text with `filter({ hasText })`; and the content minimum is one shared constant (`PAMPHLET_CONTENT_MIN_LENGTH`), the forms used to accept 10 characters where the API rejects under 30. Local results: `bun run test` 92 files / 943 tests passed; the 16 affected e2e specs ran 59 tests with one failure caused by that ambiguous locator, and `pamphlet-create.spec.ts` passed 4/4 after the correction.
 
 ## 2. Commands (package.json scripts)
 

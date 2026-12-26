@@ -49,6 +49,8 @@ test("remember me extends the session cookie to ~30 days", async ({ page }) => {
   await expect(page.getByRole("dialog")).toBeVisible({ timeout: 20000 });
   await page.getByLabel("ایمیل").fill(DEMO_STUDENT.email);
   await page.getByLabel("رمز عبور").fill(DEMO_STUDENT.password);
+  // desktop keeps the opt-in default; only phone-sized viewports start checked
+  await expect(page.getByRole("checkbox")).not.toBeChecked();
   await page.getByRole("checkbox").check();
   await page.getByRole("button", { name: "ورود به حساب" }).click();
   await expect(page.getByRole("dialog")).toBeHidden({ timeout: 15000 });
@@ -58,6 +60,22 @@ test("remember me extends the session cookie to ~30 days", async ({ page }) => {
   const days = ((cookie!.expires ?? 0) - Date.now() / 1000) / 86400;
   expect(days).toBeGreaterThan(27); // 30d minus clock skew
   expect(days).toBeLessThanOrEqual(31);
+});
+
+// PD-0006 #1 — «مرا به خاطر بسپار» starts checked below lg, the same boundary
+// the dark mobile shell uses (the desktop default is pinned by the test above).
+test.describe("remember me default on a phone-sized viewport", () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  test("starts checked", async ({ page }) => {
+    await page.goto("/");
+    // below md the header hides the login button; the drawer carries it
+    await page.getByRole("button", { name: "باز کردن منو" }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "ورود | ثبت‌نام" }).click();
+    const box = page.getByRole("checkbox");
+    await expect(box).toBeVisible({ timeout: 20000 });
+    await expect(box).toBeChecked();
+  });
 });
 
 test("#/admin is founder-only: student gets the gate, founder gets the panel", async ({ page }) => {

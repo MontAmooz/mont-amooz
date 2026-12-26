@@ -22,6 +22,10 @@ export function isPamphletFormat(value: unknown): value is PamphletFormat {
   );
 }
 
+/** Minimum trimmed content length of a pamphlet version. The forms and the
+ * API share it so the client never lets through what the server rejects. */
+export const PAMPHLET_CONTENT_MIN_LENGTH = 30;
+
 /** ADR-0021 — مقاطع تحصیلی. */
 export const STAGES = ["ابتدایی", "متوسطه", "دانشگاهی"] as const;
 export type Stage = (typeof STAGES)[number];

@@ -20,6 +20,7 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { api } from "@/lib/client";
 import {
+  PAMPHLET_CONTENT_MIN_LENGTH,
   PAMPHLET_FORMAT_LABELS,
   PAMPHLET_FORMATS,
   type PamphletFormat,
@@ -85,10 +86,10 @@ export function EditView({ id }: { id: string }) {
   }
 
   async function save() {
-    if (content.trim().length < 10) {
+    if (content.trim().length < PAMPHLET_CONTENT_MIN_LENGTH) {
       toast({
         title: "محتوا خیلی کوتاه است",
-        description: "جزوه باید حداقل چند سطر محتوا داشته باشد.",
+        description: `محتوای نسخه باید حداقل ${toFaDigits(PAMPHLET_CONTENT_MIN_LENGTH)} نویسه باشد`,
         variant: "destructive",
       });
       return;

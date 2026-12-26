@@ -20,6 +20,7 @@ import { api } from "@/lib/client";
 import {
   ALL_GRADES,
   DIFFICULTIES,
+  PAMPHLET_CONTENT_MIN_LENGTH,
   PAMPHLET_FORMAT_LABELS,
   PAMPHLET_FORMATS,
   STAGES,
@@ -152,8 +153,8 @@ export function CreateView() {
 
   function next() {
     if (step === 0 && !validateStep0()) return;
-    if (step === 1 && form.content.trim().length < 10) {
-      setErrors({ content: "محتوای جزوه را بنویسید؛ حداقل چند سطر لازم است." });
+    if (step === 1 && form.content.trim().length < PAMPHLET_CONTENT_MIN_LENGTH) {
+      setErrors({ content: `محتوای جزوه باید حداقل ${faNumber(PAMPHLET_CONTENT_MIN_LENGTH)} نویسه باشد` });
       return;
     }
     setErrors({});
@@ -423,9 +424,14 @@ export function CreateView() {
             />
           </div>
         )}
-        {step === 1 && errors.content && (
-          <p className="mt-2 text-xs font-bold text-danger" role="alert">{errors.content}</p>
-        )}
+        {step === 1 &&
+          (errors.content ? (
+            <p className="mt-2 text-xs font-bold text-danger" role="alert">{errors.content}</p>
+          ) : (
+            <p className="mt-2 text-xs text-muted-foreground">
+              حداقل {faNumber(PAMPHLET_CONTENT_MIN_LENGTH)} نویسه لازم است.
+            </p>
+          ))}
 
         {step === 1 && (
           <div className="mt-6 border-t-2 border-dashed border-gray-200 pt-5">
@@ -548,7 +554,7 @@ export function CreateView() {
                 <div
                   key={key}
                   className={cn(
-                    "grid grid-cols-[110px,1fr] gap-3 p-3 text-sm",
+                    "grid grid-cols-[110px_1fr] gap-3 p-3 text-sm",
                     i > 0 && "border-t-2 border-gray-100"
                   )}
                 >

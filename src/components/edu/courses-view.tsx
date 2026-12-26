@@ -312,7 +312,7 @@ export default function CoursesView({ params }: { params: ListParams }) {
 
       {/* ---------- browse ---------- */}
       <section className="mx-auto max-w-7xl px-4 py-10 md:py-12">
-        <div className="grid gap-6 lg:grid-cols-[260px,1fr]">
+        <div className="grid gap-6 lg:grid-cols-[260px_1fr]">
           <aside className="hidden lg:block" aria-label="فیلترهای دوره‌ها">
             <div className="sticky top-24 border-2 border-edge bg-card p-4">
               <h3 className="mb-4 flex items-center gap-2 font-black">

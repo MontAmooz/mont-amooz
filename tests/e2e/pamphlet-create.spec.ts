@@ -40,7 +40,15 @@ test("wizard walks through its three steps", async ({ page }) => {
   // step 1: content — the editor's textarea (any textarea on this step)
   const editor = p.locator("textarea").first();
   await editor.waitFor({ timeout: 20000 });
-  await editor.fill("# عنوان E2E\n\nاین متن برای آزمون E2E است و بیش از ده نویسه دارد.\n\nفرمول: $x^2$");
+  // P92.10 — the 30-character minimum is stated up front and enforced before
+  // the request leaves the browser (the server rejects under 30 as well)
+  await expect(p.getByText("حداقل ۳۰ نویسه لازم است.")).toBeVisible();
+  await editor.fill("کوتاه");
+  await p.getByRole("button", { name: "مرحلهٔ بعد" }).click();
+  // Next's route announcer is a role="alert" too, so match on the text
+  await expect(p.getByRole("alert").filter({ hasText: "محتوای جزوه باید حداقل ۳۰ نویسه باشد" })).toBeVisible();
+  await expect(p.getByRole("button", { name: "مرحلهٔ بعد" })).toBeVisible(); // still on step 1
+  await editor.fill("# عنوان E2E\n\nاین متن برای آزمون E2E است و بیش از سی نویسه دارد.\n\nفرمول: $x^2$");
   await p.getByRole("button", { name: "مرحلهٔ بعد" }).click();
 
   // step 2: publish — the landing on the pamphlet detail page is the

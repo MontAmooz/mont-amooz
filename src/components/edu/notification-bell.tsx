@@ -4,7 +4,7 @@
 // Badge count comes from the store's 30s polling; the popover fetches on open.
 
 import { Bell } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { api } from "@/lib/client";
 import { faNumber } from "@/lib/format";
@@ -22,6 +22,20 @@ export function NotificationBell() {
   const [open, setOpen] = useState(false);
   const [items, setItems] = useState<NotificationItem[] | null>(null);
   const [loading, setLoading] = useState(false);
+  const buttonRef = useRef<HTMLButtonElement | null>(null);
+
+  // P92.7 — the popover is a plain element, not a Radix dialog, so Escape and
+  // the focus return are wired here by hand (outside click already worked).
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setOpen(false);
+      buttonRef.current?.focus();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
 
   if (!user) return null;
 
@@ -60,9 +74,11 @@ export function NotificationBell() {
   return (
     <div className="relative">
       <button
+        ref={buttonRef}
         onClick={() => void toggle()}
         className="relative flex h-11 items-center justify-center border-2 border-transparent px-2 text-muted-foreground transition-colors hover:border-border hover:text-foreground md:h-10"
         aria-label={`اعلان‌ها${unread > 0 ? ` (${faNumber(unread)} خوانده‌نشده)` : ""}`}
+        aria-expanded={open}
       >
         <Bell className="size-5" aria-hidden="true" />
         {unread > 0 && (
