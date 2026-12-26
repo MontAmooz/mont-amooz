@@ -94,6 +94,50 @@ test("drawer gives direct entries for saved, wallet and learning; guest signs in
   }
 });
 
+// P92.5 — the remaining small touch targets are at least 44×44px.
+test("logo, drawer close, auth tabs, dialog close and request tabs are 44px targets", async ({ page }) => {
+  test.setTimeout(120000);
+  await page.goto("/");
+  await page.locator('a[href^="#/pamphlet/"]').first().waitFor({ timeout: 20000 });
+
+  const size = async (locator: import("@playwright/test").Locator) => {
+    const box = await locator.boundingBox();
+    expect(box, "target must have a box").not.toBeNull();
+    return box!;
+  };
+
+  const logo = await size(page.getByRole("banner").getByLabel("مُنت‌آموز — صفحهٔ اصلی"));
+  expect(logo.width).toBeGreaterThanOrEqual(44);
+  expect(logo.height).toBeGreaterThanOrEqual(44);
+
+  await page.getByLabel("باز کردن منو").click();
+  const drawer = page.locator('[data-slot="sheet-content"]');
+  const drawerClose = await size(drawer.getByRole("button", { name: "بستن" }));
+  expect(drawerClose.width).toBeGreaterThanOrEqual(44);
+  expect(drawerClose.height).toBeGreaterThanOrEqual(44);
+
+  await drawer.getByRole("button", { name: "ورود | ثبت‌نام" }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toBeVisible({ timeout: 20000 });
+  await page.waitForTimeout(400); // let the zoom-in animation settle before measuring
+  for (const name of ["ورود", "ثبت‌نام"]) {
+    const tab = await size(dialog.getByRole("tab", { name, exact: true }));
+    expect(tab.height).toBeGreaterThanOrEqual(44);
+  }
+  const dialogClose = await size(dialog.getByRole("button", { name: "بستن" }));
+  expect(dialogClose.width).toBeGreaterThanOrEqual(44);
+  expect(dialogClose.height).toBeGreaterThanOrEqual(44);
+  await dialog.getByRole("button", { name: "بستن" }).click();
+  await expect(dialog).toBeHidden();
+
+  await page.goto("/#/requests");
+  await expect(page.getByRole("heading", { name: "درخواست‌های ادغام" })).toBeVisible({ timeout: 20000 });
+  for (const name of ["همه", "باز", "ادغام‌شده", "ردشده"]) {
+    const tab = await size(page.getByRole("tab", { name, exact: true }));
+    expect(tab.height).toBeGreaterThanOrEqual(44);
+  }
+});
+
 test("dark mobile shell: bottom nav with four tabs and dark canvas at 390px", async ({ page }) => {
   await page.goto("/");
   await page.locator('a[href^="#/pamphlet/"]').first().waitFor({ timeout: 20000 });

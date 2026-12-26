@@ -110,6 +110,8 @@ Phase A of the `P94` readability plan (branch `fix/p94-phase-a-mobile-readabilit
 
 `P92.4` added a phone-viewport case to `tests/e2e/mobile.spec.ts`: for a guest «ورود \| ثبت‌نام» is the first interactive item in the drawer; after registering (and skipping the welcome) the drawer shows the «حساب من» label and direct links for «ذخیره‌شده‌ها»، «پیشرفت من»، «کیف پول» و «یادگیری من»، while «کتابخانه» stays the bottom tab.
 
+`P92.5` added a phone-viewport case to `tests/e2e/mobile.spec.ts` that measures the remaining touch targets at 390px: the header logo link, the drawer close button, the auth-dialog tabs and close button (measured after the zoom-in animation settles), and the four merge-request filter tabs are each at least 44×44px (height only for tabs).
+
 ## 2. Commands (package.json scripts)
 
 ```bash
