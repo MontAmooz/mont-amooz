@@ -59,6 +59,41 @@ test("drawer omits the bottom-tab destinations; search opens a search field", as
   await expect(field).toBeHidden();
 });
 
+// P92.4 — direct entries for the hidden destinations in the single model, and
+// the sign-in entry is first for a guest instead of the last drawer item.
+test("drawer gives direct entries for saved, wallet and learning; guest signs in first", async ({ page }) => {
+  test.setTimeout(120000);
+  await page.goto("/");
+  await page.locator('a[href^="#/pamphlet/"]').first().waitFor({ timeout: 20000 });
+
+  await page.getByLabel("باز کردن منو").click();
+  const drawer = page.locator('[data-slot="sheet-content"]');
+  const signIn = drawer.getByRole("button", { name: "ورود | ثبت‌نام" });
+  await expect(signIn).toBeVisible({ timeout: 20000 });
+  // first interactive item in the drawer content
+  const firstItem = await drawer.locator("a, button").first().evaluate((el) => el.textContent?.trim());
+  expect(firstItem).toBe("ورود | ثبت‌نام");
+
+  // register through the drawer, then skip the first-login welcome
+  await signIn.click();
+  await page.getByRole("tab", { name: "ثبت‌نام" }).click();
+  const email = `mobile-nav-${Date.now()}@montamooz.ir`;
+  await page.getByLabel("نام و نام‌خانوادگی").fill("کاربر ناوبری");
+  await page.getByLabel("ایمیل").fill(email);
+  await page.getByLabel("رمز عبور").fill("test-password-1234");
+  await page.getByRole("button", { name: "ایجاد حساب کاربری" }).click();
+  await expect(page).toHaveURL(/#\/welcome/, { timeout: 20000 });
+  await page.getByRole("button", { name: "رد کردن" }).click();
+
+  // the four hidden destinations: library is a bottom tab, the rest are direct drawer entries
+  await page.getByRole("navigation", { name: "ناوبری موبایل" }).getByRole("link", { name: "کتابخانه", exact: true }).waitFor();
+  await page.getByLabel("باز کردن منو").click();
+  await expect(drawer.getByText("حساب من")).toBeVisible();
+  for (const name of ["ذخیره‌شده‌ها", "پیشرفت من", "کیف پول", "یادگیری من"]) {
+    await expect(drawer.getByRole("link", { name, exact: true })).toBeVisible();
+  }
+});
+
 test("dark mobile shell: bottom nav with four tabs and dark canvas at 390px", async ({ page }) => {
   await page.goto("/");
   await page.locator('a[href^="#/pamphlet/"]').first().waitFor({ timeout: 20000 });

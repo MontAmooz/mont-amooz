@@ -108,6 +108,8 @@ Phase A of the `P94` readability plan (branch `fix/p94-phase-a-mobile-readabilit
 
 `P91.1` extended the navigation e2e: `tests/e2e/mobile.spec.ts` asserts that at 390px the drawer holds no visible link for the four bottom-tab destinations (`#/`, `#/library`, `#/courses`, `#/sessions`), keeps the non-tab destinations (`#/market`, `#/exams`, `#/lessons`, `#/saved`, `#/requests`), and that the header search button opens the `#mobile-search` field (focused, not the drawer), submits on Enter to `#/?q=…` and closes; `tests/e2e/responsive-header.spec.ts` adds the 390px drawer check and requires `#/sessions` among the drawer links at 1024px (no bottom tabs between `lg` and `xl`). The drawer description is now «منوی ناوبری مُنت‌آموز».
 
+`P92.4` added a phone-viewport case to `tests/e2e/mobile.spec.ts`: for a guest «ورود \| ثبت‌نام» is the first interactive item in the drawer; after registering (and skipping the welcome) the drawer shows the «حساب من» label and direct links for «ذخیره‌شده‌ها»، «پیشرفت من»، «کیف پول» و «یادگیری من»، while «کتابخانه» stays the bottom tab.
+
 ## 2. Commands (package.json scripts)
 
 ```bash

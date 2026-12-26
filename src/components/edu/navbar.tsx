@@ -437,6 +437,19 @@ export function Navbar() {
           </SheetHeader>
 
           <div className="space-y-1 p-4">
+            {/* P92.4 — signing in is the first entry for guests, not the last item. */}
+            {!user && (
+              <Button
+                onClick={() => {
+                  setMobileOpen(false);
+                  openAuth();
+                }}
+                className="mb-2 h-11 w-full border-2 border-edge font-black"
+              >
+                ورود | ثبت‌نام
+              </Button>
+            )}
+
             {/* P91.1 — the four primary destinations live in the bottom tabs below lg;
                 the drawer repeats them only between lg and xl, where no bottom tabs exist. */}
             <a
@@ -519,10 +532,10 @@ export function Navbar() {
               <Users className="size-5 text-primary" aria-hidden="true" /> معلم‌های برتر
             </button>
 
-            <Separator className="my-4" />
-
             {user ? (
               <>
+                <Separator className="my-4" />
+                <p className="px-3 pb-1 text-xs font-bold text-muted-foreground">حساب من</p>
                 <a
                   href="#/profile"
                   onClick={() => setMobileOpen(false)}
@@ -567,17 +580,7 @@ export function Navbar() {
                   {loggingOut ? <Spinner /> : <LogOut className="size-5" aria-hidden="true" />} خروج
                 </Button>
               </>
-            ) : (
-              <Button
-                onClick={() => {
-                  setMobileOpen(false);
-                  openAuth();
-                }}
-                className="h-11 w-full border-2 border-edge font-black"
-              >
-                ورود | ثبت‌نام
-              </Button>
-            )}
+            ) : null}
           </div>
         </SheetContent>
       </Sheet>
