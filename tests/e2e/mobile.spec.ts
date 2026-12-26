@@ -21,13 +21,42 @@ test("hamburger drawer and filters sheet open", async ({ page }) => {
 
   // drawer (navbar sheet)
   await page.getByLabel("باز کردن منو").click();
-  await expect(page.getByText("منوی ناوبری و جستجوی مُنت‌آموز")).toBeVisible({ timeout: 20000 });
+  await expect(page.getByText("منوی ناوبری مُنت‌آموز")).toBeVisible({ timeout: 20000 });
   await page.keyboard.press("Escape");
 
   // filters sheet (browse section)
   await page.getByRole("button", { name: "فیلترها" }).first().click();
   const sheet = page.locator('[data-slot="sheet-content"], [role="dialog"]').last();
   await expect(sheet.getByRole("combobox").first()).toBeVisible({ timeout: 20000 });
+});
+
+// P91.1 — one navigation model per breakpoint: the drawer does not repeat the
+// four bottom tabs below lg, and the search button opens a real search field.
+test("drawer omits the bottom-tab destinations; search opens a search field", async ({ page }) => {
+  await page.goto("/");
+  await page.locator('a[href^="#/pamphlet/"]').first().waitFor({ timeout: 20000 });
+
+  await page.getByLabel("باز کردن منو").click();
+  const drawer = page.locator('[data-slot="sheet-content"]');
+  await expect(drawer).toBeVisible({ timeout: 20000 });
+  for (const href of ["#/", "#/library", "#/courses", "#/sessions"]) {
+    await expect(drawer.locator(`a[href="${href}"]`)).toBeHidden();
+  }
+  for (const href of ["#/market", "#/exams", "#/lessons", "#/saved", "#/requests"]) {
+    await expect(drawer.locator(`a[href="${href}"]`)).toBeVisible();
+  }
+  await page.keyboard.press("Escape");
+
+  const searchButton = page.getByRole("banner").getByRole("button", { name: "جستجو", exact: true });
+  await searchButton.click();
+  await expect(page.locator('[data-slot="sheet-content"]')).toBeHidden();
+  const field = page.locator("#mobile-search input[type=\"search\"]");
+  await expect(field).toBeVisible();
+  await expect(field).toBeFocused();
+  await field.pressSequentially("حسابان", { delay: 50 });
+  await field.press("Enter");
+  await expect(page).toHaveURL(/q=%D8%AD%D8%B3%D8%A7%D8%A8%D8%A7%D9%86/);
+  await expect(field).toBeHidden();
 });
 
 test("dark mobile shell: bottom nav with four tabs and dark canvas at 390px", async ({ page }) => {
