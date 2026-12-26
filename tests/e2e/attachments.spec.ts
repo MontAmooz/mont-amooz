@@ -55,12 +55,12 @@ test("creating a pamphlet with a PDF attachment shows the پیوست‌ها tab 
 
   await p.getByRole("tab", { name: "محتوا" }).click();
   await expect(p.getByText("این جزوه به‌صورت PDF ارائه شده است")).toBeVisible();
-  await tab.click();
 
   // the embedded viewer loads the signed URL. Radix unmounts the inactive tab
-  // content, so this click remounts the iframe and starts a fresh request —
-  // arm the response wait before clicking, or the local response can arrive
-  // before a listener registered afterwards sees it (P97).
+  // content, so selecting پیوست‌ها remounts the iframe and starts a fresh
+  // request — arm the response wait before that click (no click before it), or
+  // the local response can arrive before a listener registered afterwards
+  // sees it (P97).
   const [pdfLoaded] = await Promise.all([
     p.waitForResponse(
       (r) => r.url().includes("/download") && r.request().method() === "GET",
