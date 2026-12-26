@@ -18,6 +18,10 @@ import fs from "node:fs";
 
 const READY_FILE = "/tmp/oeg-e2e-ready.txt";
 
+// P92.9 — the e2e stack is a demo stack: it turns the sample-account hint on.
+// The app default stays off (DEMO_CREDENTIALS unset).
+process.env.DEMO_CREDENTIALS = "1";
+
 async function up() {
   if (!process.env.AUTH_SECRET || process.env.AUTH_SECRET.length < 16) {
     throw new Error(

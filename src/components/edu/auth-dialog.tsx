@@ -2,7 +2,7 @@
 
 // مُنت‌آموز — login/register dialog (tabs), controlled by the global store.
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -51,6 +51,21 @@ export function AuthDialog() {
   const [regRole, setRegRole] = useState<string>(ROLES[0]);
   // P10 — honeypot: visually hidden, tabbable=false; humans never fill it
   const [websiteHoneypot, setWebsiteHoneypot] = useState("");
+  // P92.9 — the sample-account hint is shown only when the server flag is on.
+  const [demoCredentials, setDemoCredentials] = useState(false);
+
+  useEffect(() => {
+    if (!authOpen) return;
+    let alive = true;
+    void api<{ demoCredentials: boolean }>("/config")
+      .then((cfg) => {
+        if (alive) setDemoCredentials(Boolean(cfg.demoCredentials));
+      })
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, [authOpen]);
 
   // Reset stale error/busy whenever the dialog reopens — adjust state during
   // render on prop change (react.dev/learn/you-might-not-need-an-effect).
@@ -198,11 +213,13 @@ export function AuthDialog() {
               <Button type="submit" disabled={busy} className="h-11 w-full border-2 border-edge font-black md:h-10">
                 {busy && <Spinner />} ورود به حساب
               </Button>
-              <div className="border-2 border-gold bg-gold/10 p-3 text-xs leading-6 text-[#7a5c1e] max-lg:text-[#E8C97A]">
-                <span className="font-black">حساب نمونه برای تست:</span>{" "}
-                <span className="oeg-mono" dir="ltr">montajebii@montamooz.ir</span> با رمز{" "}
-                <span className="oeg-mono" dir="ltr">123456</span>
-              </div>
+              {demoCredentials && (
+                <div className="border-2 border-gold bg-gold/10 p-3 text-xs leading-6 text-[#7a5c1e] max-lg:text-[#E8C97A]">
+                  <span className="font-black">حساب نمونه برای تست:</span>{" "}
+                  <span className="oeg-mono" dir="ltr">montajebii@montamooz.ir</span> با رمز{" "}
+                  <span className="oeg-mono" dir="ltr">123456</span>
+                </div>
+              )}
             </form>
           </TabsContent>
 
@@ -281,7 +298,23 @@ export function AuthDialog() {
               <p className="text-xs leading-6 text-muted-foreground">
                 با ثبت‌نام، محتوای آموزشی شما تحت مجوز{" "}
                 <span className="oeg-mono font-bold" dir="ltr">CC BY-SA 4.0</span> با حفظ نام
-                مؤلف منتشر می‌شود.
+                مؤلف منتشر می‌شود، و{" "}
+                <a
+                  href="#/privacy"
+                  onClick={closeAuth}
+                  className="font-bold text-foreground underline underline-offset-4"
+                >
+                  حریم خصوصی
+                </a>{" "}
+                و{" "}
+                <a
+                  href="#/terms"
+                  onClick={closeAuth}
+                  className="font-bold text-foreground underline underline-offset-4"
+                >
+                  شرایط استفاده
+                </a>{" "}
+                را می‌پذیرید.
               </p>
               <Button type="submit" disabled={busy} className="h-11 w-full border-2 border-edge font-black md:h-10">
                 {busy && <Spinner />} ایجاد حساب کاربری
