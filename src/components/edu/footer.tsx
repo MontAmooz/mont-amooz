@@ -2,7 +2,18 @@
 
 // مُنت‌آموز — sticky bottom footer (root wrapper is min-h-screen flex flex-col; this gets mt-auto).
 
+import { api } from "@/lib/client";
+import { faNumber } from "@/lib/format";
+import type { PlatformStats } from "@/lib/types";
 import { Logo } from "./bits";
+import { useFetch } from "./hooks";
+
+/** GET /stats extended in Phase 2 with sessions + courses (older responses may omit them). */
+interface PlatformStatsP2 extends PlatformStats {
+  sessions?: number;
+  courses?: number;
+  exams?: number;
+}
 
 const QUICK_LINKS = [
   { label: "جستجوی جزوه‌ها", hash: "#/" },
@@ -13,6 +24,11 @@ const QUICK_LINKS = [
 ];
 
 export function SiteFooter() {
+  // P91.6 — the stats band moved off the home page into one footer line.
+  const stats = useFetch<PlatformStatsP2>(() => api<PlatformStatsP2>("/stats"), []);
+  const count = (value: number | undefined) =>
+    stats.loading ? "…" : stats.data ? faNumber(value ?? 0) : "—";
+
   return (
     <footer className="mt-auto border-t-2 border-edge bg-ink pb-[env(safe-area-inset-bottom)] text-white">
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-10 md:grid-cols-3 md:py-12">
@@ -77,7 +93,17 @@ export function SiteFooter() {
             حریم خصوصی
           </a>
         </nav>
-        <span>مُنت‌آموز</span> — ساخته‌شده با عشق برای معلم‌های ایران
+        <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
+          <span>
+            <span>مُنت‌آموز</span> — ساخته‌شده با عشق برای معلم‌های ایران
+          </span>
+          <span aria-label="آمار پلتفرم" className="text-white/70">
+            <span aria-hidden="true">·</span> {count(stats.data?.pamphlets)} جزوه{" "}
+            <span aria-hidden="true">·</span> {count(stats.data?.teachers)} معلم{" "}
+            <span aria-hidden="true">·</span> {count(stats.data?.exams)} آزمون{" "}
+            <span aria-hidden="true">·</span> {count(stats.data?.courses)} دوره
+          </span>
+        </div>
       </div>
     </footer>
   );

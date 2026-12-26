@@ -114,6 +114,8 @@ Phase A of the `P94` readability plan (branch `fix/p94-phase-a-mobile-readabilit
 
 `P91.4` added a `tests/e2e/home.spec.ts` case for the hero hierarchy: exactly one primary action carries `oeg-hard-shadow` (the upload button), the outlined secondary «شروع کنید — رایگان» has no hard shadow, and the underlined «چطور کار می‌کند؟» link scrolls `#how-it-works` into view.
 
+`P91.6` added a `tests/e2e/home.spec.ts` case: the home `main` has no «آمار پلتفرم» region any more, and the footer's `[aria-label="آمار پلتفرم"]` line shows Persian digits with the four labels.
+
 ## 2. Commands (package.json scripts)
 
 ```bash

@@ -5,9 +5,7 @@
 import {
   Award,
   ChevronLeft,
-  ClipboardCheck,
   ChevronRight,
-  FileText,
   Filter,
   GitFork,
   GitMerge,
@@ -16,7 +14,6 @@ import {
   Search,
   Star,
   Upload,
-  Users,
   X,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
@@ -38,7 +35,6 @@ import { faNumber, faRating, toFaDigits } from "@/lib/format";
 import type {
   LessonSummary,
   PamphletListResponse,
-  PlatformStats,
   TopTeacher,
 } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -52,14 +48,6 @@ import { homeHash, navigate, type HomeParams } from "./router";
 import { useEduStore } from "./store";
 
 const PAGE_SIZE = 12;
-
-/** GET /stats extended in Phase 2 with sessions + courses (older responses may omit them). */
-interface PlatformStatsP2 extends PlatformStats {
-  sessions?: number;
-  courses?: number;
-  exams?: number;
-  openSlots?: number;
-}
 
 function SectionHead({
   overline,
@@ -261,7 +249,6 @@ export function HomeView({ params }: { params: HomeParams }) {
     [listQuery]
   );
 
-  const stats = useFetch<PlatformStatsP2>(() => api<PlatformStatsP2>("/stats"), []);
   const teachers = useFetch<{ items: TopTeacher[] }>(
     () => api<{ items: TopTeacher[] }>("/users/top"),
     []
@@ -289,13 +276,6 @@ export function HomeView({ params }: { params: HomeParams }) {
   const total = list.data?.total ?? 0;
   const page = params.page ?? 1;
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
-
-  const statsCells: Array<{ icon: LucideIcon; label: string; value: string }> = [
-    { icon: FileText, label: "جزوه‌ها", value: stats.loading ? "…" : stats.data ? faNumber(stats.data.pamphlets) : "—" },
-    { icon: Users, label: "معلم‌ها", value: stats.loading ? "…" : stats.data ? faNumber(stats.data.teachers) : "—" },
-    { icon: ClipboardCheck, label: "آزمون‌ها", value: stats.loading ? "…" : stats.data ? faNumber(stats.data.exams ?? 0) : "—" },
-    { icon: PlayCircle, label: "دوره‌ها", value: stats.loading ? "…" : stats.data ? faNumber(stats.data.courses ?? 0) : "—" },
-  ];
 
   return (
     <div>
@@ -382,27 +362,6 @@ export function HomeView({ params }: { params: HomeParams }) {
       </section>
 
       <HomeLibraryStrip />
-
-      {/* ---------- stats strip ---------- */}
-      <section className="border-b-2 border-edge bg-[#111827] text-white" aria-label="آمار پلتفرم">
-        <div className="mx-auto grid max-w-7xl grid-cols-2 md:grid-cols-4">
-          {statsCells.map((cell, i) => (
-            <div
-              key={cell.label}
-              className={cn(
-                "p-4 text-center md:p-6",
-                i % 2 === 1 && "border-s-2 border-white/15",
-                i >= 2 && "border-t-2 border-white/15 md:border-t-0",
-                i >= 1 && "md:border-s-2 md:border-white/15"
-              )}
-            >
-              <cell.icon className="mx-auto size-6 text-gold" aria-hidden="true" />
-              <p className="oeg-mono mt-2 text-2xl font-bold md:text-3xl">{cell.value}</p>
-              <p className="mt-1 text-xs text-white/60">{cell.label}</p>
-            </div>
-          ))}
-        </div>
-      </section>
 
       {/* ---------- Phase 2 promo band ---------- */}
       <section className="border-b-2 border-edge bg-secondary" aria-label="تازه‌های مُنت‌آموز">
