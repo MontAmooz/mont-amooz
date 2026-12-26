@@ -44,11 +44,11 @@ export const useEduStore = create<EduState>((set, get) => ({
   closeAuth: () => set({ authOpen: false, authHint: null }),
 }));
 
-/** Fetch the current session (called once on app mount; 401 → anonymous). */
+/** Fetch the current session (called once on app mount; anonymous → 200 { user: null }). */
 export async function refreshSession(): Promise<void> {
   try {
-    const { user } = await api<{ user: PublicUser }>("/auth/me");
-    useEduStore.getState().setUser(user);
+    const { user } = await api<{ user: PublicUser | null }>("/auth/me");
+    useEduStore.getState().setUser(user ?? null);
   } catch {
     useEduStore.getState().setUser(null);
   }

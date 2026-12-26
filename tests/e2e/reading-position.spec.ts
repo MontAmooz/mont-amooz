@@ -25,9 +25,19 @@ test("the reading position survives a reload", async ({ page }) => {
   expect(created.status()).toBe(201);
   const { id } = (await created.json()) as { id: string };
 
+  // ADR-0024 (P92.2): the reader with no library entry gets 200 { entry: null }, not 404.
+  const libraryGets: number[] = [];
+  page.on("response", (r) => {
+    if (r.request().method() === "GET" && r.url().includes(`/api/v1/library/${id}`)) {
+      libraryGets.push(r.status());
+    }
+  });
+
   await page.goto(`/#/pamphlet/${id}`);
   await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible({ timeout: 20000 });
   await expect(page.locator(".oeg-markdown")).toBeVisible({ timeout: 20000 });
+  await expect.poll(() => libraryGets.length, { timeout: 20000 }).toBeGreaterThan(0);
+  expect(libraryGets.every((status) => status === 200)).toBe(true);
 
   await page.evaluate(() => window.scrollTo({ top: 1600 }));
   await expect.poll(() => page.evaluate(() => window.scrollY), { timeout: 10000 }).toBeGreaterThan(0);

@@ -26,6 +26,7 @@ describe("Library API (PL-05)", () => {
     for (const [path, method] of [
       ["/api/v1/library", "GET"],
       ["/api/v1/library", "POST"],
+      ["/api/v1/library/whatever", "GET"],
       ["/api/v1/library/whatever", "DELETE"],
       ["/api/v1/library/whatever", "PATCH"],
       ["/api/v1/bookmarks", "GET"],
@@ -80,6 +81,8 @@ describe("Library API (PL-05)", () => {
     expect((await api(baseUrl(), "/api/v1/library", { method: "POST", cookie: stranger.cookie, json: { pamphletId } })).status).toBe(201);
 
     await hideAsAdmin(pamphletId, true);
+    // The stranger's existing entry stops being readable through the single-entry route.
+    expect((await api(baseUrl(), `/api/v1/library/${pamphletId}`, { cookie: stranger.cookie })).status).toBe(404);
 
     // The author's own hidden pamphlet stays readable.
     expect((await api(baseUrl(), "/api/v1/library", { method: "POST", cookie: author.cookie, json: { pamphletId } })).status).toBe(201);
@@ -143,12 +146,30 @@ describe("Library API (PL-05)", () => {
     expect(invalid.status).toBe(400);
 
     const stranger = await registerUser(baseUrl());
-    expect((await api(baseUrl(), `/api/v1/library/${pamphletId}`, { cookie: stranger.cookie })).status).toBe(404);
+    const empty = await api<{ entry: null }>(baseUrl(), `/api/v1/library/${pamphletId}`, { cookie: stranger.cookie });
+    expect(empty.status).toBe(200);
+    expect(empty.data.entry).toBeNull();
 
     expect((await api(baseUrl(), `/api/v1/library/${pamphletId}`, { method: "DELETE", cookie })).status).toBe(200);
     const again = await api<{ removed: boolean }>(baseUrl(), `/api/v1/library/${pamphletId}`, { method: "DELETE", cookie });
     expect(again.status).toBe(200);
     expect(again.data.removed).toBe(false);
+  });
+
+  test("single-entry GET: readable without an entry → 200 null; missing or hidden → 404 (ADR-0024)", async () => {
+    const author = await registerUser(baseUrl());
+    const reader = await registerUser(baseUrl());
+    const pamphletId = await createPamphlet(baseUrl(), author.cookie);
+
+    expect((await api(baseUrl(), "/api/v1/library/does-not-exist", { cookie: reader.cookie })).status).toBe(404);
+
+    await hideAsAdmin(pamphletId, true);
+    expect((await api(baseUrl(), `/api/v1/library/${pamphletId}`, { cookie: reader.cookie })).status).toBe(404);
+    // The author still reads their own hidden pamphlet; no entry is still 200 null.
+    const own = await api<{ entry: null }>(baseUrl(), `/api/v1/library/${pamphletId}`, { cookie: author.cookie });
+    expect(own.status).toBe(200);
+    expect(own.data.entry).toBeNull();
+    await hideAsAdmin(pamphletId, false);
   });
 
   test("entries are per user", async () => {

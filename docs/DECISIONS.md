@@ -33,6 +33,7 @@
 | 0021 | مقاطع تحصیلی: ابتدایی، متوسطه، دانشگاهی + نگاشت پایه به مقطع | ✅ ACCEPTED — پیاده‌سازی: P77 | [adr/0021-education-stages.md](adr/0021-education-stages.md) |
 | 0022 | سیاست هویت Contributor: denylist فقط برای هویت‌های هوش مصنوعی (supersedes 0013) | ✅ ACCEPTED — پیاده‌سازی: P85 | [adr/0022-contributor-identity-ai-only-denylist.md](adr/0022-contributor-identity-ai-only-denylist.md) |
 | 0023 | موتور جزوه: قالب روی نسخه (`markdown` پیش‌فرض)، رندر/کامپایل سمت سرور برای LaTeX/Typst/HTML، خروجی PDF/HTML درخواستی (supersedes بخش Markdown-only ADR-0007) | ✅ ACCEPTED — برنامه: `P93.x` | [adr/0023-pamphlet-engine-formats.md](adr/0023-pamphlet-engine-formats.md) |
+| 0024 | قرارداد «موجود نیست»: `GET /auth/me` ناشناس → ۲۰۰ `{ user: null }`؛ `GET /library/:id` قابل‌خواندن بدون مدخل → ۲۰۰ `{ entry: null }`؛ بقیهٔ مسیرهای محافظت‌شده ۴۰۱ | ✅ ACCEPTED — پیاده‌سازی: `P92.2`، `P92.3` | [adr/0024-absent-resource-200-null-contract.md](adr/0024-absent-resource-200-null-contract.md) |
 
 ---
 

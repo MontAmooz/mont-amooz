@@ -11,6 +11,9 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   if (!user) return unauthorized();
 
   const { id } = await params;
+  const read = await canReadPamphlet(user.id, id);
+  if (!read.canRead) return fail("جزوه پیدا نشد", 404);
+
   const entry = await db.libraryEntry.findUnique({
     where: { userId_pamphletId: { userId: user.id, pamphletId: id } },
     select: {
@@ -22,7 +25,8 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
       progressPercent: true,
     },
   });
-  if (!entry) return fail("این جزوه در کتابخانهٔ شما نیست", 404);
+  // ADR-0024: a readable pamphlet without an entry is an empty answer, not an error.
+  if (!entry) return ok({ entry: null });
 
   return ok({
     entry: {
