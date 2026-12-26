@@ -35,6 +35,19 @@ test("hero action hierarchy: one primary, one secondary, a how-it-works link", a
   }, { timeout: 10000 }).toBe(true);
 });
 
+// P91.6 — the stats band left the home page; one footer line carries the same numbers.
+test("stats band is gone from home; the footer shows one stats line", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
+  await expect(page.locator("main").getByRole("region", { name: "آمار پلتفرم" })).toHaveCount(0);
+  const line = page.getByRole("contentinfo").locator('[aria-label="آمار پلتفرم"]');
+  await expect(line).toBeVisible();
+  await expect.poll(async () => (await line.textContent()) ?? "", { timeout: 20000 }).toMatch(/[۰-۹]/);
+  for (const label of ["جزوه", "معلم", "آزمون", "دوره"]) {
+    await expect(line).toContainText(label);
+  }
+});
+
 test("search filters results (debounced)", async ({ page }) => {
   await page.goto("/");
   const firstCard = page.locator('a[href^="#/pamphlet/"]').first();
