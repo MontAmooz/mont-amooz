@@ -61,7 +61,7 @@ export function LessonsView({ mine }: { mine?: boolean }) {
             <BookOpenCheck className="size-7 text-primary" aria-hidden="true" />
             {mine ? "درس‌های تعاملی من" : "درس‌های تعاملی"}
           </h1>
-          <p className="mt-2 text-sm leading-7 text-gray-500">
+          <p className="mt-2 text-sm leading-7 text-muted-foreground">
             {mine
               ? "درس‌هایی که ساخته‌اید — پیش‌نویس و منتشر."
               : "یادگیری گام‌به‌گام: بخوانید، پاسخ دهید، درست جلو بروید — مثل تمرینِ حل‌مسئله."}
@@ -70,7 +70,7 @@ export function LessonsView({ mine }: { mine?: boolean }) {
         {isTeacher && (
           <Button
             onClick={() => navigate("#/lesson/new")}
-            className="h-11 border-2 border-ink px-5 font-black md:h-10"
+            className="h-11 border-2 border-edge px-5 font-black md:h-10"
           >
             <Plus className="size-4" aria-hidden="true" /> ساخت درس جدید
           </Button>
@@ -87,7 +87,7 @@ export function LessonsView({ mine }: { mine?: boolean }) {
           }}
           placeholder="جستجو در عنوان درس…"
           aria-label="جستجوی درس تعاملی"
-          className="h-11 w-full max-w-xs border-2 border-gray-200 bg-white px-3 text-sm font-medium outline-none transition-colors placeholder:text-gray-400 focus:border-ink md:h-10"
+          className="h-11 w-full max-w-xs border-2 border-border bg-card px-3 text-sm font-medium outline-none transition-colors placeholder:text-muted-foreground focus:border-edge md:h-10"
         />
         <Select
           value={stage || "all"}
@@ -98,7 +98,7 @@ export function LessonsView({ mine }: { mine?: boolean }) {
             setPage(1);
           }}
         >
-          <SelectTrigger className="h-11 w-40 border-2 border-gray-200 bg-white font-medium hover:border-ink md:h-10" aria-label="مقطع">
+          <SelectTrigger className="h-11 w-40 border-2 border-border bg-card font-medium hover:border-edge md:h-10" aria-label="مقطع">
             <SelectValue placeholder="همهٔ مقاطع" />
           </SelectTrigger>
           <SelectContent>
@@ -115,7 +115,7 @@ export function LessonsView({ mine }: { mine?: boolean }) {
             setPage(1);
           }}
         >
-          <SelectTrigger className="h-11 w-40 border-2 border-gray-200 bg-white font-medium hover:border-ink md:h-10" aria-label="پایه">
+          <SelectTrigger className="h-11 w-40 border-2 border-border bg-card font-medium hover:border-edge md:h-10" aria-label="پایه">
             <SelectValue placeholder="همهٔ پایه‌ها" />
           </SelectTrigger>
           <SelectContent>
@@ -132,7 +132,7 @@ export function LessonsView({ mine }: { mine?: boolean }) {
             setPage(1);
           }}
         >
-          <SelectTrigger className="h-11 w-40 border-2 border-gray-200 bg-white font-medium hover:border-ink md:h-10" aria-label="درس">
+          <SelectTrigger className="h-11 w-40 border-2 border-border bg-card font-medium hover:border-edge md:h-10" aria-label="درس">
             <SelectValue placeholder="همهٔ درس‌ها" />
           </SelectTrigger>
           <SelectContent>
@@ -156,39 +156,39 @@ export function LessonsView({ mine }: { mine?: boolean }) {
                 <a
                   key={l.id}
                   href={`#/lesson/${l.id}`}
-                  className="block border-2 border-ink bg-white p-5 transition-all duration-150 hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_var(--color-ink)]"
+                  className="block border-2 border-edge bg-card p-5 transition-all duration-150 hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_var(--color-ink)]"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <h3 className="text-base font-black leading-7">{l.title}</h3>
                     {l.myProgress?.completed && (
-                      <Badge variant="outline" className="shrink-0 border-2 border-gold bg-gold/10 px-1.5 text-xs font-black text-[#8a6a24]">
+                      <Badge variant="outline" className="shrink-0 border-2 border-gold bg-gold/10 px-1.5 text-xs font-black text-[#8a6a24] max-lg:text-[#E8C97A]">
                         <CheckCircle2 className="me-1 size-3.5" aria-hidden="true" /> تکمیل شده
                       </Badge>
                     )}
                     {!l.published && (
-                      <Badge variant="outline" className="shrink-0 border-2 border-gold px-1.5 text-xs font-bold text-[#8a6a24]">
+                      <Badge variant="outline" className="shrink-0 border-2 border-gold px-1.5 text-xs font-bold text-[#8a6a24] max-lg:text-[#E8C97A]">
                         پیش‌نویس
                       </Badge>
                     )}
                   </div>
                   {l.description && (
-                    <p className="mt-1 line-clamp-2 text-xs leading-6 text-gray-500">{l.description}</p>
+                    <p className="mt-1 line-clamp-2 text-xs leading-6 text-muted-foreground">{l.description}</p>
                   )}
-                  <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-500">
+                  <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
                     <span className="font-bold text-primary">{l.teacher.fullName}</span>
                     <span>{l.stage} · {l.grade}</span>
                     <span>{l.subject}</span>
                     {l.estimatedMinutes && <span>~{faNumber(l.estimatedMinutes)} دقیقه</span>}
                   </div>
-                  <div className="mt-3 border-t-2 border-gray-100 pt-3">
+                  <div className="mt-3 border-t-2 border-border pt-3">
                     <div className="flex items-center justify-between text-xs">
-                      <span className="oeg-mono flex items-center gap-1 font-bold text-gray-600">
+                      <span className="oeg-mono flex items-center gap-1 font-bold text-muted-foreground">
                         <BookOpenCheck className="size-3.5" aria-hidden="true" /> {faNumber(l.stepCount)} گام
                       </span>
                       <span
                         className={cn(
                           "oeg-mono font-bold",
-                          l.myProgress?.completed ? "text-success" : l.myProgress ? "text-gold" : "text-gray-400"
+                          l.myProgress?.completed ? "text-success" : l.myProgress ? "text-gold" : "text-muted-foreground"
                         )}
                       >
                         {l.myProgress
@@ -200,7 +200,7 @@ export function LessonsView({ mine }: { mine?: boolean }) {
                     </div>
                     {l.myProgress && (
                       <div
-                        className="mt-2 h-2 border-2 border-ink bg-white"
+                        className="mt-2 h-2 border-2 border-edge bg-card"
                         role="progressbar"
                         aria-valuenow={Math.min(100, Math.round((l.myProgress.currentStep / Math.max(1, l.stepCount)) * 100))}
                         aria-valuemin={0}
@@ -226,11 +226,11 @@ export function LessonsView({ mine }: { mine?: boolean }) {
                   size="sm"
                   disabled={page <= 1}
                   onClick={() => setPage((p) => Math.max(1, p - 1))}
-                  className="h-9 border-2 border-ink font-bold"
+                  className="h-9 border-2 border-edge font-bold"
                 >
                   قبلی
                 </Button>
-                <span className="text-sm font-bold text-gray-500">
+                <span className="text-sm font-bold text-muted-foreground">
                   صفحه {page} از {totalPages}
                 </span>
                 <Button
@@ -238,7 +238,7 @@ export function LessonsView({ mine }: { mine?: boolean }) {
                   size="sm"
                   disabled={page >= totalPages}
                   onClick={() => setPage((p) => p + 1)}
-                  className="h-9 border-2 border-ink font-bold"
+                  className="h-9 border-2 border-edge font-bold"
                 >
                   بعدی
                 </Button>
@@ -255,7 +255,7 @@ export function LessonsView({ mine }: { mine?: boolean }) {
             }
             action={
               mine && isTeacher ? (
-                <Button onClick={() => navigate("#/lesson/new")} className="h-11 border-2 border-ink font-black">
+                <Button onClick={() => navigate("#/lesson/new")} className="h-11 border-2 border-edge font-black">
                   <Plus className="size-4" aria-hidden="true" /> ساخت درس جدید
                 </Button>
               ) : undefined

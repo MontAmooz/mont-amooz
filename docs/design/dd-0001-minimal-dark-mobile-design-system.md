@@ -468,6 +468,7 @@ Status legend: **APPROVED** = decided by the product owner · **SEED** = approve
 | 2026-12-14 | Initial record of the product owner's approved mobile visual language (`P35`) | APPROVED |
 | 2026-12-18 | §14: the 2026-12-15 approved hybrid exploration registered as a reference set and mapped to the implemented library/reader surfaces (`P71`، PL-04) | APPROVED (reference) / PARTIAL (implementation) |
 | 2026-12-25 | §14: mapping refreshed against `main` — the dark shell and the four-tab bottom nav are implemented (PR `#88`); the §2.2 weight ceiling on mobile is not; the pages that still hardcode light colours are listed for the `P94` series | APPROVED (reference) / PARTIAL (implementation) |
+| 2026-12-25 | §14: the remaining light-palette pages are resolved — phase A of the UX plan (`P94.1`–`P94.7`) converts every service page to the §2.1 tokens, adds an automated text-contrast guard at 390/1440px and scans every component for light-palette utilities; D-002/D-013/D-018 marked 🟢 | APPROVED (reference) / IMPLEMENTED (shell), PENDING (§2.2 weights, §4-5 desktop brand pairs) |
 
 ---
 
@@ -493,7 +494,7 @@ Status legend: **APPROVED** = decided by the product owner · **SEED** = approve
 | D-023 | anchor پایدار موقعیت | ✅ (PL-10) |
 | D-022 | کتابخانهٔ موقت مهمان + انتقال پس از ورود | ❌ پیاده نشده (فقط localStorage موقعیت/کش؛ انتقال مهمان نه) |
 | D-024 | چهار اندازهٔ متن خواننده | ❌ پیاده نشده |
-| D-002/D-013/D-018 | تیره‌اول، موبایل‌اول با نوار پایین چهارتبی | 🟡 پیاده‌شده در PR `#88` (۲۰۲۶-۱۲-۱۸): توکن‌های تیرهٔ §2.1 زیر `lg` در `src/app/globals.css` + نوار پایین چهارتبی (`mobile-bottom-nav.tsx`). باقی‌مانده: صفحه‌هایی که رنگ‌های ثابتِ روشن (`bg-white`، `text-ink`، `text-gray-*`) دارند روی پوستهٔ تیره ناخوانا می‌شوند (`welcome-view`، `auth-dialog`، `exams-view`، `lessons-view`، `market-view`، `requests-view`، `privacy-view`، `terms-view`) — سری `P94.1`–`P94.5` |
+| D-002/D-013/D-018 | تیره‌اول، موبایل‌اول با نوار پایین چهارتبی | 🟢 پیاده‌شده: توکن‌های تیرهٔ §2.1 زیر `lg` در `src/app/globals.css` + نوار پایین چهارتبی (`mobile-bottom-nav.tsx`) در PR `#88`؛ فاز `A` برنامهٔ UX (۲۰۲۶-۱۲-۲۵، سری `P94.1`–`P94.7`) همهٔ صفحه‌های باقی‌مانده را به همان توکن‌ها رساند و گارد خودکار کنتراست (`tests/e2e/contrast.spec.ts` + اسکن واحد همهٔ کامپوننت‌ها) برقراری‌اش را نگه می‌دارد. جفت‌های برند دسکتاپ و اعداد تزئینی گام‌ها استثنای ثبت‌شدهٔ گارد‌اند (§4-۴ و §4-5 برنامه) |
 | §2.2 | وزن UI در موبایل (۴۰۰/۵۰۰/۶۰۰، بدون bold اضافی) | ❌ پوستهٔ تیره وزن‌های وب (۷۰۰–۹۰۰؛ ۵۲۸ مورد `font-black`) را ارث می‌برد؛ نیازمند تصمیم: گذر وزن روی موبایل یا اصلاح این DD — تصمیم باز در برنامهٔ `P94` |
 | D-004 | تب حساب به‌صورت شیت | ❌ |
 

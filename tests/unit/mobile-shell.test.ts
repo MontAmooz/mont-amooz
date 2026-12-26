@@ -2,7 +2,8 @@
 // the mobile token block must meet AA contrast, desktop tokens stay light,
 // main screens must not keep light-theme utility leftovers, and the
 // four-tab bottom-nav logic must match DD-0001 §3.3.
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { describe, expect, test } from "vitest";
 import { MOBILE_TABS, mobileNavState } from "@/lib/mobile-nav";
 
@@ -74,32 +75,33 @@ describe("dark mobile tokens (DD-0001 §2.1 seed values)", () => {
   });
 });
 
-describe("main screens carry no light-theme utility leftovers", () => {
-  const MAIN_FILES = [
-    "navbar.tsx",
-    "bits.tsx",
-    "footer.tsx",
-    "home-view.tsx",
-    "library-views.tsx",
-    "pamphlet-view.tsx",
-    "pamphlet-card.tsx",
-    "related-pamphlets.tsx",
-    "courses-view.tsx",
-    "sessions-view.tsx",
-    "notifications-view.tsx",
-    "notification-bell.tsx",
-    "mobile-bottom-nav.tsx",
-  ];
-  const BANNED = ["bg-white", "bg-gray-", "text-gray-", "border-gray-", "divide-gray-", "border-ink", "text-ink"];
+describe("every edu component uses design tokens instead of hardcoded light utilities", () => {
+  // P94.6/P94.7 — the ban used to cover a hand-picked list of files, which is
+  // how eight public pages and every signed-in view stayed light on the dark
+  // shell. It now scans every component; matches are whole tokens, so
+  // `bg-white/60` scrims over content (the whiteboard) and `bg-ink` dark bars
+  // (footer, stats band) stay allowed.
+  const dir = fileURLToPath(new URL("../../src/components/edu/", import.meta.url));
+  const files = readdirSync(dir)
+    .filter((f) => f.endsWith(".tsx"))
+    .sort();
 
-  for (const file of MAIN_FILES) {
-    test(`${file} uses design tokens instead of hardcoded light utilities`, () => {
-      const src = readFileSync(new URL(`../../src/components/edu/${file}`, import.meta.url), "utf8");
-      for (const token of BANNED) {
-        expect(src, `${file} still contains ${token}`).not.toContain(token);
-      }
-    });
-  }
+  const BANNED: Array<[RegExp, string]> = [
+    [/(?<![\w/-])bg-white(?![\w/-])/, "bg-white"],
+    [/(?<![\w/-])bg-gray-\d/, "bg-gray-"],
+    [/(?<![\w/-])text-gray-\d/, "text-gray-"],
+    [/(?<![\w/-])border-gray-\d/, "border-gray-"],
+    [/(?<![\w/-])divide-gray-\d/, "divide-gray-"],
+    [/(?<![\w/-])border-ink(?![\w/-])/, "border-ink"],
+    [/(?<![\w/-])text-ink(?![\w/-])/, "text-ink"],
+  ];
+
+  test.for(files)("%s uses design tokens instead of hardcoded light utilities", (file) => {
+    const src = readFileSync(new URL(`../../src/components/edu/${file}`, import.meta.url), "utf8");
+    for (const [pattern, label] of BANNED) {
+      expect(src, `${file} still contains ${label}`).not.toMatch(pattern);
+    }
+  });
 });
 
 describe("bottom navigation (DD-0001 §3.3)", () => {

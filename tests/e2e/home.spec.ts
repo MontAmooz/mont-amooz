@@ -11,6 +11,43 @@ test("home renders with stats and pamphlet cards", async ({ page }) => {
   });
 });
 
+// P91.4 — the hero has one primary action, one quieter secondary and a plain link.
+test("hero action hierarchy: one primary, one secondary, a how-it-works link", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
+  const hero = page.locator("section").filter({ has: page.getByRole("heading", { level: 1 }) }).first();
+  const primary = hero.locator("button.oeg-hard-shadow");
+  await expect(primary).toHaveCount(1);
+  await expect(primary).toContainText("بارگذاری جزوه");
+  const secondary = hero.getByRole("button", { name: "شروع کنید — رایگان" });
+  await expect(secondary).toBeVisible();
+  // the quieter secondary has no hard shadow (only the primary carries it)
+  expect(await secondary.evaluate((el) => el.className)).not.toContain("oeg-hard-shadow");
+  expect(await secondary.evaluate((el) => getComputedStyle(el).boxShadow)).not.toContain("6px 6px");
+  // the how-it-works entry is a plain text link, and it scrolls to the section
+  const how = hero.getByRole("button", { name: /چطور کار می‌کند/ });
+  await expect(how).toBeVisible();
+  expect(await how.evaluate((el) => getComputedStyle(el).textDecorationLine)).toContain("underline");
+  await how.click();
+  await expect.poll(async () => {
+    const top = await page.locator("#how-it-works").evaluate((el) => el.getBoundingClientRect().top);
+    return top >= -20 && top < 200;
+  }, { timeout: 10000 }).toBe(true);
+});
+
+// P91.6 — the stats band left the home page; one footer line carries the same numbers.
+test("stats band is gone from home; the footer shows one stats line", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
+  await expect(page.locator("main").getByRole("region", { name: "آمار پلتفرم" })).toHaveCount(0);
+  const line = page.getByRole("contentinfo").locator('[aria-label="آمار پلتفرم"]');
+  await expect(line).toBeVisible();
+  await expect.poll(async () => (await line.textContent()) ?? "", { timeout: 20000 }).toMatch(/[۰-۹]/);
+  for (const label of ["جزوه", "معلم", "آزمون", "دوره"]) {
+    await expect(line).toContainText(label);
+  }
+});
+
 test("search filters results (debounced)", async ({ page }) => {
   await page.goto("/");
   const firstCard = page.locator('a[href^="#/pamphlet/"]').first();
@@ -36,12 +73,13 @@ test("grade filter narrows results", async ({ page }) => {
 
   // scope to the desktop aside (mobile sheet copy is hidden but present in DOM)
   const aside = page.locator('aside[aria-label]').first();
-  // new filter UI: grade is a segmented pill, not a combobox option
+  // new filter UI: grade is a segmented pill inside a collapsible group (P91.7)
   // arm the listener BEFORE choosing — the refetch can land within milliseconds
   const gradeResp = page.waitForResponse(
     (r) => r.url().includes("/api/v1/pamphlets") && decodeURIComponent(r.url()).includes("grade=دهم"),
     { timeout: 20000 }
   );
+  await aside.getByRole("button", { name: /^پایهٔ تحصیلی/ }).click();
   await aside.getByRole("button", { name: "دهم", exact: true }).click();
   await gradeResp;
   await expect(page).toHaveURL(/grade=/);

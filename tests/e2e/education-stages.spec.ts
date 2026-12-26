@@ -12,8 +12,10 @@ test("stage pill narrows grade options and adds a toolbar chip", async ({ page }
   await page.goto("/");
   await waitCards(page);
   const panel = aside(page);
-  // متوسطه grades exist before any stage is chosen
+  // متوسطه grades exist before any stage is chosen (P91.7: open the group first)
+  await panel.getByRole("button", { name: /^پایهٔ تحصیلی/ }).click();
   await expect(panel.getByRole("button", { name: "دهم", exact: true })).toBeVisible();
+  await panel.getByRole("button", { name: /^مقطع تحصیلی/ }).click();
   await panel.getByRole("button", { name: "ابتدایی", exact: true }).click();
   await expect(page).toHaveURL(/stage=/);
   // only ابتدایی grades remain in the grade group
@@ -28,8 +30,10 @@ test("changing the stage drops an incompatible grade", async ({ page }) => {
   await page.goto("/");
   await waitCards(page);
   const panel = aside(page);
+  await panel.getByRole("button", { name: /^پایهٔ تحصیلی/ }).click();
   await panel.getByRole("button", { name: "هفتم", exact: true }).click();
   await expect(page).toHaveURL(/grade=/);
+  await panel.getByRole("button", { name: /^مقطع تحصیلی/ }).click();
   await panel.getByRole("button", { name: "دانشگاهی", exact: true }).click();
   await expect(page).toHaveURL(/stage=/);
   await expect(page).not.toHaveURL(/grade=/);

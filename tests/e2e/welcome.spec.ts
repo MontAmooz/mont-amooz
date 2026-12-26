@@ -78,3 +78,30 @@ test("«رد کردن» skips the intro and lands on home", async ({ page }) => 
   await page.reload();
   await expect(page.getByText("به مُنت‌آموز خوش آمدید")).toHaveCount(0);
 });
+
+// P94.2 — the skip used to be a 44×20 target (P92.5). It keeps its visual row
+// height through negative margins but is a real 44px target now.
+test.describe("phone-sized viewport (390×844)", () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  test("the skip button is a 44px touch target on a phone", async ({ page }) => {
+    await page.goto("/");
+    await page.evaluate(() => window.localStorage.clear());
+    // reach the welcome through a registration, like the other cases
+    const email = `welcome-target-${Date.now()}@montamooz.ir`;
+    await page.getByRole("button", { name: "باز کردن منو" }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "ورود | ثبت‌نام" }).click();
+    await page.getByRole("tab", { name: "ثبت‌نام" }).click();
+    await page.getByLabel("نام و نام‌خانوادگی").fill("کاربر هدف لمسی");
+    await page.getByLabel("ایمیل").fill(email);
+    await page.getByLabel("رمز عبور").fill(PASSWORD);
+    await page.getByRole("button", { name: "ایجاد حساب کاربری" }).click();
+    await expect(page).toHaveURL(/#\/welcome/, { timeout: 20000 });
+
+    const skip = page.getByRole("button", { name: "رد کردن" });
+    const box = await skip.boundingBox();
+    expect(box).toBeTruthy();
+    expect(box!.width).toBeGreaterThanOrEqual(44);
+    expect(box!.height).toBeGreaterThanOrEqual(44);
+  });
+});

@@ -107,10 +107,20 @@ test.describe("responsive header", () => {
     await page.goto("/");
     await page.locator('a[href^="#/pamphlet/"]').first().waitFor({ timeout: 20000 });
 
+    // P91.1: below lg the four primary destinations are the bottom tabs only
+    await page.setViewportSize({ width: 390, height: 800 });
+    await page.getByLabel("باز کردن منو").click();
+    const narrowDrawer = page.locator('[data-slot="sheet-content"]');
+    for (const href of ["#/", "#/library", "#/courses", "#/sessions"]) {
+      await expect(narrowDrawer.locator(`a[href="${href}"]`)).toBeHidden();
+    }
+    await page.keyboard.press("Escape");
+
+    // lg–xl: no bottom tabs, so the drawer carries the four primary links again
     await page.setViewportSize({ width: 1024, height: 800 });
     await page.getByLabel("باز کردن منو").click();
     const drawer = page.locator('[data-slot="sheet-content"]');
-    for (const href of ["#/", "#/courses", "#/market", "#/exams", "#/lessons", "#/library", "#/saved", "#/requests"]) {
+    for (const href of ["#/", "#/courses", "#/sessions", "#/market", "#/exams", "#/lessons", "#/library", "#/saved", "#/requests"]) {
       await expect(drawer.locator(`a[href="${href}"]`).first()).toBeVisible();
     }
     await page.keyboard.press("Escape");

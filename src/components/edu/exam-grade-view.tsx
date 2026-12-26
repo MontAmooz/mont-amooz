@@ -93,14 +93,14 @@ export function ExamGradeView({ examId, attemptId }: { examId: string; attemptId
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-10">
-      <a href={`#/exam/${examId}`} className="text-sm font-bold text-gray-500 hover:text-primary">
+      <a href={`#/exam/${examId}`} className="text-sm font-bold text-muted-foreground hover:text-primary">
         ← بازگشت به آزمون
       </a>
 
       <h1 className="mt-3 flex items-center gap-2 text-2xl font-black">
         <ClipboardList className="size-6 text-primary" aria-hidden="true" /> تصحیح آزمون
       </h1>
-      <p className="mt-2 text-sm text-gray-600">
+      <p className="mt-2 text-sm text-muted-foreground">
         دانش‌آموز: <b>{d.student.fullName}</b> · آزمون: «{d.exam.title}»
         {d.timeLimitReached && (
           <span className="ms-2 border-2 border-danger px-2 py-0.5 text-xs font-bold text-danger">
@@ -111,7 +111,7 @@ export function ExamGradeView({ examId, attemptId }: { examId: string; attemptId
 
       {/* MC auto-score summary (read-only) */}
       {mcQuestions.length > 0 && (
-        <div className="mt-6 border-2 border-ink bg-white p-4">
+        <div className="mt-6 border-2 border-edge bg-card p-4">
           <h2 className="flex items-center gap-2 text-sm font-black">
             <CheckCircle className="size-4 text-success" aria-hidden="true" />
             نمرهٔ خودکار چهارگزینه‌ای‌ها: {faNumber(d.autoScore)} از{" "}
@@ -122,7 +122,7 @@ export function ExamGradeView({ examId, attemptId }: { examId: string; attemptId
               const mine = q.studentAnswer;
               const correct = mine === q.correctOptionId;
               return (
-                <li key={q.id} className="flex items-center gap-2 text-xs text-gray-600">
+                <li key={q.id} className="flex items-center gap-2 text-xs text-muted-foreground">
                   {correct ? (
                     <CheckCircle className="size-3.5 text-success" aria-hidden="true" />
                   ) : (
@@ -147,7 +147,7 @@ export function ExamGradeView({ examId, attemptId }: { examId: string; attemptId
         {essays.map((q) => {
           const award = awards[q.id]?.points ?? "";
           return (
-            <fieldset key={q.id} className="border-2 border-ink bg-white p-4">
+            <fieldset key={q.id} className="border-2 border-edge bg-card p-4">
               <legend className="flex items-center gap-2 px-2 text-sm font-black">
                 {q.isCorrect ? (
                   <CheckCircle className="size-4 text-success" aria-hidden="true" />
@@ -157,10 +157,10 @@ export function ExamGradeView({ examId, attemptId }: { examId: string; attemptId
                 سؤال {toFaDigits(q.order)} — تشریحی ({faNumber(q.points)} امتیاز)
               </legend>
               <p className="text-sm font-bold leading-7">{q.text}</p>
-              <div className="mt-2 border-2 border-gray-200 bg-gray-50 p-3">
-                <p className="text-xs font-black text-gray-400">پاسخ دانش‌آموز:</p>
-                <p className="mt-1 whitespace-pre-wrap text-sm leading-7 text-gray-700">
-                  {q.studentAnswer?.trim() || <span className="text-gray-400">بی‌پاسخ</span>}
+              <div className="mt-2 border-2 border-border bg-muted p-3">
+                <p className="text-xs font-black text-muted-foreground">پاسخ دانش‌آموز:</p>
+                <p className="mt-1 whitespace-pre-wrap text-sm leading-7 text-muted-foreground">
+                  {q.studentAnswer?.trim() || <span className="text-muted-foreground">بی‌پاسخ</span>}
                 </p>
               </div>
               <div className="mt-3 grid gap-3 sm:grid-cols-[120px_1fr]">
@@ -181,7 +181,7 @@ export function ExamGradeView({ examId, attemptId }: { examId: string; attemptId
                         [q.id]: { points: v, comment: prev[q.id]?.comment ?? "" },
                       }));
                     }}
-                    className="oeg-mono h-11 border-2 bg-white text-center font-black md:h-10"
+                    className="oeg-mono h-11 border-2 bg-card text-center font-black md:h-10"
                   />
                 </div>
                 <div className="space-y-1.5">
@@ -198,7 +198,7 @@ export function ExamGradeView({ examId, attemptId }: { examId: string; attemptId
                       }))
                     }
                     placeholder="بازخورد برای دانش‌آموز…"
-                    className="h-11 border-2 bg-white md:h-10"
+                    className="h-11 border-2 bg-card md:h-10"
                   />
                 </div>
               </div>
@@ -217,7 +217,7 @@ export function ExamGradeView({ examId, attemptId }: { examId: string; attemptId
 
         {essays.length > 0 && (
           <>
-            <div className="flex items-center justify-between border-2 border-ink bg-gray-50 p-3 text-sm font-black">
+            <div className="flex items-center justify-between border-2 border-edge bg-muted p-3 text-sm font-black">
               <span>
                 خودکار: {faNumber(d.autoScore)} · تشریحی: تا {faNumber(essays.reduce((s, q) => s + q.points, 0))}
               </span>
@@ -228,7 +228,7 @@ export function ExamGradeView({ examId, attemptId }: { examId: string; attemptId
             <Button
               type="submit"
               disabled={busy}
-              className="oeg-hard-shadow h-12 w-full border-2 border-ink text-base font-black transition-all duration-150 active:translate-x-1 active:translate-y-1 active:shadow-none"
+              className="oeg-hard-shadow h-12 w-full border-2 border-edge text-base font-black transition-all duration-150 active:translate-x-1 active:translate-y-1 active:shadow-none"
             >
               {busy && <Spinner />} ثبت نمرات
             </Button>
@@ -241,7 +241,7 @@ export function ExamGradeView({ examId, attemptId }: { examId: string; attemptId
 
 function EmptyBoxInline() {
   return (
-    <div className="border-2 border-ink bg-white p-6 text-center">
+    <div className="border-2 border-edge bg-card p-6 text-center">
       <p className={cn("text-sm font-black text-success")}>این آزمون سؤال تشریحی ندارد — نمرهٔ خودکار نهایی است.</p>
     </div>
   );

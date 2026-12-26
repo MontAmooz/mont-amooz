@@ -2,7 +2,7 @@
 
 // مُنت‌آموز — login/register dialog (tabs), controlled by the global store.
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -29,7 +29,7 @@ import { InfoNote, Spinner } from "./bits";
 import { useEduStore } from "./store";
 
 export function AuthDialog() {
-  const { authOpen, authHint, closeAuth, setUser } = useEduStore();
+  const { authOpen, authHint, closeAuth, setUser, pendingHash, setPendingHash } = useEduStore();
   const { toast } = useToast();
 
   const [tab, setTab] = useState<"login" | "register">("login");
@@ -51,6 +51,21 @@ export function AuthDialog() {
   const [regRole, setRegRole] = useState<string>(ROLES[0]);
   // P10 — honeypot: visually hidden, tabbable=false; humans never fill it
   const [websiteHoneypot, setWebsiteHoneypot] = useState("");
+  // P92.9 — the sample-account hint is shown only when the server flag is on.
+  const [demoCredentials, setDemoCredentials] = useState(false);
+
+  useEffect(() => {
+    if (!authOpen) return;
+    let alive = true;
+    void api<{ demoCredentials: boolean }>("/config")
+      .then((cfg) => {
+        if (alive) setDemoCredentials(Boolean(cfg.demoCredentials));
+      })
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, [authOpen]);
 
   // Reset stale error/busy whenever the dialog reopens — adjust state during
   // render on prop change (react.dev/learn/you-might-not-need-an-effect).
@@ -99,19 +114,27 @@ export function AuthDialog() {
         { method: "POST", json: body }
       );
       setUser(user);
+      const pending = pendingHash;
+      setPendingHash(null);
       closeAuth();
-      // P16 — first-login welcome: on the FIRST explicit login/register (not on
-      // session restores, which never go through here), land first-timers on
-      // the intro. The flag makes every later login stay wherever they were.
-      try {
-        if (!window.localStorage.getItem("montamooz_welcomed")) {
-          window.localStorage.setItem("montamooz_welcomed", "1");
-          if (window.location.hash === "" || window.location.hash === "#/") {
-            window.location.hash = "#/welcome";
+      // P92.6 — a gated action (e.g. the upload wizard) resumes after login and
+      // takes precedence over the first-login welcome.
+      if (pending) {
+        if (window.location.hash !== pending) window.location.hash = pending;
+      } else {
+        // P16 — first-login welcome: on the FIRST explicit login/register (not on
+        // session restores, which never go through here), land first-timers on
+        // the intro. The flag makes every later login stay wherever they were.
+        try {
+          if (!window.localStorage.getItem("montamooz_welcomed")) {
+            window.localStorage.setItem("montamooz_welcomed", "1");
+            if (window.location.hash === "" || window.location.hash === "#/") {
+              window.location.hash = "#/welcome";
+            }
           }
+        } catch {
+          // private-mode storage — skip the welcome, never break the login
         }
-      } catch {
-        // private-mode storage — skip the welcome, never break the login
       }
       setLoginPassword("");
       setRegPassword("");
@@ -135,7 +158,7 @@ export function AuthDialog() {
 
   return (
     <Dialog open={authOpen} onOpenChange={(open) => !open && closeAuth()}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto border-2 border-ink sm:max-w-md">
+      <DialogContent className="max-h-[90vh] overflow-y-auto border-2 border-edge sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="text-xl font-black">ورود / ثبت‌نام</DialogTitle>
           <DialogDescription>
@@ -146,9 +169,9 @@ export function AuthDialog() {
         {authHint && <InfoNote>{authHint}</InfoNote>}
 
         <Tabs value={tab} onValueChange={(v) => { setTab(v as "login" | "register"); setError(null); }}>
-          <TabsList className="grid h-11 w-full grid-cols-2">
-            <TabsTrigger value="login" className="font-bold">ورود</TabsTrigger>
-            <TabsTrigger value="register" className="font-bold">ثبت‌نام</TabsTrigger>
+          <TabsList className="grid h-auto w-full grid-cols-2 p-0">
+            <TabsTrigger value="login" className="h-11 font-bold">ورود</TabsTrigger>
+            <TabsTrigger value="register" className="h-11 font-bold">ثبت‌نام</TabsTrigger>
           </TabsList>
 
           <TabsContent value="login" className="pt-4">
@@ -169,7 +192,7 @@ export function AuthDialog() {
                   placeholder="name@example.com"
                   value={loginEmail}
                   onChange={(e) => setLoginEmail(e.target.value)}
-                  className="h-11 border-2 bg-white md:h-10"
+                  className="h-11 border-2 bg-card md:h-10"
                 />
               </div>
               <div className="space-y-1.5">
@@ -182,10 +205,10 @@ export function AuthDialog() {
                   placeholder="••••••"
                   value={loginPassword}
                   onChange={(e) => setLoginPassword(e.target.value)}
-                  className="h-11 border-2 bg-white md:h-10"
+                  className="h-11 border-2 bg-card md:h-10"
                 />
               </div>
-              <label className="mt-1 flex cursor-pointer items-center gap-2 text-sm font-bold text-gray-600">
+              <label className="mt-1 flex cursor-pointer items-center gap-2 text-sm font-bold text-muted-foreground">
                 <input
                   type="checkbox"
                   checked={rememberMe}
@@ -195,14 +218,16 @@ export function AuthDialog() {
                 مرا به خاطر بسپار (۳۰ روز)
               </label>
               {errorBox}
-              <Button type="submit" disabled={busy} className="h-11 w-full border-2 border-ink font-black md:h-10">
+              <Button type="submit" disabled={busy} className="h-11 w-full border-2 border-edge font-black md:h-10">
                 {busy && <Spinner />} ورود به حساب
               </Button>
-              <div className="border-2 border-gold bg-gold/10 p-3 text-xs leading-6 text-[#7a5c1e]">
-                <span className="font-black">حساب نمونه برای تست:</span>{" "}
-                <span className="oeg-mono" dir="ltr">montajebii@montamooz.ir</span> با رمز{" "}
-                <span className="oeg-mono" dir="ltr">123456</span>
-              </div>
+              {demoCredentials && (
+                <div className="border-2 border-gold bg-gold/10 p-3 text-xs leading-6 text-[#7a5c1e] max-lg:text-[#E8C97A]">
+                  <span className="font-black">حساب نمونه برای تست:</span>{" "}
+                  <span className="oeg-mono" dir="ltr">montajebii@montamooz.ir</span> با رمز{" "}
+                  <span className="oeg-mono" dir="ltr">123456</span>
+                </div>
+              )}
             </form>
           </TabsContent>
 
@@ -235,7 +260,7 @@ export function AuthDialog() {
                   placeholder="مثلاً: مریم منتظری"
                   value={regName}
                   onChange={(e) => setRegName(e.target.value)}
-                  className="h-11 border-2 bg-white md:h-10"
+                  className="h-11 border-2 bg-card md:h-10"
                 />
               </div>
               <div className="space-y-1.5">
@@ -248,7 +273,7 @@ export function AuthDialog() {
                   placeholder="name@example.com"
                   value={regEmail}
                   onChange={(e) => setRegEmail(e.target.value)}
-                  className="h-11 border-2 bg-white md:h-10"
+                  className="h-11 border-2 bg-card md:h-10"
                 />
               </div>
               <div className="space-y-1.5">
@@ -261,13 +286,13 @@ export function AuthDialog() {
                   placeholder="حداقل ۶ کاراکتر"
                   value={regPassword}
                   onChange={(e) => setRegPassword(e.target.value)}
-                  className="h-11 border-2 bg-white md:h-10"
+                  className="h-11 border-2 bg-card md:h-10"
                 />
               </div>
               <div className="space-y-1.5">
                 <Label className="text-sm font-black">نقش شما</Label>
                 <Select value={regRole} onValueChange={setRegRole}>
-                  <SelectTrigger className="h-11 w-full border-2 bg-white font-medium md:h-10" aria-label="نقش">
+                  <SelectTrigger className="h-11 w-full border-2 bg-card font-medium md:h-10" aria-label="نقش">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -278,12 +303,28 @@ export function AuthDialog() {
                 </Select>
               </div>
               {errorBox}
-              <p className="text-xs leading-6 text-gray-500">
+              <p className="text-xs leading-6 text-muted-foreground">
                 با ثبت‌نام، محتوای آموزشی شما تحت مجوز{" "}
                 <span className="oeg-mono font-bold" dir="ltr">CC BY-SA 4.0</span> با حفظ نام
-                مؤلف منتشر می‌شود.
+                مؤلف منتشر می‌شود، و{" "}
+                <a
+                  href="#/privacy"
+                  onClick={closeAuth}
+                  className="font-bold text-foreground underline underline-offset-4"
+                >
+                  حریم خصوصی
+                </a>{" "}
+                و{" "}
+                <a
+                  href="#/terms"
+                  onClick={closeAuth}
+                  className="font-bold text-foreground underline underline-offset-4"
+                >
+                  شرایط استفاده
+                </a>{" "}
+                را می‌پذیرید.
               </p>
-              <Button type="submit" disabled={busy} className="h-11 w-full border-2 border-ink font-black md:h-10">
+              <Button type="submit" disabled={busy} className="h-11 w-full border-2 border-edge font-black md:h-10">
                 {busy && <Spinner />} ایجاد حساب کاربری
               </Button>
             </form>

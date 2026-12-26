@@ -96,13 +96,13 @@ export function PamphletHistoryView({ id }: { id: string }) {
     <div className="mx-auto max-w-3xl px-4 py-8">
       <a
         href={`#/pamphlet/${id}`}
-        className="inline-flex h-9 items-center gap-1 text-sm font-bold text-gray-500 transition-colors hover:text-primary"
+        className="inline-flex h-9 items-center gap-1 text-sm font-bold text-muted-foreground transition-colors hover:text-primary"
       >
         <ArrowRight className="size-4" aria-hidden="true" /> بازگشت به جزوه
       </a>
-      <header className="mt-4 border-b-2 border-ink pb-4">
+      <header className="mt-4 border-b-2 border-edge pb-4">
         <h1 className="text-2xl font-black md:text-3xl">تاریخچهٔ نسخه‌ها</h1>
-        <p className="mt-2 text-sm leading-6 text-gray-500">
+        <p className="mt-2 text-sm leading-6 text-muted-foreground">
           نسخهٔ جاری و نسخه‌های تاریخی؛ نسخه‌های تأییدنشده فقط برای نویسنده و مدیر دیده می‌شوند.
         </p>
       </header>
@@ -113,23 +113,23 @@ export function PamphletHistoryView({ id }: { id: string }) {
         </div>
       ) : (
         <>
-          <ul className="mt-4 divide-y divide-gray-100 border-2 border-ink bg-white" aria-label="نسخه‌ها">
+          <ul className="mt-4 divide-y divide-border border-2 border-edge bg-card" aria-label="نسخه‌ها">
             {versions.map((v) => (
               <li key={v.id} className="flex flex-wrap items-center gap-3 p-4">
-                <span className="oeg-mono border-2 border-ink bg-gray-50 px-2 py-1 text-xs font-bold">
+                <span className="oeg-mono border-2 border-edge bg-muted px-2 py-1 text-xs font-bold">
                   v{faNumber(v.versionNumber)}
                 </span>
                 {v.approvedAt ? (
-                  <span className="border border-gold bg-gold/10 px-1.5 py-0.5 text-[11px] font-black text-[#8a6a24]">
+                  <span className="border border-gold bg-gold/10 px-1.5 py-0.5 text-[11px] font-black text-[#8a6a24] max-lg:text-[#E8C97A]">
                     تأییدشده
                   </span>
                 ) : (
                   <span className="border border-danger px-1.5 py-0.5 text-[11px] font-black text-danger">پیش‌نویس</span>
                 )}
                 <span className="min-w-0 flex-1 text-sm font-medium leading-6">
-                  {v.changeSummary || <span className="text-gray-400">بدون توضیح تغییرات</span>}
+                  {v.changeSummary || <span className="text-muted-foreground">بدون توضیح تغییرات</span>}
                 </span>
-                <span className="text-xs text-gray-400">
+                <span className="text-xs text-muted-foreground">
                   {v.createdBy.fullName} · {faRelative(v.createdAt)}
                 </span>
               </li>
@@ -141,12 +141,12 @@ export function PamphletHistoryView({ id }: { id: string }) {
               <GitCompare className="size-5 text-primary" aria-hidden="true" /> مقایسهٔ دو نسخه
             </h2>
             <div className="mt-3 flex flex-wrap items-end gap-3">
-              <label className="text-xs font-bold text-gray-600">
+              <label className="text-xs font-bold text-muted-foreground">
                 از نسخه
                 <select
                   value={fromValue}
                   onChange={(e) => setFrom(Number(e.target.value))}
-                  className="mt-1 block h-10 border-2 border-ink bg-white px-2 text-sm font-bold"
+                  className="mt-1 block h-10 border-2 border-edge bg-card px-2 text-sm font-bold"
                 >
                   {numbers.map((n) => (
                     <option key={n} value={n}>
@@ -155,12 +155,12 @@ export function PamphletHistoryView({ id }: { id: string }) {
                   ))}
                 </select>
               </label>
-              <label className="text-xs font-bold text-gray-600">
+              <label className="text-xs font-bold text-muted-foreground">
                 به نسخه
                 <select
                   value={toValue}
                   onChange={(e) => setTo(Number(e.target.value))}
-                  className="mt-1 block h-10 border-2 border-ink bg-white px-2 text-sm font-bold"
+                  className="mt-1 block h-10 border-2 border-edge bg-card px-2 text-sm font-bold"
                 >
                   {numbers.map((n) => (
                     <option key={n} value={n}>
@@ -172,7 +172,7 @@ export function PamphletHistoryView({ id }: { id: string }) {
               <Button
                 onClick={() => void compare()}
                 disabled={comparing || fromValue === toValue}
-                className="h-10 border-2 border-ink font-black"
+                className="h-10 border-2 border-edge font-black"
               >
                 {comparing ? "در حال مقایسه…" : "مقایسه"}
               </Button>
@@ -185,7 +185,7 @@ export function PamphletHistoryView({ id }: { id: string }) {
             )}
             {diff && (
               <div className="mt-4 space-y-3">
-                <p className="text-sm font-bold text-gray-600">
+                <p className="text-sm font-bold text-muted-foreground">
                   از v{faNumber(diff.from.versionNumber)} به v{faNumber(diff.to.versionNumber)}:{" "}
                   <span className="oeg-mono text-success">+{faNumber(diff.addedCount)}</span>{" "}
                   <span className="oeg-mono text-danger">−{faNumber(diff.removedCount)}</span> خط

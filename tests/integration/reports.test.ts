@@ -337,9 +337,10 @@ describe("PATCH /admin/users/[id]/suspend (P20)", () => {
     });
     expect(suspend.status).toBe(200);
 
-    // existing session dies on its very next request (getCurrentUser → null)
-    const dead = await api(baseUrl(), "/api/v1/auth/me", { cookie: victim.cookie });
-    expect(dead.status).toBe(401);
+    // existing session dies on its very next request (getCurrentUser → null, ADR-0024)
+    const dead = await api<{ user: unknown }>(baseUrl(), "/api/v1/auth/me", { cookie: victim.cookie });
+    expect(dead.status).toBe(200);
+    expect(dead.data.user).toBeNull();
 
     // login refused with the Persian message (unique XFF — auth is rate-limited per IP)
     const loginRes = await fetch(`${baseUrl()}/api/v1/auth/login`, {

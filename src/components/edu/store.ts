@@ -14,12 +14,15 @@ interface EduState {
   authOpen: boolean;
   /** Optional Persian hint shown inside the auth dialog (why login is needed). */
   authHint: string | null;
+  /** P92.6 — hash the user wanted before the auth wall (e.g. «#/create»); resumed after login. */
+  pendingHash: string | null;
   /** P11 — unread notification count (polled every 30s while logged in). */
   unreadNotifications: number;
   refreshNotifications: () => Promise<void>;
   setUser: (user: PublicUser | null) => void;
   markSessionLoaded: () => void;
-  openAuth: (hint?: string) => void;
+  openAuth: (hint?: string, pendingHash?: string) => void;
+  setPendingHash: (hash: string | null) => void;
   closeAuth: () => void;
 }
 
@@ -28,6 +31,7 @@ export const useEduStore = create<EduState>((set, get) => ({
   sessionLoaded: false,
   authOpen: false,
   authHint: null,
+  pendingHash: null,
   unreadNotifications: 0,
   refreshNotifications: async () => {
     if (!get().user) return;
@@ -40,15 +44,17 @@ export const useEduStore = create<EduState>((set, get) => ({
   },
   setUser: (user) => set({ user, sessionLoaded: true }),
   markSessionLoaded: () => set({ sessionLoaded: true }),
-  openAuth: (hint) => set({ authOpen: true, authHint: hint ?? null }),
-  closeAuth: () => set({ authOpen: false, authHint: null }),
+  openAuth: (hint, pendingHash) =>
+    set({ authOpen: true, authHint: hint ?? null, pendingHash: pendingHash ?? null }),
+  setPendingHash: (pendingHash) => set({ pendingHash }),
+  closeAuth: () => set({ authOpen: false, authHint: null, pendingHash: null }),
 }));
 
-/** Fetch the current session (called once on app mount; 401 → anonymous). */
+/** Fetch the current session (called once on app mount; anonymous → 200 { user: null }). */
 export async function refreshSession(): Promise<void> {
   try {
-    const { user } = await api<{ user: PublicUser }>("/auth/me");
-    useEduStore.getState().setUser(user);
+    const { user } = await api<{ user: PublicUser | null }>("/auth/me");
+    useEduStore.getState().setUser(user ?? null);
   } catch {
     useEduStore.getState().setUser(null);
   }

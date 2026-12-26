@@ -1,6 +1,6 @@
 # مُنت‌آموز — معماری فعلی (Architecture as Implemented)
 
-> این سند **واقعیت کد** را توصیف می‌کند (تاریخ به‌روزرسانی: 2026-11-28 — تسک `P23`).
+> این سند **واقعیت کد** را توصیف می‌کند (تاریخ به‌روزرسانی: 2026-12-26 — `P92.2`/`P92.3`/ADR-0024؛ پیش‌تر 2026-11-28 — تسک `P23`).
 > پشتهٔ چشم‌انداز اولیه (FastAPI/PostgreSQL/MinIO/Redis/K8s) در [docs/archive/2026-10-pre-reconciliation/ARCHITECTURE.md](archive/2026-10-pre-reconciliation/ARCHITECTURE.md) آرشیو شده؛ انحراف‌ها و مسیر بازگشت به آن اهداف در [docs/adr/](adr/) مستند است.
 
 ## 1. نمای کلی سیستم
@@ -132,6 +132,9 @@ erDiagram
 - خطا: `{ "error": "پیام فارسی" }` — کد ۴xx/۵xx مناسب
 - صفحه‌بندی: `page` + `pageSize` (پیش‌فرض ۱۲، حداکثر ۴۸)
 - سلامت (بدون احراز هویت): `GET /api/v1/health` → `{ ok, db, version, uptimeSec }` با ۲۰۰؛ در صورت خطای دیتابیس ۵۰۳ و `{ ok: false, db: "down" }`
+- پرچم‌های عمومی کلاینت (بدون احراز هویت، P92.9): `GET /api/v1/config` → ۲۰۰ `{ demoCredentials: boolean }`؛ فقط وقتی `DEMO_CREDENTIALS=1` باشد `true` است (پیش‌فرض خاموش) و راهنمای «حساب نمونه برای تست» در دیالوگ ورود را کنترل می‌کند.
+- کاوش نشست (ADR-0024): `GET /api/v1/auth/me` با نشست معتبر → ۲۰۰ `{ user: PublicUser }`؛ ناشناس/کوکی باطل/منقضی/معلق → ۲۰۰ `{ user: null }` (این مسیر ۴۰۱ نمی‌دهد). بقیهٔ مسیرهای محافظت‌شده بدون نشست همچنان ۴۰۱ می‌دهند.
+- عضویت کتابخانه (ADR-0024): `GET /api/v1/library/:id` ناشناس → ۴۰۱؛ ابتدا `canReadPamphlet` اجرا می‌شود: جزوهٔ ناموجود یا غیرقابل‌خواندن → ۴۰۴؛ جزوهٔ قابل‌خواندن بدون مدخل → ۲۰۰ `{ entry: null }`؛ با مدخل → ۲۰۰ `{ entry }`. `DELETE` بدون تغییر idempotent است و `PATCH` برای مدخل ناموجود ۴۰۴ می‌دهد.
 - قرارداد کامل v1/v2: [docs/archive/2026-10-pre-reconciliation/worklog-legacy.md](archive/2026-10-pre-reconciliation/worklog-legacy.md)
 
 مقطع تحصیلی (`stage`: ابتدایی/متوسطه/دانشگاهی) روی محتوای پایه‌دار ذخیره می‌شود و از `grade` هم استخراج می‌شود (ADR-0021).

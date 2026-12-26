@@ -221,7 +221,7 @@ function Whiteboard({
   return (
     <section aria-label="تختهٔ سفید تعاملی" className="flex flex-col">
       {/* toolbar */}
-      <div className="flex flex-wrap items-center gap-2 border-b-2 border-ink bg-white p-2">
+      <div className="flex flex-wrap items-center gap-2 border-b-2 border-edge bg-card p-2">
         <div className="flex items-center gap-1" role="group" aria-label="رنگ قلم">
           {PEN_COLORS.map((c) => (
             <button
@@ -236,15 +236,15 @@ function Whiteboard({
               className={cn(
                 "size-8 border-2 transition-all duration-100",
                 tool === "pen" && color === c
-                  ? "scale-110 border-ink shadow-[2px_2px_0_0_#111827]"
-                  : "border-gray-200 hover:border-ink"
+                  ? "scale-110 border-edge shadow-[2px_2px_0_0_#111827]"
+                  : "border-border hover:border-edge"
               )}
               style={{ backgroundColor: c }}
             />
           ))}
         </div>
 
-        <span className="h-6 w-0.5 bg-gray-200" aria-hidden="true" />
+        <span className="h-6 w-0.5 bg-border" aria-hidden="true" />
 
         <div className="flex items-center gap-1" role="group" aria-label="ابزار">
           <button
@@ -254,7 +254,7 @@ function Whiteboard({
             aria-label="قلم"
             className={cn(
               "flex size-9 items-center justify-center border-2 transition-colors",
-              tool === "pen" ? "border-ink bg-ink text-white" : "border-gray-200 bg-white hover:border-ink"
+              tool === "pen" ? "border-edge bg-foreground text-background" : "border-border bg-card hover:border-edge"
             )}
           >
             <Pencil className="size-4" aria-hidden="true" />
@@ -266,14 +266,14 @@ function Whiteboard({
             aria-label="پاک‌کن"
             className={cn(
               "flex size-9 items-center justify-center border-2 transition-colors",
-              tool === "eraser" ? "border-ink bg-ink text-white" : "border-gray-200 bg-white hover:border-ink"
+              tool === "eraser" ? "border-edge bg-foreground text-background" : "border-border bg-card hover:border-edge"
             )}
           >
             <Eraser className="size-4" aria-hidden="true" />
           </button>
         </div>
 
-        <span className="h-6 w-0.5 bg-gray-200" aria-hidden="true" />
+        <span className="h-6 w-0.5 bg-border" aria-hidden="true" />
 
         <div className="flex items-center gap-1" role="group" aria-label="ضخامت قلم">
           {PEN_WIDTHS.map((w) => (
@@ -289,8 +289,8 @@ function Whiteboard({
               className={cn(
                 "flex size-9 items-center justify-center border-2 transition-colors",
                 tool === "pen" && width === w.value
-                  ? "border-ink bg-ink"
-                  : "border-gray-200 bg-white hover:border-ink"
+                  ? "border-edge bg-foreground"
+                  : "border-border bg-card hover:border-edge"
               )}
             >
               <span className={cn("rounded-full bg-ink", w.box)} aria-hidden="true" />
@@ -304,7 +304,7 @@ function Whiteboard({
             size="sm"
             onClick={onUndo}
             disabled={disabled}
-            className="h-9 border-2 border-gray-200 font-bold hover:border-ink"
+            className="h-9 border-2 border-border font-bold hover:border-edge"
           >
             <Undo2 className="size-4" aria-hidden="true" /> بازگردانی
           </Button>
@@ -319,7 +319,7 @@ function Whiteboard({
                 <Trash2 className="size-4" aria-hidden="true" /> پاک کردن همه
               </Button>
             </AlertDialogTrigger>
-            <AlertDialogContent className="border-2 border-ink">
+            <AlertDialogContent className="border-2 border-edge">
               <AlertDialogHeader>
                 <AlertDialogTitle className="font-black">کل تخته پاک شود؟</AlertDialogTitle>
                 <AlertDialogDescription className="leading-7">
@@ -327,10 +327,10 @@ function Whiteboard({
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
-                <AlertDialogCancel className="h-11 border-2 border-ink font-bold md:h-10">انصراف</AlertDialogCancel>
+                <AlertDialogCancel className="h-11 border-2 border-edge font-bold md:h-10">انصراف</AlertDialogCancel>
                 <AlertDialogAction
                   onClick={onClear}
-                  className="h-11 border-2 border-ink bg-danger font-black text-white hover:bg-danger/90 md:h-10"
+                  className="h-11 border-2 border-edge bg-danger font-black text-white max-lg:text-[#0B0B0B] hover:bg-danger/90 md:h-10"
                 >
                   بله، پاک کن
                 </AlertDialogAction>
@@ -347,7 +347,7 @@ function Whiteboard({
           role="img"
           aria-label="تختهٔ سفید کلاس — با ماوس یا لمس روی آن بکشید"
           className={cn(
-            "block h-[380px] w-full touch-none border-ink bg-white md:h-[520px]",
+            "block h-[380px] w-full touch-none border-edge bg-card md:h-[520px]",
             disabled ? "cursor-not-allowed opacity-60" : "cursor-crosshair"
           )}
           onPointerDown={handleDown}
@@ -356,7 +356,7 @@ function Whiteboard({
           onPointerCancel={handleUp}
         />
         {disabled && (
-          <p className="absolute inset-0 flex items-center justify-center bg-white/60 p-4 text-center text-sm font-black text-gray-500">
+          <p className="absolute inset-0 flex items-center justify-center bg-white/60 p-4 text-center text-sm font-black text-muted-foreground">
             تختهٔ سفید فقط در طول جلسهٔ رزروشده فعال است.
           </p>
         )}
@@ -402,14 +402,14 @@ function ChatPanel({
   }
 
   return (
-    <div className="flex h-full min-h-0 flex-col border-2 border-ink bg-white" aria-label="گفت‌وگوی زندهٔ کلاس">
-      <h2 className="flex items-center gap-2 border-b-2 border-ink px-4 py-3 font-black">
+    <div className="flex h-full min-h-0 flex-col border-2 border-edge bg-card" aria-label="گفت‌وگوی زندهٔ کلاس">
+      <h2 className="flex items-center gap-2 border-b-2 border-edge px-4 py-3 font-black">
         <MessageSquare className="size-4 text-primary" aria-hidden="true" /> گفت‌وگو
       </h2>
 
       <ul className="oeg-scroll min-h-0 flex-1 space-y-3 overflow-y-auto p-4">
         {messages.length === 0 && (
-          <li className="py-8 text-center text-sm text-gray-400">
+          <li className="py-8 text-center text-sm text-muted-foreground">
             هنوز پیامی رد و بدل نشده است؛ اولین نفر باشید!
           </li>
         )}
@@ -420,8 +420,8 @@ function ChatPanel({
             <li
               key={message.id}
               className={cn(
-                "border-2 border-gray-100 p-3",
-                mine ? "border-s-4 border-s-primary bg-primary/10" : "bg-gray-50"
+                "border-2 border-border p-3",
+                mine ? "border-s-4 border-s-primary bg-primary/10" : "bg-muted"
               )}
             >
               <div className="flex flex-wrap items-center gap-2">
@@ -430,15 +430,15 @@ function ChatPanel({
                   className={cn(
                     "border px-1.5 py-0.5 text-[10px] font-bold",
                     isTeacher
-                      ? "border-gold bg-gold/15 text-[#8a6a24]"
-                      : "border-gray-300 bg-white text-gray-600"
+                      ? "border-gold bg-gold/15 text-[#8a6a24] max-lg:text-[#E8C97A]"
+                      : "border-border bg-card text-muted-foreground"
                   )}
                 >
                   {isTeacher ? "معلم" : "دانش‌آموز"}
                 </span>
-                <span className="oeg-mono ms-auto text-[11px] text-gray-400">{faTime(message.createdAt)}</span>
+                <span className="oeg-mono ms-auto text-[11px] text-muted-foreground">{faTime(message.createdAt)}</span>
               </div>
-              <p className="mt-1.5 whitespace-pre-wrap break-words text-sm leading-7 text-gray-800">
+              <p className="mt-1.5 whitespace-pre-wrap break-words text-sm leading-7 text-foreground">
                 {message.body}
               </p>
             </li>
@@ -447,20 +447,20 @@ function ChatPanel({
         <div ref={bottomRef} aria-hidden="true" />
       </ul>
 
-      <form onSubmit={submit} className="flex gap-2 border-t-2 border-ink p-3">
+      <form onSubmit={submit} className="flex gap-2 border-t-2 border-edge p-3">
         <Input
           value={text}
           onChange={(e) => setText(e.target.value)}
           placeholder={placeholder}
           disabled={disabled || sending}
           aria-label="پیام جدید"
-          className="h-11 min-w-0 flex-1 border-2 border-gray-200 bg-white focus-visible:border-primary md:h-10"
+          className="h-11 min-w-0 flex-1 border-2 border-border bg-card focus-visible:border-primary md:h-10"
           maxLength={1000}
         />
         <Button
           type="submit"
           disabled={disabled || sending || text.trim() === ""}
-          className="h-11 w-11 shrink-0 border-2 border-ink p-0 font-black md:h-10 md:w-10"
+          className="h-11 w-11 shrink-0 border-2 border-edge p-0 font-black md:h-10 md:w-10"
           aria-label="ارسال پیام"
         >
           {sending ? <Spinner /> : <Send className="size-4" aria-hidden="true" />}
@@ -603,7 +603,7 @@ function ClassroomLive({
       <Wifi className="size-3.5" aria-hidden="true" /> متصل
     </span>
   ) : classroom.connecting ? (
-    <span className="flex items-center gap-1.5 border-2 border-gray-200 bg-gray-50 px-2 py-1 text-xs font-bold text-gray-500">
+    <span className="flex items-center gap-1.5 border-2 border-border bg-muted px-2 py-1 text-xs font-bold text-muted-foreground">
       <Spinner /> در حال اتصال…
     </span>
   ) : (
@@ -638,20 +638,20 @@ function ClassroomLive({
     <div className="mx-auto max-w-7xl px-4 py-6">
       <a
         href="#/sessions"
-        className="inline-flex h-9 items-center gap-1 text-sm font-bold text-gray-500 transition-colors hover:text-primary"
+        className="inline-flex h-9 items-center gap-1 text-sm font-bold text-muted-foreground transition-colors hover:text-primary"
       >
         <ArrowRight className="size-4" aria-hidden="true" /> کلاس‌های من
       </a>
 
       {/* ---------- header ---------- */}
-      <div className="mt-3 border-2 border-ink bg-white p-4 md:p-5">
+      <div className="mt-3 border-2 border-edge bg-card p-4 md:p-5">
         <div className="flex flex-wrap items-center gap-3">
           <SessionStatusBadge status={session.status} />
           <h1 className="min-w-0 flex-1 text-xl font-black md:text-2xl">
             {session.topic || "جلسهٔ تدریس"}
           </h1>
           <span
-            className="oeg-mono border-2 border-ink bg-gray-50 px-2 py-1 text-sm font-black tracking-widest"
+            className="oeg-mono border-2 border-edge bg-muted px-2 py-1 text-sm font-black tracking-widest"
             aria-label={`کد جلسه ${session.meetingCode}`}
           >
             {session.meetingCode}
@@ -659,7 +659,7 @@ function ClassroomLive({
           {connection}
         </div>
 
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-4 border-t-2 border-gray-100 pt-4">
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-4 border-t-2 border-border pt-4">
           <div className="flex items-center gap-4">
             {participants.map((participant) => {
               const online = classroom.members.some(
@@ -668,25 +668,25 @@ function ClassroomLive({
               return (
                 <span key={participant.id} className="flex items-center gap-2">
                   <span className="relative inline-flex">
-                    <InitialsAvatar name={participant.name} className="size-10 border-2 border-ink text-xs" />
+                    <InitialsAvatar name={participant.name} className="size-10 border-2 border-edge text-xs" />
                     <span
                       aria-hidden="true"
                       className={cn(
                         "absolute -bottom-0.5 -start-0.5 size-3 border-2 border-white",
-                        online ? "bg-success" : "bg-gray-300"
+                        online ? "bg-success" : "bg-muted-foreground"
                       )}
                     />
                   </span>
                   <span className="text-sm">
                     <span className="block font-bold leading-5">{participant.name}</span>
-                    <span className={cn("text-xs", participant.id === session.teacher.id ? "font-bold text-[#8a6a24]" : "text-gray-500")}>
+                    <span className={cn("text-xs", participant.id === session.teacher.id ? "font-bold text-[#8a6a24] max-lg:text-[#E8C97A]" : "text-muted-foreground")}>
                       {participant.role}
                     </span>
                   </span>
                 </span>
               );
             })}
-            <span className="hidden items-center gap-1 text-xs text-gray-400 sm:flex">
+            <span className="hidden items-center gap-1 text-xs text-muted-foreground sm:flex">
               <Users className="size-3.5" aria-hidden="true" />
               {faDateTime(session.startAt)}
             </span>
@@ -699,13 +699,13 @@ function ClassroomLive({
                   <AlertDialogTrigger asChild>
                     <Button
                       disabled={acting !== null}
-                      className="h-11 border-2 border-ink bg-success px-5 font-black text-white hover:bg-success/90 md:h-10"
+                      className="h-11 border-2 border-edge bg-success px-5 font-black text-white max-lg:text-[#0B0B0B] hover:bg-success/90 md:h-10"
                     >
                       {acting === "complete" ? <Spinner /> : <CheckCheck className="size-4" aria-hidden="true" />}
                       پایان جلسه
                     </Button>
                   </AlertDialogTrigger>
-                  <AlertDialogContent className="border-2 border-ink">
+                  <AlertDialogContent className="border-2 border-edge">
                     <AlertDialogHeader>
                       <AlertDialogTitle className="font-black">پایان جلسه را ثبت می‌کنید؟</AlertDialogTitle>
                       <AlertDialogDescription className="leading-7">
@@ -714,7 +714,7 @@ function ClassroomLive({
                       </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>
-                      <AlertDialogCancel className="h-11 border-2 border-ink font-bold md:h-10" disabled={acting !== null}>
+                      <AlertDialogCancel className="h-11 border-2 border-edge font-bold md:h-10" disabled={acting !== null}>
                         انصراف
                       </AlertDialogCancel>
                       <AlertDialogAction
@@ -723,7 +723,7 @@ function ClassroomLive({
                           void endSession();
                         }}
                         disabled={acting !== null}
-                        className="h-11 border-2 border-ink bg-success font-black text-white hover:bg-success/90 md:h-10"
+                        className="h-11 border-2 border-edge bg-success font-black text-white max-lg:text-[#0B0B0B] hover:bg-success/90 md:h-10"
                       >
                         بله، پایان جلسه
                       </AlertDialogAction>
@@ -742,7 +742,7 @@ function ClassroomLive({
                     لغو جلسه
                   </Button>
                 </AlertDialogTrigger>
-                <AlertDialogContent className="border-2 border-ink">
+                <AlertDialogContent className="border-2 border-edge">
                   <AlertDialogHeader>
                     <AlertDialogTitle className="font-black">لغو این جلسه؟</AlertDialogTitle>
                     <AlertDialogDescription className="leading-7">
@@ -752,7 +752,7 @@ function ClassroomLive({
                     </AlertDialogDescription>
                   </AlertDialogHeader>
                   <AlertDialogFooter>
-                    <AlertDialogCancel className="h-11 border-2 border-ink font-bold md:h-10" disabled={acting !== null}>
+                    <AlertDialogCancel className="h-11 border-2 border-edge font-bold md:h-10" disabled={acting !== null}>
                       انصراف
                     </AlertDialogCancel>
                     <AlertDialogAction
@@ -761,7 +761,7 @@ function ClassroomLive({
                         void cancelSession();
                       }}
                       disabled={acting !== null}
-                      className="h-11 border-2 border-ink bg-danger font-black text-white hover:bg-danger/90 md:h-10"
+                      className="h-11 border-2 border-edge bg-danger font-black text-white max-lg:text-[#0B0B0B] hover:bg-danger/90 md:h-10"
                     >
                       بله، لغو کن
                     </AlertDialogAction>
@@ -779,7 +779,7 @@ function ClassroomLive({
         </InfoNote>
         {readOnly && (
           <p
-            className="border-2 border-ink bg-ink px-4 py-3 text-center text-sm font-black text-white"
+            className="border-2 border-edge bg-foreground px-4 py-3 text-center text-sm font-black text-background"
             role="status"
           >
             {session.status === "COMPLETED"
@@ -793,7 +793,7 @@ function ClassroomLive({
       <div className="mt-4">
         {/* desktop: side-by-side */}
         <div className="hidden gap-4 lg:grid lg:grid-cols-[1fr_340px]">
-          <div className="border-2 border-ink bg-white">{board}</div>
+          <div className="border-2 border-edge bg-card">{board}</div>
           <div className="h-[calc(380px+3.25rem)] lg:h-[calc(520px+3.25rem)]">{chat}</div>
         </div>
 
@@ -807,7 +807,7 @@ function ClassroomLive({
               <MessageSquare className="size-4" aria-hidden="true" /> گفت‌وگو
             </TabsTrigger>
           </TabsList>
-          <TabsContent value="board" className="border-2 border-ink bg-white">
+          <TabsContent value="board" className="border-2 border-edge bg-card">
             {board}
           </TabsContent>
           <TabsContent value="chat" className="h-[520px]">
@@ -817,7 +817,7 @@ function ClassroomLive({
       </div>
 
       {classroom.connecting && !classroom.error && !readOnly && (
-        <div className="mt-4 flex items-center justify-center gap-2 text-sm font-bold text-gray-500" aria-live="polite">
+        <div className="mt-4 flex items-center justify-center gap-2 text-sm font-bold text-muted-foreground" aria-live="polite">
           <Spinner /> در حال برقراری ارتباط زنده با کلاس…
         </div>
       )}

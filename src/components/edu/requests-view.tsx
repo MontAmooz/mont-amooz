@@ -44,7 +44,7 @@ export function RequestsView() {
   return (
     <div className="mx-auto max-w-4xl px-4 py-10">
       <h1 className="text-3xl font-black">درخواست‌های ادغام</h1>
-      <p className="mt-2 max-w-2xl text-sm leading-7 text-gray-500">
+      <p className="mt-2 max-w-2xl text-sm leading-7 text-muted-foreground">
         وقتی معلمی جزوه‌ای را فورک می‌کند و بهبود می‌دهد، می‌تواند تغییراتش را با «درخواست ادغام»
         به جزوهٔ اصلی برگرداند؛ نویسندهٔ اصلی تغییرات را بررسی می‌کند و در صورت تأیید، نسخهٔ جدیدی
         از جزوه با ثبت سهم مشارکت‌کننده منتشر می‌شود.
@@ -55,11 +55,11 @@ export function RequestsView() {
         onValueChange={(v) => setStatus(v as StatusFilter)}
         className="mt-8"
       >
-        <TabsList className="h-11 w-full grid-cols-4 sm:w-fit">
-          <TabsTrigger value="" className="font-bold">همه</TabsTrigger>
-          <TabsTrigger value="OPEN" className="font-bold">باز</TabsTrigger>
-          <TabsTrigger value="MERGED" className="font-bold">ادغام‌شده</TabsTrigger>
-          <TabsTrigger value="REJECTED" className="font-bold">ردشده</TabsTrigger>
+        <TabsList className="grid h-auto w-full grid-cols-4 p-0 sm:w-fit">
+          <TabsTrigger value="" className="h-11 font-bold">همه</TabsTrigger>
+          <TabsTrigger value="OPEN" className="h-11 font-bold">باز</TabsTrigger>
+          <TabsTrigger value="MERGED" className="h-11 font-bold">ادغام‌شده</TabsTrigger>
+          <TabsTrigger value="REJECTED" className="h-11 font-bold">ردشده</TabsTrigger>
         </TabsList>
       </Tabs>
 
@@ -78,22 +78,22 @@ export function RequestsView() {
               <li key={mr.id}>
                 <a
                   href={`#/request/${mr.id}`}
-                  className="block border-2 border-ink bg-white p-4 transition-all duration-150 hover:-translate-y-0.5 hover:border-primary focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 md:p-5"
+                  className="block border-2 border-edge bg-card p-4 transition-all duration-150 hover:-translate-y-0.5 hover:border-primary focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 md:p-5"
                 >
                   <div className="flex flex-wrap items-center gap-2">
-                    <GitPullRequest className="size-5 text-gray-400" aria-hidden="true" />
+                    <GitPullRequest className="size-5 text-muted-foreground" aria-hidden="true" />
                     <MRStatusBadge status={mr.status} />
                     <h2 className="min-w-0 flex-1 font-black leading-6">{mr.title}</h2>
                   </div>
                   {/* RTL: source on the right, arrow points left toward target */}
-                  <p className="mt-3 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-sm text-gray-600">
+                  <p className="mt-3 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-sm text-muted-foreground">
                     <span>از:</span>
-                    <span className="font-bold text-ink">{mr.source.title}</span>
+                    <span className="font-bold text-foreground">{mr.source.title}</span>
                     <ArrowLeft className="size-4 text-primary" aria-hidden="true" />
                     <span>به:</span>
-                    <span className="font-bold text-ink">{mr.target.title}</span>
+                    <span className="font-bold text-foreground">{mr.target.title}</span>
                   </p>
-                  <p className="mt-2 text-xs text-gray-400">
+                  <p className="mt-2 text-xs text-muted-foreground">
                     {mr.createdBy.fullName} · {faRelative(mr.createdAt)}
                   </p>
                 </a>

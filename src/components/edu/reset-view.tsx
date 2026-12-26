@@ -57,11 +57,11 @@ export function ResetConfirmView() {
 
   return (
     <div className="mx-auto max-w-md px-4 py-16">
-      <div className="border-2 border-ink bg-white p-6 md:p-8">
+      <div className="border-2 border-edge bg-card p-6 md:p-8">
         <h1 className="flex items-center gap-2 text-2xl font-black">
           <KeyRound className="size-6 text-primary" aria-hidden="true" /> بازنشانی رمز عبور
         </h1>
-        <p className="mt-2 text-sm leading-7 text-gray-500">
+        <p className="mt-2 text-sm leading-7 text-muted-foreground">
           کد ۳۲ نویسه‌ای که مدیر برایتان فرستاده را وارد کنید و رمز جدید را انتخاب کنید.
         </p>
         <form className="mt-6 space-y-4" onSubmit={submit}>
@@ -74,7 +74,7 @@ export function ResetConfirmView() {
               onChange={(e) => setToken(e.target.value.toUpperCase())}
               placeholder="XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX"
               autoComplete="off"
-              className="oeg-mono h-11 border-2 bg-white tracking-widest md:h-10"
+              className="oeg-mono h-11 border-2 bg-card tracking-widest md:h-10"
             />
           </div>
           <div className="space-y-1.5">
@@ -86,7 +86,7 @@ export function ResetConfirmView() {
               autoComplete="new-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="h-11 border-2 bg-white md:h-10"
+              className="h-11 border-2 bg-card md:h-10"
             />
           </div>
           <div className="space-y-1.5">
@@ -98,7 +98,7 @@ export function ResetConfirmView() {
               autoComplete="new-password"
               value={confirm}
               onChange={(e) => setConfirm(e.target.value)}
-              className="h-11 border-2 bg-white md:h-10"
+              className="h-11 border-2 bg-card md:h-10"
             />
           </div>
           {error && (
@@ -107,7 +107,7 @@ export function ResetConfirmView() {
           <Button
             type="submit"
             disabled={busy}
-            className="h-11 w-full border-2 border-ink font-black md:h-10"
+            className="h-11 w-full border-2 border-edge font-black md:h-10"
           >
             {busy && <Spinner />} ثبت رمز جدید
           </Button>

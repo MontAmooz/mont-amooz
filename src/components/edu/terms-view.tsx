@@ -13,7 +13,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   return (
     <section className="mt-8">
       <h2 className="text-lg font-black md:text-xl">{title}</h2>
-      <div className="mt-3 space-y-3 text-sm leading-8 text-gray-600 md:text-base">{children}</div>
+      <div className="mt-3 space-y-3 text-sm leading-8 text-muted-foreground md:text-base">{children}</div>
     </section>
   );
 }
@@ -23,24 +23,24 @@ export function TermsView() {
     <div className="mx-auto max-w-3xl px-4 py-12">
       <a
         href="#/"
-        className="inline-flex items-center gap-1 text-sm font-bold text-gray-500 transition-colors hover:text-ink"
+        className="inline-flex items-center gap-1 text-sm font-bold text-muted-foreground transition-colors hover:text-foreground"
       >
         <ArrowRight className="size-4" aria-hidden="true" /> بازگشت به خانه
       </a>
 
       <div className="mt-4 flex items-center gap-3">
-        <span className="flex size-12 items-center justify-center border-2 border-ink bg-primary text-white">
+        <span className="flex size-12 items-center justify-center border-2 border-edge bg-primary text-white max-lg:text-[#0B0B0B]">
           <FileText className="size-6" aria-hidden="true" />
         </span>
         <div>
           <h1 className="text-2xl font-black md:text-3xl">شرایط استفاده</h1>
-          <p className="mt-1 text-sm font-bold text-gray-500">
+          <p className="mt-1 text-sm font-bold text-muted-foreground">
             قواعد استفاده از مُنت‌آموز برای دانش‌آموزان، معلمان و همهٔ اعضای جامعه
           </p>
         </div>
       </div>
 
-      <p className="mt-4 text-xs font-bold text-gray-400">
+      <p className="mt-4 text-xs font-bold text-muted-foreground">
         تاریخ به‌روزرسانی: <time dateTime={UPDATED_AT}>{faDate(UPDATED_AT)}</time>
         <span className="oeg-mono mx-2" dir="ltr">
           ({UPDATED_AT})
@@ -132,12 +132,12 @@ export function TermsView() {
         </p>
       </Section>
 
-      <p className="mt-10 border-t-2 border-gray-100 pt-4 text-sm">
+      <p className="mt-10 border-t-2 border-border pt-4 text-sm">
         <a href="#/privacy" className="font-bold text-primary hover:underline">
           حریم خصوصی
         </a>{" "}
         را هم بخوانید.{" "}
-        <a href="#/" className="font-bold text-gray-500 hover:text-ink hover:underline">
+        <a href="#/" className="font-bold text-muted-foreground hover:text-foreground hover:underline">
           بازگشت به خانه
         </a>
       </p>

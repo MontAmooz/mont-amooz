@@ -79,7 +79,7 @@ export function OcrView() {
     <div className="mx-auto max-w-4xl px-4 py-10">
       <a
         href="#/"
-        className="inline-flex h-9 items-center gap-1 text-sm font-bold text-gray-500 transition-colors hover:text-primary"
+        className="inline-flex h-9 items-center gap-1 text-sm font-bold text-muted-foreground transition-colors hover:text-primary"
       >
         <ArrowRight className="size-4" aria-hidden="true" /> بازگشت به کتابخانه
       </a>
@@ -90,7 +90,7 @@ export function OcrView() {
             <FileScan className="size-7 text-primary" aria-hidden="true" />
             استخراج متن و فرمول (OCR)
           </h1>
-          <p className="mt-2 text-sm leading-7 text-gray-500">
+          <p className="mt-2 text-sm leading-7 text-muted-foreground">
             تبدیل پیوست‌های جزوه به متن و فرمول قابل بازبینی — تا وقتی خودتان تأیید نکنید،
             چیزی به جزوه اضافه نمی‌شود.
           </p>
@@ -103,13 +103,13 @@ export function OcrView() {
               setNonce((n) => n + 1);
             }}
             disabled={loading}
-            className="h-11 border-2 border-ink font-bold md:h-10"
+            className="h-11 border-2 border-edge font-bold md:h-10"
           >
             {loading ? <Spinner /> : <RefreshCw className="size-4" aria-hidden="true" />}
             به‌روزرسانی
           </Button>
           {/* Small live region: the list itself must not be announced wholesale. */}
-          <span role="status" aria-live="polite" className="text-[11px] text-gray-400">
+          <span role="status" aria-live="polite" className="text-[11px] text-muted-foreground">
             {hasActive ? "در حال پیگیری تبدیل‌های در جریان…" : ""}
           </span>
         </div>
@@ -122,7 +122,7 @@ export function OcrView() {
           <ErrorBox message={error} onRetry={() => setNonce((n) => n + 1)} />
         ) : data && data.items.length > 0 ? (
           <>
-            <ul className="divide-y divide-gray-100 border-2 border-ink bg-white">
+            <ul className="divide-y divide-border border-2 border-edge bg-card">
               {data.items.map((job) => (
                 <li key={job.id} className="p-4">
                   <div className="flex flex-wrap items-center gap-2">
@@ -139,11 +139,11 @@ export function OcrView() {
                       </span>
                     )}
                     {job.draftStatus === "DISCARDED" && (
-                      <span className="border border-gray-300 bg-gray-50 px-1.5 py-0.5 text-[11px] font-bold text-gray-500">
+                      <span className="border border-border bg-muted px-1.5 py-0.5 text-[11px] font-bold text-muted-foreground">
                         کنارگذاشته شد
                       </span>
                     )}
-                    <span className="ms-auto text-xs text-gray-400">
+                    <span className="ms-auto text-xs text-muted-foreground">
                       {faRelative(job.createdAt)}
                     </span>
                   </div>
@@ -153,9 +153,9 @@ export function OcrView() {
                       <Progress
                         value={job.progress}
                         aria-label="پیشرفت تبدیل"
-                        className="h-2 max-w-64 rounded-none border border-ink bg-gray-100"
+                        className="h-2 max-w-64 rounded-none border border-edge bg-muted"
                       />
-                      <span className="oeg-mono text-xs text-gray-500">
+                      <span className="oeg-mono text-xs text-muted-foreground">
                         {faNumber(job.progress)}٪
                         {job.pagesTotal
                           ? ` (${faNumber(job.pagesDone)} از ${faNumber(job.pagesTotal)} صفحه)`
@@ -177,15 +177,15 @@ export function OcrView() {
                       className={cn(
                         "inline-flex h-9 items-center gap-1 border-2 px-3 text-sm font-bold transition-colors",
                         isActive(job.status)
-                          ? "border-gold text-[#8a6a24] hover:bg-gold/10"
-                          : "border-ink hover:bg-gray-50"
+                          ? "border-gold text-[#8a6a24] max-lg:text-[#E8C97A] hover:bg-gold/10"
+                          : "border-edge hover:bg-muted"
                       )}
                     >
                       {isActive(job.status) ? "پیگیری تبدیل" : "بازبینی پیش‌نویس"}
                     </a>
                     <a
                       href={`#/pamphlet/${job.pamphletId}`}
-                      className="text-xs font-bold text-gray-400 hover:text-primary"
+                      className="text-xs font-bold text-muted-foreground hover:text-primary"
                     >
                       مشاهدهٔ جزوه
                     </a>
@@ -203,11 +203,11 @@ export function OcrView() {
                     setLoading(true);
                     setPage((p) => Math.max(1, p - 1));
                   }}
-                  className="h-9 border-2 border-ink font-bold"
+                  className="h-9 border-2 border-edge font-bold"
                 >
                   قبلی
                 </Button>
-                <span className="text-sm font-bold text-gray-500">
+                <span className="text-sm font-bold text-muted-foreground">
                   صفحه {faNumber(page)} از {faNumber(totalPages)}
                 </span>
                 <Button
@@ -218,7 +218,7 @@ export function OcrView() {
                     setLoading(true);
                     setPage((p) => p + 1);
                   }}
-                  className="h-9 border-2 border-ink font-bold"
+                  className="h-9 border-2 border-edge font-bold"
                 >
                   بعدی
                 </Button>
@@ -232,7 +232,7 @@ export function OcrView() {
             action={
               <Button
                 onClick={() => navigate("#/")}
-                className="h-11 border-2 border-ink font-black md:h-10"
+                className="h-11 border-2 border-edge font-black md:h-10"
               >
                 کتابخانهٔ جزوه‌ها
               </Button>
