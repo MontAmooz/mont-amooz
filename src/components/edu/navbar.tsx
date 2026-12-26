@@ -2,7 +2,7 @@
 
 // مُنت‌آموز — sticky top navbar: logo, search, nav links, upload CTA, user menu, mobile drawer.
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   BookMarked,
   Bookmark,
@@ -95,8 +95,15 @@ export function Navbar() {
   const { toast } = useToast();
 
   const [mobileOpen, setMobileOpen] = useState(false);
+  // P91.1 — below md the search button opens a real search field, not the drawer.
+  const [searchOpen, setSearchOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [loggingOut, setLoggingOut] = useState(false);
+  const mobileSearchRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (searchOpen) mobileSearchRef.current?.focus();
+  }, [searchOpen]);
 
   function goToCreate() {
     setMobileOpen(false);
@@ -112,6 +119,7 @@ export function Navbar() {
     const q = search.trim();
     navigate(homeHash(q ? { q } : {}));
     setMobileOpen(false);
+    setSearchOpen(false);
   }
 
   async function logout() {
@@ -374,19 +382,47 @@ export function Navbar() {
           {/* P11 — notification bell (logged-in users only) */}
           <NotificationBell />
 
-          {/* DD-0001 §3.1: mobile search opens the drawer (which holds the
-              search field); desktop keeps the inline search form above. */}
+          {/* P91.1 — the search button below md opens its own search field,
+              never the navigation drawer; desktop keeps the inline form above. */}
           <Button
             variant="outline"
             size="icon"
             className="h-11 w-11 border-2 border-edge md:hidden"
             aria-label="جستجو"
-            onClick={() => setMobileOpen(true)}
+            aria-expanded={searchOpen}
+            aria-controls="mobile-search"
+            onClick={() => setSearchOpen((open) => !open)}
           >
             <Search className="size-5" aria-hidden="true" />
           </Button>
         </div>
       </div>
+
+      {/* mobile search field (below md) */}
+      {searchOpen && (
+        <form
+          id="mobile-search"
+          role="search"
+          onSubmit={submitSearch}
+          className="border-t-2 border-edge px-4 py-3 md:hidden"
+        >
+          <div className="relative">
+            <Search
+              className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+              aria-hidden="true"
+            />
+            <Input
+              ref={mobileSearchRef}
+              type="search"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="جستجو در جزوه‌ها…"
+              aria-label="جستجو در جزوه‌ها"
+              className="h-11 border-2 border-border bg-card ps-9"
+            />
+          </div>
+        </form>
+      )}
 
       {/* mobile drawer */}
       <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
@@ -396,42 +432,43 @@ export function Navbar() {
               <Logo className="h-6 w-auto" />
             </SheetTitle>
             <SheetDescription className="sr-only">
-              منوی ناوبری و جستجوی مُنت‌آموز
+              منوی ناوبری مُنت‌آموز
             </SheetDescription>
           </SheetHeader>
 
           <div className="space-y-1 p-4">
-            <form role="search" onSubmit={submitSearch} className="mb-4">
-              <div className="relative">
-                <Search
-                  className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
-                  aria-hidden="true"
-                />
-                <Input
-                  type="search"
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  placeholder="جستجو در جزوه‌ها…"
-                  aria-label="جستجو در جزوه‌ها"
-                  className="h-11 border-2 border-border bg-card ps-9"
-                />
-              </div>
-            </form>
-
+            {/* P91.1 — the four primary destinations live in the bottom tabs below lg;
+                the drawer repeats them only between lg and xl, where no bottom tabs exist. */}
             <a
               href="#/"
               onClick={() => setMobileOpen(false)}
-              className="flex h-11 items-center gap-3 border-2 border-transparent px-3 font-bold whitespace-nowrap hover:border-border"
+              className="hidden h-11 items-center gap-3 border-2 border-transparent px-3 font-bold whitespace-nowrap hover:border-border lg:flex"
             >
-              <BookOpen className="size-5 text-primary" aria-hidden="true" /> جزوه‌ها
+              <BookOpen className="size-5 text-primary" aria-hidden="true" /> خانه
+            </a>
+            <a
+              href="#/library"
+              onClick={() => setMobileOpen(false)}
+              className="hidden h-11 items-center gap-3 border-2 border-transparent px-3 font-bold whitespace-nowrap hover:border-border lg:flex"
+            >
+              <BookMarked className="size-5 text-primary" aria-hidden="true" /> کتابخانه
             </a>
             <a
               href="#/courses"
               onClick={() => setMobileOpen(false)}
-              className="flex h-11 items-center gap-3 border-2 border-transparent px-3 font-bold whitespace-nowrap hover:border-border"
+              className="hidden h-11 items-center gap-3 border-2 border-transparent px-3 font-bold whitespace-nowrap hover:border-border lg:flex"
             >
-              <PlayCircle className="size-5 text-primary" aria-hidden="true" /> دوره‌های ویدیویی
+              <PlayCircle className="size-5 text-primary" aria-hidden="true" /> دوره‌ها
             </a>
+            <a
+              href="#/sessions"
+              onClick={() => setMobileOpen(false)}
+              className="hidden h-11 items-center gap-3 border-2 border-transparent px-3 font-bold whitespace-nowrap hover:border-border lg:flex"
+            >
+              <GraduationCap className="size-5 text-primary" aria-hidden="true" /> کلاس‌ها
+            </a>
+            <Separator className="my-4 hidden lg:block" />
+
             <a
               href="#/market"
               onClick={() => setMobileOpen(false)}
@@ -452,13 +489,6 @@ export function Navbar() {
               className="flex h-11 items-center gap-3 border-2 border-transparent px-3 font-bold whitespace-nowrap hover:border-border"
             >
               <BookOpenCheck className="size-5 text-primary" aria-hidden="true" /> درس تعاملی
-            </a>
-            <a
-              href="#/library"
-              onClick={() => setMobileOpen(false)}
-              className="flex h-11 items-center gap-3 border-2 border-transparent px-3 font-bold whitespace-nowrap hover:border-border"
-            >
-              <BookMarked className="size-5 text-primary" aria-hidden="true" /> کتابخانه
             </a>
             <a
               href="#/saved"
@@ -513,13 +543,6 @@ export function Navbar() {
                   className="flex h-11 items-center gap-3 border-2 border-transparent px-3 font-bold hover:border-border"
                 >
                   <Wallet className="size-5 text-gold" aria-hidden="true" /> کیف پول
-                </a>
-                <a
-                  href="#/sessions"
-                  onClick={() => setMobileOpen(false)}
-                  className="flex h-11 items-center gap-3 border-2 border-transparent px-3 font-bold hover:border-border"
-                >
-                  <GraduationCap className="size-5 text-gold" aria-hidden="true" /> کلاس‌های من
                 </a>
                 <a
                   href="#/learn"
