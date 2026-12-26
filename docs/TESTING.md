@@ -7,8 +7,8 @@
 | Suite | Location | Count (files) | Config |
 |---|---|---|---|
 | Unit | `tests/unit/` | 44 files | `vitest.config.ts` |
-| Integration (API, ephemeral dev server + throwaway SQLite) | `tests/integration/` | 48 files | `vitest.config.ts`, helpers in `tests/helpers/server.ts` |
-| E2E (Playwright, Chromium) | `tests/e2e/` | 40 specs | `playwright.config.ts`, infra in `tests/e2e/infra.ts`, `tests/e2e/server-main.ts` |
+| Integration (API, ephemeral dev server + throwaway SQLite) | `tests/integration/` | 49 files | `vitest.config.ts`, helpers in `tests/helpers/server.ts` |
+| E2E (Playwright, Chromium) | `tests/e2e/` | 41 specs | `playwright.config.ts`, infra in `tests/e2e/infra.ts`, `tests/e2e/server-main.ts` |
 
 (Counts recount the directory; the three rows had fallen behind by several files.)
 
