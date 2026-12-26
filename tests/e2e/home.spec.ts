@@ -11,6 +11,30 @@ test("home renders with stats and pamphlet cards", async ({ page }) => {
   });
 });
 
+// P91.4 — the hero has one primary action, one quieter secondary and a plain link.
+test("hero action hierarchy: one primary, one secondary, a how-it-works link", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
+  const hero = page.locator("section").filter({ has: page.getByRole("heading", { level: 1 }) }).first();
+  const primary = hero.locator("button.oeg-hard-shadow");
+  await expect(primary).toHaveCount(1);
+  await expect(primary).toContainText("بارگذاری جزوه");
+  const secondary = hero.getByRole("button", { name: "شروع کنید — رایگان" });
+  await expect(secondary).toBeVisible();
+  // the quieter secondary has no hard shadow (only the primary carries it)
+  expect(await secondary.evaluate((el) => el.className)).not.toContain("oeg-hard-shadow");
+  expect(await secondary.evaluate((el) => getComputedStyle(el).boxShadow)).not.toContain("6px 6px");
+  // the how-it-works entry is a plain text link, and it scrolls to the section
+  const how = hero.getByRole("button", { name: /چطور کار می‌کند/ });
+  await expect(how).toBeVisible();
+  expect(await how.evaluate((el) => getComputedStyle(el).textDecorationLine)).toContain("underline");
+  await how.click();
+  await expect.poll(async () => {
+    const top = await page.locator("#how-it-works").evaluate((el) => el.getBoundingClientRect().top);
+    return top >= -20 && top < 200;
+  }, { timeout: 10000 }).toBe(true);
+});
+
 test("search filters results (debounced)", async ({ page }) => {
   await page.goto("/");
   const firstCard = page.locator('a[href^="#/pamphlet/"]').first();
