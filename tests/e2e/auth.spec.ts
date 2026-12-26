@@ -31,6 +31,33 @@ test("wrong password shows the server error", async ({ page }) => {
   await expect(page.getByRole("alert")).toContainText(/رمز|نادرست|اشتباه/);
 });
 
+// P92.9 — the sample-account hint follows the server flag; the register tab
+// links to the privacy policy and the terms.
+test("demo credentials show only with the flag on; register links to privacy and terms", async ({ page }) => {
+  // the e2e stack sets DEMO_CREDENTIALS=1 (tests/e2e/server-main.ts)
+  await page.goto("/");
+  await page.getByRole("button", { name: "ورود | ثبت‌نام" }).first().click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toBeVisible({ timeout: 20000 });
+  await expect(dialog.getByText("حساب نمونه برای تست:")).toBeVisible({ timeout: 10000 });
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+
+  // flag off: a stack without DEMO_CREDENTIALS answers { demoCredentials: false }
+  await page.route("**/api/v1/config", (route) => route.fulfill({ json: { demoCredentials: false } }));
+  await page.reload();
+  await page.getByRole("button", { name: "ورود | ثبت‌نام" }).first().click();
+  await expect(dialog).toBeVisible({ timeout: 20000 });
+  await page.waitForTimeout(300); // let the config answer settle
+  await expect(dialog.getByText("حساب نمونه برای تست:")).toHaveCount(0);
+  await dialog.getByRole("tab", { name: "ثبت‌نام" }).click();
+  await expect(dialog.getByRole("link", { name: "حریم خصوصی" })).toBeVisible();
+  await expect(dialog.getByRole("link", { name: "شرایط استفاده" })).toBeVisible();
+  await dialog.getByRole("link", { name: "حریم خصوصی" }).click();
+  await expect(page).toHaveURL(/#\/privacy/);
+  await expect(dialog).toBeHidden();
+});
+
 // P94.1 — the dialog used to hardcode white fields: on the dark mobile shell
 // (below lg) that made typed text 1.13:1. It now uses design tokens, so both
 // the typed text and the placeholder stay ≥ 4.5:1 against a dark field.

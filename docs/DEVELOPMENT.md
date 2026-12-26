@@ -43,6 +43,7 @@ curl localhost:3003/health                          # {"ok":true}
 |---|---|---|
 | `DATABASE_URL` | مسیر SQLite — **نسبت به `prisma/schema.prisma`** حل می‌شود | ریشه `.env` |
 | `AUTH_SECRET` | کلید HMAC نشست‌ها و بلیت‌ها | ریشه `.env` + `mini-services/classroom-service/.env` |
+| `DEMO_CREDENTIALS` | P92.9 — فقط با مقدار `1` راهنمای «حساب نمونه برای تست» روی دیالوگ ورود نمایش داده می‌شود؛ پیش‌فرض خاموش. سرور آن را از `GET /api/v1/config` به کلاینت می‌دهد و استک e2e خودش آن را روشن می‌کند (`tests/e2e/server-main.ts`) | ریشه `.env` |
 
 الگوی کامل: [.env.example](../.env.example)
 
