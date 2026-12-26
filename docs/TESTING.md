@@ -112,6 +112,8 @@ Phase A of the `P94` readability plan (branch `fix/p94-phase-a-mobile-readabilit
 
 `P92.5` added a phone-viewport case to `tests/e2e/mobile.spec.ts` that measures the remaining touch targets at 390px: the header logo link, the drawer close button, the auth-dialog tabs and close button (measured after the zoom-in animation settles), and the four merge-request filter tabs are each at least 44×44px (height only for tabs).
 
+`P91.4` added a `tests/e2e/home.spec.ts` case for the hero hierarchy: exactly one primary action carries `oeg-hard-shadow` (the upload button), the outlined secondary «شروع کنید — رایگان» has no hard shadow, and the underlined «چطور کار می‌کند؟» link scrolls `#how-it-works` into view.
+
 ## 2. Commands (package.json scripts)
 
 ```bash

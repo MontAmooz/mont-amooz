@@ -351,7 +351,8 @@ export function HomeView({ params }: { params: HomeParams }) {
             </Button>
           </form>
 
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+          {/* P91.4 — one primary action, a quieter secondary, and a plain link. */}
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-x-4 gap-y-3">
             <Button
               onClick={goToCreate}
               className="oeg-hard-shadow h-12 border-2 border-edge px-6 text-base font-black transition-all duration-150 hover:translate-x-1 hover:translate-y-1 hover:shadow-none! active:translate-x-1 active:translate-y-1 active:shadow-none!"
@@ -363,19 +364,19 @@ export function HomeView({ params }: { params: HomeParams }) {
               onClick={() =>
                 document.getElementById("browse")?.scrollIntoView({ behavior: "smooth", block: "start" })
               }
-              className="h-12 border-2 border-edge px-6 text-base font-black hover:bg-muted"
+              className="h-12 border-2 border-border bg-transparent px-6 text-base font-bold text-foreground hover:border-edge hover:bg-muted"
             >
               شروع کنید — رایگان
             </Button>
-            <Button
-              variant="outline"
+            <button
+              type="button"
               onClick={() =>
                 document.getElementById("how-it-works")?.scrollIntoView({ behavior: "smooth", block: "start" })
               }
-              className="h-12 border-2 border-transparent px-4 text-sm font-bold text-muted-foreground hover:text-foreground"
+              className="inline-flex min-h-11 items-center px-2 text-sm font-bold text-muted-foreground underline underline-offset-4 transition-colors hover:text-foreground"
             >
-              آشنایی با روش کار ←
-            </Button>
+              چطور کار می‌کند؟ ←
+            </button>
           </div>
         </div>
       </section>
