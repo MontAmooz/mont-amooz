@@ -150,15 +150,22 @@ describe("Auth — /me and /logout", () => {
     expect(data.user.fullName).toBe("کاربر تست");
   });
 
-  test("/me without cookie returns 401", async () => {
+  test("/me without cookie returns 200 with { user: null } (ADR-0024)", async () => {
     const res = await fetch(`${baseUrl()}/api/v1/auth/me`);
-    expect(res.status).toBe(401);
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ user: null });
   });
 
-  test("/me with forged cookie returns 401", async () => {
+  test("/me with forged cookie returns 200 with { user: null }", async () => {
     const res = await fetch(`${baseUrl()}/api/v1/auth/me`, {
       headers: { Cookie: "ma_session=eyJhbGc.forged-signature" },
     });
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ user: null });
+  });
+
+  test("other protected routes still return 401 without a session", async () => {
+    const res = await fetch(`${baseUrl()}/api/v1/library`);
     expect(res.status).toBe(401);
   });
 

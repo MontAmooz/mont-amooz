@@ -21,7 +21,10 @@ for (const hash of ["/#/", "/#/courses"]) {
       timeout: 30000,
     });
     await page.goto(hash);
-    await sessionCheck;
+    const sessionRes = await sessionCheck;
+    // ADR-0024 (P92.3): an anonymous visit gets 200 { user: null }, no 401 noise.
+    expect(sessionRes.status()).toBe(200);
+    expect(await sessionRes.json()).toEqual({ user: null });
     // Give React a moment to report a mismatch if there were one.
     await page.waitForTimeout(500);
     expect(hydrationErrors).toEqual([]);

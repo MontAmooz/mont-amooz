@@ -124,9 +124,10 @@ export function ReadingContent({
       if (frame) cancelAnimationFrame(frame);
     };
     let alive = true;
-    void api<{ entry: { position: ReadingPosition | null } }>(`/library/${pamphletId}`)
+    // ADR-0024: a readable pamphlet without a library entry answers 200 { entry: null }.
+    void api<{ entry: { position: ReadingPosition | null } | null }>(`/library/${pamphletId}`)
       .then(({ entry }) => {
-        if (!alive || userScrolledRef.current) return;
+        if (!alive || userScrolledRef.current || !entry) return;
         inLibraryRef.current = true;
         const server = entry.position;
         if (server && (!local || server.updatedAt > local.updatedAt)) {
@@ -134,7 +135,7 @@ export function ReadingContent({
           restore(server);
         }
       })
-      .catch(() => undefined); // not in the library: local-only reader
+      .catch(() => undefined); // hidden/unreadable: local-only reader
     return () => {
       alive = false;
       if (frame) cancelAnimationFrame(frame);

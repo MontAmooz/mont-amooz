@@ -10,7 +10,7 @@ const baseUrl = () => fs.readFileSync("/tmp/oeg-test-url.txt", "utf8").trim();
 const adminCookie = () => loginAs(baseUrl(), DEMO_USERS.founder.email, DEMO_USERS.founder.password);
 
 async function meWith(cookie: string) {
-  return api(baseUrl(), "/api/v1/auth/me", { cookie });
+  return api<{ user: unknown }>(baseUrl(), "/api/v1/auth/me", { cookie });
 }
 
 describe("sessionVersion — password change (POST /users/me/password)", () => {
@@ -26,8 +26,10 @@ describe("sessionVersion — password change (POST /users/me/password)", () => {
     });
     expect(pw.status).toBe(200);
 
-    // Same (stale) cookie must no longer authenticate.
-    expect((await meWith(u.cookie)).status).toBe(401);
+    // Same (stale) cookie must no longer authenticate (ADR-0024: 200 { user: null }).
+    const stale = await meWith(u.cookie);
+    expect(stale.status).toBe(200);
+    expect(stale.data.user).toBeNull();
     // New password works.
     const login = await api(baseUrl(), "/api/v1/auth/login", {
       method: "POST",
@@ -59,7 +61,9 @@ describe("sessionVersion — admin-issued reset", () => {
     });
     expect(confirm.status).toBe(200);
 
-    expect((await meWith(u.cookie)).status).toBe(401);
+    const stale = await meWith(u.cookie);
+    expect(stale.status).toBe(200);
+    expect(stale.data.user).toBeNull();
     const login = await api(baseUrl(), "/api/v1/auth/login", {
       method: "POST",
       json: { email, password: "reset-pass-1234" },
@@ -82,7 +86,9 @@ describe("sessionVersion — suspend", () => {
     });
     expect(patch.status).toBe(200);
 
-    expect((await meWith(u.cookie)).status).toBe(401);
+    const stale = await meWith(u.cookie);
+    expect(stale.status).toBe(200);
+    expect(stale.data.user).toBeNull();
     const login = await api(baseUrl(), "/api/v1/auth/login", {
       method: "POST",
       json: { email, password: "test-password-1234" },
