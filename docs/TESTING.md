@@ -118,6 +118,8 @@ Phase A of the `P94` readability plan (branch `fix/p94-phase-a-mobile-readabilit
 
 `P91.7` made the filter groups collapsible and updated the filter e2e: `tests/e2e/filters-ux.spec.ts` adds a case that every group starts `aria-expanded="false"` with no chips rendered, that opening «پایهٔ تحصیلی» renders the pills, and that `#/?grade=دهم` opens its group with «دهم» pressed; the other filter cases open the group before picking (desktop rail and mobile sheet). `tests/e2e/home.spec.ts` (grade filter) and `tests/e2e/education-stages.spec.ts` open the grade/stage groups before clicking a pill.
 
+`P92.8` added one assertion to the student attempt case in `tests/e2e/exams.spec.ts`: right after «ارسال پاسخ‌ها» the confirmation toast «پاسخ‌های شما ثبت شد» must be visible (the `.first()` match because toasts render twice), before the result URL and the «۴ از ۱۰» grade are asserted.
+
 `P92.6` added a `tests/e2e/auth.spec.ts` case: anonymous taps «بارگذاری جزوه» → the auth wall shows the upload hint → register with a fresh account → the app lands on `#/create` and the welcome title never appears. The plain-login welcome flow is still pinned by `tests/e2e/welcome.spec.ts`.
 
 `P92.9` added `tests/integration/config.test.ts` (1 test: `GET /api/v1/config` is anonymous, 200, and returns `demoCredentials` equal to whether the server env has `DEMO_CREDENTIALS=1`) and a `tests/e2e/auth.spec.ts` case: with the e2e stack flag on the login dialog shows the «حساب نمونه برای تست» hint; with `**/api/v1/config` intercepted to `{ demoCredentials: false }` the hint is absent, the register tab links «حریم خصوصی» and «شرایط استفاده», and the privacy link closes the dialog and lands on `#/privacy`.

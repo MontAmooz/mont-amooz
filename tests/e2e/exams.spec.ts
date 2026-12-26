@@ -82,6 +82,8 @@ test("student takes the exam, sees the graded result, cannot retake", async ({ p
   await p.getByRole("radio").nth(2).check();
 
   await p.getByRole("button", { name: "ارسال پاسخ‌ها" }).click();
+  // P92.8 — the confirmation toast is the user-visible proof of submission
+  await expect(p.getByText("پاسخ‌های شما ثبت شد").first()).toBeVisible({ timeout: 10000 });
   await expect(p).toHaveURL(new RegExp(`#/exam/${examId}/result/`), { timeout: 20000 });
   await expect(p.getByText("۴ از ۱۰")).toBeVisible({ timeout: 10000 }); // Q1 correct (4) + Q2 wrong (0)
 
