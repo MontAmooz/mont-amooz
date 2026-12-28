@@ -377,6 +377,156 @@
   background-size: 28px 28px;
 }
 
+/* ---------- toast motion (P6 "پاپ کج پیکسلی", chosen from /toast-lab) ----------
+   Each keyframe step is an instant snap (steps(1, end)); enter 380ms / exit 220ms. */
+@keyframes toast-px-tilt-in {
+  0% {
+    opacity: 0;
+    transform: translateY(64px) rotate(-10deg) scale(0.88);
+  }
+  18% {
+    opacity: 1;
+    transform: translateY(40px) rotate(-7deg) scale(0.94);
+  }
+  36% {
+    transform: translateY(20px) rotate(-3deg) scale(1);
+  }
+  54% {
+    transform: translateY(2px) rotate(3deg) scale(1.03);
+  }
+  72% {
+    transform: translateY(-6px) rotate(-1.5deg) scale(0.99);
+  }
+  88% {
+    transform: translateY(4px) rotate(1deg) scale(1.01);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) rotate(0deg) scale(1);
+  }
+}
+@keyframes toast-px-tilt-out {
+  0% {
+    opacity: 1;
+    transform: translateY(0) rotate(0deg) scale(1);
+  }
+  25% {
+    transform: translateY(10px) rotate(-3deg) scale(0.97);
+  }
+  50% {
+    transform: translateY(24px) rotate(-6deg) scale(0.93);
+  }
+  75% {
+    opacity: 0.6;
+    transform: translateY(42px) rotate(-9deg) scale(0.88);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(64px) rotate(-12deg) scale(0.82);
+  }
+}
+.toast-px-tilt[data-state="open"] {
+  animation: toast-px-tilt-in 380ms steps(1, end) both;
+}
+.toast-px-tilt[data-state="closed"] {
+  animation: toast-px-tilt-out 220ms steps(1, end) both;
+}
+/* Toast progress bar — ن۳ from /toast-lab: vertical 8px strip on the right
+   edge, draining top → bottom over the toast's lifetime. */
+.toast-progress {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  bottom: 2px;
+  z-index: 1;
+  width: 8px;
+  margin: 0;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--foreground) 12%, transparent);
+  pointer-events: none;
+}
+.toast-progress-fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--primary);
+  transform-origin: center bottom;
+  animation: toast-progress-drain var(--toast-duration, 5000ms) linear both;
+}
+.toast-progress-fill[data-paused] {
+  animation-play-state: paused;
+}
+@keyframes toast-progress-drain {
+  from {
+    transform: scaleY(1);
+  }
+  to {
+    transform: scaleY(0);
+  }
+}
+.destructive .toast-progress {
+  background: rgb(255 255 255 / 0.24);
+}
+.destructive .toast-progress-fill {
+  background: #ffffff;
+}
+/* Close button — خ۱۰ from /toast-lab: protruding pixel sticker on the
+   top-left corner, clear of the right-edge progress bar. */
+.toast-close-px {
+  position: absolute;
+  top: -12px;
+  left: -12px;
+  z-index: 10;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  margin: 0;
+  padding: 0;
+  border: 2px solid var(--foreground);
+  background: var(--primary);
+  color: var(--primary-foreground);
+  box-shadow: 3px 3px 0 0 var(--foreground);
+  cursor: pointer;
+  transition:
+    background-color 80ms steps(2, end),
+    color 80ms steps(2, end),
+    transform 80ms steps(2, end),
+    box-shadow 80ms steps(2, end);
+}
+.toast-close-px:hover,
+.toast-close-px:focus-visible {
+  background: var(--foreground);
+  color: var(--background);
+}
+.toast-close-px:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 0 var(--foreground);
+}
+.toast-close-px:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+.destructive .toast-close-px {
+  background: #f1f1ee;
+  color: #991b1b;
+}
+.destructive .toast-close-px:hover,
+.destructive .toast-close-px:focus-visible {
+  background: #111827;
+  color: #f1f1ee;
+}
+.destructive .toast-close-px:focus-visible {
+  outline-color: #f1f1ee;
+}
+@media (prefers-reduced-motion: reduce) {
+  .toast-px-tilt[data-state="open"],
+  .toast-px-tilt[data-state="closed"] {
+    animation: none;
+  }
+}
+
 /* ---------- mono numbers ---------- */
 /* JetBrains Mono has no Persian glyphs. Without the brand font right behind it
    the browser falls back to whatever system font it likes for every Persian
