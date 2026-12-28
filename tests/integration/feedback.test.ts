@@ -171,6 +171,57 @@ describe("threshold → suggestion → resolve (full loop)", () => {
     });
     expect(again.status).toBe(400);
   });
+
+  test("the author declines → the stored value stays, the slot closes (review #1/#4)", async () => {
+    const { cookie: author } = await registerUser(baseUrl());
+    // stored value ریاضی; the community votes حسابان
+    const id = await createPamphlet(baseUrl(), author, { subject: "ریاضی", title: "جزوهٔ مسیر رد" });
+    for (let i = 0; i < 10; i++) {
+      const { cookie } = await registerUser(baseUrl());
+      await api(baseUrl(), `/api/v1/pamphlets/${id}/feedback`, {
+        method: "POST",
+        cookie,
+        json: feedbackJson("SUBJECT", "حسابان"),
+      });
+    }
+    const before = await api<{ subject: string | null; feedbackSuggestions: unknown[] }>(
+      baseUrl(),
+      `/api/v1/pamphlets/${id}`,
+      { cookie: author }
+    );
+    expect(before.data.feedbackSuggestions.some((s) => (s as { field: string }).field === "subject")).toBe(true);
+
+    const declined = await api<{ resolved: string }>(
+      baseUrl(),
+      `/api/v1/pamphlets/${id}/feedback/resolve`,
+      { method: "POST", json: { field: "subject", accept: false }, cookie: author }
+    );
+    expect(declined.status).toBe(200);
+    expect(declined.data.resolved).toBe("DISMISSED");
+
+    // the pamphlet still says ریاضی — a dismissal never writes the proposal
+    const after = await api<{ subject: string | null; feedbackSuggestions: unknown[] }>(
+      baseUrl(),
+      `/api/v1/pamphlets/${id}`,
+      { cookie: author }
+    );
+    expect(after.data.subject).toBe("ریاضی");
+    expect(after.data.feedbackSuggestions.find((s) => (s as { field: string }).field === "subject")).toBeUndefined();
+
+    // few new votes (below the reopen gap) do not resurrect the slot
+    for (let i = 0; i < 3; i++) {
+      const { cookie } = await registerUser(baseUrl());
+      await api(baseUrl(), `/api/v1/pamphlets/${id}/feedback`, {
+        method: "POST",
+        cookie,
+        json: feedbackJson("SUBJECT", "حسابان"),
+      });
+    }
+    const still = await api<{ feedbackSuggestions: unknown[] }>(baseUrl(), `/api/v1/pamphlets/${id}`, {
+      cookie: author,
+    });
+    expect(still.data.feedbackSuggestions.find((s) => (s as { field: string }).field === "subject")).toBeUndefined();
+  });
 });
 
 describe("daily cap (20 new feedbacks / 24h)", () => {

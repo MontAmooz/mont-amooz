@@ -848,7 +848,8 @@ export type LibraryItem = {
   title: string;
   grade: string;
   stage: string;
-  subject: string;
+  /** ADR-0026 — null = «نمی‌دانم — جامعه تصمیم بگیرد». */
+  subject: string | null;
   authorName: string;
   source: string;
   addedAt: string;

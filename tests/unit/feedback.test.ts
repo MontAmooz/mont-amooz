@@ -1,8 +1,10 @@
 // Unit tests — src/lib/server/feedback.ts (P99 / ADR-0026): evidence gate,
 // value validation, aggregation, and the suggestion slot state machine.
-import { describe, test, expect } from "vitest";
+import { describe, test, expect, vi, beforeEach } from "vitest";
 import {
   aggregateField,
+  autoApplyExpired,
+  applySuggestion,
   conflictsWithStored,
   countValidVotes,
   evidenceOk,
@@ -12,11 +14,92 @@ import {
   type FeedbackRow,
 } from "@/lib/server/feedback";
 
+vi.mock("@/lib/db", () => ({
+  db: {
+    pamphlet: { findUnique: vi.fn(), update: vi.fn() },
+    pamphletFeedback: { findMany: vi.fn() },
+    pamphletSuggestion: { findUnique: vi.fn(), upsert: vi.fn(), updateMany: vi.fn(), findMany: vi.fn() },
+  },
+}));
+vi.mock("@/lib/server/notify", () => ({ notify: vi.fn() }));
+import { db } from "@/lib/db";
+import { notify } from "@/lib/server/notify";
+
+const pamphletUpdate = db.pamphlet.update as unknown as ReturnType<typeof vi.fn>;
+const suggestionUpdateMany = db.pamphletSuggestion.updateMany as unknown as ReturnType<typeof vi.fn>;
+const suggestionFindMany = db.pamphletSuggestion.findMany as unknown as ReturnType<typeof vi.fn>;
+const pamphletFindUnique = db.pamphlet.findUnique as unknown as ReturnType<typeof vi.fn>;
+const notifyMock = notify as unknown as ReturnType<typeof vi.fn>;
+
 const OK_EVIDENCE = JSON.stringify({ readingSeconds: 45, scrollPercent: 20 });
 const WEAK_EVIDENCE = JSON.stringify({ readingSeconds: 5, scrollPercent: 3 });
 
 const rows = (...r: [string, string, string | null][]): FeedbackRow[] =>
   r.map(([questionKey, value, evidence]) => ({ questionKey, value, evidence }));
+
+describe("applySuggestion (review #1: dismissal never writes)", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    pamphletFindUnique.mockResolvedValue({ authorId: "author-1" });
+    suggestionUpdateMany.mockResolvedValue({ count: 1 });
+    notifyMock.mockResolvedValue(undefined);
+  });
+
+  test("APPLIED writes the proposed value into the pamphlet", async () => {
+    await applySuggestion("p1", "subject", "حسابان", {
+      status: "APPLIED",
+      resolvedById: "author-1",
+      notifyAuthor: false,
+    });
+    expect(pamphletUpdate).toHaveBeenCalledWith({ where: { id: "p1" }, data: { subject: "حسابان" } });
+  });
+
+  test("DISMISSED touches only the slot — the stored value is untouched", async () => {
+    await applySuggestion("p1", "subject", "شیمی", {
+      status: "DISMISSED",
+      resolvedById: "author-1",
+      notifyAuthor: false,
+    });
+    expect(pamphletUpdate).not.toHaveBeenCalled();
+    expect(suggestionUpdateMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { pamphletId: "p1", field: "subject", status: "PENDING" },
+        data: expect.objectContaining({ status: "DISMISSED" }),
+      })
+    );
+  });
+});
+
+describe("autoApplyExpired (review #5: deadline on updatedAt)", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    pamphletFindUnique.mockResolvedValue({ authorId: "author-1" });
+    suggestionUpdateMany.mockResolvedValue({ count: 1 });
+    notifyMock.mockResolvedValue(undefined);
+  });
+
+  test("selects expired PENDING slots by updatedAt, not createdAt", async () => {
+    suggestionFindMany.mockResolvedValue([]);
+    await autoApplyExpired("p1", new Date("2026-12-28T12:00:00Z"));
+    expect(suggestionFindMany).toHaveBeenCalledWith({
+      where: {
+        pamphletId: "p1",
+        status: "PENDING",
+        updatedAt: { lt: new Date("2026-12-14T12:00:00Z") },
+      },
+    });
+  });
+
+  test("each expired slot auto-applies its value and notifies the author once", async () => {
+    suggestionFindMany.mockResolvedValue([
+      { pamphletId: "p1", field: "subject", proposedValue: "حسابان" },
+    ]);
+    await autoApplyExpired("p1", new Date("2026-12-28T12:00:00Z"));
+    expect(pamphletUpdate).toHaveBeenCalledWith({ where: { id: "p1" }, data: { subject: "حسابان" } });
+    expect(notifyMock).toHaveBeenCalledTimes(1);
+    expect(notifyMock).toHaveBeenCalledWith(expect.objectContaining({ type: "FEEDBACK_SUGGESTION_AUTO_APPLIED" }));
+  });
+});
 
 describe("evidenceOk", () => {
   test("passes with 30s reading time", () => {
@@ -65,17 +148,20 @@ describe("countValidVotes / aggregateField", () => {
     expect(agg.top).toBe("ریاضی");
     expect(agg.topPercent).toBe(100);
   });
-  test("«هنوز نمی‌دونم» is counted separately, not as a resolution vote", () => {
+  test("«هنوز نمی‌دونم» is not a resolution vote: excluded from validCount and the denominator", () => {
     const r = rows(
       ["SUBJECT", JSON.stringify("هنوز نمی‌دونم"), OK_EVIDENCE],
       ["SUBJECT", JSON.stringify("حسابان"), OK_EVIDENCE],
       ["SUBJECT", JSON.stringify("حسابان"), OK_EVIDENCE]
     );
     const { counts, validCount, unsureCount } = countValidVotes(r, "SUBJECT");
-    expect(validCount).toBe(3);
+    expect(validCount).toBe(2); // unsure excluded from the denominator
     expect(unsureCount).toBe(1);
     expect(counts["حسابان"]).toBe(2);
     expect(counts["هنوز نمی‌دونم"]).toBeUndefined();
+    // 2 real votes < the public threshold → top still hidden
+    const agg = aggregateField(r, "SUBJECT");
+    expect(agg.top).toBe(null);
   });
   test("top is hidden until FEEDBACK_PUBLIC_MIN_VOTES", () => {
     const r = rows(
@@ -140,5 +226,14 @@ describe("nextSuggestionAction (slot state machine)", () => {
     expect(
       nextSuggestionAction({ agg: { ...strong, validCount: 20 }, stored: null, slot: dismissed })
     ).toEqual({ action: "update", value: "حسابان", votes: 20 });
+  });
+
+  test("a live PENDING slot whose majority moved back to the stored value is closed (review #4)", () => {
+    // slot proposes حسابان; the community later flips back to the stored ریاضی
+    const backToStored = { validCount: 12, top: "ریاضی", topPercent: 70 };
+    expect(nextSuggestionAction({ agg: backToStored, stored: "ریاضی", slot })).toEqual({ action: "close" });
+    // a resolved slot in the same situation stays untouched
+    const dismissed = { ...slot, status: "DISMISSED" };
+    expect(nextSuggestionAction({ agg: backToStored, stored: "ریاضی", slot: dismissed })).toEqual({ action: "noop" });
   });
 });

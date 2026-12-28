@@ -82,13 +82,13 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   const isAuthorOrAdmin = canSeeDrafts;
 
   // ADR-0026 — feedback aggregate + (author/admin) full distribution.
+  // The lazy deadline sweep runs before any suggestion read, so a 14-day
+  // expired PENDING slot is applied before the banner is built (no stale read).
+  await autoApplyExpired(id).catch(() => undefined);
   const feedbackRows = await db.pamphletFeedback.findMany({
     where: { pamphletId: id },
     select: { userId: true, questionKey: true, value: true, evidence: true },
   });
-  // lazy deadline sweep (fire-and-forget): a PENDING suggestion past the 14-day
-  // author deadline auto-applies — ADR-0026 §5 (per-pamphlet lazy sweep)
-  void autoApplyExpired(id).catch(() => undefined);
 
   const visibleVersions = canSeeDrafts ? p.versions : p.versions.filter((v) => v.approvedAt !== null);
   const visibleVersionIds = new Set(visibleVersions.map((v) => v.id));
@@ -179,6 +179,7 @@ function buildFeedbackSummary(rows: FeedbackSelectRow[]) {
   for (const def of Object.values(FEEDBACK_QUESTIONS)) {
     const agg = aggregateField(rows, def.key);
     if (agg.validCount < FEEDBACK_PUBLIC_MIN_VOTES) continue;
+    if (agg.top === null) continue; // e.g. all-unsure: nothing to announce
     const entry: (typeof summary)[number] = {
       questionKey: def.key,
       validCount: agg.validCount,

@@ -23,12 +23,6 @@ import type { FeedbackSuggestion, PamphletDetail } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { useEduStore } from "./store";
 
-/** جمع‌بندی عمومی (بعد از ۳ رأی معتبر) به شکل یک خط. */
-function summaryLine(label: string, top: string | null, topPercent: number | null): string {
-  if (!top || topPercent === null) return "";
-  return `${faPercent(topPercent)} گفتند ${label}: ${top}`;
-}
-
 const SUMMARY_TITLES: Record<string, string> = {
   HELPFUL: "کمکی‌بودن",
   SUBJECT: "درس",
@@ -46,7 +40,8 @@ export function PamphletFeedbackCard({
 }) {
   const { user, openAuth } = useEduStore();
   const p = pamphlet;
-  const isAuthorOrAdmin = p.isMine || pamphlet.feedbackDistribution !== null && pamphlet.feedbackDistribution !== undefined;
+  // author/admin proxy: the detail GET only fills feedbackDistribution for them
+  const isAuthorOrAdmin = p.isMine || !!pamphlet.feedbackDistribution;
 
   // reading witness (P99): 30s OR 15% scroll qualifies the vote
   const secondsRef = useRef(0);
@@ -90,8 +85,7 @@ export function PamphletFeedbackCard({
   // دعوت نرم: بعد از ~۲ دقیقه مطالعه، هر جزوه حداکثر یک‌بار تا ثبت یا رد
   const [inviteDismissed, setInviteDismissed] = useState(false);
   const cardRef = useRef<HTMLDivElement | null>(null);
-  const showInvite =
-    !!user && !hasAny && !inviteDismissed && seconds >= 120 && scrollRef.current >= 0;
+  const showInvite = !!user && !hasAny && !inviteDismissed && seconds >= 120;
 
   const submit = useCallback(
     async (key: FeedbackQuestionKey, value: string | string[]) => {

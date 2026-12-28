@@ -572,10 +572,10 @@ export function CreateView() {
                   ["توضیحات", form.description || "—"],
                   ["مقطع", form.stage || "—"],
                   ["پایه", form.grade],
-                  ["درس", form.subject],
+                  ["درس", form.subject === FEEDBACK_UNKNOWN_VALUE ? PAMPHLET_UNKNOWN_LABEL : form.subject],
                   ["فصل", form.chapter || "—"],
-                  ["روش تدریس", form.teachingMethod],
-                  ["سطح", form.difficulty],
+                  ["روش تدریس", form.teachingMethod === FEEDBACK_UNKNOWN_VALUE ? PAMPHLET_UNKNOWN_LABEL : form.teachingMethod],
+                  ["سطح", form.difficulty === FEEDBACK_UNKNOWN_VALUE ? PAMPHLET_UNKNOWN_LABEL : form.difficulty],
                   ["قالب محتوا", PAMPHLET_FORMAT_LABELS[form.format]],
                 ] as Array<[string, string]>
               ).map(([key, value], i) => (

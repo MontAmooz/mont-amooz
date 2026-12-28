@@ -90,7 +90,10 @@ export function parseEvidence(raw: string | null | undefined): Evidence | null {
 
 export type FeedbackCounts = Record<string, number>;
 
-/** Count valid (evidence-passing) answers of one question, excluding «هنوز نمی‌دونم». */
+/** Count valid (evidence-passing) answers of one question. «هنوز نمی‌دونم» is
+ * NOT a vote about which value is right — it is excluded from validCount and
+ * from the majority denominator entirely (reported separately as unsureCount),
+ * so it can never dilute or block a community decision (review finding). */
 export function countValidVotes(rows: FeedbackRow[], key: FeedbackQuestionKey): {
   counts: FeedbackCounts;
   validCount: number;
@@ -106,8 +109,8 @@ export function countValidVotes(rows: FeedbackRow[], key: FeedbackQuestionKey): 
     if (!evidenceOk(evidence)) continue;
     const parsed = parseFeedbackJson(row.value);
     if (parsed === null) continue;
-    validCount += 1;
     if (def.multi) {
+      validCount += 1;
       for (const v of parsed as string[]) counts[v] = (counts[v] ?? 0) + 1;
     } else {
       const v = parsed as string;
@@ -115,6 +118,7 @@ export function countValidVotes(rows: FeedbackRow[], key: FeedbackQuestionKey): 
         unsureCount += 1;
         continue;
       }
+      validCount += 1;
       counts[v] = (counts[v] ?? 0) + 1;
     }
   }
@@ -166,24 +170,31 @@ export type SuggestionRow = {
   validVoteCount: number;
   status: string;
   createdAt: Date;
+  updatedAt?: Date;
 } | null;
 
 /** Decide what the (pamphlet, field) suggestion slot should be after a write.
  * Pure: takes the current slot + the aggregate, returns the next slot state
- * (or "noop"). Single slot per field — see ADR-0026 §4. */
+ * (or "noop"). Single slot per field — see ADR-0026 §4.
+ * - live PENDING slot + no current conflict → "close" (the community changed
+ *   its mind back; the stale proposal must not auto-apply later)
+ * - resolved slot reopens only after FEEDBACK_REOPEN_VOTE_GAP new votes */
 export function nextSuggestionAction(input: {
   agg: FieldAggregate;
   stored: string | null | undefined;
   slot: SuggestionRow;
-}): { action: "noop" } | { action: "create"; value: string; votes: number } | { action: "update"; value: string; votes: number } {
+}): { action: "noop" } | { action: "create"; value: string; votes: number } | { action: "update"; value: string; votes: number } | { action: "close" } {
   const { agg, stored, slot } = input;
   if (agg.top === null) return { action: "noop" };
-  if (!conflictsWithStored(agg, stored)) return { action: "noop" };
+  if (!conflictsWithStored(agg, stored)) {
+    if (slot && slot.status === "PENDING") return { action: "close" };
+    return { action: "noop" };
+  }
   if (agg.validCount < FEEDBACK_MIN_VALID_VOTES) return { action: "noop" };
 
   // live PENDING slot: keep it fresh (value/count may have moved)
   if (slot && slot.status === "PENDING") {
-    if (slot.proposedValue !== agg.top || slot.validVoteCount !== agg.validCount) {
+    if (slot.proposedValue !== agg.top) {
       return { action: "update", value: agg.top, votes: agg.validCount };
     }
     return { action: "noop" };
@@ -206,6 +217,10 @@ export function fieldFaName(field: TaxonomyField): string {
  * Best-effort by design: a failure must never break the vote the reader cast. */
 export async function refreshSuggestions(pamphletId: string, actorId: string): Promise<void> {
   try {
+    // deadline sweep FIRST, so the taxonomy read below reflects auto-applied
+    // values (finding: stale-read race resurrecting an applied suggestion)
+    await autoApplyExpired(pamphletId);
+
     const pamphlet = await db.pamphlet.findUnique({
       where: { id: pamphletId },
       select: {
@@ -222,11 +237,6 @@ export async function refreshSuggestions(pamphletId: string, actorId: string): P
       select: { questionKey: true, value: true, evidence: true },
     });
 
-    // lazy deadline sweep for this pamphlet: PENDING older than the author
-    // deadline auto-applies (shortcut: per-pamphlet lazy sweep instead of a
-    // cron worker; upgrade when a scheduler lands — ADR-0026 §5)
-    await autoApplyExpired(pamphletId);
-
     for (const [key, def] of Object.entries(FEEDBACK_QUESTIONS)) {
       if (!def.field) continue;
       const field = def.field;
@@ -239,6 +249,17 @@ export async function refreshSuggestions(pamphletId: string, actorId: string): P
       });
       const action = nextSuggestionAction({ agg, stored: pamphlet[field], slot });
       if (action.action === "noop") continue;
+
+      if (action.action === "close") {
+        // the majority moved back to the stored value — retire the stale
+        // proposal silently (no notification; the author decided nothing)
+        await db.pamphletSuggestion.updateMany({
+          where: { pamphletId, field, status: "PENDING" },
+          data: { status: "DISMISSED", resolvedAt: new Date(), resolvedById: null },
+        });
+        continue;
+      }
+
       const createData = {
         pamphletId,
         field,
@@ -258,29 +279,36 @@ export async function refreshSuggestions(pamphletId: string, actorId: string): P
         create: createData,
         update: updateData,
       });
-      await notify({
-        userId: pamphlet.authorId,
-        actorId,
-        type: "FEEDBACK_SUGGESTION",
-        title: "جامعه یک پیشنهاد برای جزوه‌ات دارد",
-        body: `رأی‌های معتبر می‌گویند «${fieldFaName(field)}: ${action.value}» (${Math.round(
-          (action.votes / Math.max(agg.validCount, 1)) * 100
-        )}٪). تأیید یا رد کن؛ بعد از ۱۴ روز خودش اعمال می‌شود.`,
-        linkUrl: `#/pamphlet/${pamphletId}`,
-        relatedId: suggestion.id,
-        relatedType: "pamphlet",
-      });
+      // notify once per proposal: on create, or when the majority value CHANGES
+      // (a pure vote-count refresh on the same value must not spam the author)
+      const changedValue = action.action === "create" || (slot && slot.proposedValue !== action.value);
+      if (changedValue) {
+        await notify({
+          userId: pamphlet.authorId,
+          actorId,
+          type: "FEEDBACK_SUGGESTION",
+          title: "جامعه یک پیشنهاد برای جزوه‌ات دارد",
+          body: `رأی‌های معتبر می‌گویند «${fieldFaName(field)}: ${action.value}» (${Math.round(
+            (action.votes / Math.max(agg.validCount, 1)) * 100
+          )}٪). تأیید یا رد کن؛ بعد از ۱۴ روز خودش اعمال می‌شود.`,
+          linkUrl: `#/pamphlet/${pamphletId}`,
+          relatedId: suggestion.id,
+          relatedType: "pamphlet",
+        });
+      }
     }
   } catch (e) {
     console.error("refreshSuggestions failed:", e);
   }
 }
 
-/** Auto-apply PENDING suggestions past the author deadline (14 days). */
+/** Auto-apply PENDING suggestions past the author deadline (14 days since the
+ * proposal was last refreshed — updatedAt, not createdAt, so a renewed
+ * proposal gets its own full window). */
 export async function autoApplyExpired(pamphletId: string, now = new Date()): Promise<void> {
   const cutoff = new Date(now.getTime() - FEEDBACK_AUTHOR_DEADLINE_DAYS * 24 * 3600 * 1000);
   const expired = await db.pamphletSuggestion.findMany({
-    where: { pamphletId, status: "PENDING", createdAt: { lt: cutoff } },
+    where: { pamphletId, status: "PENDING", updatedAt: { lt: cutoff } },
   });
   for (const s of expired) {
     await applySuggestion(s.pamphletId, s.field as TaxonomyField, s.proposedValue, {
@@ -292,7 +320,10 @@ export async function autoApplyExpired(pamphletId: string, now = new Date()): Pr
   }
 }
 
-/** Write the proposed value into the pamphlet and close the slot. */
+/** Close the slot (APPLIED = value written; DISMISSED = value untouched).
+ * Only an APPLIED resolution may write the proposed value into the pamphlet —
+ * a dismissal must never change stored data (review finding on the first
+ * version, which wrote the value unconditionally). */
 export async function applySuggestion(
   pamphletId: string,
   field: TaxonomyField,
@@ -309,10 +340,12 @@ export async function applySuggestion(
     select: { authorId: true },
   });
   if (!pamphlet) return;
-  await db.pamphlet.update({
-    where: { id: pamphletId },
-    data: { [field]: proposedValue },
-  });
+  if (opts.status === "APPLIED") {
+    await db.pamphlet.update({
+      where: { id: pamphletId },
+      data: { [field]: proposedValue },
+    });
+  }
   await db.pamphletSuggestion.updateMany({
     where: { pamphletId, field, status: "PENDING" },
     data: {
@@ -326,7 +359,7 @@ export async function applySuggestion(
       userId: pamphlet.authorId,
       type: opts.auto ? "FEEDBACK_SUGGESTION_AUTO_APPLIED" : "FEEDBACK_SUGGESTION_APPLIED",
       title: opts.auto ? "پیشنهاد جامعه خودکار اعمال شد" : "پیشنهاد جامعه اعمال شد",
-      body: `«${fieldFaName(field)}: ${proposedValue}» روی جزوه ثبت شد (تاریخچه در پیشنهادها می‌ماند).`,
+      body: `«${fieldFaName(field)}: ${proposedValue}» روی جزوه ثبت شد.`,
       linkUrl: `#/pamphlet/${pamphletId}`,
       relatedId: pamphletId,
       relatedType: "pamphlet",
