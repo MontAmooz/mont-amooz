@@ -1,6 +1,6 @@
 # مُنت‌آموز — معماری فعلی (Architecture as Implemented)
 
-> این سند **واقعیت کد** را توصیف می‌کند (تاریخ به‌روزرسانی: 2026-12-27 — `P99` و ADR-0026: «نمی‌دانم» و بازخورد جامعه؛ پیش‌تر `P95`/`P96` و ADR-0025: لاگ درخواست‌ها + متریک‌های پایه؛ پیش‌تر `P92.2`/`P92.3`/ADR-0024 و 2026-11-28 — تسک `P23`).
+> این سند **واقعیت کد** را توصیف می‌کند (تاریخ به‌روزرسانی: 2026-12-28 — `P100` و ADR-0027: سطوح خطا و `ErrorBox` وضعیت‌محور؛ `P101`: پوستهٔ پیکسلی نوتیفیکیشن؛ پیش‌تر `P99` و ADR-0026: «نمی‌دانم» و بازخورد جامعه؛ پیش‌تر `P95`/`P96` و ADR-0025: لاگ درخواست‌ها + متریک‌های پایه؛ پیش‌تر `P92.2`/`P92.3`/ADR-0024 و 2026-11-28 — تسک `P23`).
 > پشتهٔ چشم‌انداز اولیه (FastAPI/PostgreSQL/MinIO/Redis/K8s) در [docs/archive/2026-10-pre-reconciliation/ARCHITECTURE.md](archive/2026-10-pre-reconciliation/ARCHITECTURE.md) آرشیو شده؛ انحراف‌ها و مسیر بازگشت به آن اهداف در [docs/adr/](adr/) مستند است.
 
 ## 1. نمای کلی سیستم
@@ -48,7 +48,11 @@ src/
 │   │                      # library, bookmarks (PL-05), metrics (P96)
 │   ├── layout.tsx         # RTL، فونت وزیرمتن
 │   ├── page.tsx           # شِل SPA + دیسپچ روت‌های hash
-│   └── globals.css        # توکن‌های برند (Tailwind v4)
+│   ├── not-found.tsx, unauthorized.tsx, forbidden.tsx, error.tsx, global-error.tsx  # سطوح خطای App Router (P100)
+│   ├── lab/ + lab2/       # آزمایشگاه‌های طراحی (noindex؛ P99 و P100)
+│   ├── toast-lab/         # گالری پوستهٔ نوتیفیکیشن (noindex؛ P101)
+│   └── globals.css        # توکن‌های برند + حرکت نوتیفیکیشن (Tailwind v4)
+├── components/errors/     # ErrorScreen/ErrorShell/GlobalErrorScreen مشترک (P100)
 ├── components/edu/        # ویوها (home, pamphlet-view, market, classroom, …)
 │   ├── router.ts          # useHashRoute
 │   ├── store.ts           # Zustand (نشست/احراز هویت)
@@ -140,6 +144,8 @@ erDiagram
 - لاگ درخواست‌های API (P95، `PR-3.1`): هر درخواست `/api/*` پس از پایان پاسخ یک خط JSON `http.request` با `requestId`، `method`، `path` (بدون query)، `status` و `durationMs` می‌دهد (`src/instrumentation.ts` → `src/lib/server/request-log-node.ts`؛ سطح `warn` برای 4xx و `error` برای 5xx). خطای مدیریت‌نشده با `onRequestError` به‌صورت `http.request_error` و همان `requestId` ثبت می‌شود؛ پیام آزاد خطا از query/email/Bearer/secret پاک می‌شود و هیچ body/cookie/Authorization/IP وارد لاگ نمی‌شود. پاسخ همهٔ مسیرهای API هدر `x-request-id` دارد: مقدار سالم ورودی (`[A-Za-z0-9._-]{1,64}`) حفظ و مقدار نامعتبر با UUID جایگزین می‌شود (هم در هوک HTTP و هم در `src/proxy.ts`؛ 403/429 زودهنگام لبه هم آن را برمی‌گردانند). جزئیات عملیاتی: `docs/DEPLOYMENT.md §6.1`؛ تصمیم: ADR-0025.
 - متریک‌های پایه (P96، `PR-3.2`، ADR-0025): `GET /api/v1/metrics` بدون احراز هویت (مثل health) و با `Cache-Control: no-store`، تحت گارد لبهٔ P52 (بدون استثنای نرخ): `{ ok, uptimeSec, requests: { total, errors5xx }, latencyMs: { count, sumMs, avgMs, maxMs }, ocr: { queued, running, active } }`. شمارنده‌ها در حافظهٔ پروسه روی `globalThis` (`Symbol.for("montamooz.metrics.v1")`؛ `src/lib/server/metrics.ts`) از آغاز پروسه‌اند و هوک HTTP پس از هر پاسخ `recordRequestMetric` را صدا می‌زند؛ `ocr` از `OcrJob.status`های `QUEUED`/`RUNNING` با یک `groupBy` می‌آید (`active = queued + running`). خطای دیتابیس → `503 { ok: false, db: "down" }`. بدون PII؛ جزئیات `docs/DEPLOYMENT.md §6.2`.
 - بازخورد جامعه (P99، ADR-0026): `subject/teachingMethod/difficulty` روی `Pamphlet` nullable هستند (`null` = «نمی‌دانم — جامعه تصمیم بگیرد»؛ برچسب از `src/lib/constants.ts`). رأی‌ها در `PamphletFeedback` (یکتای جزوه+کاربر+سؤال؛ `value` JSON؛ `evidence` شاهد مطالعه: ≥۳۰ثانیه یا ≥۱۵٪ اسکرول)؛ رأی ثبت‌شده همیشه قابل ویرایش است. `POST /api/v1/pamphlets/:id/feedback` رأی را upsert می‌کند (لاگین + قابل‌خواندن + سقف ۲۰ بازخورد تازه/۲۴ساعت). جمع‌بندی عمومی (فقط پس از ≥۳ رأی معتبر، یک‌خطی) و پاسخ‌های خودِ کاربر در همان `GET /api/v1/pamphlets/:id` می‌آید (`feedback`)؛ توزیع کامل + پیشنهادهای در انتظار فقط برای نویسنده/ادمین (`feedbackDistribution`، `feedbackSuggestions`). با ≥۱۰ رأی معتبر و اکثریت ≥۶۰٪ در تناقض با مقدار ثبت‌شده (یا فیلد null)، `PamphletSuggestion` (یک اسلات به‌ازای جزوه+فیلد) `PENDING` می‌شود و اعلان `FEEDBACK_SUGGESTION` برای نویسنده می‌رود؛ `POST .../feedback/resolve { field, accept }` (نویسنده/ادمین) تأیید می‌کند یا رد؛ ۱۴ روز سکوت با پیمایش تنبل (در GET جزوه و پس از هر رأی) خودکار اعمال می‌شود. فیلتر `awaitingCommunity=1` در `GET /api/v1/pamphlets` جزوه‌های دارای فیلد null را می‌دهد؛ مقدار `unknown` در فیلترهای سه‌گانه هم همان nullها را می‌گیرد. `User.feedbackCount` (عنوان «بازخوردگزار فعال» از ۲۵ بازخورد معتبر) در `toPublicUser` می‌آید.
+- سطوح خطا (P100، ADR-0027): صفحات App Router (`not-found`/`unauthorized`/`forbidden`/`error`/`global-error`) و SPA (هش ناشناخته، گیت ۴۰۱ مسیرهای محافظت‌شده، `#/admin` غیرمدیر) از `ErrorScreen` داخل `ErrorShell` استفاده می‌کنند و پاسخ‌های API همچنان JSON با ۴۰۱/۴۰۳/۴۲۹/۵۰۳ می‌مانند. `ApiError(status, offline)` + `useFetch` (`errorStatus`/`errorOffline`) به `ErrorBox` وضعیت‌محور می‌رسند؛ `onUnauthorized` برای ۴۰۱ غیر از مسیرهای auth کاربر را خارج و دیالوگ ورود را با مسیر فعلی باز می‌کند (۴۰۱ دیررسِ epoch قدیمی نادیده گرفته می‌شود) و لینک‌های هش روی مسیرهای خطای غیرریشه به ریشهٔ اپ هدایت می‌شوند. `/lab2` گالری `noindex` حالت‌های تأییدشده است.
+- پوستهٔ نوتیفیکیشن (P101): `Toast` در `src/components/ui/toast.tsx` کلاس `toast-px-tilt` (ورود/خروج پله‌ای)، نوار پیشرفت عمودی لبهٔ راست (`--toast-duration`، توقف با hover/focus) و دکمهٔ بستن بیرون‌زده با `aria-label="بستن نوتیفیکیشن"` دارد؛ `Toaster` نشانهٔ توقف Radix را در mount نوتیف تازه پاک می‌کند. گالری `noindex` در `/toast-lab`.
 
 مقطع تحصیلی (`stage`: ابتدایی/متوسطه/دانشگاهی) روی محتوای پایه‌دار ذخیره می‌شود و از `grade` هم استخراج می‌شود (ADR-0021).
 
