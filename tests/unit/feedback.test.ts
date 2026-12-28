@@ -11,6 +11,7 @@ import {
   nextSuggestionAction,
   parseFeedbackValue,
   parseEvidence,
+  refreshSuggestions,
   type FeedbackRow,
 } from "@/lib/server/feedback";
 
@@ -98,6 +99,56 @@ describe("autoApplyExpired (review #5: deadline on updatedAt)", () => {
     expect(pamphletUpdate).toHaveBeenCalledWith({ where: { id: "p1" }, data: { subject: "حسابان" } });
     expect(notifyMock).toHaveBeenCalledTimes(1);
     expect(notifyMock).toHaveBeenCalledWith(expect.objectContaining({ type: "FEEDBACK_SUGGESTION_AUTO_APPLIED" }));
+  });
+});
+
+describe("refreshSuggestions — reopen notification (review N1)", () => {
+  const feedbackFindMany = db.pamphletFeedback.findMany as unknown as ReturnType<typeof vi.fn>;
+  const suggestionFindUnique = db.pamphletSuggestion.findUnique as unknown as ReturnType<typeof vi.fn>;
+  const suggestionUpsert = db.pamphletSuggestion.upsert as unknown as ReturnType<typeof vi.fn>;
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    suggestionUpdateMany.mockResolvedValue({ count: 1 });
+    notifyMock.mockResolvedValue(undefined);
+    feedbackFindMany.mockResolvedValue([]);
+    suggestionFindMany.mockResolvedValue([]); // no expired slots in the sweep
+  });
+
+  test("reopening a DISMISSED slot with the same value still notifies the author", async () => {
+    // 12 valid حسابان votes vs stored ریاضی; slot was DISMISSED at 2 votes → reopen
+    feedbackFindMany.mockResolvedValue(
+      Array.from({ length: 12 }, () => ({
+        questionKey: "SUBJECT",
+        value: JSON.stringify("حسابان"),
+        evidence: OK_EVIDENCE,
+      }))
+    );
+    pamphletFindUnique.mockResolvedValue({
+      id: "p1",
+      authorId: "author-1",
+      subject: "ریاضی",
+      teachingMethod: "مفهومی",
+      difficulty: "متوسط",
+    });
+    suggestionFindUnique.mockResolvedValue({
+      id: "s1",
+      pamphletId: "p1",
+      field: "subject",
+      proposedValue: "حسابان",
+      validVoteCount: 2,
+      status: "DISMISSED",
+      createdAt: new Date(),
+    });
+    suggestionUpsert.mockResolvedValue({ id: "s1" });
+
+    await refreshSuggestions("p1", "voter-1");
+
+    expect(suggestionUpsert).toHaveBeenCalled();
+    expect(notifyMock).toHaveBeenCalledTimes(1);
+    expect(notifyMock).toHaveBeenCalledWith(
+      expect.objectContaining({ type: "FEEDBACK_SUGGESTION", userId: "author-1" })
+    );
   });
 });
 
@@ -211,12 +262,22 @@ describe("nextSuggestionAction (slot state machine)", () => {
       votes: 10,
     });
   });
-  test("live PENDING slot is updated in place", () => {
+  test("live PENDING slot is updated in place (value or vote count moved)", () => {
     expect(nextSuggestionAction({ agg: strong, stored: null, slot })).toEqual({
       action: "update",
       value: "حسابان",
       votes: 10,
     });
+    // same value + same count → noop (no notification spam either)
+    expect(
+      nextSuggestionAction({ agg: strong, stored: null, slot: { ...slot, proposedValue: "حسابان" } })
+    ).toEqual({ action: "noop" });
+  });
+
+  test("support below FEEDBACK_MAJORITY_RATIO never creates and closes a live PENDING slot", () => {
+    const split = { validCount: 10, top: "حسابان", topPercent: 50 };
+    expect(nextSuggestionAction({ agg: split, stored: null, slot: null })).toEqual({ action: "noop" });
+    expect(nextSuggestionAction({ agg: split, stored: null, slot })).toEqual({ action: "close" });
   });
   test("a resolved slot reopens only after FEEDBACK_REOPEN_VOTE_GAP new votes", () => {
     const dismissed = { ...slot, status: "DISMISSED" };

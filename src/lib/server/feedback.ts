@@ -4,12 +4,12 @@
 import { db } from "@/lib/db";
 import {
   FEEDBACK_AUTHOR_DEADLINE_DAYS,
+  FEEDBACK_MAJORITY_RATIO,
   FEEDBACK_QUESTIONS,
   FEEDBACK_QUESTION_KEYS,
   FEEDBACK_MIN_READING_SECONDS,
   FEEDBACK_MIN_SCROLL_PERCENT,
   FEEDBACK_MIN_VALID_VOTES,
-  FEEDBACK_MAJORITY_RATIO,
   FEEDBACK_PUBLIC_MIN_VOTES,
   FEEDBACK_REOPEN_VOTE_GAP,
   FEEDBACK_UNSURE_VALUE,
@@ -176,25 +176,32 @@ export type SuggestionRow = {
 /** Decide what the (pamphlet, field) suggestion slot should be after a write.
  * Pure: takes the current slot + the aggregate, returns the next slot state
  * (or "noop"). Single slot per field — see ADR-0026 §4.
- * - live PENDING slot + no current conflict → "close" (the community changed
- *   its mind back; the stale proposal must not auto-apply later)
- * - resolved slot reopens only after FEEDBACK_REOPEN_VOTE_GAP new votes */
+ * - a live PENDING slot is closed ("close") whenever the community no longer
+ *   supports a change (no top, majority moved back, or support fell below
+ *   FEEDBACK_MAJORITY_RATIO) — a stale proposal must never auto-apply later
+ * - creating/renewing a proposal requires ≥ FEEDBACK_MAJORITY_RATIO support
+ * - a resolved slot reopens only after FEEDBACK_REOPEN_VOTE_GAP new votes */
 export function nextSuggestionAction(input: {
   agg: FieldAggregate;
   stored: string | null | undefined;
   slot: SuggestionRow;
 }): { action: "noop" } | { action: "create"; value: string; votes: number } | { action: "update"; value: string; votes: number } | { action: "close" } {
   const { agg, stored, slot } = input;
-  if (agg.top === null) return { action: "noop" };
-  if (!conflictsWithStored(agg, stored)) {
+  if (agg.top === null || !conflictsWithStored(agg, stored)) {
     if (slot && slot.status === "PENDING") return { action: "close" };
     return { action: "noop" };
   }
   if (agg.validCount < FEEDBACK_MIN_VALID_VOTES) return { action: "noop" };
+  // ADR-0026 §4 — the proposal needs real majority support (≥60%), not just
+  // plurality
+  if ((agg.topPercent ?? 0) < FEEDBACK_MAJORITY_RATIO * 100) {
+    if (slot && slot.status === "PENDING") return { action: "close" };
+    return { action: "noop" };
+  }
 
   // live PENDING slot: keep it fresh (value/count may have moved)
   if (slot && slot.status === "PENDING") {
-    if (slot.proposedValue !== agg.top) {
+    if (slot.proposedValue !== agg.top || slot.validVoteCount !== agg.validCount) {
       return { action: "update", value: agg.top, votes: agg.validCount };
     }
     return { action: "noop" };
@@ -279,10 +286,16 @@ export async function refreshSuggestions(pamphletId: string, actorId: string): P
         create: createData,
         update: updateData,
       });
-      // notify once per proposal: on create, or when the majority value CHANGES
-      // (a pure vote-count refresh on the same value must not spam the author)
-      const changedValue = action.action === "create" || (slot && slot.proposedValue !== action.value);
-      if (changedValue) {
+      // notify once per proposal: on create, on reopen of a resolved slot
+      // (the author must know their declined/expired proposal is live again —
+      // review N1), or when the majority VALUE changes. A pure vote-count
+      // refresh of the same live proposal stays silent.
+      const mustNotify =
+        action.action === "create" ||
+        !slot ||
+        slot.status !== "PENDING" ||
+        slot.proposedValue !== action.value;
+      if (mustNotify) {
         await notify({
           userId: pamphlet.authorId,
           actorId,

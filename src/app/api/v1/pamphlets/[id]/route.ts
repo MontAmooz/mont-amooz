@@ -89,6 +89,12 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
     where: { pamphletId: id },
     select: { userId: true, questionKey: true, value: true, evidence: true },
   });
+  // re-read the taxonomy AFTER the sweep: a just-applied suggestion must be
+  // reflected in `p.subject`/conflicts within this same response (review N3)
+  const taxonomy = await db.pamphlet.findUnique({
+    where: { id },
+    select: { subject: true, teachingMethod: true, difficulty: true },
+  });
 
   const visibleVersions = canSeeDrafts ? p.versions : p.versions.filter((v) => v.approvedAt !== null);
   const visibleVersionIds = new Set(visibleVersions.map((v) => v.id));
@@ -140,7 +146,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
     commentCount,
     isMine: !!user && user.id === p.authorId,
     myReview: myReviewRow ? toReviewItem(myReviewRow, user?.id ?? null) : null,
-    feedback: buildFeedbackView(feedbackRows, user?.id ?? null, p),
+    feedback: buildFeedbackView(feedbackRows, user?.id ?? null, taxonomy ?? p),
     feedbackDistribution: isAuthorOrAdmin
       ? buildFeedbackDistribution(feedbackRows)
       : null,
