@@ -36,6 +36,7 @@
 | 0024 | قرارداد «موجود نیست»: `GET /auth/me` ناشناس → ۲۰۰ `{ user: null }`؛ `GET /library/:id` قابل‌خواندن بدون مدخل → ۲۰۰ `{ entry: null }`؛ بقیهٔ مسیرهای محافظت‌شده ۴۰۱ | ✅ ACCEPTED — پیاده‌سازی: `P92.2`، `P92.3` | [adr/0024-absent-resource-200-null-contract.md](adr/0024-absent-resource-200-null-contract.md) |
 | 0025 | پایش درون‌پروسه: لاگ JSON درخواست‌های API با request-id/status/duration (بدون PII) + endpoint `/api/v1/metrics` (uptime، شمارنده‌ها/5xx، تأخیر، صف OCR؛ تحت گارد P52؛ بدون Prometheus/Sentry فعلی) | ✅ ACCEPTED — پیاده‌سازی: `P95`، `P96` | [adr/0025-observability-request-log-and-metrics.md](adr/0025-observability-request-log-and-metrics.md) |
 | 0026 | «نمی‌دانم — جامعه تصمیم بگیرد» در سه فیلد دسته‌بندی جزوه (nullable) + بازخورد بعد از خواندن با شاهد مطالعه و پیشنهاد به نویسنده با مهلت خودکار (P99) | ✅ ACCEPTED — پیاده‌سازی: `P99` | [adr/0026-community-feedback-unknowns.md](adr/0026-community-feedback-unknowns.md) |
+| 0027 | سطوح خطا: صفحات ویژهٔ App Router داخل پوستهٔ واقعی، گیت‌های ۴۰۱/۴۰۳/۴۰۴ در SPA و `ErrorBox` وضعیت‌محور با تفکیک آفلاین/شبکه (P100) | ✅ ACCEPTED — پیاده‌سازی: `P100` | [adr/0027-error-surfaces-contract.md](adr/0027-error-surfaces-contract.md) |
 
 ---
 

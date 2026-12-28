@@ -29,7 +29,7 @@ export default function LearnView() {
         {learn.loading ? (
           <SkeletonCards count={4} />
         ) : learn.error ? (
-          <ErrorBox message={learn.error} onRetry={learn.retry} />
+          <ErrorBox message={learn.error} onRetry={learn.retry} status={learn.errorStatus} offline={learn.errorOffline} />
         ) : items.length === 0 ? (
           <EmptyBox
             title="هنوز دوره‌ای تهیه نکرده‌اید"

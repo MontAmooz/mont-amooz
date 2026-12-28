@@ -3,7 +3,8 @@
 // مُنت‌آموز — single-route SPA shell (hash routing).
 // Layout: sticky navbar / main (route switch) / sticky footer + global auth dialog.
 
-import { useEffect, useRef } from "react";
+import { WifiOff } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { AdminView } from "@/components/edu/admin-view";
 import { AuthDialog } from "@/components/edu/auth-dialog";
 import { AuthRequiredBox } from "@/components/edu/bits";
@@ -51,15 +52,73 @@ import SessionsView from "@/components/edu/sessions-view";
 import { refreshSession, useEduStore } from "@/components/edu/store";
 import TeachView from "@/components/edu/teach-view";
 import WalletView from "@/components/edu/wallet-view";
+import { HashRequestPath } from "@/components/errors/error-actions";
+import {
+  ForbiddenScreen,
+  NotFoundScreen,
+  UnauthorizedScreen,
+} from "@/components/errors/error-screens";
+import { onUnauthorized } from "@/lib/client";
+
+/** Hash routes that require a signed-in user (page-level gates). */
+const PROTECTED_ROUTE_NAMES = new Set<string>([
+  "profile",
+  "sessions",
+  "session",
+  "learn",
+  "wallet",
+  "admin",
+  "notifications",
+  "edit",
+  "exam-new",
+  "exam-edit",
+  "exam-grade",
+  "exam-result",
+  "lesson-new",
+  "lesson-edit",
+  "teacher-analytics",
+  "my-learning",
+  "ocr",
+  "ocr-review",
+]);
 
 export default function Page() {
   const route = useHashRoute();
   const user = useEduStore((s) => s.user);
   const sessionLoaded = useEduStore((s) => s.sessionLoaded);
+  const [offline, setOffline] = useState(false);
 
   // bootstrap session once
   useEffect(() => {
     void refreshSession();
+  }, []);
+
+  // 401 from any non-auth API means the session expired mid-work: clear the
+  // stale user and reopen the auth dialog with a hint + the current hash.
+  useEffect(() => {
+    return onUnauthorized(() => {
+      const state = useEduStore.getState();
+      // Only a previously signed-in user can have an expired session; a 401
+      // for an anonymous action is handled by its own auth wall/hint.
+      if (!state.user || state.authOpen) return;
+      state.setUser(null);
+      state.openAuth(
+        "نشستت منقضی شد؛ برای ادامه دوباره وارد شو.",
+        window.location.hash || "#/"
+      );
+    });
+  }, []);
+
+  // Offline banner — the API layer itself also reports offline vs network errors.
+  useEffect(() => {
+    const sync = () => setOffline(navigator.onLine === false);
+    sync();
+    window.addEventListener("online", sync);
+    window.addEventListener("offline", sync);
+    return () => {
+      window.removeEventListener("online", sync);
+      window.removeEventListener("offline", sync);
+    };
   }, []);
 
   // PL-14: register the minimal service worker (network-first; see public/sw.js).
@@ -95,6 +154,22 @@ export default function Page() {
       window.scrollTo({ top: 0 });
     }
   }, [scrollKey]);
+
+  // Unknown hash path — full 404 screen without the app shell.
+  if (route.name === "not-found") {
+    return <NotFoundScreen meta={<HashRequestPath />} />;
+  }
+
+  // Approved 401/403 screens for gated hash routes (the App Router special
+  // files only cover server segments; the SPA is client-routed).
+  if (sessionLoaded && !user && PROTECTED_ROUTE_NAMES.has(route.name)) {
+    return <UnauthorizedScreen resume />;
+  }
+  if (route.name === "admin" && sessionLoaded && user && !user.isAdmin) {
+    return (
+      <ForbiddenScreen description="پنل مدیریت فقط برای مدیر سایت است. این بخش خصوصی است و فقط حساب مدیر سایت به آن دسترسی دارد." />
+    );
+  }
 
   function renderView() {
     switch (route.name) {
@@ -356,6 +431,27 @@ export default function Page() {
       }`}
     >
       <Navbar />
+      {offline && (
+        <div
+          role="status"
+          data-offline-banner
+          className="border-b-2 border-gold bg-gold/15 px-4 py-2 text-sm font-bold text-[#7a5c1e] max-lg:text-[#E8C97A]"
+        >
+          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2">
+            <span className="flex items-center gap-2">
+              <WifiOff className="size-4 shrink-0" aria-hidden="true" />
+              اتصال به اینترنت قطع است؛ جزوه‌های ذخیره‌شده در دسترس‌اند و بقیه وقتی وصل شوی برمی‌گردند.
+            </span>
+            <button
+              type="button"
+              onClick={() => window.location.reload()}
+              className="underline underline-offset-4"
+            >
+              تلاش دوباره
+            </button>
+          </div>
+        </div>
+      )}
       <main className="flex-1">{renderView()}</main>
       <SiteFooter />
       <MobileBottomNav />

@@ -1,0 +1,381 @@
+/* Close-button placement lab — demo-only styles.
+   Every mock toast is the final look: P6 tilted pixel pop + n3 vertical
+   progress bar on the right edge + one close-button proposal (خ۱..خ۱۰). */
+
+.ta-stage {
+  position: relative;
+  height: 200px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background-color: var(--muted);
+  background-image: radial-gradient(var(--border) 1px, transparent 1px);
+  background-size: 14px 14px;
+  isolation: isolate;
+}
+
+.ta-stage-tag {
+  position: absolute;
+  top: 8px;
+  left: 10px;
+  z-index: 0;
+  user-select: none;
+  font-size: 10px;
+  color: var(--muted-foreground);
+  opacity: 0.75;
+}
+
+.ta-perspective {
+  position: absolute;
+  inset: 0;
+  perspective: 820px;
+  perspective-origin: 85% 100%;
+}
+
+/* ---------- final toast shell (matches real .toast-px-tilt) ---------- */
+
+.ta-toast {
+  --ta-toast-h: 104px;
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  width: min(320px, calc(100% - 32px));
+  height: var(--ta-toast-h);
+  overflow: visible;
+  border: 2px solid var(--foreground);
+  border-radius: 0;
+  background: var(--background);
+  color: var(--foreground);
+  box-shadow: 5px 5px 0 0 var(--foreground);
+  text-align: start;
+  will-change: transform, opacity;
+}
+
+.ta-toast-inner {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 12px 24px 12px 16px;
+}
+
+.ta-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.ta-desc {
+  margin: 4px 0 0;
+  font-size: 13px;
+  line-height: 1.55;
+  opacity: 0.82;
+}
+
+/* ---------- P6 — pixel tilted pop ---------- */
+
+@keyframes ta-px-tilt-in {
+  0% { opacity: 0; transform: translateY(64px) rotate(-10deg) scale(0.88); }
+  18% { opacity: 1; transform: translateY(40px) rotate(-7deg) scale(0.94); }
+  36% { transform: translateY(20px) rotate(-3deg) scale(1); }
+  54% { transform: translateY(2px) rotate(3deg) scale(1.03); }
+  72% { transform: translateY(-6px) rotate(-1.5deg) scale(0.99); }
+  88% { transform: translateY(4px) rotate(1deg) scale(1.01); }
+  100% { opacity: 1; transform: translateY(0) rotate(0deg) scale(1); }
+}
+@keyframes ta-px-tilt-out {
+  0% { opacity: 1; transform: translateY(0) rotate(0deg) scale(1); }
+  25% { transform: translateY(10px) rotate(-3deg) scale(0.97); }
+  50% { transform: translateY(24px) rotate(-6deg) scale(0.93); }
+  75% { opacity: 0.6; transform: translateY(42px) rotate(-9deg) scale(0.88); }
+  100% { opacity: 0; transform: translateY(64px) rotate(-12deg) scale(0.82); }
+}
+.ta-enter-px-tilt,
+.ta-exit-px-tilt {
+  transform-origin: right bottom;
+}
+.ta-enter-px-tilt {
+  animation: ta-px-tilt-in var(--d-enter) steps(1, end) both;
+}
+.ta-exit-px-tilt {
+  animation: ta-px-tilt-out var(--d-exit) steps(1, end) both;
+}
+
+/* ---------- n3 — vertical 8px progress bar on the right edge ---------- */
+
+.ta-pbar {
+  position: absolute;
+  z-index: 3;
+  pointer-events: none;
+}
+.ta-pbar-side {
+  top: 2px;
+  right: 2px;
+  bottom: 2px;
+  width: 8px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--foreground) 12%, transparent);
+}
+.ta-pbar-fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--primary);
+  transform-origin: center bottom;
+  animation: ta-pbar-shrink-y var(--life) linear both;
+}
+@keyframes ta-pbar-shrink-y {
+  from { transform: scaleY(1); }
+  to { transform: scaleY(0); }
+}
+
+/* ---------- close button base ---------- */
+
+.ta-x {
+  position: absolute;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    background-color 80ms steps(2, end),
+    color 80ms steps(2, end),
+    border-color 80ms steps(2, end),
+    opacity 80ms steps(2, end);
+}
+.ta-x svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+.ta-x:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* خ۱ — bare X, top-left */
+.ta-x-x1 {
+  top: 8px;
+  left: 8px;
+  width: 24px;
+  height: 24px;
+  opacity: 0.55;
+}
+.ta-x-x1:hover,
+.ta-x-x1:focus-visible {
+  opacity: 1;
+}
+.ta-toast-x1 .ta-toast-inner {
+  padding-left: 38px;
+}
+
+/* خ۲ — pixel square, top-left; خ۳ — same square, mid-left */
+.ta-x-x2,
+.ta-x-x3 {
+  width: 26px;
+  height: 26px;
+  border: 2px solid var(--foreground);
+  background: var(--background);
+  box-shadow: 2px 2px 0 0 var(--foreground);
+}
+.ta-x-x2 {
+  top: 9px;
+  left: 9px;
+}
+.ta-toast-x2 .ta-toast-inner {
+  padding-left: 46px;
+}
+.ta-x-x3 {
+  top: 50%;
+  left: 9px;
+  transform: translateY(-50%);
+}
+.ta-x-x3:active,
+.ta-x-x2:active {
+  box-shadow: none;
+  transform: translate(2px, 2px);
+}
+.ta-x-x3:active {
+  transform: translate(2px, calc(-50% + 2px));
+}
+.ta-x-x2:hover,
+.ta-x-x2:focus-visible,
+.ta-x-x3:hover,
+.ta-x-x3:focus-visible {
+  background: var(--foreground);
+  color: var(--background);
+}
+.ta-toast-x3 .ta-toast-inner {
+  padding-left: 46px;
+}
+
+/* خ۴ — left action rail, mirror of the right progress bar */
+.ta-x-x4 {
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 30px;
+  border-right: 2px solid var(--foreground);
+  background: var(--background);
+  z-index: 2;
+}
+.ta-x-x4:hover,
+.ta-x-x4:focus-visible {
+  background: var(--foreground);
+  color: var(--background);
+}
+.ta-toast-x4 .ta-toast-inner {
+  padding-left: 46px;
+}
+
+/* خ۵ — solid pixel corner block, flush with top-left corner */
+.ta-x-x5 {
+  top: 0;
+  left: 0;
+  width: 28px;
+  height: 28px;
+  background: var(--foreground);
+  color: var(--background);
+}
+.ta-x-x5:hover,
+.ta-x-x5:focus-visible {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+.ta-toast-x5 .ta-toast-inner {
+  padding-left: 44px;
+}
+
+/* خ۶ — labelled text button, bottom-left */
+.ta-x-x6 {
+  bottom: 8px;
+  left: 10px;
+  height: 24px;
+  padding: 0 6px;
+  gap: 4px;
+  border: 2px solid var(--foreground);
+  background: var(--background);
+  font-size: 10px;
+  font-weight: 800;
+}
+.ta-x-x6 svg {
+  width: 11px;
+  height: 11px;
+}
+.ta-x-x6:hover,
+.ta-x-x6:focus-visible {
+  background: var(--foreground);
+  color: var(--background);
+}
+.ta-toast-x6 .ta-toast-inner {
+  padding: 12px 24px 10px 84px;
+}
+
+/* خ۷ — inline with the title row */
+.ta-inner-inline {
+  padding: 12px 24px 12px 16px;
+}
+.ta-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.ta-x-x7 {
+  position: static;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border: 2px solid var(--foreground);
+  background: var(--background);
+}
+.ta-x-x7:hover,
+.ta-x-x7:focus-visible {
+  background: var(--foreground);
+  color: var(--background);
+}
+
+/* خ۸ — raw 8-bit pixel X, top-left */
+.ta-x-x8 {
+  top: 7px;
+  left: 8px;
+  width: 26px;
+  height: 26px;
+}
+.ta-x-x8 .ta-x-pixel-svg {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+}
+.ta-x-x8:hover,
+.ta-x-x8:focus-visible {
+  color: var(--primary);
+}
+.ta-toast-x8 .ta-toast-inner {
+  padding-left: 42px;
+}
+
+/* خ۹ — hidden until toast hover or keyboard focus */
+.ta-x-x9 {
+  top: 8px;
+  left: 8px;
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--foreground);
+  background: var(--background);
+  opacity: 0;
+}
+.ta-toast:hover .ta-x-x9,
+.ta-toast:focus-within .ta-x-x9,
+.ta-x-x9:focus-visible {
+  opacity: 1;
+}
+.ta-x-x9:hover,
+.ta-x-x9:focus-visible {
+  background: var(--foreground);
+  color: var(--background);
+}
+.ta-toast-x9 .ta-toast-inner {
+  padding-left: 38px;
+}
+
+/* خ۱۰ — protruding sticker button on top-left corner */
+.ta-x-x10 {
+  top: -12px;
+  left: -12px;
+  width: 28px;
+  height: 28px;
+  border: 2px solid var(--foreground);
+  background: var(--primary);
+  color: var(--primary-foreground);
+  box-shadow: 3px 3px 0 0 var(--foreground);
+  z-index: 6;
+}
+.ta-x-x10:hover,
+.ta-x-x10:focus-visible {
+  background: var(--foreground);
+  color: var(--background);
+}
+.ta-x-x10:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 0 var(--foreground);
+}
+.ta-toast-x10 .ta-toast-inner {
+  padding-left: 30px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ta-toast {
+    animation-duration: 0.001ms !important;
+    animation-delay: 0ms !important;
+  }
+}

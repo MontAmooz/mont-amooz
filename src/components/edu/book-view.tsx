@@ -92,7 +92,7 @@ export default function BookView({ id }: { id: string }) {
   if (profile.error || !profile.data) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-10">
-        <ErrorBox message={profile.error ?? "کاربر پیدا نشد."} onRetry={profile.retry} />
+        <ErrorBox message={profile.error ?? "کاربر پیدا نشد."} onRetry={profile.retry} status={profile.errorStatus} offline={profile.errorOffline} />
       </div>
     );
   }
@@ -222,7 +222,7 @@ export default function BookView({ id }: { id: string }) {
                   <Skeleton className="h-16 w-full" />
                 </div>
               ) : slots.error ? (
-                <ErrorBox message={slots.error} onRetry={slots.retry} />
+                <ErrorBox message={slots.error} onRetry={slots.retry} status={slots.errorStatus} offline={slots.errorOffline} />
               ) : grouped.length === 0 ? (
                 <EmptyBox
                   title="زمان آزادی ثبت نشده است"

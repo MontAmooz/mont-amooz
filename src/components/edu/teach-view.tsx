@@ -294,7 +294,7 @@ function ClassesTab({ userId }: { userId: string }) {
           <Skeleton className="h-28 w-full" />
         </div>
       ) : sessions.error ? (
-        <ErrorBox message={sessions.error} onRetry={sessions.retry} />
+        <ErrorBox message={sessions.error} onRetry={sessions.retry} status={sessions.errorStatus} offline={sessions.errorOffline} />
       ) : items.length === 0 ? (
         <EmptyBox
           title={when === "upcoming" ? "جلسهٔ پیش‌رویی ندارید" : "هنوز جلسه‌ای برگزار نکرده‌اید"}
@@ -568,7 +568,7 @@ function ScheduleTab() {
               <Skeleton className="h-16 w-full" />
             </div>
           ) : mine.error ? (
-            <ErrorBox message={mine.error} onRetry={mine.retry} />
+            <ErrorBox message={mine.error} onRetry={mine.retry} status={mine.errorStatus} offline={mine.errorOffline} />
           ) : grouped.length === 0 ? (
             <EmptyBox
               title="هنوز زمانی ثبت نکرده‌اید"
@@ -1233,7 +1233,7 @@ function CourseManageDialog({
           </div>
         ) : detail.error || !course ? (
           <div className="p-2">
-            <ErrorBox message={detail.error ?? "دوره پیدا نشد."} onRetry={detail.retry} compact />
+            <ErrorBox message={detail.error ?? "دوره پیدا نشد."} onRetry={detail.retry} compact status={detail.errorStatus} offline={detail.errorOffline} />
           </div>
         ) : (
           <>
@@ -1488,7 +1488,7 @@ function CoursesTab() {
           <Skeleton className="h-32 w-full" />
         </div>
       ) : mine.error ? (
-        <ErrorBox message={mine.error} onRetry={mine.retry} />
+        <ErrorBox message={mine.error} onRetry={mine.retry} status={mine.errorStatus} offline={mine.errorOffline} />
       ) : items.length === 0 ? (
         <EmptyBox
           title="هنوز دوره‌ای نساخته‌اید"
@@ -1703,7 +1703,7 @@ function ExamsTab() {
         </div>
       ) : list.error ? (
         <div className="mt-6">
-          <ErrorBox message={list.error} onRetry={list.retry} />
+          <ErrorBox message={list.error} onRetry={list.retry} status={list.errorStatus} offline={list.errorOffline} />
         </div>
       ) : items.length === 0 ? (
         <div className="mt-6">
@@ -1797,7 +1797,7 @@ function LessonsTab() {
         </div>
       ) : list.error ? (
         <div className="mt-6">
-          <ErrorBox message={list.error} onRetry={list.retry} />
+          <ErrorBox message={list.error} onRetry={list.retry} status={list.errorStatus} offline={list.errorOffline} />
         </div>
       ) : items.length === 0 ? (
         <div className="mt-6">

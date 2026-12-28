@@ -371,7 +371,7 @@ export default function CoursesView({ params }: { params: ListParams }) {
             {list.loading ? (
               <SkeletonCards count={6} />
             ) : list.error ? (
-              <ErrorBox message={list.error} onRetry={list.retry} />
+              <ErrorBox message={list.error} onRetry={list.retry} status={list.errorStatus} offline={list.errorOffline} />
             ) : list.data && list.data.items.length === 0 ? (
               <EmptyBox
                 title={params.q || params.grade || params.subject ? "دوره‌ای مطابق فیلترها پیدا نشد" : "هنوز دوره‌ای منتشر نشده است"}

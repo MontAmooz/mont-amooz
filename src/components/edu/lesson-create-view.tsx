@@ -20,7 +20,7 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
-import { api } from "@/lib/client";
+import { api, ApiError } from "@/lib/client";
 import {
   ALL_GRADES,
   STAGES,
@@ -204,6 +204,8 @@ export function LessonCreateView({ editId }: { editId?: string }) {
   const [busy, setBusy] = useState(false);
   const [uploadingIndex, setUploadingIndex] = useState<number | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [loadErrorStatus, setLoadErrorStatus] = useState<number | null>(null);
+  const [loadErrorOffline, setLoadErrorOffline] = useState(false);
   const [hasProgress, setHasProgress] = useState(false);
   const [loaded, setLoaded] = useState(!isEdit);
 
@@ -283,6 +285,8 @@ export function LessonCreateView({ editId }: { editId?: string }) {
       } catch (err) {
         if (!cancelled) {
           setLoadError(err instanceof Error ? err.message : "درس پیدا نشد");
+          setLoadErrorStatus(err instanceof ApiError ? err.status : null);
+          setLoadErrorOffline(err instanceof ApiError ? err.offline : false);
           setLoaded(true);
         }
       }
@@ -303,7 +307,12 @@ export function LessonCreateView({ editId }: { editId?: string }) {
   if (loadError) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-10">
-        <ErrorBox message={loadError} onRetry={() => navigate("#/lessons")} />
+        <ErrorBox
+          message={loadError}
+          onRetry={() => navigate("#/lessons")}
+          status={loadErrorStatus}
+          offline={loadErrorOffline}
+        />
       </div>
     );
   }

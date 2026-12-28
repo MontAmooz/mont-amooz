@@ -274,7 +274,7 @@ export default function SessionsView() {
             <Skeleton className="h-32 w-full" />
           </div>
         ) : list.error ? (
-          <ErrorBox message={list.error} onRetry={list.retry} />
+          <ErrorBox message={list.error} onRetry={list.retry} status={list.errorStatus} offline={list.errorOffline} />
         ) : items.length === 0 ? (
           <EmptyBox
             title={

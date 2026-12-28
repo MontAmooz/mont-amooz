@@ -144,7 +144,7 @@ export function ExamsView({ mine }: { mine?: boolean }) {
         {list.loading && !data ? (
           <PageSkeleton />
         ) : list.error ? (
-          <ErrorBox message={list.error} onRetry={list.retry} />
+          <ErrorBox message={list.error} onRetry={list.retry} status={list.errorStatus} offline={list.errorOffline} />
         ) : data && data.items.length > 0 ? (
           <>
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">

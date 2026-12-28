@@ -188,7 +188,7 @@ export function NotificationsView() {
             <PageSkeleton />
           </div>
         ) : list.error ? (
-          <ErrorBox message={list.error} onRetry={list.retry} />
+          <ErrorBox message={list.error} onRetry={list.retry} status={list.errorStatus} offline={list.errorOffline} />
         ) : data && data.items.length > 0 ? (
           <>
             <ul className="divide-y divide-border border-2 border-edge bg-card">

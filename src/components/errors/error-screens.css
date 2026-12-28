@@ -1,0 +1,331 @@
+/* Error pages — full-page states built on the real service chrome.
+   Palette, type, sharp edges and hard shadows follow BRAND.md and the home
+   page; tokens flip to the DD-0001 dark mobile shell below lg. */
+
+.err-overline {
+  margin: 0;
+  color: var(--gold, #daa144);
+  font-size: 0.875rem;
+  font-weight: 800;
+}
+
+/* ---------- tones (brand tokens only) ---------- */
+
+.err-tone-gold {
+  --tone: #daa144;
+  --tone-fg: #111827;
+}
+.err-tone-primary {
+  --tone: var(--primary);
+  --tone-fg: var(--primary-foreground);
+}
+.err-tone-danger {
+  --tone: var(--danger);
+  --tone-fg: #ffffff;
+}
+.err-tone-warning {
+  --tone: #daa144;
+  --tone-fg: #111827;
+}
+.err-tone-muted {
+  --tone: var(--foreground);
+  --tone-fg: var(--background);
+}
+
+@media (width < 64rem) {
+  .err-tone-danger {
+    --tone-fg: #0b0b0b;
+  }
+}
+
+/* ---------- status stamp ---------- */
+
+.err-stamp {
+  display: inline-flex;
+  align-items: stretch;
+  margin-top: 1.25rem;
+  border: 2px solid var(--edge);
+  background: var(--card);
+  box-shadow: 5px 5px 0 0 var(--edge);
+}
+
+.err-stamp-code {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 4.75rem;
+  background: var(--tone, var(--primary));
+  color: var(--tone-fg, var(--primary-foreground));
+  padding: 0.35rem 1.1rem 0.45rem;
+  font-family: var(--font-vazir), "Vazirmatn", system-ui, sans-serif;
+  font-size: clamp(2.4rem, 8vw, 3.6rem);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.err-stamp-code.is-word {
+  font-size: clamp(1.35rem, 4.5vw, 2rem);
+  letter-spacing: -0.01em;
+}
+
+.err-stamp-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0.3rem;
+  border-inline-start: 2px solid var(--edge);
+  padding: 0.4rem 1rem;
+  color: var(--muted-foreground);
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+.err-stamp-icon {
+  width: 1.15rem;
+  height: 1.15rem;
+  color: var(--tone, var(--primary));
+}
+
+.err-stamp-label {
+  white-space: nowrap;
+}
+
+/* ---------- message ---------- */
+
+.err-title {
+  margin: 1.25rem 0 0;
+  font-size: clamp(1.9rem, 4.5vw, 3.4rem);
+  font-weight: 900;
+  line-height: 1.3;
+}
+
+.err-desc {
+  max-width: 42rem;
+  margin: 1rem auto 0;
+  color: var(--muted-foreground);
+  font-size: 0.95rem;
+  line-height: 2.05;
+}
+
+@media (min-width: 768px) {
+  .err-desc {
+    font-size: 1.05rem;
+  }
+}
+
+/* ---------- actions (same shape as home hero buttons) ---------- */
+
+.err-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: 1.6rem;
+}
+
+.err-btn {
+  display: inline-flex;
+  min-height: 3rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border: 2px solid var(--edge);
+  background: var(--card);
+  color: var(--foreground);
+  padding: 0 1.5rem;
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    transform 150ms ease,
+    box-shadow 150ms ease,
+    background-color 150ms ease,
+    color 150ms ease,
+    border-color 150ms ease;
+}
+.err-btn svg {
+  width: 1.1rem;
+  height: 1.1rem;
+  flex: none;
+}
+.err-btn:hover {
+  border-color: var(--edge);
+  background: var(--muted);
+}
+.err-btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--ring);
+}
+
+.err-btn-primary {
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-weight: 900;
+  box-shadow: 5px 5px 0 0 var(--edge);
+}
+.err-btn-primary:hover {
+  background: var(--primary);
+  color: var(--primary-foreground);
+  transform: translate(4px, 4px);
+  box-shadow: none;
+}
+.err-btn-primary:active {
+  transform: translate(4px, 4px);
+  box-shadow: none;
+}
+
+/* ---------- reference / diagnostic strip ---------- */
+
+.err-meta {
+  display: inline-flex;
+  max-width: 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem 0.55rem;
+  margin-top: 1.4rem;
+  border: 2px solid var(--border);
+  background: var(--muted);
+  padding: 0.5rem 0.75rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--muted-foreground);
+}
+
+.err-meta-value {
+  overflow-wrap: anywhere;
+  color: var(--foreground);
+  font-family: var(--font-mono-code), "JetBrains Mono", ui-monospace, monospace;
+  font-weight: 700;
+}
+
+/* ---------- alternate paths band (mirrors the home promo band) ---------- */
+
+.err-related {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  border: 2px solid var(--edge);
+  background: var(--card);
+  padding: 1.25rem;
+  color: var(--foreground);
+  text-decoration: none;
+  transition:
+    transform 150ms ease,
+    box-shadow 150ms ease;
+}
+.err-related:hover {
+  transform: translateY(-4px);
+  box-shadow: 5px 5px 0 0 var(--edge);
+}
+.err-related:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--ring);
+}
+
+.err-related-icon {
+  display: flex;
+  width: 3rem;
+  height: 3rem;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--edge);
+}
+.err-related-icon svg {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+/* ---------- global-error (standalone document, static chrome) ---------- */
+
+.err-global {
+  display: flex;
+  min-height: 100dvh;
+  flex-direction: column;
+  background: var(--background);
+  color: var(--foreground);
+}
+
+.err-global-wrap {
+  width: 100%;
+  max-width: 80rem;
+  margin-inline: auto;
+  padding-inline: 1rem;
+}
+
+.err-global-head {
+  border-bottom: 2px solid var(--edge);
+  background: var(--card);
+}
+.err-global-head-row {
+  display: flex;
+  min-height: 4rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.err-global-brand {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  text-decoration: none;
+}
+.err-global-brand img {
+  height: 2rem;
+  width: auto;
+}
+.err-global-tag {
+  border: 2px solid var(--edge);
+  background: var(--card);
+  padding: 0.25rem 0.55rem;
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+.err-global-main {
+  display: flex;
+  flex: 1;
+  align-items: center;
+}
+.err-global-center {
+  padding-block: 3rem;
+  text-align: center;
+}
+
+.err-global-note {
+  max-width: 38rem;
+  margin: 1.5rem auto 0;
+  border-top: 2px dashed var(--border);
+  padding-top: 0.85rem;
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+  line-height: 1.9;
+}
+
+.err-global-foot-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding-block: 1.25rem;
+  font-size: 0.75rem;
+  color: rgb(255 255 255 / 0.6);
+}
+.err-global-foot-row p {
+  margin: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .err-btn,
+  .err-related {
+    transition: none;
+  }
+}

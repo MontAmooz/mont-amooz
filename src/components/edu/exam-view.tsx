@@ -108,7 +108,7 @@ export function ExamView({ id }: { id: string }) {
   if (detail.error || !detail.data) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-10">
-        <ErrorBox message={detail.error ?? "آزمون پیدا نشد."} onRetry={detail.retry} />
+        <ErrorBox message={detail.error ?? "آزمون پیدا نشد."} onRetry={detail.retry} status={detail.errorStatus} offline={detail.errorOffline} />
       </div>
     );
   }
@@ -610,7 +610,16 @@ function AttemptsTable({
     );
   }
   if (attempts.error) {
-    return <div className="mt-6"><ErrorBox message={attempts.error} onRetry={attempts.retry} /></div>;
+    return (
+      <div className="mt-6">
+        <ErrorBox
+          message={attempts.error}
+          onRetry={attempts.retry}
+          status={attempts.errorStatus}
+          offline={attempts.errorOffline}
+        />
+      </div>
+    );
   }
   const items = attempts.data?.items ?? [];
   if (items.length === 0) {

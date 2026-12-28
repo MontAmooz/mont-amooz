@@ -77,12 +77,12 @@ interface OcrDraftDetailResponse extends OcrDraftDetail {
   jobStatus: string;
 }
 
-type UiError = { message: string; status: number };
+type UiError = { message: string; status: number; offline: boolean };
 
 function toUiError(e: unknown): UiError {
-  if (e instanceof ApiError) return { message: e.message, status: e.status };
-  if (e instanceof Error) return { message: e.message, status: 0 };
-  return { message: "خطای نامشخص", status: 0 };
+  if (e instanceof ApiError) return { message: e.message, status: e.status, offline: e.offline };
+  if (e instanceof Error) return { message: e.message, status: 0, offline: false };
+  return { message: "خطای نامشخص", status: 0, offline: false };
 }
 
 function isActive(status: string): boolean {
@@ -790,7 +790,12 @@ export function OcrReviewView({ jobId }: { jobId: string }) {
   if (jobError && !job) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-10">
-        <ErrorBox message={jobError.message} onRetry={() => setPollNonce((n) => n + 1)} />
+        <ErrorBox
+          message={jobError.message}
+          onRetry={() => setPollNonce((n) => n + 1)}
+          status={jobError.status}
+          offline={jobError.offline}
+        />
       </div>
     );
   }
@@ -902,7 +907,12 @@ export function OcrReviewView({ jobId }: { jobId: string }) {
 
       {draftError ? (
         <div className="mt-5">
-          <ErrorBox message={draftError.message} onRetry={() => setDraftNonce((n) => n + 1)} />
+          <ErrorBox
+            message={draftError.message}
+            onRetry={() => setDraftNonce((n) => n + 1)}
+            status={draftError.status}
+            offline={draftError.offline}
+          />
         </div>
       ) : !ready ? (
         <div className="mt-5">

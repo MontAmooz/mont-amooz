@@ -80,7 +80,7 @@ export default function LearnPlayerView({ id }: { id: string }) {
   if (detail.error || !course) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-10">
-        <ErrorBox message={detail.error ?? "دوره پیدا نشد."} onRetry={detail.retry} />
+        <ErrorBox message={detail.error ?? "دوره پیدا نشد."} onRetry={detail.retry} status={detail.errorStatus} offline={detail.errorOffline} />
       </div>
     );
   }

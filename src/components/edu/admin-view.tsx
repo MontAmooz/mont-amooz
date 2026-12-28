@@ -110,7 +110,16 @@ function DashboardTab() {
   const stats = useFetch<AdminDashboard>(() => api<AdminDashboard>("/admin/dashboard"), []);
 
   if (stats.loading && !stats.data) return <PageSkeleton />;
-  if (stats.error) return <ErrorBox message={stats.error} onRetry={stats.retry} />;
+  if (stats.error) {
+    return (
+      <ErrorBox
+        message={stats.error}
+        onRetry={stats.retry}
+        status={stats.errorStatus}
+        offline={stats.errorOffline}
+      />
+    );
+  }
   const data = stats.data;
   if (!data) return null;
 
@@ -222,7 +231,7 @@ function ReportsTab() {
       {list.loading && !list.data ? (
         <PageSkeleton />
       ) : list.error ? (
-        <ErrorBox message={list.error} onRetry={list.retry} />
+        <ErrorBox message={list.error} onRetry={list.retry} status={list.errorStatus} offline={list.errorOffline} />
       ) : list.data && list.data.items.length === 0 ? (
         <EmptyBox
           title={status === "PENDING" ? "صف گزارش‌ها خالی است" : "گزارشی ثبت نشده است"}
@@ -424,7 +433,7 @@ function UsersTab() {
       {list.loading && !data ? (
         <PageSkeleton />
       ) : list.error ? (
-        <ErrorBox message={list.error} onRetry={list.retry} />
+        <ErrorBox message={list.error} onRetry={list.retry} status={list.errorStatus} offline={list.errorOffline} />
       ) : data && data.items.length === 0 ? (
         <EmptyBox title="کاربری ثبت‌نام نکرده است" />
       ) : data ? (

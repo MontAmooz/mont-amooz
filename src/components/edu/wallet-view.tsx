@@ -470,7 +470,7 @@ export default function WalletView() {
           for card surfaces, and inside this inverted hero it would be light
           danger text on a light surface below lg */}
       {wallet.error ? (
-        <ErrorBox message={wallet.error} onRetry={wallet.retry} />
+        <ErrorBox message={wallet.error} onRetry={wallet.retry} status={wallet.errorStatus} offline={wallet.errorOffline} />
       ) : (
       <div className="mt-6 border-2 border-edge bg-foreground p-6 text-background md:p-8">
         {wallet.loading ? (
@@ -523,7 +523,7 @@ export default function WalletView() {
             </div>
           ) : wallet.error ? (
             <div className="p-4">
-              <ErrorBox message={wallet.error} onRetry={wallet.retry} compact />
+              <ErrorBox message={wallet.error} onRetry={wallet.retry} compact status={wallet.errorStatus} offline={wallet.errorOffline} />
             </div>
           ) : wallet.data && wallet.data.transactions.length > 0 ? (
             <ul className="oeg-scroll max-h-96 overflow-y-auto">

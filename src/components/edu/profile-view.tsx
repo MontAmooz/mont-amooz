@@ -262,7 +262,7 @@ export function ProfileView({ id, isMe }: { id: string; isMe?: boolean }) {
   if (profile.error || !profile.data) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-10">
-        <ErrorBox message={profile.error ?? "کاربر پیدا نشد."} onRetry={profile.retry} />
+        <ErrorBox message={profile.error ?? "کاربر پیدا نشد."} onRetry={profile.retry} status={profile.errorStatus} offline={profile.errorOffline} />
       </div>
     );
   }

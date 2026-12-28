@@ -509,7 +509,7 @@ export function HomeView({ params }: { params: HomeParams }) {
             {list.loading ? (
               <SkeletonCards count={6} />
             ) : list.error ? (
-              <ErrorBox message={list.error} onRetry={list.retry} />
+              <ErrorBox message={list.error} onRetry={list.retry} status={list.errorStatus} offline={list.errorOffline} />
             ) : list.data && list.data.items.length === 0 ? (
               <EmptyBox
                 title="جزوه‌ای مطابق جستجوی شما پیدا نشد"

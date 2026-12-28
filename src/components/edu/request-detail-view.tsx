@@ -84,7 +84,7 @@ export function RequestDetailView({ id }: { id: string }) {
   if (mr.error || !mr.data) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-10">
-        <ErrorBox message={mr.error ?? "درخواست ادغام پیدا نشد."} onRetry={mr.retry} />
+        <ErrorBox message={mr.error ?? "درخواست ادغام پیدا نشد."} onRetry={mr.retry} status={mr.errorStatus} offline={mr.errorOffline} />
       </div>
     );
   }

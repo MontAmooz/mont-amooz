@@ -11,6 +11,8 @@ interface FetchState<T> {
   error: string | null;
   /** HTTP status when the failure was an API answer; null for network errors. */
   errorStatus: number | null;
+  /** True when the browser was offline (network failure, status 0). */
+  errorOffline: boolean;
   retry: () => void;
   setData: React.Dispatch<React.SetStateAction<T | null>>;
 }
@@ -20,6 +22,7 @@ interface FetchResult<T> {
   data: T | null;
   error: string | null;
   errorStatus: number | null;
+  errorOffline: boolean;
 }
 
 /**
@@ -52,7 +55,7 @@ export function useFetch<T>(
     fetcherRef
       .current()
       .then((data) => {
-        if (alive) setResult({ key, data, error: null, errorStatus: null });
+        if (alive) setResult({ key, data, error: null, errorStatus: null, errorOffline: false });
       })
       .catch((err: unknown) => {
         if (alive) {
@@ -63,6 +66,7 @@ export function useFetch<T>(
             // ApiError carries the answer's status; anything else is a network
             // failure and the only case where cached content may be shown.
             errorStatus: err instanceof ApiError ? err.status : null,
+            errorOffline: err instanceof ApiError ? err.offline : false,
           });
         }
       });
@@ -79,6 +83,7 @@ export function useFetch<T>(
     loading: !current,
     error: current?.error ?? null,
     errorStatus: current?.errorStatus ?? null,
+    errorOffline: current?.errorOffline ?? false,
     retry: () => setNonce((n) => n + 1),
     setData: (updater: React.SetStateAction<T | null>) =>
       setResult((prev) => {
