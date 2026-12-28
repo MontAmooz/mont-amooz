@@ -22,7 +22,7 @@ import {
 } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
-import { api } from "@/lib/client";
+import { api, bumpAuthEpoch } from "@/lib/client";
 import { ROLES } from "@/lib/constants";
 import type { PublicUser } from "@/lib/types";
 import { InfoNote, Spinner } from "./bits";
@@ -134,14 +134,21 @@ export function AuthDialog() {
         mode === "login" ? "/auth/login" : "/auth/register",
         { method: "POST", json: body }
       );
+      bumpAuthEpoch();
       setUser(user);
       const pending = pendingHash;
       setPendingHash(null);
       closeAuth();
+      // Server error pages (/missing-page, /lab2/demo/401) have a non-root
+      // pathname: hash mutation would keep that error route mounted.
+      const offRoot = window.location.pathname !== "/";
       // P92.6 — a gated action (e.g. the upload wizard) resumes after login and
       // takes precedence over the first-login welcome.
       if (pending) {
-        if (window.location.hash !== pending) window.location.hash = pending;
+        if (offRoot) window.location.assign(`/${pending}`);
+        else if (window.location.hash !== pending) window.location.hash = pending;
+      } else if (offRoot) {
+        window.location.assign("/");
       } else {
         // P16 — first-login welcome: on the FIRST explicit login/register (not on
         // session restores, which never go through here), land first-timers on

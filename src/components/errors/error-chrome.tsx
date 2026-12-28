@@ -28,6 +28,33 @@ export function ErrorShell({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
+  // Chrome links are fragment-only (#/...). On a server error route such as
+  // /missing-page they would only change the hash on the same unmatched path,
+  // so route them through the root document instead. Capture at document level
+  // so links inside Radix portals (sheet, dialog, menus) are covered too.
+  useEffect(() => {
+    function onClick(event: MouseEvent) {
+      if (window.location.pathname === "/") return;
+      if (
+        event.defaultPrevented ||
+        event.button !== 0 ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.shiftKey ||
+        event.altKey
+      ) {
+        return;
+      }
+      const target = event.target instanceof Element ? event.target.closest('a[href^="#/"]') : null;
+      const href = target?.getAttribute("href");
+      if (!target || !href) return;
+      event.preventDefault();
+      window.location.assign(`/${href}`);
+    }
+    document.addEventListener("click", onClick, true);
+    return () => document.removeEventListener("click", onClick, true);
+  }, []);
+
   return (
     <div className="flex min-h-screen flex-col bg-background pb-[calc(4rem+env(safe-area-inset-bottom))] lg:pb-0">
       <Navbar />

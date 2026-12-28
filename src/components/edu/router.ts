@@ -264,6 +264,12 @@ export function homeHash(params: HomeParams): string {
 /** Programmatic navigation helper. */
 export function navigate(hash: string): void {
   if (typeof window === "undefined") return;
+  // Server-rendered error pages live on non-root paths (/missing-page,
+  // /lab2/demo/401): a hash-only change would keep the same error route.
+  if (window.location.pathname !== "/") {
+    window.location.assign(`/${hash}`);
+    return;
+  }
   if (window.location.hash === hash) {
     window.scrollTo({ top: 0 });
     return;

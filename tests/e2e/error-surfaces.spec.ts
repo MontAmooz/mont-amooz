@@ -20,6 +20,41 @@ test("unknown hash route renders the SPA 404 screen", async ({ page }) => {
   await expect(screen.locator(".err-meta-value")).toHaveText("#/no-such-route/abc");
 });
 
+test("chrome navigation from a server 404 returns to the app root", async ({ page }) => {
+  await page.goto(`/missing-nav-${Date.now()}`);
+  await expect(page.locator('[data-error-screen="404"]')).toBeVisible({ timeout: 20000 });
+  await page.getByRole("banner").getByRole("link", { name: "مُنت‌آموز — صفحهٔ اصلی" }).click();
+  await page.waitForFunction(() => window.location.pathname === "/");
+  await expect(page.locator('[data-error-screen]')).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "کتابخانهٔ زندهٔ جزوه‌های درسی ایران" })).toBeVisible({
+    timeout: 20000,
+  });
+});
+
+test("login on a server 401 page returns to the app root", async ({ page }) => {
+  test.setTimeout(90000);
+  await page.goto("/lab2/demo/401");
+  await expect(page.locator('[data-error-screen="401"]')).toBeVisible({ timeout: 20000 });
+  await page.getByRole("button", { name: "ورود / ثبت‌نام" }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toBeVisible({ timeout: 10000 });
+  await dialog.getByLabel("ایمیل").fill(DEMO_STUDENT.email);
+  await dialog.getByLabel("رمز عبور").fill(DEMO_STUDENT.password);
+  await dialog.getByRole("button", { name: "ورود به حساب" }).click();
+  await page.waitForFunction(() => window.location.pathname === "/");
+  await expect(page.locator('[data-error-screen]')).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "کتابخانهٔ زندهٔ جزوه‌های درسی ایران" })).toBeVisible({
+    timeout: 20000,
+  });
+});
+
+test("anonymous session, exam-result and edit routes show the 401 screen", async ({ page }) => {
+  for (const hash of ["#/session/anything", "#/exam/x/result/y", "#/edit/x"]) {
+    await page.goto(`/${hash}`);
+    await expect(page.locator('[data-error-screen="401"]')).toBeVisible({ timeout: 20000 });
+  }
+});
+
 test("anonymous protected route shows 401 and resumes after login", async ({ page }) => {
   test.setTimeout(90000);
   await page.goto("/#/wallet");
@@ -96,6 +131,28 @@ test("network failure and offline state show distinct copy and the offline banne
   const offline = page.locator('[data-error-status="offline"]');
   await expect(offline).toBeVisible({ timeout: 20000 });
   await expect(offline).toContainText("اتصال به اینترنت قطع است");
+});
+
+test("a mid-session 401 reopens login with the expiry hint", async ({ page }) => {
+  test.setTimeout(90000);
+  await loginViaUI(page, DEMO_STUDENT.email, DEMO_STUDENT.password);
+  await page.evaluate(() => {
+    window.location.hash = "#/";
+  });
+  const search = page.locator('form[role="search"] input[type="search"]').last();
+  await search.waitFor({ state: "visible", timeout: 10000 });
+  await page.route(/\/api\/v1\/pamphlets(\?|$)/, (route) =>
+    route.fulfill({
+      status: 401,
+      contentType: "application/json",
+      body: JSON.stringify({ error: "نشست منقضی شد" }),
+    })
+  );
+  await search.fill("ریاضی");
+  await search.press("Enter");
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toBeVisible({ timeout: 20000 });
+  await expect(dialog.getByText("نشستت منقضی شد؛ برای ادامه دوباره وارد شو.")).toBeVisible();
 });
 
 test("login form validates fields inline with aria attributes", async ({ page }) => {

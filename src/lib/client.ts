@@ -19,6 +19,13 @@ export class ApiError extends Error {
 type UnauthorizedListener = () => void;
 const unauthorizedListeners = new Set<UnauthorizedListener>();
 
+/** Bumped after every successful login/register so late 401s from older requests are ignored. */
+let authEpoch = 0;
+
+export function bumpAuthEpoch(): void {
+  authEpoch += 1;
+}
+
 /** Subscribe to global 401s (expired session). Returns an unsubscribe function. */
 export function onUnauthorized(listener: UnauthorizedListener): () => void {
   unauthorizedListeners.add(listener);
@@ -30,8 +37,8 @@ export function onUnauthorized(listener: UnauthorizedListener): () => void {
 /** Auth endpoints answer 401 for their own form error (e.g. wrong password). */
 const AUTH_401_EXEMPT = /^\/auth\/(login|register|reset\/confirm)(\/|$)/;
 
-function notifyUnauthorized(path: string): void {
-  if (AUTH_401_EXEMPT.test(path)) return;
+function notifyUnauthorized(path: string, requestEpoch: number): void {
+  if (AUTH_401_EXEMPT.test(path) || requestEpoch !== authEpoch) return;
   for (const listener of [...unauthorizedListeners]) listener();
 }
 
@@ -70,6 +77,7 @@ export interface ApiOptions {
 
 export async function api<T>(path: string, options: ApiOptions = {}): Promise<T> {
   const { method = "GET", json, form, signal } = options;
+  const requestEpoch = authEpoch;
 
   let res: Response;
   try {
@@ -114,7 +122,7 @@ export async function api<T>(path: string, options: ApiOptions = {}): Promise<T>
       typeof (data as { error: unknown }).error === "string"
         ? (data as { error: string }).error
         : fallbackMessage(res.status);
-    if (res.status === 401) notifyUnauthorized(path);
+    if (res.status === 401) notifyUnauthorized(path, requestEpoch);
     throw new ApiError(message, res.status);
   }
 

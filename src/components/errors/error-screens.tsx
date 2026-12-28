@@ -84,7 +84,7 @@ export function ErrorScreen({
                 </span>
                 <span className="min-w-0">
                   <span className="block text-lg font-black">کتابخانهٔ جزوه‌ها</span>
-                  <span className="mt-1 block text-sm leading-6 text-muted-foreground">
+                  <span className="mt-1 block text-sm leading-6 text-secondary-foreground">
                     جست‌وجو و مرور جزوه‌های درسی همهٔ پایه‌ها.
                   </span>
                 </span>
@@ -95,7 +95,7 @@ export function ErrorScreen({
                 </span>
                 <span className="min-w-0">
                   <span className="block text-lg font-black">دوره‌های ویدیویی</span>
-                  <span className="mt-1 block text-sm leading-6 text-muted-foreground">
+                  <span className="mt-1 block text-sm leading-6 text-secondary-foreground">
                     دوره‌های ساختارمند معلم‌ها؛ درس‌به‌درس تماشا کن.
                   </span>
                 </span>
