@@ -208,6 +208,18 @@ export const FEEDBACK_ACTIVE_TITLE_COUNT = 25; // عنوان «بازخوردگ�
 
 export const FEEDBACK_ACTIVE_TITLE = "بازخوردگزار فعال";
 
+/** آستانه‌های «پیشنهاد اصلاح» (موج ۱ بازطراحی — ADR-0028). جزئیات عامل:
+ * آستانهٔ اعمال خودکار پایین‌تر از بازخورد دسته‌بندی است (تصمیم کوچک‌تر، رأی
+ * کم‌تر لازم) و با دادهٔ واقعی تنظیم می‌شود. */
+export const EDIT_SUGGESTION_DEADLINE_DAYS = 14; // سکوت نویسنده = مسیر رأی جامعه
+export const EDIT_SUGGESTION_AUTO_MIN_ENDORSE = 3; // حداقل موافق برای اعمال خودکار
+export const EDIT_SUGGESTION_AUTO_RATIO = 0.6; // سهم موافق لازم (۶۰٪)
+export const EDIT_SUGGESTION_MAX_SELECTED = 2000; // حداکثر نویسهٔ متن نشان‌شده
+export const EDIT_SUGGESTION_MAX_SUGGESTED = 20000; // حداکثر نویسهٔ جانشین
+export const EDIT_SUGGESTION_MAX_NOTE = 500; // توضیح اختیاری
+export const EDIT_SUGGESTION_CREATE_RATE = { limit: 10, windowSec: 3600 }; // ثبت پیشنهاد
+export const EDIT_SUGGESTION_VOTE_RATE = { limit: 30, windowSec: 3600 }; // رأی/تغییر رأی
+
 export const SESSION_COOKIE = "ma_session";
 export const SESSION_MAX_AGE = 60 * 60 * 24; // 24h — standard login (P10)
 

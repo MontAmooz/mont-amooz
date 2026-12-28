@@ -83,6 +83,11 @@ model User {
   // «بازخوردگزار فعال» title (25+ valid feedbacks).
   feedbackCount Int @default(0)
   feedbacks     PamphletFeedback[]
+
+  // ADR-0028 — «پیشنهاد اصلاح» (موج ۱)
+  editSuggestions           PamphletEditSuggestion[]      @relation("CreatedEditSuggestions")
+  editSuggestionsDecided    PamphletEditSuggestion[]      @relation("DecidedEditSuggestions")
+  editSuggestionVotes       PamphletEditSuggestionVote[]  @relation("EditSuggestionVoters")
 }
 
 model Pamphlet {
@@ -134,6 +139,9 @@ model Pamphlet {
   feedbacks    PamphletFeedback[]
   suggestions  PamphletSuggestion[]
 
+  // ADR-0028 — «پیشنهاد اصلاح»: پیشنهاد متنی خواننده، بدون فورک
+  editSuggestions PamphletEditSuggestion[] @relation("EditSuggestions")
+
   @@index([grade, subject])
   @@index([authorId])
 }
@@ -155,6 +163,10 @@ model PamphletVersion {
   createdBy  User     @relation(fields: [createdById], references: [id])
   approvedBy User?    @relation("ApprovedVersions", fields: [approvedById], references: [id], onDelete: SetNull)
   attachments PamphletAttachment[]
+
+  // ADR-0028 — «پیشنهاد اصلاح»: مبنا و نسخهٔ حاصل از پذیرش
+  editSuggestionBases    PamphletEditSuggestion[] @relation("EditSuggestionBase")
+  editSuggestionApplies  PamphletEditSuggestion[] @relation("EditSuggestionApplied")
 
   @@unique([pamphletId, versionNumber])
   @@index([pamphletId])
@@ -934,4 +946,55 @@ model PamphletSuggestion {
 
   @@unique([pamphletId, field])
   @@index([status])
+}
+
+// ADR-0028 — «پیشنهاد اصلاح»: پیشنهاد متنی خواننده روی متنِ نشان‌شده، بدون فورک.
+// پذیرش نویسنده = merge انسانی و ساخت نسخهٔ تازهٔ append-only؛ ۱۴ روز سکوت با
+// پیمایش تنبل و رأی جامعه خودش اعمال می‌شود (برچسب «خودکار» روی نسخه).
+model PamphletEditSuggestion {
+  id                String    @id @default(cuid())
+  pamphletId        String
+  baseVersionId     String // نسخهٔ مبنای زمان ثبت (تأییدشده)
+  baseVersionNumber Int
+  createdById       String
+  selectedText      String // متن نشان‌شدهٔ پیشنهاددهنده
+  suggestedText     String // جانشین پیشنهادی
+  note              String?
+  status            String    @default("OPEN") // OPEN | ACCEPTED | REJECTED | EXPIRED
+  decidedById       String? // plain id (provenance — the sweep has no actor)
+  decidedAt         DateTime?
+  autoApplied       Boolean   @default(false) // اعمال با مهلت/رأی، نه دستِ نویسنده
+  appliedVersionId  String? // نسخهٔ ساخته‌شده در پذیرش
+  endorseCount      Int       @default(0)
+  opposeCount       Int       @default(0)
+  deadlineAt        DateTime // createdAt + EDIT_SUGGESTION_DEADLINE_DAYS
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  pamphlet       Pamphlet                    @relation("EditSuggestions", fields: [pamphletId], references: [id], onDelete: Cascade)
+  baseVersion    PamphletVersion             @relation("EditSuggestionBase", fields: [baseVersionId], references: [id], onDelete: Cascade)
+  appliedVersion PamphletVersion?            @relation("EditSuggestionApplied", fields: [appliedVersionId], references: [id], onDelete: SetNull)
+  createdBy      User                        @relation("CreatedEditSuggestions", fields: [createdById], references: [id])
+  decidedBy      User?                       @relation("DecidedEditSuggestions", fields: [decidedById], references: [id], onDelete: SetNull)
+  votes          PamphletEditSuggestionVote[]
+
+  @@index([pamphletId, status])
+  @@index([status, deadlineAt])
+  @@index([createdById])
+}
+
+// رأی قابل‌ویرایش به‌ازای هر کاربر روی یک پیشنهاد اصلاح (ENDORSE | OPPOSE)
+model PamphletEditSuggestionVote {
+  id           String   @id @default(cuid())
+  suggestionId String
+  userId       String
+  value        String // ENDORSE | OPPOSE
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  suggestion PamphletEditSuggestion @relation(fields: [suggestionId], references: [id], onDelete: Cascade)
+  user       User                   @relation("EditSuggestionVoters", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([suggestionId, userId])
+  @@index([suggestionId])
 }
