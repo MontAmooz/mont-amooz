@@ -70,7 +70,7 @@ export function PamphletHistoryView({ id }: { id: string }) {
   if (list.error) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-12">
-        <ErrorBox message={list.error} onRetry={list.retry} />
+        <ErrorBox message={list.error} onRetry={list.retry} status={list.errorStatus} offline={list.errorOffline} />
       </div>
     );
   }

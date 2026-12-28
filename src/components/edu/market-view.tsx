@@ -211,7 +211,7 @@ export default function MarketView({ params }: { params: ListParams }) {
         {market.loading ? (
           <SkeletonCards count={6} />
         ) : market.error ? (
-          <ErrorBox message={market.error} onRetry={market.retry} />
+          <ErrorBox message={market.error} onRetry={market.retry} status={market.errorStatus} offline={market.errorOffline} />
         ) : items.length === 0 ? (
           <EmptyBox
             title={params.q ? "معلمی با این جستجو پیدا نشد" : "فعلاً معلمی زمان آزاد ثبت نکرده است"}

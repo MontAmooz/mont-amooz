@@ -60,7 +60,7 @@ export default function TeacherAnalyticsView() {
         {stats.loading && !data ? (
           <PageSkeleton />
         ) : stats.error ? (
-          <ErrorBox message={stats.error} onRetry={stats.retry} />
+          <ErrorBox message={stats.error} onRetry={stats.retry} status={stats.errorStatus} offline={stats.errorOffline} />
         ) : data && summary && summary.pamphletCount === 0 ? (
           <EmptyBox
             title="شما هنوز جزوه‌ای نساخته‌اید"

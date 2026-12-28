@@ -9,7 +9,7 @@ import { AlertTriangle, ArrowRight, FileScan, RefreshCw } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
-import { api } from "@/lib/client";
+import { api, ApiError } from "@/lib/client";
 import { faNumber, faRelative } from "@/lib/format";
 import type { OcrJobSummary } from "@/lib/ocr/types";
 import { cn } from "@/lib/utils";
@@ -42,6 +42,8 @@ function isActive(status: string): boolean {
 export function OcrView() {
   const [data, setData] = useState<OcrJobListResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [errorStatus, setErrorStatus] = useState<number | null>(null);
+  const [errorOffline, setErrorOffline] = useState(false);
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(1);
   const [nonce, setNonce] = useState(0);
@@ -55,7 +57,10 @@ export function OcrView() {
         setError(null);
       })
       .catch((e: unknown) => {
-        if (alive) setError(e instanceof Error ? e.message : "خطای نامشخص");
+        if (!alive) return;
+        setError(e instanceof Error ? e.message : "خطای نامشخص");
+        setErrorStatus(e instanceof ApiError ? e.status : null);
+        setErrorOffline(e instanceof ApiError ? e.offline : false);
       })
       .finally(() => {
         if (alive) setLoading(false);
@@ -119,7 +124,12 @@ export function OcrView() {
         {loading && !data ? (
           <PageSkeleton />
         ) : error ? (
-          <ErrorBox message={error} onRetry={() => setNonce((n) => n + 1)} />
+          <ErrorBox
+            message={error}
+            onRetry={() => setNonce((n) => n + 1)}
+            status={errorStatus}
+            offline={errorOffline}
+          />
         ) : data && data.items.length > 0 ? (
           <>
             <ul className="divide-y divide-border border-2 border-edge bg-card">

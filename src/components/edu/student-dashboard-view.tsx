@@ -89,7 +89,7 @@ export default function StudentDashboardView() {
         {stats.loading && !data ? (
           <PageSkeleton />
         ) : stats.error ? (
-          <ErrorBox message={stats.error} onRetry={stats.retry} />
+          <ErrorBox message={stats.error} onRetry={stats.retry} status={stats.errorStatus} offline={stats.errorOffline} />
         ) : data ? (
           <DashboardBody data={data} />
         ) : null}

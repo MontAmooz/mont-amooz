@@ -53,27 +53,73 @@ export function Logo({ className }: { className?: string }) {
   );
 }
 
+function errorBoxCopy(status?: number | null, offline?: boolean): { title: string; fallback: string } {
+  if (offline) {
+    return {
+      title: "اتصال به اینترنت قطع است",
+      fallback: "اتصال به اینترنت قطع است؛ برای ادامه اتصال خود را بررسی کن.",
+    };
+  }
+  if (status === 0) {
+    return {
+      title: "ارتباط با سرور برقرار نشد",
+      fallback: "ارتباط با سرور برقرار نشد؛ اتصال خود را بررسی کن و دوباره تلاش کن.",
+    };
+  }
+  switch (status) {
+    case 401:
+      return { title: "ورود لازم است", fallback: "برای ادامه دوباره وارد حساب کاربری شو." };
+    case 403:
+      return { title: "دسترسی ممنوع", fallback: "اجازهٔ انجام این کار را نداری." };
+    case 404:
+      return { title: "پیدا نشد", fallback: "موردی که دنبالش بودی پیدا نشد." };
+    case 429:
+      return {
+        title: "یک‌کم آرام‌تر",
+        fallback: "درخواست‌ها بیش از حد مجاز است؛ کمی صبر کن و دوباره تلاش کن.",
+      };
+    case 503:
+      return {
+        title: "الان در دسترس نیستیم",
+        fallback: "سرویس موقتاً در دسترس نیست؛ کمی بعد دوباره تلاش کن.",
+      };
+    default:
+      if (typeof status === "number" && status >= 500) {
+        return { title: "خطای سرور", fallback: "خطای سرور؛ لطفاً کمی بعد دوباره تلاش کن." };
+      }
+      return { title: "دریافت اطلاعات ناموفق بود", fallback: "خطای نامشخص رخ داد." };
+  }
+}
+
 /** Centered error box with retry — every view uses this on fetch failure (never a white screen). */
 export function ErrorBox({
   message,
   onRetry,
   compact,
+  status,
+  offline,
 }: {
   message?: string | null;
   onRetry: () => void;
   compact?: boolean;
+  /** HTTP status (0 for network failure) — selects the Persian title/fallback copy. */
+  status?: number | null;
+  /** Browser offline flag for a status-0 failure. */
+  offline?: boolean;
 }) {
+  const copy = errorBoxCopy(status, offline);
   return (
     <div
       role="alert"
+      data-error-status={offline ? "offline" : status ?? undefined}
       className={cn(
         "border-2 border-danger bg-danger/5 text-center",
         compact ? "p-4" : "p-8"
       )}
     >
-      <p className="font-black text-danger">دریافت اطلاعات ناموفق بود</p>
+      <p className="font-black text-danger">{copy.title}</p>
       <p className="mt-1 text-sm leading-6 text-muted-foreground">
-        {message ?? "خطای نامشخص رخ داد."}
+        {message ?? copy.fallback}
       </p>
       <Button
         variant="outline"

@@ -28,6 +28,12 @@ import type { PublicUser } from "@/lib/types";
 import { InfoNote, Spinner } from "./bits";
 import { useEduStore } from "./store";
 
+type FieldErrors = Partial<
+  Record<"loginEmail" | "loginPassword" | "regName" | "regEmail" | "regPassword", string>
+>;
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 export function AuthDialog() {
   const { authOpen, authHint, closeAuth, setUser, pendingHash, setPendingHash } = useEduStore();
   const { toast } = useToast();
@@ -35,6 +41,7 @@ export function AuthDialog() {
   const [tab, setTab] = useState<"login" | "register">("login");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
 
   const [loginEmail, setLoginEmail] = useState("");
   const [loginPassword, setLoginPassword] = useState("");
@@ -74,28 +81,42 @@ export function AuthDialog() {
     setPrevAuthOpen(authOpen);
     if (authOpen) {
       setError(null);
+      setFieldErrors({});
       setBusy(false);
     }
   }
 
-  function validate(mode: "login" | "register"): string | null {
+  function clearFieldError(field: keyof FieldErrors) {
+    setFieldErrors((prev) => (prev[field] ? { ...prev, [field]: undefined } : prev));
+  }
+
+  function validate(mode: "login" | "register"): FieldErrors {
+    const errors: FieldErrors = {};
     if (mode === "login") {
-      if (!loginEmail.trim()) return "نشانی ایمیل را وارد کنید.";
-      if (!loginPassword) return "رمز عبور را وارد کنید.";
-      return null;
+      if (!loginEmail.trim()) errors.loginEmail = "نشانی ایمیل را وارد کنید.";
+      else if (!EMAIL_RE.test(loginEmail.trim())) {
+        errors.loginEmail = "قالب ایمیل درست نیست؛ نمونه: name@example.com";
+      }
+      if (!loginPassword) errors.loginPassword = "رمز عبور را وارد کنید.";
+      return errors;
     }
-    if (!regName.trim()) return "نام و نام‌خانوادگی را وارد کنید.";
-    if (!regEmail.trim()) return "نشانی ایمیل را وارد کنید.";
-    if (regPassword.length < 6) return "رمز عبور باید حداقل ۶ کاراکتر باشد.";
-    return null;
+    if (!regName.trim()) errors.regName = "نام و نام‌خانوادگی را وارد کنید.";
+    if (!regEmail.trim()) errors.regEmail = "نشانی ایمیل را وارد کنید.";
+    else if (!EMAIL_RE.test(regEmail.trim())) {
+      errors.regEmail = "قالب ایمیل درست نیست؛ نمونه: name@example.com";
+    }
+    if (regPassword.length < 6) errors.regPassword = "رمز عبور باید حداقل ۶ کاراکتر باشد.";
+    return errors;
   }
 
   async function submit(mode: "login" | "register") {
-    const validationError = validate(mode);
-    if (validationError) {
-      setError(validationError);
+    const validationErrors = validate(mode);
+    if (Object.keys(validationErrors).length > 0) {
+      setFieldErrors(validationErrors);
+      setError(null);
       return;
     }
+    setFieldErrors({});
     setBusy(true);
     setError(null);
     try {
@@ -168,7 +189,7 @@ export function AuthDialog() {
 
         {authHint && <InfoNote>{authHint}</InfoNote>}
 
-        <Tabs value={tab} onValueChange={(v) => { setTab(v as "login" | "register"); setError(null); }}>
+        <Tabs value={tab} onValueChange={(v) => { setTab(v as "login" | "register"); setError(null); setFieldErrors({}); }}>
           <TabsList className="grid h-auto w-full grid-cols-2 p-0">
             <TabsTrigger value="login" className="h-11 font-bold">ورود</TabsTrigger>
             <TabsTrigger value="register" className="h-11 font-bold">ثبت‌نام</TabsTrigger>
@@ -177,6 +198,7 @@ export function AuthDialog() {
           <TabsContent value="login" className="pt-4">
             <form
               className="space-y-4"
+              noValidate
               onSubmit={(e) => {
                 e.preventDefault();
                 void submit("login");
@@ -191,9 +213,19 @@ export function AuthDialog() {
                   autoComplete="email"
                   placeholder="name@example.com"
                   value={loginEmail}
-                  onChange={(e) => setLoginEmail(e.target.value)}
+                  onChange={(e) => {
+                    setLoginEmail(e.target.value);
+                    clearFieldError("loginEmail");
+                  }}
+                  aria-invalid={fieldErrors.loginEmail ? true : undefined}
+                  aria-describedby={fieldErrors.loginEmail ? "login-email-error" : undefined}
                   className="h-11 border-2 bg-card md:h-10"
                 />
+                {fieldErrors.loginEmail && (
+                  <p id="login-email-error" role="alert" className="text-xs font-bold text-danger">
+                    {fieldErrors.loginEmail}
+                  </p>
+                )}
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="login-password" className="text-sm font-black">رمز عبور</Label>
@@ -204,9 +236,19 @@ export function AuthDialog() {
                   autoComplete="current-password"
                   placeholder="••••••"
                   value={loginPassword}
-                  onChange={(e) => setLoginPassword(e.target.value)}
+                  onChange={(e) => {
+                    setLoginPassword(e.target.value);
+                    clearFieldError("loginPassword");
+                  }}
+                  aria-invalid={fieldErrors.loginPassword ? true : undefined}
+                  aria-describedby={fieldErrors.loginPassword ? "login-password-error" : undefined}
                   className="h-11 border-2 bg-card md:h-10"
                 />
+                {fieldErrors.loginPassword && (
+                  <p id="login-password-error" role="alert" className="text-xs font-bold text-danger">
+                    {fieldErrors.loginPassword}
+                  </p>
+                )}
               </div>
               <label className="mt-1 flex cursor-pointer items-center gap-2 text-sm font-bold text-muted-foreground">
                 <input
@@ -234,6 +276,7 @@ export function AuthDialog() {
           <TabsContent value="register" className="pt-4">
             <form
               className="space-y-4"
+              noValidate
               onSubmit={(e) => {
                 e.preventDefault();
                 void submit("register");
@@ -259,9 +302,19 @@ export function AuthDialog() {
                   id="reg-name"
                   placeholder="مثلاً: مریم منتظری"
                   value={regName}
-                  onChange={(e) => setRegName(e.target.value)}
+                  onChange={(e) => {
+                    setRegName(e.target.value);
+                    clearFieldError("regName");
+                  }}
+                  aria-invalid={fieldErrors.regName ? true : undefined}
+                  aria-describedby={fieldErrors.regName ? "reg-name-error" : undefined}
                   className="h-11 border-2 bg-card md:h-10"
                 />
+                {fieldErrors.regName && (
+                  <p id="reg-name-error" role="alert" className="text-xs font-bold text-danger">
+                    {fieldErrors.regName}
+                  </p>
+                )}
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="reg-email" className="text-sm font-black">ایمیل</Label>
@@ -272,9 +325,19 @@ export function AuthDialog() {
                   autoComplete="email"
                   placeholder="name@example.com"
                   value={regEmail}
-                  onChange={(e) => setRegEmail(e.target.value)}
+                  onChange={(e) => {
+                    setRegEmail(e.target.value);
+                    clearFieldError("regEmail");
+                  }}
+                  aria-invalid={fieldErrors.regEmail ? true : undefined}
+                  aria-describedby={fieldErrors.regEmail ? "reg-email-error" : undefined}
                   className="h-11 border-2 bg-card md:h-10"
                 />
+                {fieldErrors.regEmail && (
+                  <p id="reg-email-error" role="alert" className="text-xs font-bold text-danger">
+                    {fieldErrors.regEmail}
+                  </p>
+                )}
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="reg-password" className="text-sm font-black">رمز عبور</Label>
@@ -285,9 +348,19 @@ export function AuthDialog() {
                   autoComplete="new-password"
                   placeholder="حداقل ۶ کاراکتر"
                   value={regPassword}
-                  onChange={(e) => setRegPassword(e.target.value)}
+                  onChange={(e) => {
+                    setRegPassword(e.target.value);
+                    clearFieldError("regPassword");
+                  }}
+                  aria-invalid={fieldErrors.regPassword ? true : undefined}
+                  aria-describedby={fieldErrors.regPassword ? "reg-password-error" : undefined}
                   className="h-11 border-2 bg-card md:h-10"
                 />
+                {fieldErrors.regPassword && (
+                  <p id="reg-password-error" role="alert" className="text-xs font-bold text-danger">
+                    {fieldErrors.regPassword}
+                  </p>
+                )}
               </div>
               <div className="space-y-1.5">
                 <Label className="text-sm font-black">نقش شما</Label>

@@ -84,7 +84,7 @@ export function LessonPlayerView({ id }: { id: string }) {
   if (detail.error || !detail.data) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-10">
-        <ErrorBox message={detail.error ?? "درس پیدا نشد."} onRetry={detail.retry} />
+        <ErrorBox message={detail.error ?? "درس پیدا نشد."} onRetry={detail.retry} status={detail.errorStatus} offline={detail.errorOffline} />
       </div>
     );
   }

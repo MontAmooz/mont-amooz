@@ -177,7 +177,7 @@ export function LibraryView() {
   if (list.error) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-12">
-        <ErrorBox message={list.error} onRetry={list.retry} />
+        <ErrorBox message={list.error} onRetry={list.retry} status={list.errorStatus} offline={list.errorOffline} />
       </div>
     );
   }
@@ -228,7 +228,7 @@ export function SavedView() {
   if (list.error) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-12">
-        <ErrorBox message={list.error} onRetry={list.retry} />
+        <ErrorBox message={list.error} onRetry={list.retry} status={list.errorStatus} offline={list.errorOffline} />
       </div>
     );
   }
@@ -289,7 +289,7 @@ export function UpdatesView() {
   if (notifications.error) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-12">
-        <ErrorBox message={notifications.error} onRetry={notifications.retry} />
+        <ErrorBox message={notifications.error} onRetry={notifications.retry} status={notifications.errorStatus} offline={notifications.errorOffline} />
       </div>
     );
   }

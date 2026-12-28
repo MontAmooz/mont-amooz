@@ -71,7 +71,7 @@ export function RequestsView() {
             <Skeleton className="h-24 w-full" />
           </div>
         ) : list.error ? (
-          <ErrorBox message={list.error} onRetry={list.retry} />
+          <ErrorBox message={list.error} onRetry={list.retry} status={list.errorStatus} offline={list.errorOffline} />
         ) : list.data && list.data.items.length > 0 ? (
           <ul className="space-y-3">
             {list.data.items.map((mr) => (

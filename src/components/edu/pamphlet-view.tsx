@@ -603,6 +603,8 @@ export function PamphletView({ id }: { id: string }) {
         <ErrorBox
           message={detail.error ?? "جزوه پیدا نشد."}
           onRetry={detail.retry}
+          status={detail.errorStatus}
+          offline={detail.errorOffline}
         />
       </div>
     );
@@ -1185,7 +1187,7 @@ export function PamphletView({ id }: { id: string }) {
               <Skeleton className="h-28 w-full" />
             </div>
           ) : reviews.error ? (
-            <ErrorBox message={reviews.error} onRetry={reviews.retry} />
+            <ErrorBox message={reviews.error} onRetry={reviews.retry} status={reviews.errorStatus} offline={reviews.errorOffline} />
           ) : reviews.data && reviews.data.items.length > 0 ? (
             <div className="divide-y divide-border border-2 border-edge bg-card">
               <p className="p-4 text-sm font-black">
@@ -1221,7 +1223,7 @@ export function PamphletView({ id }: { id: string }) {
               <Skeleton className="h-20 w-full" />
             </div>
           ) : mrs.error ? (
-            <ErrorBox message={mrs.error} onRetry={mrs.retry} />
+            <ErrorBox message={mrs.error} onRetry={mrs.retry} status={mrs.errorStatus} offline={mrs.errorOffline} />
           ) : mrs.data && mrs.data.items.length > 0 ? (
             <ul className="divide-y divide-border border-2 border-edge bg-card">
               {mrs.data.items.map((mr) => (

@@ -85,7 +85,9 @@ export type Route =
   // PL-06 (P61) — personal library, bookmarks and library updates
   | { name: "library" }
   | { name: "saved" }
-  | { name: "updates" };
+  | { name: "updates" }
+  // Unknown hash path — rendered by the SPA 404 screen (same shell as not-found.tsx)
+  | { name: "not-found" };
 
 const HOME: Route = { name: "home", params: {} };
 
@@ -239,7 +241,7 @@ export function parseHash(hash: string): Route {
     case "exam-grade":
       return id ? { name: "exam-grade", id, attemptId: extra ?? "" } : { name: "exams", mine: false };
     default:
-      return HOME;
+      return { name: "not-found" };
   }
 }
 

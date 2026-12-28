@@ -130,7 +130,7 @@ export function PamphletQA({
       {stats.loading && !data ? (
         <PageSkeleton />
       ) : stats.error ? (
-        <ErrorBox message={stats.error} onRetry={stats.retry} />
+        <ErrorBox message={stats.error} onRetry={stats.retry} status={stats.errorStatus} offline={stats.errorOffline} />
       ) : data && data.items.length === 0 ? (
         <EmptyBox
           title="هنوز پرسشی ثبت نشده است"

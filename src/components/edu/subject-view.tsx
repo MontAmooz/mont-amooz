@@ -101,7 +101,7 @@ export default function SubjectView({ subject }: { subject: string }) {
         {list.loading && !list.data ? (
           <PageSkeleton />
         ) : list.error ? (
-          <ErrorBox message={list.error} onRetry={list.retry} />
+          <ErrorBox message={list.error} onRetry={list.retry} status={list.errorStatus} offline={list.errorOffline} />
         ) : total === 0 ? (
           <EmptyBox
             title={`هنوز جزوه‌ای برای ${subject} منتشر نشده است`}

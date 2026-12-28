@@ -45,6 +45,8 @@ const nextConfig: NextConfig = {
     // uploads accept up to 20MB, so without a higher cap the body is dropped
     // and the route answers "invalid data" instead of its own size error.
     proxyClientMaxBodySize: "25mb",
+    // Enables forbidden()/unauthorized() for the 403/401 pages (forbidden.tsx / unauthorized.tsx, previewed in /lab2).
+    authInterrupts: true,
   },
   async headers() {
     return [{ source: "/(.*)", headers: securityHeaders }];
