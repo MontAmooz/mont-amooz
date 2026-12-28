@@ -20,6 +20,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { api } from "@/lib/client";
+import { FEEDBACK_ACTIVE_TITLE, FEEDBACK_ACTIVE_TITLE_COUNT } from "@/lib/constants";
 import { faDate, faNumber, faRating, faToman } from "@/lib/format";
 import type { CourseCard, ExamSummary, PublicUser, TeacherLessonCard, UserProfile, UserProfileTeach } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -292,6 +293,11 @@ export function ProfileView({ id, isMe }: { id: string; isMe?: boolean }) {
             <Badge variant="outline" className="border-2 border-gold px-2 font-bold text-[#8a6a24] max-lg:text-[#E8C97A]">
               {user.role}
             </Badge>
+            {(user.feedbackCount ?? 0) >= FEEDBACK_ACTIVE_TITLE_COUNT && (
+              <Badge variant="outline" className="border-2 border-[#dd614c]/40 bg-[#dd614c]/10 px-2 font-bold text-[#dd614c]">
+                {FEEDBACK_ACTIVE_TITLE}
+              </Badge>
+            )}
             {isMe && (
               <Button
                 variant="outline"
