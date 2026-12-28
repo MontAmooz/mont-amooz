@@ -238,11 +238,12 @@ export function HomeView({ params }: { params: HomeParams }) {
     if (params.subject) query.set("subject", params.subject);
     if (params.method) query.set("method", params.method);
     if (params.difficulty) query.set("difficulty", params.difficulty);
+    if (params.awaitingCommunity) query.set("awaitingCommunity", params.awaitingCommunity);
     query.set("sort", params.sort ?? "newest");
     query.set("page", String(params.page ?? 1));
     query.set("pageSize", String(PAGE_SIZE));
     return query.toString();
-  }, [params.q, params.stage, params.grade, params.subject, params.method, params.difficulty, params.sort, params.page]);
+  }, [params.q, params.stage, params.grade, params.subject, params.method, params.difficulty, params.awaitingCommunity, params.sort, params.page]);
 
   const list = useFetch<PamphletListResponse>(
     () => api<PamphletListResponse>(`/pamphlets?${listQuery}`),
@@ -271,6 +272,7 @@ export function HomeView({ params }: { params: HomeParams }) {
     if (params.subject) chips.push({ key: "subject", label: `درس: ${params.subject}` });
     if (params.method) chips.push({ key: "method", label: `روش: ${params.method}` });
     if (params.difficulty) chips.push({ key: "difficulty", label: `سطح: ${params.difficulty}` });
+    if (params.awaitingCommunity) chips.push({ key: "awaitingCommunity", label: "در انتظار تشخیص جامعه" });
     return chips;
   }, [params]);
 

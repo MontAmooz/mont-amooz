@@ -20,9 +20,11 @@ import { api } from "@/lib/client";
 import {
   ALL_GRADES,
   DIFFICULTIES,
+  FEEDBACK_UNKNOWN_VALUE,
   PAMPHLET_CONTENT_MIN_LENGTH,
   PAMPHLET_FORMAT_LABELS,
   PAMPHLET_FORMATS,
+  PAMPHLET_UNKNOWN_LABEL,
   STAGES,
   type PamphletFormat,
   SUBJECTS,
@@ -171,10 +173,12 @@ export function CreateView() {
           description: form.description.trim() || undefined,
           grade: form.grade,
           stage: form.stage || undefined,
-          subject: form.subject,
+          // ADR-0026 — «نمی‌دانم» = خالی: بازخورد جامعه پرش می‌کند
+          subject: form.subject === FEEDBACK_UNKNOWN_VALUE ? undefined : form.subject,
           chapter: form.chapter.trim() || undefined,
-          teachingMethod: form.teachingMethod,
-          difficulty: form.difficulty,
+          teachingMethod:
+            form.teachingMethod === FEEDBACK_UNKNOWN_VALUE ? undefined : form.teachingMethod,
+          difficulty: form.difficulty === FEEDBACK_UNKNOWN_VALUE ? undefined : form.difficulty,
           format: form.format,
           content: form.content,
         },
@@ -343,7 +347,12 @@ export function CreateView() {
                 </Select>
               </Field>
 
-              <Field label="درس" required error={errors.subject}>
+              <Field
+                label="درس"
+                required
+                error={errors.subject}
+                hint={form.subject === FEEDBACK_UNKNOWN_VALUE ? "بعداً بازخورد جامعه این را تعیین می‌کند؛ روی جزوه برچسب می‌خورد." : undefined}
+              >
                 <Select value={form.subject} onValueChange={(v) => set("subject", v)}>
                   <SelectTrigger className={selectTrigger(!!errors.subject)} aria-label="درس">
                     <SelectValue placeholder="انتخاب کنید" />
@@ -352,6 +361,9 @@ export function CreateView() {
                     {SUBJECTS.map((s) => (
                       <SelectItem key={s} value={s}>{s}</SelectItem>
                     ))}
+                    <SelectItem value={FEEDBACK_UNKNOWN_VALUE} className="font-black text-[#8a6a24]">
+                      {PAMPHLET_UNKNOWN_LABEL}
+                    </SelectItem>
                   </SelectContent>
                 </Select>
               </Field>
@@ -365,7 +377,12 @@ export function CreateView() {
                 />
               </Field>
 
-              <Field label="روش تدریس" required error={errors.teachingMethod}>
+              <Field
+                label="روش تدریس"
+                required
+                error={errors.teachingMethod}
+                hint={form.teachingMethod === FEEDBACK_UNKNOWN_VALUE ? "بعداً بازخورد جامعه این را تعیین می‌کند." : undefined}
+              >
                 <Select value={form.teachingMethod} onValueChange={(v) => set("teachingMethod", v)}>
                   <SelectTrigger className={selectTrigger(!!errors.teachingMethod)} aria-label="روش تدریس">
                     <SelectValue placeholder="انتخاب کنید" />
@@ -374,11 +391,19 @@ export function CreateView() {
                     {TEACHING_METHODS.map((m) => (
                       <SelectItem key={m} value={m}>{m}</SelectItem>
                     ))}
+                    <SelectItem value={FEEDBACK_UNKNOWN_VALUE} className="font-black text-[#8a6a24]">
+                      {PAMPHLET_UNKNOWN_LABEL}
+                    </SelectItem>
                   </SelectContent>
                 </Select>
               </Field>
 
-              <Field label="سطح جزوه" required error={errors.difficulty}>
+              <Field
+                label="سطح جزوه"
+                required
+                error={errors.difficulty}
+                hint={form.difficulty === FEEDBACK_UNKNOWN_VALUE ? "بعداً بازخورد جامعه این را تعیین می‌کند." : undefined}
+              >
                 <Select value={form.difficulty} onValueChange={(v) => set("difficulty", v)}>
                   <SelectTrigger className={selectTrigger(!!errors.difficulty)} aria-label="سطح جزوه">
                     <SelectValue placeholder="انتخاب کنید" />
@@ -387,6 +412,9 @@ export function CreateView() {
                     {DIFFICULTIES.map((d) => (
                       <SelectItem key={d} value={d}>{d}</SelectItem>
                     ))}
+                    <SelectItem value={FEEDBACK_UNKNOWN_VALUE} className="font-black text-[#8a6a24]">
+                      {PAMPHLET_UNKNOWN_LABEL}
+                    </SelectItem>
                   </SelectContent>
                 </Select>
               </Field>
@@ -544,10 +572,10 @@ export function CreateView() {
                   ["توضیحات", form.description || "—"],
                   ["مقطع", form.stage || "—"],
                   ["پایه", form.grade],
-                  ["درس", form.subject],
+                  ["درس", form.subject === FEEDBACK_UNKNOWN_VALUE ? PAMPHLET_UNKNOWN_LABEL : form.subject],
                   ["فصل", form.chapter || "—"],
-                  ["روش تدریس", form.teachingMethod],
-                  ["سطح", form.difficulty],
+                  ["روش تدریس", form.teachingMethod === FEEDBACK_UNKNOWN_VALUE ? PAMPHLET_UNKNOWN_LABEL : form.teachingMethod],
+                  ["سطح", form.difficulty === FEEDBACK_UNKNOWN_VALUE ? PAMPHLET_UNKNOWN_LABEL : form.difficulty],
                   ["قالب محتوا", PAMPHLET_FORMAT_LABELS[form.format]],
                 ] as Array<[string, string]>
               ).map(([key, value], i) => (

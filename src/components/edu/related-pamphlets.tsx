@@ -7,6 +7,7 @@
 
 import { BookOpen } from "lucide-react";
 import { api } from "@/lib/client";
+import { PAMPHLET_UNKNOWN_BADGE } from "@/lib/constants";
 import { faNumber, faRating } from "@/lib/format";
 import type { PamphletSummary, RelatedPamphletsResponse } from "@/lib/types";
 import { useFetch } from "./hooks";
@@ -41,7 +42,7 @@ export function RelatedPamphlets({ pamphletId, enabled }: { pamphletId: string; 
                 <span className="mt-1 text-xs font-bold text-primary">{r.author.fullName}</span>
                 <span className="mt-3 flex flex-wrap gap-1 text-[11px] font-bold text-muted-foreground">
                   <span className="border-2 border-border px-1.5 py-0.5">{r.stage} · {r.grade}</span>
-                  <span className="border-2 border-border px-1.5 py-0.5">{r.subject}</span>
+                  <span className="border-2 border-border px-1.5 py-0.5">{r.subject ?? PAMPHLET_UNKNOWN_BADGE}</span>
                 </span>
                 <span className="mt-3 flex items-center justify-between border-t-2 border-border pt-2 text-xs text-muted-foreground">
                   <span className="oeg-mono font-bold">{faNumber(r.viewCount)} بازدید</span>

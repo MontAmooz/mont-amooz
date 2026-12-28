@@ -22,7 +22,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { api, ApiError } from "@/lib/client";
-import { DIFFICULTY_STYLES, METHOD_STYLES } from "@/lib/constants";
+import { DIFFICULTY_STYLES, METHOD_STYLES, PAMPHLET_UNKNOWN_BADGE, UNKNOWN_FIELD_STYLE } from "@/lib/constants";
 import { faFileSize, faNumber, faRating, faRelative, toFaDigits } from "@/lib/format";
 import { OCR_ATTACHMENT_CONTENT_TYPES } from "@/lib/ocr/constants";
 import type {
@@ -36,6 +36,7 @@ import { navigate } from "./router";
 import { RatingStars } from "./rating-stars";
 import { PamphletSaveControls } from "./library-views";
 import { ReadingContent } from "./reading-progress";
+import { PamphletFeedbackCard } from "./pamphlet-feedback";
 import { MarkdownViewer } from "./markdown-viewer";
 import { PamphletContent } from "./pamphlet-content";
 import {
@@ -662,25 +663,40 @@ export function PamphletView({ id }: { id: string }) {
           نسخهٔ {faNumber(sortedVersions[0]?.versionNumber ?? 1)}
         </span>
         <Badge variant="outline" className="border-2 border-edge px-2 font-bold">{p.stage} · پایهٔ {p.grade}</Badge>
-        <Badge variant="outline" className="border-2 border-edge px-2 font-bold">{p.subject}</Badge>
+        {p.subject ? (
+          <Badge variant="outline" className="border-2 border-edge px-2 font-bold">{p.subject}</Badge>
+        ) : (
+          <span
+            className={cn(
+              "border-2 border-dashed px-2 py-0.5 text-xs font-black",
+              UNKNOWN_FIELD_STYLE
+            )}
+          >
+            درس: {PAMPHLET_UNKNOWN_BADGE}
+          </span>
+        )}
         {p.chapter && (
           <Badge variant="outline" className="border-2 border-edge px-2 font-bold">فصل: {p.chapter}</Badge>
         )}
         <span
           className={cn(
             "border px-2 py-0.5 text-xs font-bold",
-            METHOD_STYLES[p.teachingMethod] ?? "border-border bg-muted text-muted-foreground"
+            p.teachingMethod
+              ? (METHOD_STYLES[p.teachingMethod] ?? "border-border bg-muted text-muted-foreground")
+              : UNKNOWN_FIELD_STYLE
           )}
         >
-          {p.teachingMethod}
+          {p.teachingMethod ?? PAMPHLET_UNKNOWN_BADGE}
         </span>
         <span
           className={cn(
             "border px-2 py-0.5 text-xs font-bold",
-            DIFFICULTY_STYLES[p.difficulty] ?? "border-border bg-muted text-muted-foreground"
+            p.difficulty
+              ? (DIFFICULTY_STYLES[p.difficulty] ?? "border-border bg-muted text-muted-foreground")
+              : UNKNOWN_FIELD_STYLE
           )}
         >
-          {p.difficulty}
+          {p.difficulty ?? PAMPHLET_UNKNOWN_BADGE}
         </span>
         {user && !p.isMine && (
           <Button
@@ -942,6 +958,11 @@ export function PamphletView({ id }: { id: string }) {
               content={p.content}
             />
           )}
+          {/* ADR-0026 — community feedback: the card every reader sees at the
+              end of the content, plus the author's suggestion banner. */}
+          <div className="mt-4">
+            <PamphletFeedbackCard pamphlet={p} onVoted={detail.retry} />
+          </div>
         </TabsContent>
 
         {/* پیوست‌ها (ADR-0012) */}

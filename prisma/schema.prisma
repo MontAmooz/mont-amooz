@@ -78,6 +78,11 @@ model User {
   editedOcrDrafts   OcrDraft[] @relation("EditedOcrDrafts")
   approvedOcrDrafts OcrDraft[] @relation("ApprovedOcrDrafts")
   ocrUploads        OcrUpload[] @relation("OcrUploads")
+
+  // ADR-0026 — community feedback (P99); feedbackCount drives the
+  // «بازخوردگزار فعال» title (25+ valid feedbacks).
+  feedbackCount Int @default(0)
+  feedbacks     PamphletFeedback[]
 }
 
 model Pamphlet {
@@ -87,10 +92,12 @@ model Pamphlet {
   authorId       String
   grade          String // پایه تحصیلی
   stage          String @default("متوسطه") // مقطع تحصیلی (ADR-0021)
-  subject        String // درس
+  // ADR-0026 — null = «نمی‌دانم — جامعه تصمیم بگیرد»؛ خواننده‌ها با بازخورد
+  // پرش می‌کنند (PamphletSuggestion). پایه و مقطع عمداً اجباری می‌مانند.
+  subject        String?
   chapter        String? // فصل
-  teachingMethod String // روش تدریس
-  difficulty     String // سطح دشواری
+  teachingMethod String?
+  difficulty     String?
   status         String   @default("PUBLISHED")
   forkedFromId   String? // جزوهٔ مبدأ در صورت فورک
   hiddenAt       DateTime? // P20 — set = excluded from public list; 404 for non-author non-admin
@@ -122,6 +129,10 @@ model Pamphlet {
   // PL-11/PL-12 (ADR-0019) — course/session linkage
   courseLinks  CoursePamphlet[]
   sessionLinks SessionPamphlet[]
+
+  // ADR-0026 — community feedback rows + the one pending slot per taxonomy field
+  feedbacks    PamphletFeedback[]
+  suggestions  PamphletSuggestion[]
 
   @@index([grade, subject])
   @@index([authorId])
@@ -875,4 +886,52 @@ model SessionPamphlet {
 
   @@id([sessionId, pamphletId])
   @@index([pamphletId])
+}
+
+// ===================== P99 / ADR-0026 — community feedback =====================
+
+// One row per reader per question per pamphlet (question keys are code-defined
+// in constants.ts, so adding a question never needs a data migration). value is
+// a JSON string: a single option ("بله") or an array (multi-select flaws). The
+// vote is editable forever (upsert); evidence is the reading witness
+// ({ readingSeconds, scrollPercent }) that qualifies the vote for aggregation.
+model PamphletFeedback {
+  id          String   @id @default(cuid())
+  pamphletId  String
+  userId      String
+  questionKey String // HELPFUL | SUBJECT | DIFFICULTY | METHOD | FLAWS
+  value       String // JSON: string | string[]
+  evidence    String? // JSON { readingSeconds, scrollPercent }
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  pamphlet Pamphlet @relation(fields: [pamphletId], references: [id], onDelete: Cascade)
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([pamphletId, userId, questionKey])
+  @@index([pamphletId])
+  @@index([userId, updatedAt])
+}
+
+// The single decision slot per taxonomy field (subject / teachingMethod /
+// difficulty). Lifecycle: PENDING (created when the community's majority hits
+// the threshold) → APPLIED (author confirmed, or the 14-day deadline sweep fired)
+// or DISMISSED (author declined). A dismissed/applied slot only reopens after
+// FEEDBACK_REOPEN_VOTE_GAP new valid votes, via lastVoteCount.
+model PamphletSuggestion {
+  id             String    @id @default(cuid())
+  pamphletId     String
+  field          String // "subject" | "teachingMethod" | "difficulty"
+  proposedValue  String
+  validVoteCount Int      @default(0) // valid votes at the time of the proposal
+  status         String    @default("PENDING") // PENDING | APPLIED | DISMISSED
+  resolvedAt     DateTime?
+  resolvedById   String? // plain id (provenance, no FK — same pattern as OcrDraft)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  pamphlet Pamphlet @relation(fields: [pamphletId], references: [id], onDelete: Cascade)
+
+  @@unique([pamphletId, field])
+  @@index([status])
 }

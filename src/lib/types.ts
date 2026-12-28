@@ -11,6 +11,8 @@ export interface PublicUser {
   role: string;
   /** P10 — founder-only admin flag (drives the پنل مدیریت UI guard). */
   isAdmin?: boolean;
+  /** ADR-0026 — تعداد بازخورد معتبر؛ عنوان «بازخوردگزار فعال» از همین می‌آید. */
+  feedbackCount?: number;
   createdAt: string;
 }
 
@@ -159,10 +161,11 @@ export interface PamphletSummary {
   description?: string | null;
   grade: string;
   stage: string;
-  subject: string;
+  /** ADR-0026 — null = «نمی‌دانم — جامعه تصمیم بگیرد». */
+  subject: string | null;
   chapter?: string | null;
-  teachingMethod: string;
-  difficulty: string;
+  teachingMethod: string | null;
+  difficulty: string | null;
   viewCount: number;
   ratingAvg: number;
   ratingCount: number;
@@ -236,6 +239,55 @@ export interface PamphletDetail extends PamphletSummary {
   commentCount: number;
   isMine: boolean;
   myReview?: ReviewItem | null;
+  /** ADR-0026 — community feedback (public aggregate + viewer's own answers). */
+  feedback?: PamphletFeedbackView | null;
+  /** ADR-0026 — full distribution + pending suggestion, author/admin only. */
+  feedbackDistribution?: PamphletFeedbackDistribution | null;
+  /** ADR-0026 — pending community suggestions (author/admin only). */
+  feedbackSuggestions?: FeedbackSuggestion[];
+}
+
+// ===================== P99 / ADR-0026 — community feedback =====================
+
+export type FeedbackQuestionKey = "HELPFUL" | "SUBJECT" | "DIFFICULTY" | "METHOD" | "FLAWS";
+
+/** Per-question aggregate (public view: valid votes only, ≥ FEEDBACK_PUBLIC_MIN_VOTES). */
+export interface FeedbackQuestionSummary {
+  questionKey: FeedbackQuestionKey;
+  validCount: number;
+  /** top option (excluding «هنوز نمی‌دونم») when visible; null under the threshold. */
+  top: string | null;
+  /** share of top among counted votes, 0..100; null under the threshold. */
+  topPercent: number | null;
+  /** number of «هنوز نمی‌دونم» votes (SUBJECT only), always reported. */
+  unsureCount?: number;
+}
+
+/** What every reader sees on the pamphlet page. */
+export interface PamphletFeedbackView {
+  myAnswers: Partial<Record<FeedbackQuestionKey, string | string[]>>;
+  /** one line per question that passed the public threshold; may be empty. */
+  summary: FeedbackQuestionSummary[];
+  /** fields whose majority disagrees with the stored value (drives the card's step 2). */
+  conflicts: Array<"subject" | "teachingMethod" | "difficulty">;
+}
+
+/** Author/admin distribution: full counts per option, no individual voters. */
+export interface PamphletFeedbackDistribution {
+  questions: Array<{
+    questionKey: FeedbackQuestionKey;
+    validCount: number;
+    counts: Record<string, number>; // option → valid votes
+  }>;
+}
+
+/** A pending (or resolved) community suggestion for a taxonomy field. */
+export interface FeedbackSuggestion {
+  field: "subject" | "teachingMethod" | "difficulty";
+  proposedValue: string;
+  validVoteCount: number;
+  status: "PENDING" | "APPLIED" | "DISMISSED";
+  createdAt: string;
 }
 
 export type MRStatus = "OPEN" | "MERGED" | "REJECTED";
@@ -633,7 +685,8 @@ export type TeacherLessonCard = {
 export interface TeacherAnalyticsItem {
   id: string;
   title: string;
-  subject: string;
+  /** ADR-0026 — null = «نمی‌دانم — جامعه تصمیم بگیرد». */
+  subject: string | null;
   grade: string;
   stage: string;
   viewCount: number;
@@ -795,7 +848,8 @@ export type LibraryItem = {
   title: string;
   grade: string;
   stage: string;
-  subject: string;
+  /** ADR-0026 — null = «نمی‌دانم — جامعه تصمیم بگیرد». */
+  subject: string | null;
   authorName: string;
   source: string;
   addedAt: string;

@@ -42,6 +42,8 @@ interface Option {
 interface FilterGroupProps {
   label: string;
   value?: string;
+  /** برچسب نمایشی مقدار فعال در سرگروه (پیش‌فرض خودِ مقدار). */
+  valueLabel?: string;
   options: Option[];
   onPick: (value: string | undefined) => void;
   helper?: string;
@@ -49,7 +51,7 @@ interface FilterGroupProps {
 
 // P91.7 — each filter group is a collapsible disclosure: closed unless it has
 // an active value (or the user opened it in this session).
-function FilterGroup({ label, value, options, onPick, helper }: FilterGroupProps) {
+function FilterGroup({ label, value, valueLabel, options, onPick, helper }: FilterGroupProps) {
   const labelId = useId();
   const helperId = useId();
   const contentId = useId();
@@ -72,7 +74,7 @@ function FilterGroup({ label, value, options, onPick, helper }: FilterGroupProps
       >
         <span id={labelId}>{label}</span>
         <span className="flex items-center gap-1.5">
-          {value && <span className="text-foreground">{value}</span>}
+          {value && <span className="text-foreground">{valueLabel ?? value}</span>}
           <ChevronDown
             className={cn("size-4 transition-transform", open && "rotate-180")}
             aria-hidden="true"
@@ -297,6 +299,15 @@ export function FiltersPanel({
         value={params.difficulty}
         options={difficultyOptions}
         onPick={(v) => pick("difficulty", v)}
+      />
+
+      {/* ADR-0026 — فیلتر ویژهٔ جزوه‌های «نمی‌دانم» (جامعه تصمیم می‌گیرد) */}
+      <FilterGroup
+        label="در انتظار تشخیص جامعه"
+        value={params.awaitingCommunity}
+        valueLabel="فعال"
+        options={[{ value: "1", label: "فقط جزوه‌هایی که درس یا سطح یا روش‌شان «نمی‌دانم» است" }]}
+        onPick={(v) => onSet("awaitingCommunity", v === params.awaitingCommunity ? undefined : v)}
       />
 
       {/* sort — compact control */}

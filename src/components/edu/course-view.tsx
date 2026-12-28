@@ -199,7 +199,7 @@ export default function CourseView({ id }: { id: string }) {
   );
   // PL-11: pamphlets attached to this course (the access rule lives on the
   // pamphlet detail; this is only the entry list).
-  const coursePamphlets = useFetch<{ items: Array<{ id: string; title: string; grade: string; stage: string; subject: string }> }>(
+  const coursePamphlets = useFetch<{ items: Array<{ id: string; title: string; grade: string; stage: string; subject: string | null }> }>(
     () => api(`/courses/${id}/pamphlets`),
     [id]
   );
@@ -362,7 +362,7 @@ export default function CourseView({ id }: { id: string }) {
                       {pamphlet.title}
                     </a>
                     <span className="text-xs text-muted-foreground">
-                      {pamphlet.stage} · {pamphlet.grade} · {pamphlet.subject}
+                      {pamphlet.stage} · {pamphlet.grade} · {pamphlet.subject ?? "نمی‌دانم"}
                     </span>
                   </li>
                 ))}

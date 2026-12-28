@@ -42,12 +42,16 @@ export async function GET(req: Request) {
   });
 
   const nq = normalizePersian(query);
+  const awaitingCommunity = url.searchParams.get("awaitingCommunity") === "1";
   const filtered = rows.filter((p) => {
     if (grade && p.grade !== grade) return false;
     if (stage && p.stage !== stage) return false;
-    if (subject && p.subject !== subject) return false;
-    if (method && p.teachingMethod !== method) return false;
-    if (difficulty && p.difficulty !== difficulty) return false;
+    // ADR-0026 — value "unknown" matches «نمی‌دانم» (null) fields;
+    // "awaitingCommunity=1" matches pamphlets with any null taxonomy field.
+    if (subject && (subject === "unknown" ? p.subject !== null : p.subject !== subject)) return false;
+    if (method && (method === "unknown" ? p.teachingMethod !== null : p.teachingMethod !== method)) return false;
+    if (difficulty && (difficulty === "unknown" ? p.difficulty !== null : p.difficulty !== difficulty)) return false;
+    if (awaitingCommunity && (p.subject !== null && p.teachingMethod !== null && p.difficulty !== null)) return false;
     if (nq) {
       // ADR-0023 §8: search matches the plain text of the latest approved
       // version, so markup in LaTeX/Typst/HTML does not hide words or match
@@ -55,7 +59,7 @@ export async function GET(req: Request) {
       const latest = p.versions[0];
       const latestFormat = latest && isPamphletFormat(latest.format) ? latest.format : "markdown";
       const latestText = latest ? extractPlainText(latestFormat, latest.content) : "";
-      const fields = [p.title, p.description ?? "", p.subject, p.chapter ?? "", latestText];
+      const fields = [p.title, p.description ?? "", p.subject ?? "", p.chapter ?? "", latestText];
       // ADR-0012 — attachment extractedText is searchable too
       const attachmentText = p.attachments
         .map((a) => a.extractedText ?? "")
@@ -108,14 +112,16 @@ export async function POST(req: Request) {
   if (!grade) return fail("پایه تحصیلی انتخاب‌شده معتبر نیست");
   const stage = resolveStageForGrade(grade, body.stage);
   if (!isStage(stage)) return fail(stage);
-  const subject = oneOf(body.subject, SUBJECTS);
-  if (!subject) return fail("درس انتخاب‌شده معتبر نیست");
+  // ADR-0026 — the three taxonomy fields may be «نمی‌دانم» (empty → null); the
+  // community fills them later through feedback. Grade stays mandatory.
+  const subject = oneOf(body.subject, SUBJECTS) ?? null;
+  if (body.subject && !subject) return fail("درس انتخاب‌شده معتبر نیست");
   const chapter = asString(body.chapter)?.trim() ?? "";
   if (chapter.length > 120) return fail("نام فصل حداکثر ۱۲۰ نویسه است");
-  const teachingMethod = oneOf(body.teachingMethod, TEACHING_METHODS);
-  if (!teachingMethod) return fail("روش تدریس انتخاب‌شده معتبر نیست");
-  const difficulty = oneOf(body.difficulty, DIFFICULTIES);
-  if (!difficulty) return fail("سطح دشواری انتخاب‌شده معتبر نیست");
+  const teachingMethod = oneOf(body.teachingMethod, TEACHING_METHODS) ?? null;
+  if (body.teachingMethod && !teachingMethod) return fail("روش تدریس انتخاب‌شده معتبر نیست");
+  const difficulty = oneOf(body.difficulty, DIFFICULTIES) ?? null;
+  if (body.difficulty && !difficulty) return fail("سطح دشواری انتخاب‌شده معتبر نیست");
   let content = asString(body.content) ?? "";
   // ADR-0023 — format per version, default markdown for existing clients.
   const formatResult = resolveFormatInput(body.format);

@@ -14,6 +14,8 @@ export interface HomeParams {
   subject?: string;
   method?: string;
   difficulty?: string;
+  /** ADR-0026 — "1" = فقط جزوه‌هایی که درس/روش/سطح «نمی‌دانم» دارند. */
+  awaitingCommunity?: string;
   /** newest | top | popular */
   sort?: string;
   page?: number;
@@ -123,7 +125,7 @@ export function parseHash(hash: string): Route {
     const params: HomeParams = {};
     const q = query.get("q")?.trim();
     if (q) params.q = q;
-    const keys = ["stage", "grade", "subject", "method", "difficulty", "sort"] as const;
+    const keys = ["stage", "grade", "subject", "method", "difficulty", "awaitingCommunity", "sort"] as const;
     for (const key of keys) {
       const value = query.get(key);
       if (value) params[key] = value;
@@ -250,6 +252,7 @@ export function homeHash(params: HomeParams): string {
   if (params.subject) query.set("subject", params.subject);
   if (params.method) query.set("method", params.method);
   if (params.difficulty) query.set("difficulty", params.difficulty);
+  if (params.awaitingCommunity) query.set("awaitingCommunity", params.awaitingCommunity);
   if (params.sort && params.sort !== "newest") query.set("sort", params.sort);
   if (params.page && params.page > 1) query.set("page", String(params.page));
   const qs = query.toString();

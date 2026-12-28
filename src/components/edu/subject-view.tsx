@@ -33,7 +33,9 @@ export default function SubjectView({ subject }: { subject: string }) {
     const items = list.data?.items ?? [];
     const by = new Map<string, typeof items>();
     for (const p of items) {
-      const key = mode === "grade" ? p.grade : p.teachingMethod;
+      // ADR-0026 — «نمی‌دانم» fields group under a distinct bucket label
+      const key =
+        mode === "grade" ? p.grade : p.teachingMethod ?? "نمی‌دانم";
       const bucket = by.get(key) ?? [];
       bucket.push(p);
       by.set(key, bucket);

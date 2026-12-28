@@ -12,6 +12,11 @@ export function faNumber(n: number): string {
   return toFaDigits(new Intl.NumberFormat("en-US").format(Math.round(n)));
 }
 
+/** Persian percent, e.g. «۸۵٪». */
+export function faPercent(n: number): string {
+  return `${toFaDigits(Math.round(n))}٪`;
+}
+
 /** Persian (Jalali) date, e.g. «۲۳ مهر ۱۴۰۴». */
 export function faDate(iso: string | Date): string {
   const d = typeof iso === "string" ? new Date(iso) : iso;

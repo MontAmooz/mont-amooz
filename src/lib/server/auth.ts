@@ -132,6 +132,7 @@ export async function getCurrentUser() {
 export function toPublicUser(u: {
   id: string; fullName: string; title?: string | null; bio?: string | null;
   expertise?: string | null; role: string; isAdmin?: boolean; createdAt: Date;
+  feedbackCount?: number;
 }) {
   return {
     id: u.id,
@@ -141,6 +142,8 @@ export function toPublicUser(u: {
     expertise: u.expertise,
     role: u.role,
     isAdmin: u.isAdmin ?? false,
+    // ADR-0026 — drives the «بازخوردگزار فعال» title (25+ valid feedbacks)
+    feedbackCount: u.feedbackCount ?? 0,
     createdAt: u.createdAt.toISOString(),
   };
 }
