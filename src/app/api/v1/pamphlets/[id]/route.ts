@@ -114,6 +114,11 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
 
   const response = ok({
     ...summary,
+    // review N6 — the sweep may have applied a suggestion moments ago; the
+    // re-read taxonomy is fresher than the row loaded at the top of the handler
+    subject: taxonomy ? taxonomy.subject : summary.subject,
+    teachingMethod: taxonomy ? taxonomy.teachingMethod : summary.teachingMethod,
+    difficulty: taxonomy ? taxonomy.difficulty : summary.difficulty,
     versionCount: visibleVersions.length,
     hasAttachment: visibleAttachments.length > 0,
     attachmentType: newestAttachment ? attachmentExt(newestAttachment.contentType) : null,
