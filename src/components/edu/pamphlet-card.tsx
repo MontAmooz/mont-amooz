@@ -3,7 +3,7 @@
 // مُنت‌آموز — pamphlet summary card (grid item everywhere: home browse, profiles).
 
 import { Eye, GitFork, History } from "lucide-react";
-import { DIFFICULTY_STYLES, METHOD_STYLES } from "@/lib/constants";
+import { DIFFICULTY_STYLES, METHOD_STYLES, PAMPHLET_UNKNOWN_BADGE, UNKNOWN_FIELD_STYLE } from "@/lib/constants";
 import { faNumber, faRating } from "@/lib/format";
 import type { PamphletSummary } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -23,18 +23,22 @@ export function PamphletCard({ pamphlet }: { pamphlet: PamphletSummary }) {
         <span
           className={cn(
             "border px-2 py-0.5 text-xs font-bold",
-            METHOD_STYLES[p.teachingMethod] ?? "border-border bg-muted text-muted-foreground"
+            p.teachingMethod
+              ? (METHOD_STYLES[p.teachingMethod] ?? "border-border bg-muted text-muted-foreground")
+              : UNKNOWN_FIELD_STYLE
           )}
         >
-          {p.teachingMethod}
+          {p.teachingMethod ?? PAMPHLET_UNKNOWN_BADGE}
         </span>
         <span
           className={cn(
             "border px-2 py-0.5 text-xs font-bold",
-            DIFFICULTY_STYLES[p.difficulty] ?? "border-border bg-muted text-muted-foreground"
+            p.difficulty
+              ? (DIFFICULTY_STYLES[p.difficulty] ?? "border-border bg-muted text-muted-foreground")
+              : UNKNOWN_FIELD_STYLE
           )}
         >
-          {p.difficulty}
+          {p.difficulty ?? PAMPHLET_UNKNOWN_BADGE}
         </span>
         {p.forkedFromTitle && (
           <span className="inline-flex items-center gap-1 border border-border bg-muted px-2 py-0.5 text-xs font-bold text-muted-foreground">
@@ -58,7 +62,7 @@ export function PamphletCard({ pamphlet }: { pamphlet: PamphletSummary }) {
         <div className="min-w-0">
           <p className="truncate text-sm font-bold">{p.author.fullName}</p>
           <p className="truncate text-xs text-muted-foreground">
-            {p.stage} · {p.grade} · {p.subject}
+            {p.stage} · {p.grade} · {p.subject ?? "نمی‌دانم"}
           </p>
         </div>
       </div>
