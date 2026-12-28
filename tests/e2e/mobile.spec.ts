@@ -160,6 +160,9 @@ test("dark mobile shell: bottom nav with four tabs and dark canvas at 390px", as
 });
 
 test("reader hides the bottom nav; desktop keeps light canvas and no bottom nav", async ({ page }) => {
+  // P100 added the root error route chunks; the second cold navigation on the
+  // local Next dev stack can take ~50s, so keep this test above the default 45s.
+  test.setTimeout(90000);
   await page.goto("/");
   await page.locator('a[href^="#/pamphlet/"]').first().waitFor({ timeout: 20000 });
   await page.locator('a[href^="#/pamphlet/"]').first().click();
