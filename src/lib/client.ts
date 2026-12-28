@@ -5,12 +5,34 @@ const BASE = "/api/v1";
 
 export class ApiError extends Error {
   status: number;
+  /** True when the browser is offline (status 0); false for other failures. */
+  offline: boolean;
 
-  constructor(message: string, status: number) {
+  constructor(message: string, status: number, offline = false) {
     super(message);
     this.name = "ApiError";
     this.status = status;
+    this.offline = offline;
   }
+}
+
+type UnauthorizedListener = () => void;
+const unauthorizedListeners = new Set<UnauthorizedListener>();
+
+/** Subscribe to global 401s (expired session). Returns an unsubscribe function. */
+export function onUnauthorized(listener: UnauthorizedListener): () => void {
+  unauthorizedListeners.add(listener);
+  return () => {
+    unauthorizedListeners.delete(listener);
+  };
+}
+
+/** Auth endpoints answer 401 for their own form error (e.g. wrong password). */
+const AUTH_401_EXEMPT = /^\/auth\/(login|register|reset\/confirm)(\/|$)/;
+
+function notifyUnauthorized(path: string): void {
+  if (AUTH_401_EXEMPT.test(path)) return;
+  for (const listener of [...unauthorizedListeners]) listener();
 }
 
 /** Human-readable Persian fallback per HTTP status. */
@@ -26,8 +48,12 @@ function fallbackMessage(status: number): string {
       return "موردی که دنبالش بودید پیدا نشد.";
     case 409:
       return "این مورد از قبل وجود دارد.";
+    case 429:
+      return "درخواست‌ها بیش از حد مجاز است؛ کمی صبر کن و دوباره تلاش کن.";
     case 500:
       return "خطای سرور؛ لطفاً کمی بعد دوباره تلاش کنید.";
+    case 503:
+      return "سرویس موقتاً در دسترس نیست؛ کمی بعد دوباره تلاش کن.";
     default:
       return "خطای نامشخص در ارتباط با سرور.";
   }
@@ -60,7 +86,14 @@ export async function api<T>(path: string, options: ApiOptions = {}): Promise<T>
       signal,
     });
   } catch {
-    throw new ApiError("ارتباط با سرور برقرار نشد؛ لطفاً اتصال خود را بررسی کنید.", 0);
+    const offline = typeof navigator !== "undefined" && navigator.onLine === false;
+    throw new ApiError(
+      offline
+        ? "اتصال به اینترنت قطع است؛ برای ادامه اتصال خود را بررسی کن."
+        : "ارتباط با سرور برقرار نشد؛ اتصال خود را بررسی کن و دوباره تلاش کن.",
+      0,
+      offline
+    );
   }
 
   let data: unknown = null;
@@ -81,6 +114,7 @@ export async function api<T>(path: string, options: ApiOptions = {}): Promise<T>
       typeof (data as { error: unknown }).error === "string"
         ? (data as { error: string }).error
         : fallbackMessage(res.status);
+    if (res.status === 401) notifyUnauthorized(path);
     throw new ApiError(message, res.status);
   }
 

@@ -1,5 +1,14 @@
 // GET /api/v1/pamphlets/[id] — PamphletDetail (increments viewCount)
 import { db } from "@/lib/db";
+import { FEEDBACK_QUESTIONS, FEEDBACK_PUBLIC_MIN_VOTES, type FeedbackQuestionKey } from "@/lib/constants";
+import {
+  aggregateField,
+  autoApplyExpired,
+  conflictsWithStored,
+  countValidVotes,
+  parseFeedbackJson,
+  type FeedbackRow,
+} from "@/lib/server/feedback";
 import { getCurrentUser } from "@/lib/server/auth";
 import { signedDownloadUrl, signedHtmlUrl } from "@/lib/server/storage";
 import { canReadPamphlet } from "@/lib/server/access";
@@ -70,6 +79,17 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   // PL-07 (ADR-0018): the public sees only approved versions; the author and
   // admins also see drafts (labelled «پیش‌نویس» in the UI).
   const canSeeDrafts = !!user && (user.id === p.authorId || user.isAdmin);
+  const isAuthorOrAdmin = canSeeDrafts;
+
+  // ADR-0026 — feedback aggregate + (author/admin) full distribution.
+  const feedbackRows = await db.pamphletFeedback.findMany({
+    where: { pamphletId: id },
+    select: { userId: true, questionKey: true, value: true, evidence: true },
+  });
+  // lazy deadline sweep (fire-and-forget): a PENDING suggestion past the 14-day
+  // author deadline auto-applies — ADR-0026 §5 (per-pamphlet lazy sweep)
+  void autoApplyExpired(id).catch(() => undefined);
+
   const visibleVersions = canSeeDrafts ? p.versions : p.versions.filter((v) => v.approvedAt !== null);
   const visibleVersionIds = new Set(visibleVersions.map((v) => v.id));
   const visibleAttachments = p.attachments.filter(
@@ -120,9 +140,106 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
     commentCount,
     isMine: !!user && user.id === p.authorId,
     myReview: myReviewRow ? toReviewItem(myReviewRow, user?.id ?? null) : null,
+    feedback: buildFeedbackView(feedbackRows, user?.id ?? null, p),
+    feedbackDistribution: isAuthorOrAdmin
+      ? buildFeedbackDistribution(feedbackRows)
+      : null,
+    feedbackSuggestions: isAuthorOrAdmin ? await pendingSuggestions(id) : [],
   });
   // PL-14: version content must never be served from a browser/intermediary
   // cache - a stale copy would look like the latest version (risk R2).
   response.headers.set("Cache-Control", "private, no-store");
   return response;
+}
+
+// ---------- ADR-0026 — feedback response builders ----------
+
+type FeedbackSelectRow = {
+  userId: string;
+  questionKey: string;
+  value: string;
+  evidence: string | null;
+};
+
+type PamphletTaxonomy = {
+  subject: string | null;
+  teachingMethod: string | null;
+  difficulty: string | null;
+};
+
+/** Public per-question aggregate line, shown only past the public threshold. */
+function buildFeedbackSummary(rows: FeedbackSelectRow[]) {
+  const summary: Array<{
+    questionKey: FeedbackQuestionKey;
+    validCount: number;
+    top: string | null;
+    topPercent: number | null;
+    unsureCount?: number;
+  }> = [];
+  for (const def of Object.values(FEEDBACK_QUESTIONS)) {
+    const agg = aggregateField(rows, def.key);
+    if (agg.validCount < FEEDBACK_PUBLIC_MIN_VOTES) continue;
+    const entry: (typeof summary)[number] = {
+      questionKey: def.key,
+      validCount: agg.validCount,
+      top: agg.top,
+      topPercent: agg.topPercent,
+    };
+    if (def.key === "SUBJECT") {
+      entry.unsureCount = countValidVotes(rows, def.key).unsureCount;
+    }
+    summary.push(entry);
+  }
+  return summary;
+}
+
+/** Public feedback view: aggregate lines + the viewer's own editable answers. */
+function buildFeedbackView(
+  rows: FeedbackSelectRow[],
+  viewerId: string | null,
+  pamphlet: PamphletTaxonomy
+) {
+  const summary = buildFeedbackSummary(rows);
+  const conflicts = (Object.values(FEEDBACK_QUESTIONS) as Array<(typeof FEEDBACK_QUESTIONS)[FeedbackQuestionKey]>)
+    .filter((def) => def.field)
+    .map((def) => {
+      const agg = aggregateField(rows, def.key);
+      const field = def.field as keyof PamphletTaxonomy;
+      return conflictsWithStored(agg, pamphlet[field]) ? field : null;
+    })
+    .filter((f): f is keyof PamphletTaxonomy => f !== null);
+  const myAnswers: Record<string, string | string[]> = {};
+  if (viewerId) {
+    for (const row of rows) {
+      if (row.userId !== viewerId) continue;
+      const parsed = parseFeedbackJson(row.value);
+      if (parsed !== null) myAnswers[row.questionKey] = parsed;
+    }
+  }
+  return { myAnswers, summary, conflicts };
+}
+
+/** Author/admin distribution: full counts per option, no individual voters. */
+function buildFeedbackDistribution(rows: FeedbackSelectRow[]) {
+  return {
+    questions: Object.values(FEEDBACK_QUESTIONS).map((def) => {
+      const { counts, validCount } = countValidVotes(rows, def.key);
+      return { questionKey: def.key, validCount, counts };
+    }),
+  };
+}
+
+/** Pending community suggestions for the author banner. */
+async function pendingSuggestions(pamphletId: string) {
+  const rows = await db.pamphletSuggestion.findMany({
+    where: { pamphletId, status: "PENDING" },
+    orderBy: { createdAt: "asc" },
+  });
+  return rows.map((s) => ({
+    field: s.field as "subject" | "teachingMethod" | "difficulty",
+    proposedValue: s.proposedValue,
+    validVoteCount: s.validVoteCount,
+    status: s.status as "PENDING" | "APPLIED" | "DISMISSED",
+    createdAt: s.createdAt.toISOString(),
+  }));
 }
