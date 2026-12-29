@@ -50,7 +50,7 @@ describe("MR triggers", () => {
     const ownerNotes = await notifications(owner.cookie);
     const received = ownerNotes.find((n) => n.type === "MR_RECEIVED");
     expect(received).toBeTruthy();
-    expect(received!.body).toContain("پیشنهاد ادغام فرستاد");
+    expect(received!.body).toContain("پیشنهاد اصلاح فرستاد");
     expect(received!.linkUrl).toBe(`#/request/${mr.data.id}`);
     expect(received!.readAt).toBeNull();
 
@@ -58,10 +58,10 @@ describe("MR triggers", () => {
     expect(forkNotes.find((n) => n.type === "MR_RECEIVED")).toBeUndefined();
   });
 
-  test("MR approved → creator gets MR_REVIEWED with «تأیید شد»", async () => {
+  test("MR approved → creator gets MR_REVIEWED with «پذیرفته شد»", async () => {
     const owner = await registerUser(baseUrl());
     const forkUser = await registerUser(baseUrl());
-    const targetId = await createPamphlet(baseUrl(), owner.cookie, { title: "جزوهٔ ادغام‌شدنی" });
+    const targetId = await createPamphlet(baseUrl(), owner.cookie, { title: "جزوهٔ پذیرفتنی" });
     const forkId = await fork(forkUser.cookie, targetId);
     const mr = await api<{ id: string }>(baseUrl(), "/api/v1/merge-requests", {
       method: "POST",
@@ -79,7 +79,7 @@ describe("MR triggers", () => {
     const notes = await notifications(forkUser.cookie);
     const reviewed = notes.find((n) => n.type === "MR_REVIEWED");
     expect(reviewed).toBeTruthy();
-    expect(reviewed!.title).toContain("تأیید شد");
+    expect(reviewed!.title).toContain("پذیرفته شد");
   });
 
   test("MR rejected → creator gets MR_REVIEWED with «رد شد»", async () => {

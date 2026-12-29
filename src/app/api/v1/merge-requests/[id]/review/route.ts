@@ -43,12 +43,12 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       },
     },
   });
-  if (!mr) return fail("پیشنهاد ادغام پیدا نشد", 404);
+  if (!mr) return fail("پیشنهاد اصلاح پیدا نشد", 404);
   if (mr.target.authorId !== user.id) {
-    return fail("فقط نویسندهٔ جزوهٔ اصلی می‌تواند تصمیم بگیرد", 403);
+    return fail("فقط نویسندهٔ جزوهٔ اصلی می‌تواند پیشنهاد را تصمیم بگیرد", 403);
   }
   if (mr.status !== "OPEN") {
-    return fail("این پیشنهاد ادغام قبلاً بررسی شده است", 400);
+    return fail("این پیشنهاد قبلاً بررسی شده است", 400);
   }
 
   // ----- reject -----
@@ -62,7 +62,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       userId: mr.source.authorId,
       actorId: user.id,
       type: "MR_REVIEWED",
-      title: "پیشنهاد ادغام شما رد شد",
+      title: "پیشنهاد شما رد شد",
       body: `«${user.fullName}» پیشنهاد شما برای «${mr.title}» را رد کرد`,
       linkUrl: `#/request/${id}`,
       relatedId: id,
@@ -79,7 +79,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const targetFormat = mr.target.versions[0]?.format ?? "markdown";
   if (sourceFormat !== targetFormat) {
     return fail(
-      "تغییر قالب در درخواست ادغام پشتیبانی نمی‌شود؛ نسخهٔ جدید را با همان قالب ثبت کنید یا مستقیم ویرایش کنید",
+      "تغییر قالب در پیشنهاد پشتیبانی نمی‌شود؛ نسخهٔ جدید را با همان قالب ثبت کنید یا مستقیم ویرایش کنید",
       400
     );
   }
@@ -103,7 +103,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
         versionNumber: nextNumber,
         content: sourceContent,
         format: targetFormat,
-        changeSummary: `ادغام پیشنهاد «${mr.title}»`,
+        changeSummary: `اصلاح پذیرفته‌شده: «${mr.title}»`,
         createdById: mr.source.authorId,
         // ADR-0018: the target's content owner approves the merged version.
         ...approvalFor(mr.target.authorId),
@@ -136,8 +136,8 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     userId: mr.source.authorId,
     actorId: user.id,
     type: "MR_REVIEWED",
-    title: "پیشنهاد ادغام شما تأیید شد",
-    body: `«${user.fullName}» پیشنهاد شما برای «${mr.title}» را تأیید و ادغام کرد`,
+    title: "پیشنهاد شما پذیرفته شد",
+    body: `«${user.fullName}» پیشنهاد شما برای «${mr.title}» را پذیرفت و نسخهٔ تازه ثبت شد`,
     linkUrl: `#/request/${id}`,
     relatedId: id,
     relatedType: "mr",

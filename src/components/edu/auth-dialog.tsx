@@ -169,7 +169,7 @@ export function AuthDialog() {
       setWebsiteHoneypot("");
       toast({
         title: `خوش آمدید ${user.fullName}!`,
-        description: "حالا می‌توانید جزوه بگذارید، فورک کنید و بازخورد بدهید.",
+        description: "حالا می‌توانید جزوه بگذارید، پیشنهاد اصلاح بدهید و بازخورد ثبت کنید.",
       });
     } catch (err) {
       setError(err instanceof Error ? err.message : "خطای نامشخص رخ داد.");

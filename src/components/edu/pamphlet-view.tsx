@@ -1,9 +1,9 @@
 "use client";
 
-// مُنت‌آموز — pamphlet detail view: header, actions (fork/edit/propose-merge),
-// GitHub-style tabs: محتوا / پیوست‌ها / تاریخچه / مشارکت‌کنندگان / بازخوردها / درخواست‌های ادغام.
+// مُنت‌آموز — pamphlet detail view: header, actions (پیشنهاد اصلاح / ساخت نسخهٔ خودم),
+// tabs: محتوا / پیوست‌ها / نسخه‌ها / نویسندگان و کمک‌کننده‌ها / بازخوردها / پیشنهادهای اصلاح / پرسش و پاسخ.
 
-import { GitMerge, Pencil, PencilLine, CopyPlus, Star, ThumbsDown, ThumbsUp, ArrowRight, Eye, FileScan, Flag, GitFork, History, Paperclip, Download, Trash2 } from "lucide-react";
+import { Pencil, PencilLine, CopyPlus, Star, ThumbsDown, ThumbsUp, ArrowRight, Eye, FileScan, Flag, History, Paperclip, Download, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import {
   AlertDialog,
@@ -685,7 +685,7 @@ export function PamphletView({ id }: { id: string }) {
     if (!p?.forkedFromId) return;
     if (mrTitle.trim().length < 5) {
       toast({
-        title: "عنوان درخواست خیلی کوتاه است",
+        title: "عنوان پیشنهاد خیلی کوتاه است",
         description: "در ۵ کلمه بگویید چه چیزی را بهبود داده‌اید.",
         variant: "destructive",
       });
@@ -703,8 +703,8 @@ export function PamphletView({ id }: { id: string }) {
         },
       });
       toast({
-        title: "درخواست ادغام ثبت شد",
-        description: "نویسندهٔ جزوهٔ اصلی تغییرات شما را بررسی خواهد کرد.",
+        title: "پیشنهاد شما ثبت شد",
+        description: "نویسندهٔ جزوهٔ اصلی تغییرات نسخهٔ مستقل تو را بررسی خواهد کرد.",
       });
       setMrOpen(false);
       navigate(`#/request/${mrId}`);
@@ -919,8 +919,8 @@ export function PamphletView({ id }: { id: string }) {
           <span className="oeg-mono">{faNumber(p.viewCount)}</span> بازدید
         </span>
         <span className="flex items-center gap-1.5">
-          <GitFork className="size-4 text-muted-foreground" aria-hidden="true" />
-          <span className="oeg-mono">{faNumber(p.forkCount)}</span> فورک
+          <CopyPlus className="size-4 text-muted-foreground" aria-hidden="true" />
+          <span className="oeg-mono">{faNumber(p.forkCount)}</span> نسخهٔ مستقل
         </span>
         <span className="flex items-center gap-1.5">
           <History className="size-4 text-muted-foreground" aria-hidden="true" />
@@ -928,8 +928,8 @@ export function PamphletView({ id }: { id: string }) {
         </span>
         {p.openMergeRequestCount > 0 && (
           <span className="flex items-center gap-1.5 border-2 border-gold bg-gold/15 px-2 py-0.5 text-xs font-bold text-[#8a6a24] max-lg:text-[#E8C97A]">
-            <GitMerge className="size-4" aria-hidden="true" />
-            {faNumber(p.openMergeRequestCount)} درخواست ادغام باز
+            <PencilLine className="size-4" aria-hidden="true" />
+            {faNumber(p.openMergeRequestCount)} پیشنهاد نسخهٔ مستقل باز
           </span>
         )}
       </div>
@@ -998,7 +998,7 @@ export function PamphletView({ id }: { id: string }) {
                 onClick={() => setMrOpen(true)}
                 className="h-11 border-2 border-gold font-black text-[#8a6a24] max-lg:text-[#E8C97A] hover:bg-gold/10 md:h-10"
               >
-                <GitMerge className="size-4" aria-hidden="true" /> پیشنهاد ادغام با نسخهٔ اصلی
+                <PencilLine className="size-4" aria-hidden="true" /> فرستادن پیشنهاد به جزوهٔ اصلی
               </Button>
             )}
           </>
@@ -1088,7 +1088,7 @@ export function PamphletView({ id }: { id: string }) {
             value="history"
             className="rounded-none border-b-2 border-transparent px-4 py-3 text-sm font-bold text-muted-foreground data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-primary data-[state=active]:shadow-none"
           >
-            تاریخچه
+            نسخه‌ها
             <span className="oeg-mono ms-1 bg-muted px-1.5 text-xs">
               {faNumber(p.versions.length)}
             </span>
@@ -1097,7 +1097,7 @@ export function PamphletView({ id }: { id: string }) {
             value="contributors"
             className="rounded-none border-b-2 border-transparent px-4 py-3 text-sm font-bold text-muted-foreground data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-primary data-[state=active]:shadow-none"
           >
-            مشارکت‌کنندگان
+            نویسندگان و کمک‌کننده‌ها
             <span className="oeg-mono ms-1 bg-muted px-1.5 text-xs">
               {faNumber(p.contributors.length)}
             </span>
@@ -1275,11 +1275,11 @@ export function PamphletView({ id }: { id: string }) {
           </TabsContent>
         )}
 
-        {/* تاریخچه */}
+        {/* نسخه‌ها (زبان ساده — ADR-0028 §۸؛ بازچینی کامل در P104.5) */}
         <TabsContent value="history" className="mt-4">
           <div className="mb-3 flex justify-end">
             <Button variant="outline" size="sm" asChild className="h-9 border-2 border-edge font-bold">
-              <a href={`#/pamphlet/${p.id}/history`}>صفحهٔ کامل تاریخچه و مقایسه</a>
+              <a href={`#/pamphlet/${p.id}/history`}>همهٔ نسخه‌ها و مقایسه</a>
             </Button>
           </div>
           {sortedVersions.length === 0 ? (
@@ -1289,7 +1289,7 @@ export function PamphletView({ id }: { id: string }) {
               {sortedVersions.map((v) => (
                 <li key={v.id} className="flex flex-wrap items-center gap-3 p-4">
                   <span className="oeg-mono border-2 border-edge bg-muted px-2 py-1 text-xs font-bold">
-                    v{toFaDigits(v.versionNumber)}
+                    نسخهٔ {toFaDigits(v.versionNumber)}
                   </span>
                   {v.approvedAt === null ? (
                     <span className="border border-danger px-1.5 py-0.5 text-[11px] font-black text-danger">
@@ -1301,7 +1301,7 @@ export function PamphletView({ id }: { id: string }) {
                     </span>
                   )}
                   <span className="min-w-0 flex-1 text-sm font-medium leading-6">
-                    {v.changeSummary || <span className="text-muted-foreground">بدون توضیح تغییرات</span>}
+                    {v.changeSummary || <span className="text-muted-foreground">توضیحی ثبت نشده</span>}
                   </span>
                   <span className="text-xs text-muted-foreground">
                     {v.createdBy.fullName} · {faRelative(v.createdAt)}
@@ -1312,14 +1312,14 @@ export function PamphletView({ id }: { id: string }) {
           )}
         </TabsContent>
 
-        {/* مشارکت‌کنندگان */}
+        {/* نویسندگان و کمک‌کننده‌ها */}
         <TabsContent value="contributors" className="mt-4">
           <div className="border-2 border-edge bg-card p-4 md:p-6">
             <h3 className="font-black">
               سهم مالکیت فکری — جمع: <span className="oeg-mono text-primary">۱۰۰٪</span>
             </h3>
             <p className="mt-1 text-xs leading-6 text-muted-foreground">
-              سهم هر نفر بر اساس خطوط محتوای نوشته‌شده (جزوهٔ اولیه، نسخه‌های جدید و ادغام‌های تأییدشده) محاسبه می‌شود.
+              سهم هر نفر بر اساس محتوای نوشته‌شده حساب می‌شود: جزوهٔ اولیه، نسخه‌های جدید و اصلاح‌های پذیرفته‌شده.
             </p>
             <div className="mt-6 space-y-5">
               {p.contributors.map((c) => (
@@ -1583,15 +1583,15 @@ export function PamphletView({ id }: { id: string }) {
       <Dialog open={mrOpen} onOpenChange={setMrOpen}>
         <DialogContent className="border-2 border-edge sm:max-w-md">
           <DialogHeader>
-            <DialogTitle className="text-xl font-black">پیشنهاد ادغام با جزوهٔ اصلی</DialogTitle>
+            <DialogTitle className="text-xl font-black">فرستادن پیشنهاد به جزوهٔ اصلی</DialogTitle>
             <DialogDescription>
-              تغییرات شما برای بررسی به نویسندهٔ «{p.forkedFromTitle ?? "جزوهٔ اصلی"}» ارسال می‌شود؛
-              در صورت تأیید، سهم شما در جزوهٔ اصلی ثبت خواهد شد.
+              تغییرات نسخهٔ مستقل تو برای بررسی به نویسندهٔ «{p.forkedFromTitle ?? "جزوهٔ اصلی"}» ارسال می‌شود؛
+              در صورت تأیید، نام تو کنار نسخهٔ تازهٔ جزوهٔ اصلی می‌ماند.
             </DialogDescription>
           </DialogHeader>
           <form className="space-y-4" onSubmit={submitMergeRequest}>
             <div className="space-y-1.5">
-              <Label htmlFor="mr-title" className="text-sm font-black">عنوان درخواست</Label>
+              <Label htmlFor="mr-title" className="text-sm font-black">عنوان پیشنهاد</Label>
               <Input
                 id="mr-title"
                 value={mrTitle}
@@ -1601,7 +1601,7 @@ export function PamphletView({ id }: { id: string }) {
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="mr-desc" className="text-sm font-black">توضیح تغییرات (اختیاری)</Label>
+              <Label htmlFor="mr-desc" className="text-sm font-black">توضیح (اختیاری)</Label>
               <Textarea
                 id="mr-desc"
                 value={mrDesc}
@@ -1616,7 +1616,7 @@ export function PamphletView({ id }: { id: string }) {
                 disabled={mrBusy}
                 className="h-11 w-full border-2 border-edge font-black md:h-10 sm:w-auto"
               >
-                {mrBusy && <Spinner />} <GitMerge className="size-4" aria-hidden="true" /> ثبت درخواست ادغام
+                {mrBusy && <Spinner />} <PencilLine className="size-4" aria-hidden="true" /> فرستادن پیشنهاد
               </Button>
             </DialogFooter>
           </form>

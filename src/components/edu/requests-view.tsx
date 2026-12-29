@@ -2,7 +2,7 @@
 
 // مُنت‌آموز — merge requests list view with status filter tabs.
 
-import { ArrowLeft, GitPullRequest } from "lucide-react";
+import { ArrowLeft, PencilLine } from "lucide-react";
 import { useState } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -16,15 +16,15 @@ type StatusFilter = "" | MRStatus;
 
 const EMPTY_MESSAGES: Record<StatusFilter, { title: string; description: string }> = {
   "": {
-    title: "هنوز درخواست ادغامی ثبت نشده است",
-    description: "وقتی معلمی جزوه‌ای را فورک و بهبود دهد، درخواست ادغامش اینجا ظاهر می‌شود.",
+    title: "هنوز پیشنهاد نسخهٔ مستقلی ثبت نشده است",
+    description: "وقتی معلمی با «ساخت نسخهٔ خودم» رونوشتی بهبود دهد و پیشنهادش را بفرستد، همین‌جا ظاهر می‌شود.",
   },
   OPEN: {
-    title: "درخواست ادغام بازی وجود ندارد",
-    description: "همهٔ درخواست‌ها بررسی شده‌اند؛ حالا وقت فورک کردن و بهبود جزوه‌هاست!",
+    title: "پیشنهاد بازی وجود ندارد",
+    description: "همهٔ پیشنهادها بررسی شده‌اند؛ حالا وقت ساختن نسخهٔ مستقل و بهبود جزوه‌هاست!",
   },
   MERGED: {
-    title: "هنوز ادغامی انجام نشده است",
+    title: "هنوز اصلاحی پذیرفته نشده است",
     description: "اولین بهبود جامعه را شما پیشنهاد دهید؛ تاریخ‌ساز شوید.",
   },
   REJECTED: {
@@ -43,9 +43,9 @@ export function RequestsView() {
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-10">
-      <h1 className="text-3xl font-black">درخواست‌های ادغام</h1>
+      <h1 className="text-3xl font-black">پیشنهادهای اصلاح</h1>
       <p className="mt-2 max-w-2xl text-sm leading-7 text-muted-foreground">
-        وقتی معلمی جزوه‌ای را فورک می‌کند و بهبود می‌دهد، می‌تواند تغییراتش را با «درخواست ادغام»
+        وقتی معلمی با «ساخت نسخهٔ خودم» رونوشت مستقل جزوه را بهبود می‌دهد، می‌تواند تغییراتش را با «پیشنهاد اصلاح»
         به جزوهٔ اصلی برگرداند؛ نویسندهٔ اصلی تغییرات را بررسی می‌کند و در صورت تأیید، نسخهٔ جدیدی
         از جزوه با ثبت سهم مشارکت‌کننده منتشر می‌شود.
       </p>
@@ -58,7 +58,7 @@ export function RequestsView() {
         <TabsList className="grid h-auto w-full grid-cols-4 p-0 sm:w-fit">
           <TabsTrigger value="" className="h-11 font-bold">همه</TabsTrigger>
           <TabsTrigger value="OPEN" className="h-11 font-bold">باز</TabsTrigger>
-          <TabsTrigger value="MERGED" className="h-11 font-bold">ادغام‌شده</TabsTrigger>
+          <TabsTrigger value="MERGED" className="h-11 font-bold">پذیرفته‌شده</TabsTrigger>
           <TabsTrigger value="REJECTED" className="h-11 font-bold">ردشده</TabsTrigger>
         </TabsList>
       </Tabs>
@@ -81,7 +81,7 @@ export function RequestsView() {
                   className="block border-2 border-edge bg-card p-4 transition-all duration-150 hover:-translate-y-0.5 hover:border-primary focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 md:p-5"
                 >
                   <div className="flex flex-wrap items-center gap-2">
-                    <GitPullRequest className="size-5 text-muted-foreground" aria-hidden="true" />
+                    <PencilLine className="size-5 text-muted-foreground" aria-hidden="true" />
                     <MRStatusBadge status={mr.status} />
                     <h2 className="min-w-0 flex-1 font-black leading-6">{mr.title}</h2>
                   </div>

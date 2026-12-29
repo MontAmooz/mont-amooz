@@ -4,7 +4,7 @@
 // Filter tabs (همه / خوانده‌نشده), pagination, mark-all-read; each row links
 // to its notification target and marks it read on click.
 
-import { BookOpenCheck, Calendar, History, CheckCircle, ClipboardCheck, Flag, GitMerge, GitPullRequest, MessageCircle, MessageSquare, ShoppingBag, UserPlus } from "lucide-react";
+import { BookOpenCheck, Calendar, History, CheckCircle, ClipboardCheck, CopyPlus, Flag, PencilLine, MessageCircle, MessageSquare, ShoppingBag, UserPlus } from "lucide-react";
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -23,9 +23,16 @@ import { useEduStore } from "./store";
 function NotificationIcon({ type, unread }: { type: string; unread: boolean }) {
   switch (type) {
     case "MR_RECEIVED":
-      return <GitPullRequest className="size-4" aria-hidden="true" />;
+      return <CopyPlus className="size-4" aria-hidden="true" />;
     case "MR_REVIEWED":
-      return <GitMerge className="size-4" aria-hidden="true" />;
+      return <CheckCircle className="size-4" aria-hidden="true" />;
+    case "EDIT_SUGGESTION_RECEIVED":
+      return <PencilLine className="size-4" aria-hidden="true" />;
+    case "EDIT_SUGGESTION_DECIDED":
+    case "EDIT_SUGGESTION_AUTO_APPLIED":
+      return <CheckCircle className="size-4" aria-hidden="true" />;
+    case "EDIT_SUGGESTION_EXPIRED":
+      return <History className="size-4" aria-hidden="true" />;
     case "REVIEW_RECEIVED":
       return <MessageSquare className="size-4" aria-hidden="true" />;
     case "COMMENT_RECEIVED":
@@ -49,7 +56,7 @@ function NotificationIcon({ type, unread }: { type: string; unread: boolean }) {
     case "PAMPHLET_VERSION_PUBLISHED":
       return <History className="size-4" aria-hidden="true" />;
     default:
-      return <GitMerge className="size-4" aria-hidden="true" />;
+      return <CopyPlus className="size-4" aria-hidden="true" />;
   }
 }
 

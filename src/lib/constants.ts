@@ -116,7 +116,7 @@ export const ROLES = ["معلم", "دانش‌آموز", "تایپیست", "بر
 
 export const MR_STATUS_LABELS: Record<string, string> = {
   OPEN: "باز",
-  MERGED: "ادغام‌شده",
+  MERGED: "پذیرفته‌شده",
   REJECTED: "ردشده",
 };
 
@@ -231,7 +231,7 @@ export const SORT_OPTIONS = [
   { value: "newest", label: "جدیدترین" },
   { value: "top", label: "بهترین امتیاز" },
   { value: "popular", label: "پربازدیدترین" },
-  { value: "forks_desc", label: "پرفورک‌ترین" },
+  { value: "forks_desc", label: "پرنسخهٔ مستقل‌ترین" },
 ] as const;
 
 // ===================== Phase 2 — Teaching Marketplace =====================

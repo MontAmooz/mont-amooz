@@ -131,7 +131,7 @@ test.describe("responsive header", () => {
       await expect(nav.getByRole("link", { name: label })).toBeVisible();
     }
     await nav.getByRole("button", { name: "بیشتر" }).click();
-    for (const label of ["درس تعاملی", "کتابخانه", "ذخیره‌شده‌ها", "درخواست‌های ادغام"]) {
+    for (const label of ["درس تعاملی", "کتابخانه", "ذخیره‌شده‌ها", "پیشنهادهای اصلاح"]) {
       await expect(page.getByRole("menuitem", { name: label })).toBeVisible();
     }
     await page.getByRole("menuitem", { name: "درس تعاملی" }).click();

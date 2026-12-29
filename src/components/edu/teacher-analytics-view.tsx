@@ -5,7 +5,7 @@
 // Read-only dashboard over GET /users/me/analytics; every number is the same
 // signal the rest of the platform already shows, just gathered in one place.
 
-import { BarChart3, Eye, GitFork, GitMerge, FileText, Star } from "lucide-react";
+import { BarChart3, CopyPlus, Eye, PencilLine, FileText, Star } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { api } from "@/lib/client";
@@ -44,7 +44,7 @@ export default function TeacherAnalyticsView() {
             <BarChart3 className="size-7 text-primary" aria-hidden="true" /> آمار جزوه‌ها
           </h1>
           <p className="mt-2 text-sm leading-7 text-muted-foreground">
-            نگاهی به بازخورد و خوانندگان جزوه‌های شما — بازدید، فورک، بازخورد و ادغام‌ها.
+            نگاهی به بازخورد و خوانندگان جزوه‌های شما — بازدید، نسخهٔ مستقل، بازخورد و اصلاح‌های پذیرفته‌شده.
           </p>
         </div>
         <Button
@@ -79,7 +79,7 @@ export default function TeacherAnalyticsView() {
                 [
                   { icon: FileText, label: "جزوه", value: summary.pamphletCount },
                   { icon: Eye, label: "بازدید کل", value: summary.totalViews },
-                  { icon: GitFork, label: "فورک کل", value: summary.totalForks },
+                  { icon: CopyPlus, label: "نسخهٔ مستقل کل", value: summary.totalForks },
                   { icon: Star, label: "بازخورد کل", value: summary.totalReviews },
                 ] as const
               ).map((card, i) => (
@@ -107,9 +107,9 @@ export default function TeacherAnalyticsView() {
                     <th className="p-3 text-start font-black">جزوه</th>
                     <th className="p-3 text-start font-black">پایه / درس</th>
                     <th className="p-3 text-start font-black">بازدید</th>
-                    <th className="p-3 text-start font-black">فورک</th>
+                    <th className="p-3 text-start font-black">نسخهٔ مستقل</th>
                     <th className="p-3 text-start font-black">بازخورد</th>
-                    <th className="p-3 text-start font-black">ادغام</th>
+                    <th className="p-3 text-start font-black">اصلاح پذیرفته‌شده</th>
                     <th className="p-3 text-start font-black">آخرین به‌روزرسانی</th>
                   </tr>
                 </thead>
@@ -131,7 +131,7 @@ export default function TeacherAnalyticsView() {
                       <td className="oeg-mono p-3">
                         {p.mergeRequestCount > 0 ? (
                           <Badge variant="outline" className="border-2 border-gold bg-gold/10 px-1.5 font-bold text-[#8a6a24] max-lg:text-[#E8C97A]">
-                            <GitMerge className="me-1 size-3" aria-hidden="true" /> {faNumber(p.mergeRequestCount)}
+                            <PencilLine className="me-1 size-3" aria-hidden="true" /> {faNumber(p.mergeRequestCount)}
                           </Badge>
                         ) : (
                           <span className="text-muted-foreground">—</span>
@@ -144,7 +144,7 @@ export default function TeacherAnalyticsView() {
               </table>
             </div>
             <p className="mt-2 text-xs text-muted-foreground">
-              «ادغام» = پیشنهادهای ادغام دریافتی روی جزوه (باز و بسته).
+              «اصلاح پذیرفته‌شده» = پیشنهادهای نسخهٔ مستقل دریافتی روی جزوه (باز و بسته).
             </p>
           </>
         ) : null}

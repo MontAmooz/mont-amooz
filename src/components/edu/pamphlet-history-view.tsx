@@ -6,7 +6,7 @@
 // and carry the «پیش‌نویس» label (ADR-0018).
 
 import { useState } from "react";
-import { ArrowRight, GitCompare } from "lucide-react";
+import { ArrowRight, ArrowLeftRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { api } from "@/lib/client";
 import { faNumber, faRelative } from "@/lib/format";
@@ -101,7 +101,7 @@ export function PamphletHistoryView({ id }: { id: string }) {
         <ArrowRight className="size-4" aria-hidden="true" /> بازگشت به جزوه
       </a>
       <header className="mt-4 border-b-2 border-edge pb-4">
-        <h1 className="text-2xl font-black md:text-3xl">تاریخچهٔ نسخه‌ها</h1>
+        <h1 className="text-2xl font-black md:text-3xl">نسخه‌ها</h1>
         <p className="mt-2 text-sm leading-6 text-muted-foreground">
           نسخهٔ جاری و نسخه‌های تاریخی؛ نسخه‌های تأییدنشده فقط برای نویسنده و مدیر دیده می‌شوند.
         </p>
@@ -117,7 +117,7 @@ export function PamphletHistoryView({ id }: { id: string }) {
             {versions.map((v) => (
               <li key={v.id} className="flex flex-wrap items-center gap-3 p-4">
                 <span className="oeg-mono border-2 border-edge bg-muted px-2 py-1 text-xs font-bold">
-                  v{faNumber(v.versionNumber)}
+                  نسخهٔ {faNumber(v.versionNumber)}
                 </span>
                 {v.approvedAt ? (
                   <span className="border border-gold bg-gold/10 px-1.5 py-0.5 text-[11px] font-black text-[#8a6a24] max-lg:text-[#E8C97A]">
@@ -127,7 +127,7 @@ export function PamphletHistoryView({ id }: { id: string }) {
                   <span className="border border-danger px-1.5 py-0.5 text-[11px] font-black text-danger">پیش‌نویس</span>
                 )}
                 <span className="min-w-0 flex-1 text-sm font-medium leading-6">
-                  {v.changeSummary || <span className="text-muted-foreground">بدون توضیح تغییرات</span>}
+                  {v.changeSummary || <span className="text-muted-foreground">توضیحی ثبت نشده</span>}
                 </span>
                 <span className="text-xs text-muted-foreground">
                   {v.createdBy.fullName} · {faRelative(v.createdAt)}
@@ -138,7 +138,7 @@ export function PamphletHistoryView({ id }: { id: string }) {
 
           <section className="mt-8" aria-label="مقایسهٔ نسخه‌ها">
             <h2 className="flex items-center gap-2 text-lg font-black">
-              <GitCompare className="size-5 text-primary" aria-hidden="true" /> مقایسهٔ دو نسخه
+              <ArrowLeftRight className="size-5 text-primary" aria-hidden="true" /> مقایسهٔ دو نسخه
             </h2>
             <div className="mt-3 flex flex-wrap items-end gap-3">
               <label className="text-xs font-bold text-muted-foreground">
@@ -186,7 +186,7 @@ export function PamphletHistoryView({ id }: { id: string }) {
             {diff && (
               <div className="mt-4 space-y-3">
                 <p className="text-sm font-bold text-muted-foreground">
-                  از v{faNumber(diff.from.versionNumber)} به v{faNumber(diff.to.versionNumber)}:{" "}
+                  از نسخهٔ {faNumber(diff.from.versionNumber)} به نسخهٔ {faNumber(diff.to.versionNumber)}:{" "}
                   <span className="oeg-mono text-success">+{faNumber(diff.addedCount)}</span>{" "}
                   <span className="oeg-mono text-danger">−{faNumber(diff.removedCount)}</span> خط
                 </p>

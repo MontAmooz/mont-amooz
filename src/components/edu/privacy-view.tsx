@@ -65,7 +65,7 @@ export function PrivacyView() {
           </li>
           <li>
             <span className="font-bold text-foreground">مشارکت‌ها:</span> جزوه‌ها، بازخوردها،
-            درخواست‌های ادغام، پرسش و پاسخ‌ها، پیشرفت دوره و نتایج آزمون.
+            پیشنهادهای اصلاح، پرسش و پاسخ‌ها، پیشرفت دوره و نتایج آزمون.
           </li>
           <li>
             <span className="font-bold text-foreground">پیام‌ها و اعلان‌ها:</span> گفتگوهای داخلی

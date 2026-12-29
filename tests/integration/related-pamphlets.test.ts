@@ -94,8 +94,8 @@ describe("GET /pamphlets?sort=forks_desc (P17)", () => {
   test("orders by fork count desc", async () => {
     const author = await registerUser(baseUrl());
     const fan = await registerUser(baseUrl());
-    const popular = await createPamphlet(baseUrl(), author.cookie, { title: "پرفورک ۱" });
-    const lonely = await createPamphlet(baseUrl(), author.cookie, { title: "بی‌فورک ۱" });
+    const popular = await createPamphlet(baseUrl(), author.cookie, { title: "پرنسخه ۱" });
+    const lonely = await createPamphlet(baseUrl(), author.cookie, { title: "بی‌نسخه ۱" });
     await fork(fan.cookie, popular);
     await fork(fan.cookie, lonely); // lonely now has 1 — make popular have 2
     const fan2 = await registerUser(baseUrl());

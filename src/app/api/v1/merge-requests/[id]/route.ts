@@ -41,7 +41,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
       reviewedBy: { select: { id: true, fullName: true } },
     },
   });
-  if (!mr) return fail("پیشنهاد ادغام پیدا نشد", 404);
+  if (!mr) return fail("پیشنهاد اصلاح پیدا نشد", 404);
 
   const sourceVersion = mr.source.versions[0];
   const targetVersion = mr.target.versions[0];

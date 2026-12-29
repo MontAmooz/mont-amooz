@@ -36,7 +36,7 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
   });
   if (!source) return fail("جزوه پیدا نشد", 404);
   if (source.authorId === user.id) {
-    return fail("نمی‌توانید جزوهٔ خودتان را فورک کنید", 403);
+    return fail("جزوهٔ خودت نسخهٔ مستقل نمی‌گیرد — مستقیم ویرایشش کن", 403);
   }
 
   const sourceVersion = source.versions[0];
@@ -69,7 +69,7 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
           versionNumber: 1,
           content,
           format,
-          changeSummary: "فورک از جزوهٔ اصلی",
+          changeSummary: "رونوشت اولیه از جزوهٔ اصلی",
           createdById: user.id,
         },
       },

@@ -235,7 +235,7 @@ export function Spinner() {
   return <Loader2 className="size-4 animate-spin" aria-hidden="true" />;
 }
 
-/** Merge-request status badge (باز / ادغام‌شده / ردشده). */
+/** Merge-request status badge (باز / پذیرفته‌شده / ردشده). */
 export function MRStatusBadge({ status }: { status: MRStatus }) {
   const styles: Record<MRStatus, string> = {
     OPEN: "border-gold bg-gold/15 text-[#8a6a24] max-lg:text-[#E8C97A]",

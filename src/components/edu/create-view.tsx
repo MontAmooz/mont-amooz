@@ -246,7 +246,7 @@ export function CreateView() {
     <div className="mx-auto max-w-3xl px-4 py-10">
       <h1 className="text-3xl font-black">بارگذاری جزوهٔ جدید</h1>
       <p className="mt-2 text-sm leading-7 text-muted-foreground">
-        جزوهٔ شما با نام خودتان منتشر و قابل فورک خواهد بود؛ در ۳ مرحله ساده آماده‌اش کنید.
+        جزوهٔ شما با نام خودتان منتشر می‌شود و دیگران می‌توانند برای آن پیشنهاد اصلاح بدهند؛ در ۳ مرحله ساده آماده‌اش کنید.
       </p>
 
       {/* stepper */}

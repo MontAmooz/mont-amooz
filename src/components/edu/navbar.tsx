@@ -11,7 +11,7 @@ import {
   ChevronDown,
   History,
   ClipboardList,
-  GitMerge,
+  PencilLine,
   GraduationCap,
   LogOut,
   Menu,
@@ -244,7 +244,7 @@ export function Navbar() {
               </DropdownMenuItem>
               <DropdownMenuItem asChild className="h-11 cursor-pointer gap-2 font-bold">
                 <a href="#/requests">
-                  <GitMerge className="size-4" aria-hidden="true" /> درخواست‌های ادغام
+                  <PencilLine className="size-4" aria-hidden="true" /> پیشنهادهای اصلاح
                 </a>
               </DropdownMenuItem>
             </DropdownMenuContent>
@@ -523,7 +523,7 @@ export function Navbar() {
               onClick={() => setMobileOpen(false)}
               className="flex h-11 items-center gap-3 border-2 border-transparent px-3 font-bold whitespace-nowrap hover:border-border"
             >
-              <GitMerge className="size-5 text-primary" aria-hidden="true" /> درخواست‌های ادغام
+              <PencilLine className="size-5 text-primary" aria-hidden="true" /> پیشنهادهای اصلاح
             </a>
             <button
               type="button"

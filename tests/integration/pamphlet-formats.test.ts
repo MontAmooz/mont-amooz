@@ -169,7 +169,7 @@ describe("Pamphlet format — versions, fork and merge requests", () => {
     const mr = await api<{ id: string }>(baseUrl(), "/api/v1/merge-requests", {
       method: "POST",
       cookie: forker.cookie,
-      json: { sourceId: fork.data.id, targetId: target.data.id, title: "پیشنهاد ادغام بین‌قالبی" },
+      json: { sourceId: fork.data.id, targetId: target.data.id, title: "پیشنهاد بین‌قالبی" },
     });
     expect(mr.status).toBe(201);
 
@@ -180,7 +180,7 @@ describe("Pamphlet format — versions, fork and merge requests", () => {
     );
     expect(review.status).toBe(400);
     expect(review.data.error).toBe(
-      "تغییر قالب در درخواست ادغام پشتیبانی نمی‌شود؛ نسخهٔ جدید را با همان قالب ثبت کنید یا مستقیم ویرایش کنید"
+      "تغییر قالب در پیشنهاد پشتیبانی نمی‌شود؛ نسخهٔ جدید را با همان قالب ثبت کنید یا مستقیم ویرایش کنید"
     );
   });
 });
