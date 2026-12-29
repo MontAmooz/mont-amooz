@@ -391,11 +391,18 @@ export function PamphletView({ id }: { id: string }) {
 
   // P93.5 (ADR-0023): PDF/HTML generated on demand from the pamphlet content.
   // Errors (503 tool missing, 429 rate limit, 404 access) surface in a toast.
-  async function downloadExport(target: "pdf" | "html") {
+  async function downloadPdf() {
     if (!p || exporting) return;
-    setExporting(target);
+    // the original attachment wins — building a file from content is only
+    // needed when no PDF original exists (ADR-0028 §۶)
+    if (originalPdf) {
+      window.location.href = originalPdf.signedUrl;
+      markPdfDownloaded(originalPdf.id, originalPdf.fileName, originalPdf.versionNumber);
+      return;
+    }
+    setExporting("pdf");
     try {
-      const res = await fetch(`/api/v1/pamphlets/${id}/export?target=${target}`, {
+      const res = await fetch(`/api/v1/pamphlets/${id}/export?target=pdf`, {
         credentials: "same-origin",
       });
       if (!res.ok) {
@@ -409,7 +416,7 @@ export function PamphletView({ id }: { id: string }) {
         throw new Error(message);
       }
       const blob = await res.blob();
-      const fileName = `${p.title.replace(/[\\/:*?"<>|]+/g, " ").trim() || "جزوه"}.${target}`;
+      const fileName = `${p.title.replace(/[\\/:*?"<>|]+/g, " ").trim() || "جزوه"}.pdf`;
       const objectUrl = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = objectUrl;
@@ -419,7 +426,7 @@ export function PamphletView({ id }: { id: string }) {
       link.remove();
       URL.revokeObjectURL(objectUrl);
       markPdfDownloaded(
-        exportDownloadId(target),
+        exportDownloadId("pdf"),
         fileName,
         sortedVersions[0]?.versionNumber ?? null
       );
@@ -433,17 +440,13 @@ export function PamphletView({ id }: { id: string }) {
       setExporting(null);
     }
   }
+  // ADR-0028 (P104.4) — «دریافت PDF» اصلِ فایل را ترجیح می‌دهد: اگر پیوست PDF
+  // وجود دارد همان فایل اصلی داده می‌شود (همان قاعدهٔ PDF-first برای همه)؛
+  // خروجی HTML از رابط حذف شد (ساخت سمت سرور برای ابزارهای داخلی می‌ماند).
+  const originalPdf = p?.attachments.find((a) => a.contentType === "application/pdf");
   const exportFormat = p?.format ?? "markdown";
   const canExportPdf =
     exportFormat === "markdown" || exportFormat === "html" || exportFormat === "latex" || exportFormat === "typst";
-  const canExportHtml = exportFormat === "markdown" || exportFormat === "html";
-  const exportFormatLabel =
-    exportFormat === "latex" ? "LaTeX" : exportFormat === "typst" ? "Typst" : "";
-  const htmlDisabledReason = !canExportHtml
-    ? exportFormatLabel
-      ? `خروجی HTML برای جزوهٔ ${exportFormatLabel} فعال نیست؛ از خروجی PDF استفاده کنید`
-      : "ساخت خروجی این قالب هنوز فعال نیست"
-    : "";
 
   useEffect(() => {
     if (!p) return;
@@ -939,30 +942,20 @@ export function PamphletView({ id }: { id: string }) {
         <PamphletSaveControls pamphletId={p.id} />
         <Button
           variant="outline"
-          onClick={() => void downloadExport("pdf")}
-          disabled={exporting !== null || !canExportPdf}
+          onClick={() => void downloadPdf()}
+          disabled={exporting !== null || (!canExportPdf && !originalPdf)}
           aria-busy={exporting === "pdf"}
           title={
-            !canExportPdf
+            !canExportPdf && !originalPdf
               ? "ساخت خروجی این قالب هنوز فعال نیست"
-              : "دانلود نسخهٔ PDF از محتوای این جزوه"
+              : originalPdf
+                ? "دریافت فایل PDF اصلِ این جزوه"
+                : "دریافت نسخهٔ PDF از محتوای این جزوه"
           }
           className="h-11 border-2 border-edge font-black hover:bg-muted md:h-10"
         >
           {exporting === "pdf" ? <Spinner /> : <Download className="size-4" aria-hidden="true" />}
-          {exporting === "pdf" ? "در حال ساخت PDF…" : "دانلود PDF"}
-        </Button>
-        <Button
-          variant="outline"
-          onClick={() => void downloadExport("html")}
-          disabled={exporting !== null || !canExportHtml}
-          aria-busy={exporting === "html"}
-          title={htmlDisabledReason || "دانلود نسخهٔ HTML از محتوای این جزوه"}
-          aria-label={!canExportHtml ? `دانلود HTML — ${htmlDisabledReason}` : undefined}
-          className="h-11 border-2 border-edge font-black hover:bg-muted md:h-10"
-        >
-          {exporting === "html" ? <Spinner /> : <Download className="size-4" aria-hidden="true" />}
-          {exporting === "html" ? "در حال ساخت HTML…" : "دانلود HTML"}
+          {exporting === "pdf" ? "در حال ساخت PDF…" : "دریافت PDF"}
         </Button>
         {!p.isMine && (
           <Button
@@ -1017,29 +1010,30 @@ export function PamphletView({ id }: { id: string }) {
         )}
       </div>
 
-      {(pdfDownloads[exportDownloadId("pdf")] || pdfDownloads[exportDownloadId("html")]) && (
+      {pdfDownloads[exportDownloadId("pdf")] && (
         <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px]">
-          {(["pdf", "html"] as const).map((t) => {
-            const recordId = exportDownloadId(t);
+          {(() => {
+            const recordId = exportDownloadId("pdf");
             const rec = pdfDownloads[recordId];
-            return rec ? (
+            if (!rec) return null;
+            return (
               <span
-                key={t}
+                key={recordId}
                 className="inline-flex items-center gap-1 border border-gold bg-gold/10 px-2 py-0.5 font-bold text-[#8a6a24] max-lg:text-[#E8C97A]"
               >
                 {generatedDownloadLabel(rec, sortedVersions[0]?.versionNumber ?? null)}
                 <button
                   type="button"
                   onClick={() => removeDownloadRecord(recordId)}
-                  aria-label={`حذف رکورد دانلود ${t === "pdf" ? "PDF" : "HTML"}`}
+                  aria-label="حذف رکورد دانلود PDF"
                   title="حذف این رکورد دانلود از این دستگاه"
                   className="rounded p-0.5 text-[#8a6a24] hover:bg-gold/20 max-lg:text-[#E8C97A]"
                 >
                   <Trash2 className="size-3" aria-hidden="true" />
                 </button>
               </span>
-            ) : null;
-          })}
+            );
+          })()}
           <button
             type="button"
             onClick={clearDownloadRecords}
