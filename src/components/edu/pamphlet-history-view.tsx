@@ -150,7 +150,7 @@ export function PamphletHistoryView({ id }: { id: string }) {
                 >
                   {numbers.map((n) => (
                     <option key={n} value={n}>
-                      v{faNumber(n)}
+                      نسخهٔ {faNumber(n)}
                     </option>
                   ))}
                 </select>
@@ -164,7 +164,7 @@ export function PamphletHistoryView({ id }: { id: string }) {
                 >
                   {numbers.map((n) => (
                     <option key={n} value={n}>
-                      v{faNumber(n)}
+                      نسخهٔ {faNumber(n)}
                     </option>
                   ))}
                 </select>

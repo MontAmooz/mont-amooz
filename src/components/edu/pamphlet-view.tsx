@@ -1292,37 +1292,40 @@ export function PamphletView({ id }: { id: string }) {
         )}
         </TabsContent>
 
-        {/* نسخه‌ها — کارت‌های ساده (ADR-0028 §۸؛ مقایسه کامل در صفحهٔ اختصاصی) */}
+        {/* نسخه‌ها — کارت‌های ساده (ADR-0028 §۸): «چه عوض شد؟» جلوی چشم؛ مقایسهٔ کامل در صفحهٔ اختصاصی */}
         <TabsContent value="history" className="mt-4">
           <div className="mb-3 flex justify-end">
             <Button variant="outline" size="sm" asChild className="h-9 border-2 border-edge font-bold">
-              <a href={`#/pamphlet/${p.id}/history`}>همهٔ نسخه‌ها و مقایسه</a>
+              <a href={`#/pamphlet/${p.id}/history`}>مقایسهٔ دو نسخه</a>
             </Button>
           </div>
           {sortedVersions.length === 0 ? (
             <EmptyBox title="نسخه‌ای ثبت نشده است" />
           ) : (
-            <ul className="oeg-scroll max-h-96 divide-y divide-border overflow-y-auto border-2 border-edge bg-card">
+            <ul className="grid gap-3">
               {sortedVersions.map((v) => (
-                <li key={v.id} className="flex flex-wrap items-center gap-3 p-4">
-                  <span className="oeg-mono border-2 border-edge bg-muted px-2 py-1 text-xs font-bold">
-                    نسخهٔ {toFaDigits(v.versionNumber)}
-                  </span>
-                  {v.approvedAt === null ? (
-                    <span className="border border-danger px-1.5 py-0.5 text-[11px] font-black text-danger">
-                      پیش‌نویس
+                <li key={v.id} className="rounded-xl border-2 border-edge bg-card p-4">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="rounded-lg border-2 border-edge bg-muted px-2 py-0.5 text-xs font-black">
+                      نسخهٔ {toFaDigits(v.versionNumber)}
                     </span>
-                  ) : (
-                    <span className="border border-gold bg-gold/10 px-1.5 py-0.5 text-[11px] font-black text-[#8a6a24] max-lg:text-[#E8C97A]">
-                      تأییدشده
+                    {v.approvedAt === null ? (
+                      <span className="rounded border border-danger px-1.5 py-0.5 text-[11px] font-black text-danger">
+                        پیش‌نویس
+                      </span>
+                    ) : (
+                      <span className="rounded border border-gold bg-gold/10 px-1.5 py-0.5 text-[11px] font-black text-[#8a6a24] max-lg:text-[#E8C97A]">
+                        تأییدشده
+                      </span>
+                    )}
+                    <span className="ms-auto text-xs text-muted-foreground">
+                      {v.createdBy.fullName} · {faRelative(v.createdAt)}
                     </span>
-                  )}
-                  <span className="min-w-0 flex-1 text-sm font-medium leading-6">
-                    {v.changeSummary || <span className="text-muted-foreground">توضیحی ثبت نشده</span>}
-                  </span>
-                  <span className="text-xs text-muted-foreground">
-                    {v.createdBy.fullName} · {faRelative(v.createdAt)}
-                  </span>
+                  </div>
+                  <p className="mt-2 text-sm font-bold leading-7">
+                    <span className="text-xs font-black text-muted-foreground">چه عوض شد؟ </span>
+                    {v.changeSummary || <span className="font-medium text-muted-foreground">توضیحی ثبت نشده</span>}
+                  </p>
                 </li>
               ))}
             </ul>
