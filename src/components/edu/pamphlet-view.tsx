@@ -487,8 +487,6 @@ export function PamphletView({ id }: { id: string }) {
         title: "پیوست حذف شد",
         description: "فایل پیوست از این جزوه برداشته شد.",
       });
-      setTab("content");
-      setTabTouched(false);
       detail.retry();
     } catch (err) {
       toast({
@@ -812,8 +810,8 @@ export function PamphletView({ id }: { id: string }) {
   const pdfFirst =
     p.content.length < 200 &&
     p.attachments.some((a) => a.contentType === "application/pdf");
-  if (pdfFirst && !tabTouched && tab !== "attachments") {
-    setTab("attachments");
+  if (pdfFirst && !tabTouched && tab !== "downloads") {
+    setTab("downloads");
   }
 
   return (
@@ -937,8 +935,8 @@ export function PamphletView({ id }: { id: string }) {
         )}
       </div>
 
-      {/* actions */}
-      <div className="mt-6 flex flex-wrap items-center gap-2">
+      {/* actions — نوار اقدام همیشه‌معلق (ADR-0028 §۷) */}
+      <div className="sticky top-0 z-20 -mx-1 mt-6 flex flex-wrap items-center gap-2 border-2 border-edge bg-background/95 px-1 py-2 backdrop-blur-sm max-lg:bg-card/95">
         <PamphletSaveControls pamphletId={p.id} />
         <Button
           variant="outline"
@@ -1051,7 +1049,8 @@ export function PamphletView({ id }: { id: string }) {
         </div>
       )}
 
-      {/* tabs */}
+      {/* بخش‌های صفحهٔ جزوه (ADR-0028 §۷): محتوا / دریافت / نسخه‌ها + پیوست‌ها/پرسش/بازخورد.
+          پیوست‌ها و پرسش و پاسخ و بازخوردها داخل بخش‌ها می‌آیند؛ تب فقط «نسخه‌ها» است. */}
       <Tabs
         value={tab}
         onValueChange={(v) => {
@@ -1067,17 +1066,17 @@ export function PamphletView({ id }: { id: string }) {
           >
             محتوا
           </TabsTrigger>
-          {p.attachments.length > 0 && (
-            <TabsTrigger
-              value="attachments"
-              className="rounded-none border-b-2 border-transparent px-4 py-3 text-sm font-bold text-muted-foreground data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-primary data-[state=active]:shadow-none"
-            >
-              پیوست‌ها
+          <TabsTrigger
+            value="downloads"
+            className="rounded-none border-b-2 border-transparent px-4 py-3 text-sm font-bold text-muted-foreground data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-primary data-[state=active]:shadow-none"
+          >
+            دریافت
+            {p.attachments.length > 0 && (
               <span className="oeg-mono ms-1 bg-muted px-1.5 text-xs">
                 {faNumber(p.attachments.length)}
               </span>
-            </TabsTrigger>
-          )}
+            )}
+          </TabsTrigger>
           <TabsTrigger
             value="history"
             className="rounded-none border-b-2 border-transparent px-4 py-3 text-sm font-bold text-muted-foreground data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-primary data-[state=active]:shadow-none"
@@ -1128,7 +1127,7 @@ export function PamphletView({ id }: { id: string }) {
         <TabsContent value="content" className="mt-4">
           {pdfFirst && (
             <div className="mb-4 border-2 border-gold bg-gold/10 p-3 text-sm font-medium text-[#7a5c1e] max-lg:text-[#E8C97A]">
-              این جزوه به‌صورت PDF ارائه شده است — از تب «پیوست‌ها» ببینید یا دانلود کنید.
+              این جزوه به‌صورت PDF ارائه شده است — از بخش «دریافت» ببینید یا دانلود کنید.
             </div>
           )}
           <div className="border-2 border-edge bg-card p-4 md:p-8">
@@ -1164,10 +1163,12 @@ export function PamphletView({ id }: { id: string }) {
           </div>
         </TabsContent>
 
-        {/* پیوست‌ها (ADR-0012) */}
-        {p.attachments.length > 0 && (
-          <TabsContent value="attachments" className="mt-4 space-y-4">
-            {p.attachments.map((a) => (
+        {/* دریافت — پیوست‌ها + رکورد دریافت‌های این دستگاه (ADR-0028 §۷) */}
+        <TabsContent value="downloads" className="mt-4 space-y-4">
+          {p.attachments.length > 0 ? (
+            <>
+              <p className="text-sm font-black">فایل‌های این جزوه</p>
+              {p.attachments.map((a) => (
               <div key={a.id} className="border-2 border-edge bg-card">
                 <div className="flex flex-wrap items-center gap-3 border-b-2 border-border p-4">
                   <Paperclip className="size-4 shrink-0 text-primary" aria-hidden="true" />
@@ -1266,10 +1267,32 @@ export function PamphletView({ id }: { id: string }) {
                 )}
               </div>
             ))}
-          </TabsContent>
+            {pdfFirst && (
+              <p className="text-sm font-bold text-[#8a6a24] max-lg:text-[#E8C97A]">
+                این جزوه به‌صورت PDF اصل ارائه شده — دکمهٔ «دریافت PDF» بالای صفحه همان فایل اصلی را می‌دهد.
+              </p>
+            )}
+            {pdfDownloads[exportDownloadId("pdf")] && (
+              <div className="border-2 border-edge bg-muted p-3 text-xs">
+                <p className="font-black text-muted-foreground">دریافت‌های تو روی این دستگاه</p>
+                <p className="mt-1">
+                  {generatedDownloadLabel(
+                    pdfDownloads[exportDownloadId("pdf")],
+                    sortedVersions[0]?.versionNumber ?? null
+                  )}
+                </p>
+              </div>
+            )}
+          </>
+        ) : (
+          <EmptyBox
+            title="فایل پیوستی ندارد"
+            description="محتوا روی همین صفحه خوانده می‌شود؛ با «دریافت PDF» نسخهٔ چاپی می‌گیری."
+          />
         )}
+        </TabsContent>
 
-        {/* نسخه‌ها (زبان ساده — ADR-0028 §۸؛ بازچینی کامل در P104.5) */}
+        {/* نسخه‌ها — کارت‌های ساده (ADR-0028 §۸؛ مقایسه کامل در صفحهٔ اختصاصی) */}
         <TabsContent value="history" className="mt-4">
           <div className="mb-3 flex justify-end">
             <Button variant="outline" size="sm" asChild className="h-9 border-2 border-edge font-bold">
