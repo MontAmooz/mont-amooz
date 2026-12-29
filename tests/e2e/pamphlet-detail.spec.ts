@@ -10,11 +10,11 @@ test("detail loads title and author", async ({ page }) => {
   await expect(page.getByText(/نوشتهٔ/)).toBeVisible();
 });
 
-test("detail shows the five tabs", async ({ page }) => {
+test("detail shows the six tabs", async ({ page }) => {
   const res = await page.request.get("/api/v1/pamphlets?pageSize=1");
   const { items } = (await res.json()) as { items: Array<{ id: string }> };
   await page.goto(`#/pamphlet/${items[0].id}`);
-  for (const tab of ["محتوا", "تاریخچه", "مشارکت‌کنندگان", "بازخوردها", "درخواست‌های ادغام"]) {
+  for (const tab of ["محتوا", "تاریخچه", "مشارکت‌کنندگان", "بازخوردها", "پیشنهادهای اصلاح", "پرسش و پاسخ"]) {
     await expect(page.getByRole("tab", { name: new RegExp(tab) })).toBeVisible({ timeout: 20000 });
   }
 });

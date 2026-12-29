@@ -225,6 +225,23 @@ export interface ReviewItem {
   myVote?: number; // 1 | -1 | 0
 }
 
+export interface EditSuggestionItem {
+  id: string;
+  selectedText: string;
+  suggestedText: string;
+  note?: string | null;
+  status: "OPEN" | "ACCEPTED" | "REJECTED" | "EXPIRED";
+  autoApplied: boolean;
+  baseVersionNumber: number;
+  appliedVersionNumber?: number | null;
+  endorseCount: number;
+  opposeCount: number;
+  deadlineAt: string;
+  createdAt: string;
+  suggesterName: string;
+  myVote: "ENDORSE" | "OPPOSE" | null;
+}
+
 export interface PamphletDetail extends PamphletSummary {
   content: string;
   /** ADR-0023 — format of the current approved version. */

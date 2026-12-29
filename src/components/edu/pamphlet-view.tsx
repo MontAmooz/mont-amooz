@@ -3,8 +3,18 @@
 // مُنت‌آموز — pamphlet detail view: header, actions (fork/edit/propose-merge),
 // GitHub-style tabs: محتوا / پیوست‌ها / تاریخچه / مشارکت‌کنندگان / بازخوردها / درخواست‌های ادغام.
 
-import { GitMerge, Pencil, Star, ThumbsDown, ThumbsUp, ArrowRight, Eye, FileScan, Flag, GitFork, History, Paperclip, Download, Trash2 } from "lucide-react";
+import { GitMerge, Pencil, PencilLine, CopyPlus, Star, ThumbsDown, ThumbsUp, ArrowRight, Eye, FileScan, Flag, GitFork, History, Paperclip, Download, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -26,6 +36,7 @@ import { DIFFICULTY_STYLES, METHOD_STYLES, PAMPHLET_UNKNOWN_BADGE, UNKNOWN_FIELD
 import { faFileSize, faNumber, faRating, faRelative, toFaDigits } from "@/lib/format";
 import { OCR_ATTACHMENT_CONTENT_TYPES } from "@/lib/ocr/constants";
 import type {
+  EditSuggestionItem,
   MergeRequestItem,
   PamphletDetail,
   ReviewItem,
@@ -267,6 +278,42 @@ function ReviewRow({
 
 /* ---------------- main view ---------------- */
 
+/** ADR-0028 — status badge for a reader's edit suggestion. */
+function EditSuggestionStatusBadge({
+  status,
+  autoApplied,
+}: {
+  status: EditSuggestionItem["status"];
+  autoApplied: boolean;
+}) {
+  if (status === "OPEN") {
+    return (
+      <Badge variant="outline" className="border-2 border-gold bg-gold/10 font-black text-[#8a6a24] max-lg:text-[#E8C97A]">
+        در انتظار نویسنده
+      </Badge>
+    );
+  }
+  if (status === "ACCEPTED") {
+    return (
+      <Badge variant="outline" className="border-2 border-success bg-success/10 font-black text-success">
+        پذیرفته‌شده{autoApplied ? " (خودکار)" : ""}
+      </Badge>
+    );
+  }
+  if (status === "REJECTED") {
+    return (
+      <Badge variant="outline" className="border-2 border-border bg-muted font-black text-muted-foreground">
+        ردشده
+      </Badge>
+    );
+  }
+  return (
+    <Badge variant="outline" className="border-2 border-border bg-muted font-black text-muted-foreground">
+      منقضی
+    </Badge>
+  );
+}
+
 /** Attachment types the OCR pipeline accepts (mirrors the API's 415 gate). */
 const OCR_ATTACHMENT_TYPES = new Set<string>(OCR_ATTACHMENT_CONTENT_TYPES);
 
@@ -284,6 +331,14 @@ export function PamphletView({ id }: { id: string }) {
   const [mrTitle, setMrTitle] = useState("");
   const [mrDesc, setMrDesc] = useState("");
   const [mrBusy, setMrBusy] = useState(false);
+  // ADR-0028 — «پیشنهاد اصلاح» (دروازهٔ ۱ مشارکت)
+  const [sugOpen, setSugOpen] = useState(false);
+  const [sugSelected, setSugSelected] = useState("");
+  const [sugSuggested, setSugSuggested] = useState("");
+  const [sugNote, setSugNote] = useState("");
+  const [sugBusy, setSugBusy] = useState(false);
+  const [sugDecide, setSugDecide] = useState<string | null>(null); // suggestion id being confirmed
+  const [sugBusyId, setSugBusyId] = useState<string | null>(null);
   const [reportOpen, setReportOpen] = useState(false);
   const [exporting, setExporting] = useState<"pdf" | "html" | null>(null);
 
@@ -299,6 +354,11 @@ export function PamphletView({ id }: { id: string }) {
     () => api<{ items: MergeRequestItem[] }>(`/merge-requests?targetId=${id}`),
     [id],
     { enabled: tab === "mrs" } // lazy — fetched when the tab is first opened
+  );
+  const suggestions = useFetch<{ suggestions: EditSuggestionItem[] }>(
+    () => api<{ suggestions: EditSuggestionItem[] }>(`/pamphlets/${id}/edit-suggestions`),
+    [id, user?.id],
+    { enabled: tab === "mrs" } // lazy — same tab
   );
 
   const p = detail.data;
@@ -411,6 +471,9 @@ export function PamphletView({ id }: { id: string }) {
     setPrevId(id);
     setMrTitle("");
     setMrDesc("");
+    setSugSelected("");
+    setSugSuggested("");
+    setSugNote("");
   }
 
   async function deleteAttachment(attachmentId: string) {
@@ -465,7 +528,7 @@ export function PamphletView({ id }: { id: string }) {
 
   async function handleFork() {
     if (!user) {
-      openAuth("برای فورک کردن جزوه باید وارد حساب کاربری شوید.");
+      openAuth("برای ساخت نسخهٔ خودت باید وارد حساب کاربری شوید.");
       return;
     }
     setForking(true);
@@ -474,18 +537,146 @@ export function PamphletView({ id }: { id: string }) {
         method: "POST",
       });
       toast({
-        title: "فورک شد!",
-        description: "حالا جزوه را بهبود ببخشید — تغییرات شما به‌عنوان نسخهٔ جدید ذخیره می‌شود.",
+        title: "نسخهٔ خودت ساخته شد",
+        description: "جزوهٔ مستقل تو شد و نشان «برگرفته از» کنارش می‌ماند — بعد از بهبود، پیشنهادت را می‌توانی به جزوهٔ اصلی بفرستی.",
       });
       navigate(`#/edit/${newId}`);
     } catch (err) {
       toast({
-        title: "فورک ناموفق بود",
+        title: "ساخت نسخهٔ خودت ناموفق بود",
         description: err instanceof Error ? err.message : undefined,
         variant: "destructive",
       });
     } finally {
       setForking(false);
+    }
+  }
+
+  /* ----- ADR-0028 — «پیشنهاد اصلاح» (دروازهٔ ۱ مشارکت) ----- */
+
+  function openSuggestionDialog() {
+    if (!user) {
+      openAuth("برای پیشنهاد اصلاح وارد حساب کاربری شوید.");
+      return;
+    }
+    // prefill from the reader's current text selection, if any
+    const sel =
+      typeof window === "undefined" ? "" : (window.getSelection()?.toString() ?? "");
+    setSugSelected(sel.trim().slice(0, 2000));
+    setSugSuggested("");
+    setSugNote("");
+    setSugOpen(true);
+  }
+
+  async function submitSuggestion(e: React.FormEvent) {
+    e.preventDefault();
+    if (!p) return;
+    if (sugSelected.trim().length < 3) {
+      toast({
+        title: "متن نشان‌شده را انتخاب کن",
+        description: "حداقل ۳ نویسه از متن جزوه را نشان بده یا در کادر بنویس.",
+        variant: "destructive",
+      });
+      return;
+    }
+    if (!sugSuggested.trim()) {
+      toast({
+        title: "جانشین پیشنهادی را بنویس",
+        description: "بگو چه چیزی به‌جای متن نشان‌شده بنشیند.",
+        variant: "destructive",
+      });
+      return;
+    }
+    setSugBusy(true);
+    try {
+      await api(`/pamphlets/${p.id}/edit-suggestions`, {
+        method: "POST",
+        json: {
+          selectedText: sugSelected.trim(),
+          suggestedText: sugSuggested.trim(),
+          note: sugNote.trim() || undefined,
+        },
+      });
+      toast({
+        title: "پیشنهاد تو ثبت شد",
+        description: "نویسندهٔ جزوه می‌خواندش؛ بعد از ۱۴ روز، رأی جامعه تصمیم می‌گیرد.",
+      });
+      setSugOpen(false);
+      suggestions.retry();
+    } catch (err) {
+      toast({
+        title: "ثبت پیشنهاد ناموفق بود",
+        description: err instanceof Error ? err.message : undefined,
+        variant: "destructive",
+      });
+    } finally {
+      setSugBusy(false);
+    }
+  }
+
+  async function decideSuggestion(sid: string, action: "accept" | "reject") {
+    setSugBusyId(sid);
+    try {
+      const r = await api<{ status: string; appliedVersionNumber?: number }>(
+        `/pamphlets/${id}/edit-suggestions/${sid}/decide`,
+        { method: "POST", json: { action } }
+      );
+      if (r.status === "ACCEPTED") {
+        toast({
+          title: "پذیرفته شد",
+          description: r.appliedVersionNumber
+            ? `نسخهٔ ${r.appliedVersionNumber} با این پیشنهاد ثبت شد و نام پیشنهاددهنده کنارش می‌ماند.`
+            : undefined,
+        });
+        detail.retry();
+      } else {
+        toast({ title: "پیشنهاد رد شد" });
+      }
+      suggestions.retry();
+    } catch (err) {
+      toast({
+        title: "تصمیم ثبت نشد",
+        description: err instanceof Error ? err.message : undefined,
+        variant: "destructive",
+      });
+    } finally {
+      setSugBusyId(null);
+      setSugDecide(null);
+    }
+  }
+
+  async function voteSuggestion(sid: string, value: "ENDORSE" | "OPPOSE") {
+    if (!user) {
+      openAuth("برای رأی دادن به پیشنهادها وارد حساب کاربری شوید.");
+      return;
+    }
+    try {
+      const counts = await api<{ endorseCount: number; opposeCount: number }>(
+        `/pamphlets/${id}/edit-suggestions/${sid}/vote`,
+        { method: "POST", json: { value } }
+      );
+      suggestions.setData((prev) =>
+        prev
+          ? {
+              suggestions: prev.suggestions.map((s) =>
+                s.id === sid
+                  ? {
+                      ...s,
+                      endorseCount: counts.endorseCount,
+                      opposeCount: counts.opposeCount,
+                      myVote: value,
+                    }
+                  : s
+              ),
+            }
+          : prev
+      );
+    } catch (err) {
+      toast({
+        title: "ثبت رأی ناموفق بود",
+        description: err instanceof Error ? err.message : undefined,
+        variant: "destructive",
+      });
     }
   }
 
@@ -634,14 +825,14 @@ export function PamphletView({ id }: { id: string }) {
 
       {p.forkedFromId && (
         <div className="mt-4 border-2 border-gold bg-gold/10 p-3 text-sm font-medium text-[#7a5c1e] max-lg:text-[#E8C97A]">
-          این جزوه فورکی از{" "}
+          این جزوه برگرفته از{" "}
           <a
             href={`#/pamphlet/${p.forkedFromId}`}
             className="font-black underline decoration-gold decoration-2 underline-offset-4 hover:text-primary"
           >
             «{p.forkedFromTitle ?? "جزوهٔ اصلی"}»
           </a>{" "}
-          است — یعنی بر پایهٔ کار یک معلم دیگر بهبود یافته است.
+          است — بر پایهٔ کار مؤلف اصلی؛ نام او در «نویسندگان و کمک‌کننده‌ها» می‌ماند.
         </div>
       )}
 
@@ -773,13 +964,23 @@ export function PamphletView({ id }: { id: string }) {
           {exporting === "html" ? <Spinner /> : <Download className="size-4" aria-hidden="true" />}
           {exporting === "html" ? "در حال ساخت HTML…" : "دانلود HTML"}
         </Button>
+        {!p.isMine && (
+          <Button
+            variant="outline"
+            onClick={openSuggestionDialog}
+            className="h-11 border-2 border-edge font-black hover:bg-muted md:h-10"
+          >
+            <PencilLine className="size-4" aria-hidden="true" /> پیشنهاد اصلاح
+          </Button>
+        )}
         <Button
           onClick={() => void handleFork()}
           disabled={forking}
+          title="رونوشت مستقل از این جزوه برای بازنویسی به سبک خودت"
           className="h-11 border-2 border-edge px-5 font-black md:h-10"
         >
-          {forking ? <Spinner /> : <GitFork className="size-4" aria-hidden="true" />}
-          فورک (کپی و بهبود)
+          {forking ? <Spinner /> : <CopyPlus className="size-4" aria-hidden="true" />}
+          ساخت نسخهٔ خودم
         </Button>
 
         {p.isMine && (
@@ -806,10 +1007,12 @@ export function PamphletView({ id }: { id: string }) {
         {!user && (
           <button
             type="button"
-            onClick={() => openAuth("برای فورک، بازخورد و ثبت امتیاز وارد حساب کاربری شوید.")}
+            onClick={() =>
+              openAuth("برای پیشنهاد اصلاح و ساخت نسخهٔ خودت وارد حساب کاربری شوید.")
+            }
             className="h-11 px-3 text-sm font-bold text-primary underline decoration-2 underline-offset-4 md:h-10"
           >
-            برای فورک و بازخورد وارد شوید
+            برای مشارکت وارد شوید
           </button>
         )}
       </div>
@@ -920,7 +1123,7 @@ export function PamphletView({ id }: { id: string }) {
             value="mrs"
             className="rounded-none border-b-2 border-transparent px-4 py-3 text-sm font-bold text-muted-foreground data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-primary data-[state=active]:shadow-none"
           >
-            درخواست‌های ادغام
+            پیشنهادهای اصلاح
             <span className="oeg-mono ms-1 bg-muted px-1.5 text-xs">
               {faNumber(p.openMergeRequestCount)}
             </span>
@@ -1215,16 +1418,136 @@ export function PamphletView({ id }: { id: string }) {
           <PamphletQA pamphletId={p.id} onChanged={detail.retry} />
         </TabsContent>
 
-        {/* درخواست‌های ادغام */}
+        {/* پیشنهادهای اصلاح (ADR-0028) */}
         <TabsContent value="mrs" className="mt-4">
-          {mrs.loading && !mrs.data ? (
-            <div className="space-y-3" aria-busy="true">
-              <Skeleton className="h-20 w-full" />
-              <Skeleton className="h-20 w-full" />
-            </div>
-          ) : mrs.error ? (
-            <ErrorBox message={mrs.error} onRetry={mrs.retry} status={mrs.errorStatus} offline={mrs.errorOffline} />
-          ) : mrs.data && mrs.data.items.length > 0 ? (
+          {/* دروازهٔ ۱ — پیشنهادهای مستقیم خواننده‌ها روی متن */}
+          <section aria-label="پیشنهادهای اصلاح خواننده‌ها" className="mb-10">
+            <h3 className="mb-3 text-sm font-black">پیشنهادهای اصلاح روی متن</h3>
+            {suggestions.loading && !suggestions.data ? (
+              <div className="space-y-3" aria-busy="true">
+                <Skeleton className="h-20 w-full" />
+                <Skeleton className="h-20 w-full" />
+              </div>
+            ) : suggestions.error ? (
+              <ErrorBox
+                message={suggestions.error}
+                onRetry={suggestions.retry}
+                status={suggestions.errorStatus}
+                offline={suggestions.errorOffline}
+              />
+            ) : suggestions.data && suggestions.data.suggestions.length > 0 ? (
+              <ul className="divide-y divide-border border-2 border-edge bg-card">
+                {suggestions.data.suggestions.map((s) => (
+                  <li key={s.id} className="p-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <EditSuggestionStatusBadge status={s.status} autoApplied={s.autoApplied} />
+                        <span className="text-xs text-muted-foreground">
+                          پیشنهاد از {s.suggesterName} · نسخهٔ مبنا {faNumber(s.baseVersionNumber)} ·{" "}
+                          {faRelative(s.createdAt)}
+                        </span>
+                        {s.status === "OPEN" && (
+                          <span className="text-xs text-muted-foreground">
+                            مهلت نویسنده: {faRelative(s.deadlineAt)}
+                          </span>
+                        )}
+                      </div>
+                      {p.isMine && s.status === "OPEN" && (
+                        <div className="flex gap-2">
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            disabled={sugBusyId === s.id}
+                            onClick={() => setSugDecide(s.id)}
+                            className="h-9 border-2 border-success font-bold text-success hover:bg-success/10"
+                          >
+                            <ThumbsUp className="size-3.5" aria-hidden="true" /> پذیرفتن
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            disabled={sugBusyId === s.id}
+                            onClick={() => void decideSuggestion(s.id, "reject")}
+                            className="h-9 border-2 font-bold"
+                          >
+                            رد
+                          </Button>
+                        </div>
+                      )}
+                      {!p.isMine && s.status === "OPEN" && (
+                        <div className="flex items-center gap-1.5">
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            disabled={s.myVote === "ENDORSE"}
+                            aria-pressed={s.myVote === "ENDORSE"}
+                            aria-label="موافقم"
+                            onClick={() => void voteSuggestion(s.id, "ENDORSE")}
+                            className={cn(
+                              "h-9 border-2 font-bold",
+                              s.myVote === "ENDORSE"
+                                ? "border-success bg-success/10 text-success"
+                                : "border-border text-muted-foreground hover:border-success hover:text-success"
+                            )}
+                          >
+                            <ThumbsUp className="size-3.5" aria-hidden="true" />
+                            <span className="oeg-mono">{faNumber(s.endorseCount)}</span>
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            disabled={s.myVote === "OPPOSE"}
+                            aria-pressed={s.myVote === "OPPOSE"}
+                            aria-label="مخالفم"
+                            onClick={() => void voteSuggestion(s.id, "OPPOSE")}
+                            className={cn(
+                              "h-9 border-2 font-bold",
+                              s.myVote === "OPPOSE"
+                                ? "border-danger bg-danger/10 text-danger"
+                                : "border-border text-muted-foreground hover:border-danger hover:text-danger"
+                            )}
+                          >
+                            <ThumbsDown className="size-3.5" aria-hidden="true" />
+                            <span className="oeg-mono">{faNumber(s.opposeCount)}</span>
+                          </Button>
+                        </div>
+                      )}
+                    </div>
+                    {s.status === "ACCEPTED" && s.appliedVersionNumber ? (
+                      <p className="mt-2 text-xs text-muted-foreground">
+                        در نسخهٔ {faNumber(s.appliedVersionNumber)} اعمال شد.
+                      </p>
+                    ) : null}
+                    <p className="mt-2 text-sm leading-7">
+                      <span className="text-danger line-through">{s.selectedText}</span>
+                      <ArrowRight className="mx-1.5 inline size-3.5 text-muted-foreground" aria-hidden="true" />
+                      <span className="font-bold text-success">{s.suggestedText}</span>
+                    </p>
+                    {s.note && (
+                      <p className="mt-1 text-xs leading-6 text-muted-foreground">توضیح: {s.note}</p>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <EmptyBox
+                title="هنوز پیشنهاد اصلاحی ثبت نشده"
+                description="خواننده‌ها از دکمهٔ «پیشنهاد اصلاح» بالای صفحه می‌توانند ایراد متن را همین‌جا بفرستند."
+              />
+            )}
+          </section>
+
+          {/* دروازهٔ ۲ — پیشنهادهای نسخهٔ مستقل */}
+          <section aria-label="پیشنهادهای نسخهٔ مستقل">
+            <h3 className="mb-3 text-sm font-black">پیشنهادهای نسخهٔ مستقل</h3>
+            {mrs.loading && !mrs.data ? (
+              <div className="space-y-3" aria-busy="true">
+                <Skeleton className="h-20 w-full" />
+                <Skeleton className="h-20 w-full" />
+              </div>
+            ) : mrs.error ? (
+              <ErrorBox message={mrs.error} onRetry={mrs.retry} status={mrs.errorStatus} offline={mrs.errorOffline} />
+            ) : mrs.data && mrs.data.items.length > 0 ? (
             <ul className="divide-y divide-border border-2 border-edge bg-card">
               {mrs.data.items.map((mr) => (
                 <li key={mr.id}>
@@ -1245,10 +1568,11 @@ export function PamphletView({ id }: { id: string }) {
             </ul>
           ) : (
             <EmptyBox
-              title="درخواست ادغامی برای این جزوه ثبت نشده است"
-              description="اگر جزوهٔ دیگری را فورک و بهبود داده‌اید، از صفحهٔ همان فورک می‌توانید ادغام پیشنهاد دهید."
+              title="پیشنهاد نسخهٔ مستقلی برای این جزوه ثبت نشده است"
+              description="کسی جزوهٔ مستقلی از این نسخه نساخته؛ با «ساخت نسخهٔ خودم» می‌توانی رونوشتت را بهبود بدهی و از همان‌جا پیشنهادت را به اصل بفرستی."
             />
           )}
+          </section>
         </TabsContent>
       </Tabs>
 
@@ -1298,6 +1622,94 @@ export function PamphletView({ id }: { id: string }) {
           </form>
         </DialogContent>
       </Dialog>
+
+      {/* ADR-0028 — پیشنهاد اصلاح (دروازهٔ ۱ مشارکت) */}
+      <Dialog open={sugOpen} onOpenChange={setSugOpen}>
+        <DialogContent className="border-2 border-edge sm:max-w-lg">
+          <DialogHeader>
+            <DialogTitle className="text-xl font-black">پیشنهاد اصلاح</DialogTitle>
+            <DialogDescription>
+              متن موردنظرت را نشان بده و بنویس چه چیزی جای آن بنشیند. نویسندهٔ «{p.title}»
+              می‌خواندش؛ بعد از ۱۴ روز، رأی جامعه تصمیم می‌گیرد.
+            </DialogDescription>
+          </DialogHeader>
+          <form className="space-y-4" onSubmit={submitSuggestion}>
+            <div className="space-y-1.5">
+              <Label htmlFor="sug-selected" className="text-sm font-black">
+                متن نشان‌شده
+              </Label>
+              <Textarea
+                id="sug-selected"
+                value={sugSelected}
+                onChange={(e) => setSugSelected(e.target.value)}
+                maxLength={2000}
+                placeholder="از متن جزوه کپی کن — یا قبل از زدن دکمه، همان‌جا انتخابش کرده باشی"
+                className="min-h-20 border-2 bg-card leading-7"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="sug-suggested" className="text-sm font-black">
+                جانشین پیشنهادی
+              </Label>
+              <Textarea
+                id="sug-suggested"
+                value={sugSuggested}
+                onChange={(e) => setSugSuggested(e.target.value)}
+                maxLength={20000}
+                placeholder="چه چیزی به‌جای متن نشان‌شده بنشیند؟"
+                className="min-h-24 border-2 bg-card leading-7"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="sug-note" className="text-sm font-black">
+                توضیح (اختیاری)
+              </Label>
+              <Input
+                id="sug-note"
+                value={sugNote}
+                onChange={(e) => setSugNote(e.target.value)}
+                maxLength={500}
+                placeholder="چرا این اصلاح درست است؟"
+                className="h-11 border-2 bg-card md:h-10"
+              />
+            </div>
+            <DialogFooter>
+              <Button
+                type="submit"
+                disabled={sugBusy}
+                className="h-11 w-full border-2 border-edge font-black md:h-10 sm:w-auto"
+              >
+                {sugBusy && <Spinner />} <PencilLine className="size-4" aria-hidden="true" /> فرستادن
+                پیشنهاد
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      {/* ADR-0028 — پذیرفتن پیشنهاد اصلاح (نسخهٔ تازه می‌سازد) */}
+      <AlertDialog open={sugDecide !== null} onOpenChange={(o) => !o && setSugDecide(null)}>
+        <AlertDialogContent className="border-2 border-edge">
+          <AlertDialogHeader>
+            <AlertDialogTitle className="text-xl font-black">پذیرفتن پیشنهاد اصلاح؟</AlertDialogTitle>
+            <AlertDialogDescription>
+              با پذیرفتن، نسخهٔ تازه‌ای با جانشین پیشنهادی ثبت می‌شود؛ نام پیشنهاددهنده کنارش
+              می‌ماند و در «نسخه‌ها» همیشه قابل مشاهده است.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel className="h-11 border-2 border-edge font-black md:h-10">
+              بازگشت
+            </AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => sugDecide && void decideSuggestion(sugDecide, "accept")}
+              className="h-11 border-2 border-edge bg-success font-black text-white max-lg:text-[#0B0B0B] hover:bg-success/90 md:h-10"
+            >
+              پذیرفتن
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

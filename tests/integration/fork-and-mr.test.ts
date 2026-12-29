@@ -6,7 +6,6 @@ import { api, createPamphlet, registerUser } from "../helpers/server";
 const baseUrl = () => fs.readFileSync("/tmp/oeg-test-url.txt", "utf8").trim();
 
 async function makeForkPair(title: string) {
-  void title;
   const author = await registerUser(baseUrl(), { fullName: "نویسندهٔ اصلی" });
   const forkAuthor = await registerUser(baseUrl(), { fullName: "فورک‌کننده" });
   const targetId = await createPamphlet(baseUrl(), author.cookie, { title });
@@ -15,7 +14,7 @@ async function makeForkPair(title: string) {
     cookie: forkAuthor.cookie,
   });
   expect(forkRes.status).toBe(201);
-  return { author, forkAuthor, targetId, forkId: forkRes.data.id };
+  return { author, forkAuthor, targetId, forkId: forkRes.data.id, sourceTitle: title };
 }
 
 describe("Fork — POST /pamphlets/[id]/fork", () => {
@@ -37,13 +36,16 @@ describe("Fork — POST /pamphlets/[id]/fork", () => {
     expect(r.data.error).toBe("نمی‌توانید جزوهٔ خودتان را فورک کنید");
   });
 
-  test("valid fork → 201, title suffixed «(فورک)», forkedFromId set", async () => {
-    const { forkAuthor, targetId, forkId } = await makeForkPair("اصلیِ فورک‌شدنی");
+  test("valid fork → 201, title kept clean with the lineage badge, forkedFromId set", async () => {
+    const { forkAuthor, targetId, forkId, sourceTitle } = await makeForkPair("اصلیِ فورک‌شدنی");
     const detail = await api<{
-      title: string; forkedFromId: string | null; isMine: boolean;
+      title: string; forkedFromId: string | null; isMine: boolean; description: string | null;
     }>(baseUrl(), `/api/v1/pamphlets/${forkId}`, { cookie: forkAuthor.cookie });
     expect(detail.status).toBe(200);
-    expect(detail.data.title).toContain("(فورک)");
+    // ADR-0028 (P104.2): the copy keeps the source title — lineage is the
+    // «برگرفته از» badge, not a suffix baked into the title.
+    expect(detail.data.title).toBe(sourceTitle);
+    expect(detail.data.description ?? "").toContain("برگرفته از");
     expect(detail.data.forkedFromId).toBe(targetId);
     expect(detail.data.isMine).toBe(true);
   });
