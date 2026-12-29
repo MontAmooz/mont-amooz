@@ -6,10 +6,10 @@ import {
   Award,
   ChevronLeft,
   ChevronRight,
+  CopyPlus,
   Filter,
-  GitFork,
-  GitMerge,
   GraduationCap,
+  PencilLine,
   PlayCircle,
   Search,
   Star,
@@ -149,14 +149,14 @@ const HOW_IT_WORKS: Array<{ icon: LucideIcon; title: string; desc: string }> = [
     desc: "معلم‌های دیگر جزوهٔ شما را می‌بینند، امتیاز می‌دهند و بازخورد فنی می‌گذارند.",
   },
   {
-    icon: GitFork,
-    title: "فورک و بهبود",
-    desc: "هر معلمی می‌تواند نسخه‌ای از جزوه بردارد و آن را برای کلاس خودش بهبود دهد.",
+    icon: CopyPlus,
+    title: "ساخت نسخهٔ خودم",
+    desc: "هر معلمی می‌تواند رونوشتِ مستقل جزوه بردارد و آن را برای کلاس خودش بهبود دهد.",
   },
   {
-    icon: GitMerge,
-    title: "پیشنهاد ادغام و ثبت سهم",
-    desc: "بهبودها با «درخواست ادغام» به جزوهٔ اصلی برمی‌گردد و سهم فکری هر نفر ثبت می‌شود.",
+    icon: PencilLine,
+    title: "پیشنهاد اصلاح و ثبت سهم",
+    desc: "خواننده‌ها ایراد متن را با «پیشنهاد اصلاح» می‌فرستند و سهم فکری هر نفر ثبت می‌شود.",
   },
 ];
 
@@ -285,7 +285,7 @@ export function HomeView({ params }: { params: HomeParams }) {
       {/* ---------- hero ---------- */}
       <section className="oeg-grid-bg border-b-2 border-edge bg-card">
         <div className="mx-auto max-w-7xl px-4 py-12 text-center md:py-16">
-          <p className="text-sm font-bold text-gold">⟨ پلتفرم آموزشی گیت‌محور ⟩</p>
+          <p className="text-sm font-bold text-gold">⟨ کتابخانهٔ مشارکتی معلم‌ها و دانش‌آموزها ⟩</p>
           <h1 className="mt-4 text-4xl font-black leading-[1.25] md:text-5xl lg:text-6xl">
             کتابخانهٔ زندهٔ
             <br />
@@ -293,7 +293,7 @@ export function HomeView({ params }: { params: HomeParams }) {
           </h1>
           <p className="mx-auto mt-5 max-w-2xl text-sm leading-8 text-muted-foreground md:text-base">
             همه‌چیز را همه‌کس می‌داند؛ ما تصمیم گرفتیم همه را کنار هم بیاوریم.
-            معلم‌ها جزوه می‌گذارند، جامعه بهترش می‌کند — مثل گیت‌هاب، برای آموزش.
+            معلم‌ها جزوه می‌گذارند، همه بهترینش را پیدا می‌کنند و هر اصلاحی ثبت می‌ماند.
           </p>
 
           <form
@@ -550,7 +550,7 @@ export function HomeView({ params }: { params: HomeParams }) {
           <SectionHead
             overline="چرخهٔ همکاری"
             title="چطور کار می‌کند؟"
-            desc="مثل گیت‌هاب، اما برای جزوه‌های درسی؛ هر بهبودی ثبت می‌شود و سهم صاحبانش محفوظ می‌ماند."
+            desc="بهترین جزوهٔ هر مبحث جلوی چشم است؛ هر اصلاحی ثبت می‌شود و سهم صاحبانش محفوظ می‌ماند."
           />
           <ol className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {HOW_IT_WORKS.map((step, i) => (
@@ -580,7 +580,7 @@ export function HomeView({ params }: { params: HomeParams }) {
           <SectionHead
             overline="جامعهٔ معلم‌ها"
             title="معلم‌های برتر"
-            desc="فعال‌ترین مؤلفان و مشارکت‌کنندگان کتابخانه — با جزوه، ادغام و امتیاز واقعی جامعه."
+            desc="فعال‌ترین مؤلفان و کمک‌کننده‌های کتابخانه — با جزوه، اصلاحِ پذیرفته‌شده و امتیاز واقعی جامعه."
           />
           <div className="oeg-scroll -mx-4 mt-6 flex snap-x scroll-px-4 gap-4 overflow-x-auto px-4 pt-2 pb-3">
             {teachers.data.items.map((t) => (
@@ -618,7 +618,7 @@ export function HomeView({ params }: { params: HomeParams }) {
                     جزوه: <b className="oeg-mono">{faNumber(t.pamphletCount)}</b>
                   </span>
                   <span>
-                    ادغام: <b className="oeg-mono">{faNumber(t.mergedCount)}</b>
+                    اصلاح پذیرفته‌شده: <b className="oeg-mono">{faNumber(t.mergedCount)}</b>
                   </span>
                   <span className="flex items-center gap-1">
                     <Award className="size-3.5 text-gold" aria-hidden="true" />

@@ -131,8 +131,8 @@ test("logo, drawer close, auth tabs, dialog close and request tabs are 44px targ
   await expect(dialog).toBeHidden();
 
   await page.goto("/#/requests");
-  await expect(page.getByRole("heading", { name: "درخواست‌های ادغام" })).toBeVisible({ timeout: 20000 });
-  for (const name of ["همه", "باز", "ادغام‌شده", "ردشده"]) {
+  await expect(page.getByRole("heading", { name: "پیشنهادهای اصلاح" })).toBeVisible({ timeout: 20000 });
+  for (const name of ["همه", "باز", "پذیرفته‌شده", "ردشده"]) {
     const tab = await size(page.getByRole("tab", { name, exact: true }));
     expect(tab.height).toBeGreaterThanOrEqual(44);
   }

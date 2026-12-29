@@ -20,7 +20,7 @@ const QUICK_LINKS = [
   { label: "دوره‌های ویدیویی", hash: "#/courses" },
   { label: "بازارچهٔ تدریس", hash: "#/market" },
   { label: "بارگذاری جزوه", hash: "#/create" },
-  { label: "درخواست‌های ادغام", hash: "#/requests" },
+  { label: "پیشنهادهای اصلاح", hash: "#/requests" },
 ];
 
 export function SiteFooter() {

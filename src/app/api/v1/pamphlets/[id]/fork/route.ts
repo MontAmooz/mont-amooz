@@ -36,7 +36,7 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
   });
   if (!source) return fail("جزوه پیدا نشد", 404);
   if (source.authorId === user.id) {
-    return fail("نمی‌توانید جزوهٔ خودتان را فورک کنید", 403);
+    return fail("جزوهٔ خودت نسخهٔ مستقل نمی‌گیرد — مستقیم ویرایشش کن", 403);
   }
 
   const sourceVersion = source.versions[0];
@@ -48,15 +48,14 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
   const disabled = formatDisabledError(format);
   if (disabled) return fail(disabled);
 
-  // Fork of a fork keeps the lineage title; fresh forks get the «(فورک)» suffix.
-  const forkishSuffix =
-    source.title.endsWith("(فورک)") || source.title.endsWith("(نسخهٔ بهبودیافته)");
-  const title = source.forkedFromId || forkishSuffix ? source.title : `${source.title} (فورک)`;
+  // ADR-0028 — the fork keeps the source title; lineage is shown by the
+  // «برگرفته از» badge on the page, not by a suffix baked into the title.
+  const title = source.title;
 
   const fork = await db.pamphlet.create({
     data: {
       title,
-      description: `فورکی از «${source.title}»`,
+      description: `برگرفته از «${source.title}»`,
       grade: source.grade,
       stage: source.stage,
       subject: source.subject,
@@ -70,7 +69,7 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
           versionNumber: 1,
           content,
           format,
-          changeSummary: "فورک از جزوهٔ اصلی",
+          changeSummary: "رونوشت اولیه از جزوهٔ اصلی",
           createdById: user.id,
         },
       },

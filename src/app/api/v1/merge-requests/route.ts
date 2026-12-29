@@ -52,10 +52,10 @@ export async function POST(req: Request) {
   ]);
   if (!source || !target) return fail("جزوه پیدا نشد", 404);
   if (source.authorId !== user.id) {
-    return fail("فقط نویسندهٔ جزوهٔ فورک‌شده می‌تواند پیشنهاد ادغام ثبت کند", 403);
+    return fail("فقط نویسندهٔ نسخهٔ مستقل می‌تواند پیشنهاد بفرستد", 403);
   }
   if (source.forkedFromId !== targetId) {
-    return fail("پیشنهاد ادغام فقط از جزوهٔ فورک‌شده به جزوهٔ اصلی امکان‌پذیر است", 400);
+    return fail("پیشنهاد فقط از نسخهٔ مستقل به جزوهٔ اصلی امکان‌پذیر است", 400);
   }
 
   const existing = await db.mergeRequest.findFirst({
@@ -63,7 +63,7 @@ export async function POST(req: Request) {
     select: { id: true },
   });
   if (existing) {
-    return fail("یک پیشنهاد ادغام باز برای این دو جزوه وجود دارد", 409);
+    return fail("یک پیشنهاد باز برای این دو جزوه وجود دارد", 409);
   }
 
   const mr = await db.mergeRequest.create({
@@ -82,8 +82,8 @@ export async function POST(req: Request) {
     userId: target.authorId,
     actorId: user.id,
     type: "MR_RECEIVED",
-    title: "پیشنهاد ادغام جدید",
-    body: `«${user.fullName}» برای «${target.title}» پیشنهاد ادغام فرستاد`,
+    title: "پیشنهاد اصلاح جدید",
+    body: `«${user.fullName}» برای «${target.title}» پیشنهاد اصلاح فرستاد`,
     linkUrl: `#/request/${mr.id}`,
     relatedId: mr.id,
     relatedType: "mr",

@@ -2,7 +2,7 @@
 
 // مُنت‌آموز — merge request detail: meta, line diff, approve/reject (with confirm dialogs).
 
-import { ArrowRight, GitMerge, X } from "lucide-react";
+import { ArrowRight, CheckCircle, X } from "lucide-react";
 import { useState } from "react";
 import {
   AlertDialog,
@@ -84,7 +84,7 @@ export function RequestDetailView({ id }: { id: string }) {
   if (mr.error || !mr.data) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-10">
-        <ErrorBox message={mr.error ?? "درخواست ادغام پیدا نشد."} onRetry={mr.retry} status={mr.errorStatus} offline={mr.errorOffline} />
+        <ErrorBox message={mr.error ?? "پیشنهاد اصلاح پیدا نشد."} onRetry={mr.retry} status={mr.errorStatus} offline={mr.errorOffline} />
       </div>
     );
   }
@@ -101,10 +101,10 @@ export function RequestDetailView({ id }: { id: string }) {
       toast(
         action === "approve"
           ? {
-              title: "ادغام انجام شد",
-              description: "نسخهٔ جدیدی از جزوهٔ اصلی ساخته شد و سهم مشارکت‌کننده ثبت گردید.",
+              title: "پذیرفته شد",
+              description: "نسخهٔ جدیدی از جزوهٔ اصلی ساخته شد و سهم کمک‌کننده ثبت گردید.",
             }
-          : { title: "درخواست رد شد", description: "تغییرات پیشنهادی به جزوهٔ اصلی اضافه نشد." }
+          : { title: "پیشنهاد رد شد", description: "تغییرات پیشنهادی به جزوهٔ اصلی اضافه نشد." }
       );
       mr.retry();
     } catch (err) {
@@ -124,7 +124,7 @@ export function RequestDetailView({ id }: { id: string }) {
         href="#/requests"
         className="inline-flex h-9 items-center gap-1 text-sm font-bold text-muted-foreground transition-colors hover:text-primary"
       >
-        <ArrowRight className="size-4" aria-hidden="true" /> همهٔ درخواست‌های ادغام
+        <ArrowRight className="size-4" aria-hidden="true" /> همهٔ پیشنهادهای اصلاح
       </a>
 
       {/* header */}
@@ -142,7 +142,7 @@ export function RequestDetailView({ id }: { id: string }) {
       {/* meta */}
       <dl className="mt-6 grid gap-x-8 gap-y-3 border-2 border-edge bg-card p-4 text-sm sm:grid-cols-2 md:p-5">
         <div className="flex items-center gap-2">
-          <dt className="shrink-0 font-black text-muted-foreground">از جزوه:</dt>
+          <dt className="shrink-0 font-black text-muted-foreground">نسخهٔ مستقل:</dt>
           <dd className="min-w-0">
             <a
               href={`#/pamphlet/${data.source.id}`}
@@ -153,7 +153,7 @@ export function RequestDetailView({ id }: { id: string }) {
           </dd>
         </div>
         <div className="flex items-center gap-2">
-          <dt className="shrink-0 font-black text-muted-foreground">به جزوه:</dt>
+          <dt className="shrink-0 font-black text-muted-foreground">جزوهٔ اصلی:</dt>
           <dd className="min-w-0">
             <a
               href={`#/pamphlet/${data.target.id}`}
@@ -164,7 +164,7 @@ export function RequestDetailView({ id }: { id: string }) {
           </dd>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <dt className="font-black text-muted-foreground">ایجادکننده:</dt>
+          <dt className="font-black text-muted-foreground">پیشنهاددهنده:</dt>
           <dd className="font-bold">
             <a href={`#/user/${data.createdBy.id}`} className="text-primary hover:underline">
               {data.createdBy.fullName}
@@ -174,7 +174,7 @@ export function RequestDetailView({ id }: { id: string }) {
         </div>
         {data.reviewedBy && (
           <div className="flex flex-wrap items-center gap-2">
-            <dt className="font-black text-muted-foreground">بررسی‌کننده:</dt>
+            <dt className="font-black text-muted-foreground">تصمیم‌گیرنده:</dt>
             <dd className="font-bold">
               <a href={`#/user/${data.reviewedBy.id}`} className="text-primary hover:underline">
                 {data.reviewedBy.fullName}
@@ -195,7 +195,7 @@ export function RequestDetailView({ id }: { id: string }) {
 
       {/* diff */}
       <div className="mt-4 border-2 border-edge bg-card">
-        <h2 className="border-b-2 border-edge px-4 py-3 font-black">تغییرات پیشنهادی</h2>
+        <h2 className="border-b-2 border-edge px-4 py-3 font-black">چه عوض شده؟</h2>
         {noChanges ? (
           <div className="p-4">
             <InfoNote>در خطوط محتوا تغییری ثبت نشده است (شاید فقط محتوای جابه‌جاشده یا خالی).</InfoNote>
@@ -211,7 +211,7 @@ export function RequestDetailView({ id }: { id: string }) {
       {/* creator hint / review actions */}
       {isCreator && data.status === "OPEN" && !canReview && (
         <div className="mt-6">
-          <InfoNote>درخواست شما در انتظار بررسی نویسندهٔ جزوهٔ اصلی است…</InfoNote>
+          <InfoNote>پیشنهاد شما در انتظار تصمیم نویسندهٔ جزوهٔ اصلی است…</InfoNote>
         </div>
       )}
 
@@ -227,15 +227,15 @@ export function RequestDetailView({ id }: { id: string }) {
                 disabled={acting !== null}
                 className="h-12 border-2 border-edge bg-success px-6 text-base font-black text-white max-lg:text-[#0B0B0B] hover:bg-success/90"
               >
-                {acting === "approve" ? <Spinner /> : <GitMerge className="size-5" aria-hidden="true" />}
-                تأیید و ادغام
+                {acting === "approve" ? <Spinner /> : <CheckCircle className="size-5" aria-hidden="true" />}
+                پذیرفتن و اعمال
               </Button>
             </AlertDialogTrigger>
             <AlertDialogContent className="border-2 border-edge">
               <AlertDialogHeader>
-                <AlertDialogTitle className="font-black">تأیید و ادغام تغییرات؟</AlertDialogTitle>
+                <AlertDialogTitle className="font-black">پذیرفتن تغییرات؟</AlertDialogTitle>
                 <AlertDialogDescription className="leading-7">
-                  با ادغام، نسخهٔ جدیدی از جزوهٔ اصلی ساخته می‌شود و سهم مشارکت‌کننده ثبت خواهد شد.
+                  با پذیرفتن، نسخهٔ جدیدی از جزوهٔ اصلی ساخته می‌شود و سهم کمک‌کننده ثبت خواهد شد.
                   این عمل قابل بازگشت نیست.
                 </AlertDialogDescription>
               </AlertDialogHeader>
@@ -247,7 +247,7 @@ export function RequestDetailView({ id }: { id: string }) {
                   onClick={() => void review("approve")}
                   className="h-11 border-2 border-edge bg-success font-black text-white max-lg:text-[#0B0B0B] hover:bg-success/90 md:h-10"
                 >
-                  بله، تأیید و ادغام کن
+                  بله، پذیرفته و اعمال کن
                 </AlertDialogAction>
               </AlertDialogFooter>
             </AlertDialogContent>
@@ -266,9 +266,9 @@ export function RequestDetailView({ id }: { id: string }) {
             </AlertDialogTrigger>
             <AlertDialogContent className="border-2 border-edge">
               <AlertDialogHeader>
-                <AlertDialogTitle className="font-black">درخواست را رد می‌کنید؟</AlertDialogTitle>
+                <AlertDialogTitle className="font-black">پیشنهاد را رد می‌کنید؟</AlertDialogTitle>
                 <AlertDialogDescription className="leading-7">
-                  تغییرات پیشنهادی به جزوهٔ اصلی اضافه نخواهد شد؛ مشارکت‌کننده می‌تواند درخواست
+                  تغییرات پیشنهادی به جزوهٔ اصلی اضافه نخواهد شد؛ کمک‌کننده می‌تواند پیشنهاد
                   جدیدی با اصلاحات ارائه دهد.
                 </AlertDialogDescription>
               </AlertDialogHeader>

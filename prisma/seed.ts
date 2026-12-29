@@ -19,6 +19,8 @@ async function main() {
     db.pamphletComment.deleteMany(),
     db.reviewVote.deleteMany(),
     db.review.deleteMany(),
+    db.pamphletEditSuggestionVote.deleteMany(),
+    db.pamphletEditSuggestion.deleteMany(),
     db.mergeRequest.deleteMany(),
     db.contribution.deleteMany(),
     // P31 — OCR pipeline rows (FK order: draft → page → job → upload) before

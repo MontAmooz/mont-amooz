@@ -6,27 +6,26 @@ import { api, createPamphlet, registerUser } from "../helpers/server";
 const baseUrl = () => fs.readFileSync("/tmp/oeg-test-url.txt", "utf8").trim();
 
 async function makeForkPair(title: string) {
-  void title;
   const author = await registerUser(baseUrl(), { fullName: "نویسندهٔ اصلی" });
-  const forkAuthor = await registerUser(baseUrl(), { fullName: "فورک‌کننده" });
+  const forkAuthor = await registerUser(baseUrl(), { fullName: "سازندهٔ نسخهٔ مستقل" });
   const targetId = await createPamphlet(baseUrl(), author.cookie, { title });
   const forkRes = await api<{ id: string }>(baseUrl(), `/api/v1/pamphlets/${targetId}/fork`, {
     method: "POST",
     cookie: forkAuthor.cookie,
   });
   expect(forkRes.status).toBe(201);
-  return { author, forkAuthor, targetId, forkId: forkRes.data.id };
+  return { author, forkAuthor, targetId, forkId: forkRes.data.id, sourceTitle: title };
 }
 
 describe("Fork — POST /pamphlets/[id]/fork", () => {
   test("unauthenticated → 401", async () => {
     const author = await registerUser(baseUrl());
-    const id = await createPamphlet(baseUrl(), author.cookie, { title: "فورک‌ناپذیر" });
+    const id = await createPamphlet(baseUrl(), author.cookie, { title: "نسخه‌ناپذیر" });
     const r = await api<{ error: string }>(baseUrl(), `/api/v1/pamphlets/${id}/fork`, { method: "POST" });
     expect(r.status).toBe(401);
   });
 
-  test("own pamphlet → 403 «نمی‌توانید جزوهٔ خودتان را فورک کنید»", async () => {
+  test("own pamphlet → 403 «جزوهٔ خودت نسخهٔ مستقل نمی‌گیرد — مستقیم ویرایشش کن»", async () => {
     const author = await registerUser(baseUrl());
     const id = await createPamphlet(baseUrl(), author.cookie, { title: "جزوهٔ خودم" });
     const r = await api<{ error: string }>(baseUrl(), `/api/v1/pamphlets/${id}/fork`, {
@@ -34,16 +33,19 @@ describe("Fork — POST /pamphlets/[id]/fork", () => {
       cookie: author.cookie,
     });
     expect(r.status).toBe(403);
-    expect(r.data.error).toBe("نمی‌توانید جزوهٔ خودتان را فورک کنید");
+    expect(r.data.error).toBe("جزوهٔ خودت نسخهٔ مستقل نمی‌گیرد — مستقیم ویرایشش کن");
   });
 
-  test("valid fork → 201, title suffixed «(فورک)», forkedFromId set", async () => {
-    const { forkAuthor, targetId, forkId } = await makeForkPair("اصلیِ فورک‌شدنی");
+  test("valid fork → 201, title kept clean with the lineage badge, forkedFromId set", async () => {
+    const { forkAuthor, targetId, forkId, sourceTitle } = await makeForkPair("اصلیِ نسخه‌شدنی");
     const detail = await api<{
-      title: string; forkedFromId: string | null; isMine: boolean;
+      title: string; forkedFromId: string | null; isMine: boolean; description: string | null;
     }>(baseUrl(), `/api/v1/pamphlets/${forkId}`, { cookie: forkAuthor.cookie });
     expect(detail.status).toBe(200);
-    expect(detail.data.title).toContain("(فورک)");
+    // ADR-0028 (P104.2): the copy keeps the source title — lineage is the
+    // «برگرفته از» badge, not a suffix baked into the title.
+    expect(detail.data.title).toBe(sourceTitle);
+    expect(detail.data.description ?? "").toContain("برگرفته از");
     expect(detail.data.forkedFromId).toBe(targetId);
     expect(detail.data.isMine).toBe(true);
   });
@@ -76,10 +78,10 @@ describe("Merge requests — POST /merge-requests", () => {
     expect(r.data.error).toBe("شناسهٔ جزوهٔ مبدأ و مقصد الزامی است");
   });
 
-  test("non-fork source → 400 «پیشنهاد ادغام فقط از جزوهٔ فورک‌شده…»", async () => {
+  test("non-fork source → 400 «پیشنهاد فقط از نسخهٔ مستقل…»", async () => {
     const a = await registerUser(baseUrl());
     const b = await registerUser(baseUrl());
-    const notFork = await createPamphlet(baseUrl(), a.cookie, { title: "جزوهٔ غیر فورک" });
+    const notFork = await createPamphlet(baseUrl(), a.cookie, { title: "جزوهٔ بدون نسل" });
     const target = await createPamphlet(baseUrl(), b.cookie, { title: "جزوهٔ مقصد" });
     const r = await api<{ error: string }>(baseUrl(), "/api/v1/merge-requests", {
       method: "POST",
@@ -87,11 +89,11 @@ describe("Merge requests — POST /merge-requests", () => {
       json: { sourceId: notFork, targetId: target, title: "عنوان پیشنهاد معتبر" },
     });
     expect(r.status).toBe(400);
-    expect(r.data.error).toBe("پیشنهاد ادغام فقط از جزوهٔ فورک‌شده به جزوهٔ اصلی امکان‌پذیر است");
+    expect(r.data.error).toBe("پیشنهاد فقط از نسخهٔ مستقل به جزوهٔ اصلی امکان‌پذیر است");
   });
 
-  test("non-fork-author → 403 «فقط نویسندهٔ جزوهٔ فورک‌شده…»", async () => {
-    const { author, targetId, forkId } = await makeForkPair("فورکِ دیگری");
+  test("non-fork-author → 403 «فقط نویسندهٔ نسخهٔ مستقل…»", async () => {
+    const { author, targetId, forkId } = await makeForkPair("نسخهٔ دیگری");
     const stranger = await registerUser(baseUrl());
     const r = await api<{ error: string }>(baseUrl(), "/api/v1/merge-requests", {
       method: "POST",
@@ -99,15 +101,15 @@ describe("Merge requests — POST /merge-requests", () => {
       json: { sourceId: forkId, targetId, title: "عنوان پیشنهاد غریبه" },
     });
     expect(r.status).toBe(403);
-    expect(r.data.error).toBe("فقط نویسندهٔ جزوهٔ فورک‌شده می‌تواند پیشنهاد ادغام ثبت کند");
+    expect(r.data.error).toBe("فقط نویسندهٔ نسخهٔ مستقل می‌تواند پیشنهاد بفرستد");
   });
 
   test("valid MR → 201 {id}; duplicate OPEN → 409", async () => {
-    const { forkAuthor, targetId, forkId } = await makeForkPair("فورکِ پیشنهادی");
+    const { forkAuthor, targetId, forkId } = await makeForkPair("نسخهٔ پیشنهادی");
     const r1 = await api<{ id: string }>(baseUrl(), "/api/v1/merge-requests", {
       method: "POST",
       cookie: forkAuthor.cookie,
-      json: { sourceId: forkId, targetId, title: "عنوان پیشنهاد ادغام" },
+      json: { sourceId: forkId, targetId, title: "عنوان پیشنهاد اصلاح" },
     });
     expect(r1.status).toBe(201);
     expect(r1.data.id).toBeTruthy();
@@ -118,11 +120,11 @@ describe("Merge requests — POST /merge-requests", () => {
       json: { sourceId: forkId, targetId, title: "عنوان پیشنهاد تکراری" },
     });
     expect(r2.status).toBe(409);
-    expect(r2.data.error).toBe("یک پیشنهاد ادغام باز برای این دو جزوه وجود دارد");
+    expect(r2.data.error).toBe("یک پیشنهاد باز برای این دو جزوه وجود دارد");
   });
 
   test("short title → 400 «عنوان پیشنهاد باید بین ۵ تا ۱۴۰ نویسه باشد»", async () => {
-    const { forkAuthor, targetId, forkId } = await makeForkPair("فورکِ عنوان‌کوتاه");
+    const { forkAuthor, targetId, forkId } = await makeForkPair("نسخهٔ عنوان‌کوتاه");
     const r = await api<{ error: string }>(baseUrl(), "/api/v1/merge-requests", {
       method: "POST",
       cookie: forkAuthor.cookie,
@@ -135,11 +137,11 @@ describe("Merge requests — POST /merge-requests", () => {
 
 describe("Merge requests — GET list + detail", () => {
   test("filter by targetId + status=OPEN", async () => {
-    const { forkAuthor, targetId, forkId } = await makeForkPair("فورکِ فهرست‌شدنی");
+    const { forkAuthor, targetId, forkId } = await makeForkPair("نسخهٔ فهرست‌شدنی");
     await api<{ error: string }>(baseUrl(), "/api/v1/merge-requests", {
       method: "POST",
       cookie: forkAuthor.cookie,
-      json: { sourceId: forkId, targetId, title: "عنوان فهرست فورک" },
+      json: { sourceId: forkId, targetId, title: "عنوان فهرست پیشنهاد" },
     });
     const r = await api<{ items: Array<{ target: { id: string }; status: string; id: string }> }>(
       baseUrl(), `/api/v1/merge-requests?targetId=${targetId}&status=OPEN`
@@ -153,12 +155,12 @@ describe("Merge requests — GET list + detail", () => {
   });
 
   test("detail returns diff + review permissions", async () => {
-    const { author, forkAuthor, targetId, forkId } = await makeForkPair("فورکِ تفصیلی");
+    const { author, forkAuthor, targetId, forkId } = await makeForkPair("نسخهٔ تفصیلی");
     // change the fork's content so the diff is non-empty
     await api<{ error: string }>(baseUrl(), `/api/v1/pamphlets/${forkId}/versions`, {
       method: "POST",
       cookie: forkAuthor.cookie,
-      json: { content: "محتوای کاملاً جدید برای تفاضل گرفتن در آزمون — بیش از سی نویسه.", changeSummary: "ویرایش فورک" },
+      json: { content: "محتوای کاملاً جدید برای تفاضل گرفتن در آزمون — بیش از سی نویسه.", changeSummary: "ویرایش نسخهٔ مستقل" },
     });
     const mr = await api<{ id: string }>(baseUrl(), "/api/v1/merge-requests", {
       method: "POST",
@@ -177,7 +179,7 @@ describe("Merge requests — GET list + detail", () => {
     expect(asStranger.data.canReview).toBe(false);
   });
 
-  test("unknown MR → 404 «پیشنهاد ادغام پیدا نشد»", async () => {
+  test("unknown MR → 404 «پیشنهاد اصلاح پیدا نشد»", async () => {
     const r = await api<{ error: string }>(baseUrl(), "/api/v1/merge-requests/nope");
     expect(r.status).toBe(404);
   });
@@ -185,7 +187,7 @@ describe("Merge requests — GET list + detail", () => {
 
 describe("Merge requests — POST /[id]/review", () => {
   test("reject by target author → REJECTED", async () => {
-    const { author, forkAuthor, targetId, forkId } = await makeForkPair("فورکِ ردشدنی");
+    const { author, forkAuthor, targetId, forkId } = await makeForkPair("نسخهٔ ردشدنی");
     const mr = await api<{ id: string }>(baseUrl(), "/api/v1/merge-requests", {
       method: "POST",
       cookie: forkAuthor.cookie,
@@ -201,11 +203,11 @@ describe("Merge requests — POST /[id]/review", () => {
   });
 
   test("approve by target author → MERGED + target gets a new version + contributions", async () => {
-    const { author, forkAuthor, targetId, forkId } = await makeForkPair("فورکِ ادغام‌شدنی");
+    const { author, forkAuthor, targetId, forkId } = await makeForkPair("نسخهٔ پذیرفتنی");
     await api<{ error: string }>(baseUrl(), `/api/v1/pamphlets/${forkId}/versions`, {
       method: "POST",
       cookie: forkAuthor.cookie,
-      json: { content: "محتوای بهبودیافتهٔ فورک برای ادغام در اصلی — بیش از سی نویسه.", changeSummary: "بهبود" },
+      json: { content: "محتوای بهبودیافتهٔ نسخهٔ مستقل برای اعمال در اصلی — بیش از سی نویسه.", changeSummary: "بهبود" },
     });
     const before = await api<{ latestVersionNumber: number }>(
       baseUrl(), `/api/v1/pamphlets/${targetId}`, { cookie: author.cookie }
@@ -213,7 +215,7 @@ describe("Merge requests — POST /[id]/review", () => {
     const mr = await api<{ id: string }>(baseUrl(), "/api/v1/merge-requests", {
       method: "POST",
       cookie: forkAuthor.cookie,
-      json: { sourceId: forkId, targetId, title: "عنوان ادغام‌شدنی" },
+      json: { sourceId: forkId, targetId, title: "عنوان پذیرفتنی" },
     });
     const r = await api<{ status: string }>(baseUrl(), `/api/v1/merge-requests/${mr.data.id}/review`, {
       method: "POST",
@@ -227,11 +229,11 @@ describe("Merge requests — POST /[id]/review", () => {
       latestVersionNumber: number; contributors: Array<{ fullName: string }>;
     }>(baseUrl(), `/api/v1/pamphlets/${targetId}`, { cookie: author.cookie });
     expect(after.data.latestVersionNumber).toBe(before.data.latestVersionNumber + 1);
-    expect(after.data.contributors.some((c) => c.fullName === "فورک‌کننده")).toBe(true);
+    expect(after.data.contributors.some((c) => c.fullName === "سازندهٔ نسخهٔ مستقل")).toBe(true);
   });
 
-  test("non-owner reviewer → 403 «فقط نویسندهٔ جزوهٔ اصلی می‌تواند تصمیم بگیرد»", async () => {
-    const { forkAuthor, targetId, forkId } = await makeForkPair("فورکِ غیرمجاز");
+  test("non-owner reviewer → 403 «فقط نویسندهٔ جزوهٔ اصلی می‌تواند پیشنهاد را تصمیم بگیرد»", async () => {
+    const { forkAuthor, targetId, forkId } = await makeForkPair("نسخهٔ غیرمجاز");
     const mr = await api<{ id: string }>(baseUrl(), "/api/v1/merge-requests", {
       method: "POST",
       cookie: forkAuthor.cookie,
@@ -243,11 +245,11 @@ describe("Merge requests — POST /[id]/review", () => {
       json: { action: "approve" },
     });
     expect(r.status).toBe(403);
-    expect(r.data.error).toBe("فقط نویسندهٔ جزوهٔ اصلی می‌تواند تصمیم بگیرد");
+    expect(r.data.error).toBe("فقط نویسندهٔ جزوهٔ اصلی می‌تواند پیشنهاد را تصمیم بگیرد");
   });
 
   test("invalid action → 400 «عملیات باید «approve» یا «reject» باشد»", async () => {
-    const { author, forkAuthor, targetId, forkId } = await makeForkPair("فورکِ بی‌عملیات");
+    const { author, forkAuthor, targetId, forkId } = await makeForkPair("نسخهٔ بی‌عملیات");
     const mr = await api<{ id: string }>(baseUrl(), "/api/v1/merge-requests", {
       method: "POST",
       cookie: forkAuthor.cookie,
@@ -262,8 +264,8 @@ describe("Merge requests — POST /[id]/review", () => {
     expect(r.data.error).toBe("عملیات باید «approve» یا «reject» باشد");
   });
 
-  test("second review after decision → 400 «این پیشنهاد ادغام قبلاً بررسی شده است»", async () => {
-    const { author, forkAuthor, targetId, forkId } = await makeForkPair("فورکِ داوری‌شده");
+  test("second review after decision → 400 «این پیشنهاد قبلاً بررسی شده است»", async () => {
+    const { author, forkAuthor, targetId, forkId } = await makeForkPair("نسخهٔ داوری‌شده");
     const mr = await api<{ id: string }>(baseUrl(), "/api/v1/merge-requests", {
       method: "POST",
       cookie: forkAuthor.cookie,
@@ -276,7 +278,7 @@ describe("Merge requests — POST /[id]/review", () => {
       method: "POST", cookie: author.cookie, json: { action: "approve" },
     });
     expect(r.status).toBe(400);
-    expect(r.data.error).toBe("این پیشنهاد ادغام قبلاً بررسی شده است");
+    expect(r.data.error).toBe("این پیشنهاد قبلاً بررسی شده است");
   });
 
   test("unauthenticated review → 401", async () => {

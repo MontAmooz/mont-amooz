@@ -2,7 +2,7 @@
 
 // مُنت‌آموز — public profile view (#/user/{id}) + own-profile variant with edit dialog (#/profile).
 
-import { Award, CalendarClock, Code, FileText, GitMerge, GraduationCap, KeyRound, Pencil, PlayCircle, Star } from "lucide-react";
+import { Award, CalendarClock, Code, FileText, GraduationCap, KeyRound, Pencil, PlayCircle, Star } from "lucide-react";
 import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -274,7 +274,7 @@ export function ProfileView({ id, isMe }: { id: string; isMe?: boolean }) {
 
   const statCells = [
     { icon: FileText, label: "جزوه", value: faNumber(stats.pamphletCount) },
-    { icon: GitMerge, label: "ادغام موفق", value: faNumber(stats.mergedCount) },
+    { icon: Pencil, label: "اصلاح پذیرفته‌شده", value: faNumber(stats.mergedCount) },
     { icon: Star, label: "میانگین امتیاز", value: faRating(stats.avgRating) },
     { icon: Code, label: "سطر مشارکت", value: faNumber(stats.linesContributed) },
   ];

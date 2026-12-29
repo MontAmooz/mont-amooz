@@ -1,4 +1,4 @@
-// P9 — pamphlet attachments (ADR-0012): wizard upload → پیوست‌ها tab →
+// P9 — pamphlet attachments (ADR-0012): wizard upload → the «دریافت» section →
 // signed download → owner delete. The PDF-first default-tab rule (short
 // content + PDF attachment) is exercised implicitly in test 1.
 import { test, expect } from "@playwright/test";
@@ -8,7 +8,7 @@ import { DEMO_FOUNDER, apiLogin, pageWithCookie } from "./utils";
 
 const SAMPLE_PDF = path.join(__dirname, "fixtures", "sample.pdf");
 
-test("creating a pamphlet with a PDF attachment shows the پیوست‌ها tab with an embedded PDF", async ({ page }) => {
+test("creating a pamphlet with a PDF attachment lands on the «دریافت» section with an embedded PDF", async ({ page }) => {
   // P97: P20 raised this 90s→180s for the waitForResponse race; with that
   // fixed, 60s covers cold compiles without hiding a real hang for 3 minutes.
   test.setTimeout(60000);
@@ -47,17 +47,17 @@ test("creating a pamphlet with a PDF attachment shows the پیوست‌ها tab 
   expect(resp.status()).toBe(201);
   await expect(p).toHaveURL(/#\/pamphlet\//, { timeout: 20000 });
 
-  // short content + PDF → the PDF-first rule must have landed on پیوست‌ها
+  // short content + PDF → the PDF-first rule must have landed on «دریافت»
   // without any click (D.3); the explanatory note lives on the محتوا tab
-  const tab = p.getByRole("tab", { name: /پیوست/ });
+  const tab = p.getByRole("tab", { name: /دریافت/ });
   await expect(tab).toBeVisible({ timeout: 10000 });
   await expect(tab).toHaveAttribute("aria-selected", "true", { timeout: 5000 });
 
   await p.getByRole("tab", { name: "محتوا" }).click();
-  await expect(p.getByText("این جزوه به‌صورت PDF ارائه شده است")).toBeVisible();
+  await expect(p.getByText("این جزوه به‌صورت PDF ارائه شده است").first()).toBeVisible();
 
   // the embedded viewer loads the signed URL. Radix unmounts the inactive tab
-  // content, so selecting پیوست‌ها remounts the iframe and starts a fresh
+  // content, so selecting «دریافت» remounts the iframe and starts a fresh
   // request — arm the response wait before that click (no click before it), or
   // the local response can arrive before a listener registered afterwards
   // sees it (P97).
@@ -103,7 +103,7 @@ test("the download link returns the original bytes through the signed URL", asyn
 
   const p = await pageWithCookie(page.context().browser()!, cookie);
   await p.goto(`#/pamphlet/${id}`);
-  const tab = p.getByRole("tab", { name: /پیوست/ });
+  const tab = p.getByRole("tab", { name: /دریافت/ });
   await expect(tab).toBeVisible({ timeout: 20000 });
   await tab.click();
 
@@ -117,7 +117,7 @@ test("the download link returns the original bytes through the signed URL", asyn
   await p.context().close();
 });
 
-test("owner can delete the attachment — the tab disappears", async ({ page }) => {
+test("owner can delete the attachment — the file list empties", async ({ page }) => {
   test.setTimeout(60000);
   const cookie = await apiLogin(page.request, DEMO_FOUNDER.email, DEMO_FOUNDER.password);
 
@@ -145,7 +145,7 @@ test("owner can delete the attachment — the tab disappears", async ({ page }) 
 
   const p = await pageWithCookie(page.context().browser()!, cookie);
   await p.goto(`#/pamphlet/${id}`);
-  const tab = p.getByRole("tab", { name: /پیوست/ });
+  const tab = p.getByRole("tab", { name: /دریافت/ });
   await expect(tab).toBeVisible({ timeout: 20000 });
   await tab.click();
 
@@ -154,7 +154,7 @@ test("owner can delete the attachment — the tab disappears", async ({ page }) 
   // The DELETE is the first hit of that route module → Turbopack compiles it
   // on demand; under memory pressure that takes >10s (P10 lesson — same class
   // as the vitest cold-compile timeouts), so give the tab removal a wide window.
-  await expect(tab).toBeHidden({ timeout: 30000 });
-  await expect(p.getByRole("tab", { name: "محتوا" })).toHaveAttribute("aria-selected", "true");
+  await expect(p.getByText("فایل پیوستی ندارد")).toBeVisible({ timeout: 30000 });
+  await expect(tab).toHaveAttribute("aria-selected", "true");
   await p.context().close();
 });

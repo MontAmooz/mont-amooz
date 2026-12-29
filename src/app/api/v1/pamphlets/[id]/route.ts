@@ -9,6 +9,7 @@ import {
   parseFeedbackJson,
   type FeedbackRow,
 } from "@/lib/server/feedback";
+import { sweepEditSuggestions } from "@/lib/server/edit-suggestions";
 import { getCurrentUser } from "@/lib/server/auth";
 import { signedDownloadUrl, signedHtmlUrl } from "@/lib/server/storage";
 import { canReadPamphlet } from "@/lib/server/access";
@@ -85,6 +86,8 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   // The lazy deadline sweep runs before any suggestion read, so a 14-day
   // expired PENDING slot is applied before the banner is built (no stale read).
   await autoApplyExpired(id).catch(() => undefined);
+  // ADR-0028 — same lazy sweep for «پیشنهاد اصلاح» deadlines
+  await sweepEditSuggestions(id).catch(() => undefined);
   const feedbackRows = await db.pamphletFeedback.findMany({
     where: { pamphletId: id },
     select: { userId: true, questionKey: true, value: true, evidence: true },

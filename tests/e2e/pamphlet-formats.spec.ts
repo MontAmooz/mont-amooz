@@ -40,7 +40,7 @@ test.beforeEach(async ({ page }) => {
   await loginViaUI(page, DEMO_STUDENT.email, DEMO_STUDENT.password);
 });
 
-test("Markdown pamphlet renders text and both download buttons are enabled", async ({ page }) => {
+test("Markdown pamphlet renders text and the single PDF button is enabled (HTML removed — ADR-0028)", async ({ page }) => {
   const marker = `md${stamp()}`;
   const id = await createPamphlet(page, "markdown", marker);
   await page.goto(`/#/pamphlet/${id}`);
@@ -48,15 +48,14 @@ test("Markdown pamphlet renders text and both download buttons are enabled", asy
   await expect(reader).toBeVisible({ timeout: 20000 });
   await expect(reader.getByText(marker)).toBeVisible();
 
-  const pdfButton = page.getByRole("button", { name: "دانلود PDF" });
+  const pdfButton = page.getByRole("button", { name: "دریافت PDF" });
   await expect(pdfButton).toBeVisible();
   await expect(pdfButton).toBeEnabled();
-  const htmlButton = page.getByRole("button", { name: "دانلود HTML" });
-  await expect(htmlButton).toBeVisible();
-  await expect(htmlButton).toBeEnabled();
+  // ADR-0028 §۶: the HTML button is gone from the reader entirely
+  await expect(page.getByRole("button", { name: /دانلود HTML/ })).toHaveCount(0);
 });
 
-test("HTML pamphlet renders in a sandboxed iframe and both downloads are enabled", async ({ page }) => {
+test("HTML pamphlet renders in a sandboxed iframe and PDF download is enabled", async ({ page }) => {
   const marker = `html${stamp()}`;
   const id = await createPamphlet(page, "html", marker);
   await page.goto(`/#/pamphlet/${id}`);
@@ -66,11 +65,10 @@ test("HTML pamphlet renders in a sandboxed iframe and both downloads are enabled
   await expect(frame).toHaveAttribute("sandbox", "");
   await expect(frame.contentFrame().getByText(marker)).toBeVisible({ timeout: 20000 });
 
-  await expect(page.getByRole("button", { name: "دانلود PDF" })).toBeEnabled();
-  await expect(page.getByRole("button", { name: "دانلود HTML" })).toBeEnabled();
+  await expect(page.getByRole("button", { name: "دریافت PDF" })).toBeEnabled();
 });
 
-test("LaTeX and Typst show a PDF preview or an accessible error; HTML download is disabled with a reason", async ({ page }) => {
+test("LaTeX and Typst show a PDF preview or an accessible error; no HTML button exists", async ({ page }) => {
   test.setTimeout(180000);
   for (const format of ["latex", "typst"] as const) {
     const marker = `${format}${stamp()}`;
@@ -83,17 +81,10 @@ test("LaTeX and Typst show a PDF preview or an accessible error; HTML download i
     );
     await expect(previewOrError.first()).toBeVisible({ timeout: 60000 });
 
-    const pdfButton = page.getByRole("button", { name: "دانلود PDF" });
+    const pdfButton = page.getByRole("button", { name: "دریافت PDF" });
     await expect(pdfButton).toBeVisible();
     await expect(pdfButton).toBeEnabled();
-
-    const htmlButton = page.getByRole("button", { name: /دانلود HTML/ });
-    await expect(htmlButton).toBeVisible();
-    await expect(htmlButton).toBeDisabled();
-    const title = await htmlButton.getAttribute("title");
-    expect(title).toContain("خروجی HTML");
-    expect(title).toContain("فعال نیست");
-    await expect(htmlButton).toHaveAttribute("aria-label", /خروجی HTML/);
+    await expect(page.getByRole("button", { name: /دانلود HTML/ })).toHaveCount(0);
   }
 });
 
@@ -110,7 +101,7 @@ test("export failure is announced with role=alert and leaves the button usable",
   await page.goto(`/#/pamphlet/${id}`);
   await expect(page.locator(".oeg-markdown")).toBeVisible({ timeout: 20000 });
 
-  const pdfButton = page.getByRole("button", { name: "دانلود PDF" });
+  const pdfButton = page.getByRole("button", { name: "دریافت PDF" });
   await pdfButton.click();
 
   const alert = page.getByRole("alert").filter({ hasText: "دانلود خروجی ناموفق بود" });

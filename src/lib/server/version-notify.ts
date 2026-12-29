@@ -8,7 +8,9 @@ export async function notifyBookmarkersOfApprovedVersion(input: {
   pamphletId: string;
   pamphletTitle: string;
   versionNumber: number;
-  actorId: string;
+  /** Who triggered the version — dropped from the audience (self-notify).
+   * Undefined for the system actor (e.g. the ADR-0028 deadline sweep). */
+  actorId?: string;
 }): Promise<void> {
   try {
     // Bookmarkers are the notification audience (owner decision). Self-

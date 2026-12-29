@@ -62,7 +62,7 @@ export function EditView({ id }: { id: string }) {
       toast({
         title: "دسترسی محدود",
         description:
-          "فقط نویسندهٔ جزوه می‌تواند نسخهٔ جدید ثبت کند؛ می‌توانید از جزوه فورک بگیرید و نسخهٔ خودتان را بسازید.",
+          "فقط نویسندهٔ جزوه می‌تواند نسخهٔ جدید ثبت کند؛ می‌توانید با «ساخت نسخهٔ خودم» رونوشت مستقل بسازید.",
         variant: "destructive",
       });
       navigate(`#/pamphlet/${id}`);
@@ -186,7 +186,7 @@ export function EditView({ id }: { id: string }) {
             className="h-11 border-2 bg-card md:h-10"
           />
           <p className="text-xs text-muted-foreground">
-            این خلاصه در تاریخچهٔ نسخه‌ها نمایش داده می‌شود — مثل پیام کامیت در گیت.
+            این توضیح در «نسخه‌ها» نمایش داده می‌شود — با یک خط بگو چه عوض شد.
           </p>
         </div>
       </div>

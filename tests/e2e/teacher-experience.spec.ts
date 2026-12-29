@@ -3,7 +3,7 @@
 //  · teacher analytics page summary + table
 //  · subject landing page grouping toggle
 //  · related strip on pamphlet detail
-//  · پرفورک‌ترین sort on home
+//  · پرنسخهٔ مستقل‌ترین sort on home
 import { test, expect } from "@playwright/test";
 import fs from "node:fs";
 import path from "node:path";
@@ -66,7 +66,7 @@ test("teacher analytics shows summary cards and the per-pamphlet table", async (
   await p.goto("#/teach/analytics");
   await expect(p.getByRole("heading", { name: "آمار جزوه‌ها" })).toBeVisible({ timeout: 20000 });
   await expect(p.getByText("بازدید کل")).toBeVisible({ timeout: 10000 });
-  await expect(p.getByText("فورک کل")).toBeVisible();
+  await expect(p.getByText("نسخهٔ مستقل کل")).toBeVisible();
   await expect(p.getByText("بازخورد کل")).toBeVisible();
   // the founder's seeded pamphlets appear in the table
   await expect(p.locator("table tbody tr").first()).toBeVisible({ timeout: 10000 });
@@ -137,10 +137,10 @@ test("related strip appears on a pamphlet with same-subject siblings and navigat
   await p.context().close();
 });
 
-test("پرفورک‌ترین sort updates the home list", async ({ page }) => {
+test("پرنسخهٔ مستقل‌ترین sort updates the home list", async ({ page }) => {
   test.setTimeout(120000);
   const cookie = await apiLogin(page.request, DEMO_FOUNDER.email, DEMO_FOUNDER.password);
-  // give one pamphlet a fork so پرفورک‌ترین has a distinct signal (fork as the
+  // give one pamphlet a fork so پرنسخهٔ مستقل‌ترین has a distinct signal (fork as the
   // student — the seed pamphlets are the founder's own and self-forking is 403)
   const list = await page.request.get("/api/v1/pamphlets?sort=popular&pageSize=12", {
     headers: { Cookie: cookie },
@@ -158,7 +158,7 @@ test("پرفورک‌ترین sort updates the home list", async ({ page }) => {
 
   // Radix select: click the trigger, then the option
   await p.getByLabel("مرتب‌سازی").click();
-  await p.getByRole("option", { name: "پرفورک‌ترین" }).click();
+  await p.getByRole("option", { name: "پرنسخهٔ مستقل‌ترین" }).click();
   await expect(p).toHaveURL(/sort=forks_desc/, { timeout: 10000 });
   await expect(p.locator("a[href^='#/pamphlet/']").first()).toBeVisible({ timeout: 10000 });
   await p.context().close();

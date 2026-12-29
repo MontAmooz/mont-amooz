@@ -63,13 +63,13 @@ test("MR dialog creates a merge request and diff page renders", async ({ page })
 
   const p = await pageWithCookie(page.context().browser()!, cookie);
   await p.goto(`#/pamphlet/${forkId}`);
-  await p.getByRole("button", { name: "پیشنهاد ادغام با نسخهٔ اصلی" }).click();
+  await p.getByRole("button", { name: "فرستادن پیشنهاد به جزوهٔ اصلی" }).click();
   await p.locator("#mr-title").fill(`E2E MR ${Date.now()}`);
   const mrResp = p.waitForResponse(
     (r) => r.url().includes("/api/v1/merge-requests") && r.request().method() === "POST",
     { timeout: 20000 }
   );
-  await p.getByRole("button", { name: "ثبت درخواست ادغام" }).click();
+  await p.getByRole("button", { name: "فرستادن پیشنهاد" }).click();
   await mrResp;
   await expect(p).toHaveURL(/#\/request\//, { timeout: 20000 });
   await expect(p.getByRole("heading", { name: "تغییرات پیشنهادی" })).toBeVisible({ timeout: 20000 });

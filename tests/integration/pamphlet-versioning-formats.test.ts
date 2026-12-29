@@ -132,11 +132,11 @@ describe("P93.9 — fork and MR for non-Markdown formats", () => {
     for (const format of ["latex", "typst", "html"] as const) {
       const author = await registerUser(baseUrl());
       const forker = await registerUser(baseUrl());
-      const text = `متن فورک‌شدنی ${token("fork")} با طول کافی برای اعتبارسنجی.`;
+      const text = `متن نسخه‌شدنی ${token("fork")} با طول کافی برای اعتبارسنجی.`;
       const id = await createFormatPamphlet(
         author.cookie,
         format,
-        `جزوهٔ ${format} برای فورک`,
+        `جزوهٔ ${format} برای نسخهٔ مستقل`,
         contentFor(format, text)
       );
       const fork = await api<{ id: string }>(
@@ -189,7 +189,7 @@ describe("P93.9 — fork and MR for non-Markdown formats", () => {
     const mr = await api<{ id: string }>(baseUrl(), "/api/v1/merge-requests", {
       method: "POST",
       cookie: forker.cookie,
-      json: { sourceId: fork.data.id, targetId, title: "پیشنهاد ادغام بین‌قالبی" },
+      json: { sourceId: fork.data.id, targetId, title: "پیشنهاد بین‌قالبی" },
     });
     expect(mr.status).toBe(201);
 
@@ -210,7 +210,7 @@ describe("P93.9 — fork and MR for non-Markdown formats", () => {
     );
     expect(review.status).toBe(400);
     expect(review.data.error).toBe(
-      "تغییر قالب در درخواست ادغام پشتیبانی نمی‌شود؛ نسخهٔ جدید را با همان قالب ثبت کنید یا مستقیم ویرایش کنید"
+      "تغییر قالب در پیشنهاد پشتیبانی نمی‌شود؛ نسخهٔ جدید را با همان قالب ثبت کنید یا مستقیم ویرایش کنید"
     );
   });
 });

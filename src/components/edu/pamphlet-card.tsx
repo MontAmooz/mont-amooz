@@ -2,7 +2,7 @@
 
 // مُنت‌آموز — pamphlet summary card (grid item everywhere: home browse, profiles).
 
-import { Eye, GitFork, History } from "lucide-react";
+import { CopyPlus, Eye, History } from "lucide-react";
 import { DIFFICULTY_STYLES, METHOD_STYLES, PAMPHLET_UNKNOWN_BADGE, UNKNOWN_FIELD_STYLE } from "@/lib/constants";
 import { faNumber, faRating } from "@/lib/format";
 import type { PamphletSummary } from "@/lib/types";
@@ -42,8 +42,8 @@ export function PamphletCard({ pamphlet }: { pamphlet: PamphletSummary }) {
         </span>
         {p.forkedFromTitle && (
           <span className="inline-flex items-center gap-1 border border-border bg-muted px-2 py-0.5 text-xs font-bold text-muted-foreground">
-            <GitFork className="size-3" aria-hidden="true" />
-            فورک از: {p.forkedFromTitle}
+            <CopyPlus className="size-3" aria-hidden="true" />
+            برگرفته از: {p.forkedFromTitle}
           </span>
         )}
       </div>
@@ -79,7 +79,7 @@ export function PamphletCard({ pamphlet }: { pamphlet: PamphletSummary }) {
           <span className="oeg-mono">{faNumber(p.viewCount)}</span>
         </span>
         <span className="flex items-center gap-1">
-          <GitFork className="size-4 text-muted-foreground" aria-hidden="true" />
+          <CopyPlus className="size-4 text-muted-foreground" aria-hidden="true" />
           <span className="oeg-mono">{faNumber(p.forkCount)}</span>
         </span>
         <span className="flex items-center gap-1">
